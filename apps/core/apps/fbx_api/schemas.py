@@ -1,0 +1,507 @@
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from fbx_platform.models import (
+    JoinRequestStatus,
+    MembershipStatus,
+    PlatformSubscriptionKind,
+    SubscriptionStatus,
+    UserRole,
+)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    database: str
+
+
+class CustomTokenRequest(BaseModel):
+    id_token: str
+
+
+class CustomTokenResponse(BaseModel):
+    custom_token: str
+
+
+class UserProfileResponse(BaseModel):
+    interests: list[str] = Field(default_factory=list)
+    location: str | None = None
+    capabilities: dict | None = None
+
+
+class PlatformSubscriptionSummary(BaseModel):
+    kind: PlatformSubscriptionKind
+    status: SubscriptionStatus
+    current_period_end: datetime | None = None
+
+
+class UserMeResponse(BaseModel):
+    id: str
+    email: str | None
+    display_name: str | None
+    photo_url: str | None
+    role: UserRole
+    preferred_locale: str | None = None
+    profile: UserProfileResponse | None = None
+    platform_subscription: PlatformSubscriptionSummary | None = None
+    owned_businesses_count: int = 0
+
+    model_config = {"from_attributes": True}
+
+
+class UserMeUpdate(BaseModel):
+    display_name: str | None = None
+    preferred_locale: str | None = None
+    interests: list[str] | None = None
+    location: str | None = None
+    capabilities: dict | None = None
+
+
+class LanguageResponse(BaseModel):
+    code: str
+    name: str
+    native_name: str
+    flag_emoji: str
+
+
+class EventCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    description: str = ""
+    location: str = ""
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    starts_at: datetime
+    ends_at: datetime
+    is_all_day: bool = False
+    is_public: bool = True
+    price: float = Field(default=0, ge=0)
+    member_limit: int = Field(default=0, ge=0)
+    color: int | None = None
+    recurrence_rule: str = ""
+
+
+class EventUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = None
+    location: str | None = None
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    is_all_day: bool | None = None
+    is_public: bool | None = None
+    price: float | None = Field(default=None, ge=0)
+    member_limit: int | None = Field(default=None, ge=0)
+    color: int | None = None
+    recurrence_rule: str | None = None
+
+
+class EventResponse(BaseModel):
+    id: UUID
+    owner_id: str
+    name: str
+    description: str
+    location: str
+    latitude: float | None
+    longitude: float | None
+    starts_at: datetime
+    ends_at: datetime
+    is_all_day: bool
+    is_public: bool
+    price: float
+    member_limit: int
+    color: int | None
+    recurrence_rule: str
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class EventGeoSearchResponse(BaseModel):
+    id: str
+    title: str
+    description: str
+    latitude: float
+    longitude: float
+    start_time: str
+    end_time: str
+    tags: list[str]
+    venue: str
+    host: dict
+    attendees_count: int
+    max_capacity: int
+
+
+class EventGeoSearchResult(BaseModel):
+    events: list[EventGeoSearchResponse]
+    total: int
+    has_more: bool
+
+
+class PaginatedResponse(BaseModel):
+    items: list
+    total: int
+    limit: int
+    offset: int
+
+
+class PlatformCheckoutRequest(BaseModel):
+    kind: PlatformSubscriptionKind = PlatformSubscriptionKind.partner
+
+
+class BusinessSubscriptionSummary(BaseModel):
+    status: SubscriptionStatus
+    current_period_end: datetime | None = None
+
+
+class CheckoutResponse(BaseModel):
+    session_id: str
+    client_secret: str
+    checkout_url: str | None = None
+
+
+class CheckoutConfirmRequest(BaseModel):
+    session_id: str = Field(min_length=1)
+
+
+class CheckoutConfirmResponse(BaseModel):
+    role: UserRole
+    platform_subscription: PlatformSubscriptionSummary | None = None
+
+
+class BusinessCheckoutConfirmResponse(BaseModel):
+    is_verified: bool
+    subscription: BusinessSubscriptionSummary | None = None
+
+
+class PlanCheckoutConfirmResponse(BaseModel):
+    membership_id: UUID
+    status: MembershipStatus
+
+
+class PortalResponse(BaseModel):
+    url: str
+
+
+class BillingSubscriptionItem(BaseModel):
+    id: str
+    kind: str
+    label: str
+    status: SubscriptionStatus
+    current_period_end: datetime | None = None
+    amount_cents: int | None = None
+    business_id: UUID | None = None
+
+
+class BillingSummaryResponse(BaseModel):
+    platform_subscription: BillingSubscriptionItem | None = None
+    business_subscriptions: list[BillingSubscriptionItem] = Field(default_factory=list)
+
+
+class BillingInvoiceItem(BaseModel):
+    id: str
+    number: str | None = None
+    status: str | None = None
+    amount_due: int = 0
+    currency: str = "usd"
+    created: datetime | None = None
+    hosted_invoice_url: str | None = None
+    pdf_url: str | None = None
+
+
+class BillingInvoicesResponse(BaseModel):
+    items: list[BillingInvoiceItem]
+    has_more: bool = False
+
+
+class BillingPaymentMethodResponse(BaseModel):
+    brand: str | None = None
+    last4: str | None = None
+    exp_month: int | None = None
+    exp_year: int | None = None
+
+
+class BillingSetupResponse(BaseModel):
+    client_secret: str
+
+
+class BillingCancelRequest(BaseModel):
+    subscription_id: str = Field(min_length=1)
+    kind: str = Field(min_length=1)
+    at_period_end: bool = True
+
+
+class BusinessCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    description: str = ""
+    email: str = Field(min_length=3, max_length=320)
+
+
+class BusinessUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = None
+    email: str | None = Field(default=None, min_length=3, max_length=320)
+    bank_name: str | None = None
+    swift_code: str | None = None
+    iban: str | None = None
+    event_fee_display_mode: Literal["included", "on_top"] | None = None
+
+
+class BusinessResponse(BaseModel):
+    id: UUID
+    owner_id: str
+    title: str
+    description: str
+    email: str
+    bank_name: str | None
+    swift_code: str | None
+    iban: str | None
+    is_verified: bool
+    connect_onboarding_complete: bool
+    country: str | None = None
+    entity_type: str | None = None
+    connect_onboarding_mode: str = "embedded"
+    connect_wizard_step: int = 0
+    event_fee_display_mode: str = "included"
+    platform_fee_percent: float | None = None
+    subscription: BusinessSubscriptionSummary | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class EventTicketQuoteResponse(BaseModel):
+    event_id: str | None = None
+    business_id: UUID | None = None
+    list_price_cents: int
+    fee_cents: int
+    customer_total_cents: int
+    partner_net_cents: int
+    fee_percent: float
+    display_mode: str
+
+
+class EventCheckoutRequest(BaseModel):
+    event_id: str = Field(min_length=1)
+    business_id: UUID | None = None
+
+
+class EventCheckoutConfirmRequest(BaseModel):
+    session_id: str = Field(min_length=1)
+    event_id: str = Field(min_length=1)
+
+
+class EventCheckoutConfirmResponse(BaseModel):
+    joined: bool
+    payment_id: UUID | None = None
+
+
+class FeeSummaryResponse(BaseModel):
+    business_id: UUID
+    platform_fee_percent: float
+    display_mode: str
+    sample_list_price_cents: int = 5000
+    sample_customer_total_cents: int
+    sample_partner_net_cents: int
+    sample_fee_cents: int
+
+
+class BusinessOverviewItem(BaseModel):
+    id: UUID
+    title: str
+    email: str
+    is_verified: bool
+    connect_onboarding_complete: bool
+    charges_enabled: bool = False
+    payouts_enabled: bool = False
+    member_count: int = 0
+    active_members: int = 0
+    pending_requests: int = 0
+    mrr_cents: int = 0
+    plan_count: int = 0
+    stripe_available_cents: int | None = None
+    stripe_pending_cents: int | None = None
+
+
+class PartnerOverviewResponse(BaseModel):
+    businesses: list[BusinessOverviewItem]
+    total_mrr_cents: int = 0
+    total_members: int = 0
+    total_active_members: int = 0
+    total_pending_requests: int = 0
+    total_stripe_available_cents: int | None = None
+    total_stripe_pending_cents: int | None = None
+
+
+class BusinessPlanCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    description: str = ""
+    amount_cents: int = Field(ge=100)
+    currency: str = "usd"
+    interval: str = "month"
+
+
+class BusinessPlanUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = None
+    is_active: bool | None = None
+
+
+class BusinessPlanResponse(BaseModel):
+    id: UUID
+    business_id: UUID
+    name: str
+    description: str
+    amount_cents: int
+    currency: str
+    interval: str
+    is_active: bool
+    stripe_product_id: str | None
+    stripe_price_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class MembershipCreate(BaseModel):
+    external_email: str | None = Field(default=None, max_length=320)
+    plan_id: UUID | None = None
+
+
+class MembershipResponse(BaseModel):
+    id: UUID
+    business_id: UUID
+    plan_id: UUID | None
+    member_user_id: str | None
+    external_email: str | None
+    status: MembershipStatus
+    created_at: datetime
+    updated_at: datetime
+    plan_name: str | None = None
+    plan_amount_cents: int | None = None
+    business_title: str | None = None
+    member_display_name: str | None = None
+    member_email: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class JoinRequestResponse(BaseModel):
+    id: UUID
+    business_id: UUID
+    user_id: str
+    status: JoinRequestStatus
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ConnectOnboardResponse(BaseModel):
+    url: str
+
+
+class ConnectFieldDescriptor(BaseModel):
+    path: str
+    label: str
+    type: str = "text"
+    required: bool = True
+
+
+class ConnectStatusResponse(BaseModel):
+    account_id: str | None
+    onboarding_complete: bool
+    charges_enabled: bool = False
+    payouts_enabled: bool = False
+    requirements_due: list[str] = []
+
+
+class ConnectInitRequest(BaseModel):
+    country: str = Field(min_length=2, max_length=2)
+    entity_type: str = Field(pattern="^(individual|company)$")
+    currency: str = "usd"
+
+
+class ConnectInitResponse(BaseModel):
+    account_id: str
+    country: str
+    entity_type: str
+    wizard_step: int
+    requirements_due: list[str] = []
+    requirements_entries: list[dict] = []
+    fields: list[ConnectFieldDescriptor] = []
+    minimum_deadline_status: str | None = None
+    onboarding_mode: str = "embedded"
+
+
+class ConnectRequirementsResponse(BaseModel):
+    account_id: str | None
+    requirements_due: list[str] = []
+    requirements_entries: list[dict] = []
+    fields: list[ConnectFieldDescriptor] = []
+    minimum_deadline_status: str | None = None
+    wizard_step: int = 0
+    charges_enabled: bool = False
+    payouts_enabled: bool = False
+    onboarding_complete: bool = False
+    onboarding_mode: str = "embedded"
+
+
+class ConnectUpdateIdentityRequest(BaseModel):
+    identity: dict | None = None
+    display_name: str | None = None
+    contact_email: str | None = None
+
+
+class ConnectPersonTokenRequest(BaseModel):
+    person: dict
+
+
+class ConnectPersonTokenResponse(BaseModel):
+    person_token_id: str
+    wizard_step: int
+
+
+class ConnectPersonRequest(BaseModel):
+    person_token_id: str
+    relationship: dict | None = None
+
+
+class ConnectDocumentsRequest(BaseModel):
+    target: str = Field(pattern="^(individual|representative)$")
+    front_file_id: str
+    back_file_id: str | None = None
+
+
+class ConnectBankCompleteRequest(BaseModel):
+    financial_connections_account_id: str
+
+
+class ConnectAcceptTosRequest(BaseModel):
+    ip: str | None = None
+
+
+class ConnectConfigResponse(BaseModel):
+    publishable_key: str | None
+    stripe_api_version: str
+    token_mode: str = "secret"
+
+
+class ConnectBankSessionResponse(BaseModel):
+    client_secret: str
+    session_id: str
+
+
+class ConnectSubmitResponse(BaseModel):
+    onboarding_complete: bool
+    charges_enabled: bool
+    requirements_due: list[str] = []
+
+
+class ConnectHostedFallbackResponse(BaseModel):
+    url: str

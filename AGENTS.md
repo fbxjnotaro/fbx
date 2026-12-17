@@ -1,0 +1,24 @@
+# fbx monorepo
+
+Short name **fbx** (Functional Box). Do not confuse with fbox.ai.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `apps/web` | Next.js product UI |
+| `apps/core` | FastAPI + PostgreSQL primary API |
+| `apps/api` | Stripe / payments FastAPI |
+| `apps/mobile` | Capacitor shell (stub) |
+| `apps/desktop` | Tauri shell (stub) |
+| `concepts/` | Product concept docs |
+| `design/` | Design notes and Map Home artifacts |
+| `packages/` | Shared libraries (empty until needed) |
+
+Flutter (`functionalbox/front`) is intentionally out of this repo.
+
+## Agent notes
+
+- Next.js rules for the web app live in `apps/web/AGENTS.md` (breaking Next 16 APIs).
+- Prefer per-app `docker-compose.yml`. Root compose orchestrates Postgres + core + payments.
+- Tracking epic: GitHub issue #1.

@@ -1,0 +1,1 @@
+"""FBX product API application."""

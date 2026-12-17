@@ -1,0 +1,442 @@
+import enum
+import uuid
+from datetime import datetime
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    Uuid,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from fbx_platform.database import Base
+
+MAX_BUSINESSES_PER_PARTNER = 3
+MAX_PLANS_PER_BUSINESS = 3
+
+
+class UserRole(str, enum.Enum):
+    common = "common"
+    partner = "partner"
+
+
+class SubscriptionStatus(str, enum.Enum):
+    active = "active"
+    canceled = "canceled"
+    past_due = "past_due"
+    incomplete = "incomplete"
+    trialing = "trialing"
+
+
+class PlatformSubscriptionKind(str, enum.Enum):
+    partner = "partner"
+
+
+class JoinRequestStatus(str, enum.Enum):
+    pending = "pending"
+    accepted = "accepted"
+    rejected = "rejected"
+
+
+class MembershipStatus(str, enum.Enum):
+    active = "active"
+    canceled = "canceled"
+    pending = "pending"
+
+
+class EventFeeDisplayMode(str, enum.Enum):
+    included = "included"
+    on_top = "on_top"
+
+
+class EventPaymentStatus(str, enum.Enum):
+    paid = "paid"
+    refunded = "refunded"
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True, index=True)
+    display_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    photo_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    role: Mapped[UserRole] = mapped_column(
+        Enum(
+            UserRole,
+            name="user_role",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+        ),
+        default=UserRole.common,
+        nullable=False,
+    )
+    preferred_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    stripe_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    profile: Mapped["UserProfile"] = relationship(back_populates="user", uselist=False)
+    events: Mapped[list["Event"]] = relationship(back_populates="owner")
+    platform_subscriptions: Mapped[list["PlatformSubscription"]] = relationship(
+        back_populates="user"
+    )
+    businesses: Mapped[list["Business"]] = relationship(back_populates="owner")
+    memberships: Mapped[list["BusinessMembership"]] = relationship(
+        back_populates="member_user",
+        foreign_keys="BusinessMembership.member_user_id",
+    )
+    join_requests: Mapped[list["BusinessJoinRequest"]] = relationship(
+        back_populates="user"
+    )
+
+
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    interests: Mapped[list | None] = mapped_column(JSON, nullable=True, default=list)
+    location: Mapped[str | None] = mapped_column(Text, nullable=True)
+    capabilities: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+    user: Mapped["User"] = relationship(back_populates="profile")
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    owner_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    location: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    latitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    is_all_day: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    price: Mapped[float] = mapped_column(Numeric(12, 2), default=0, nullable=False)
+    member_limit: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    color: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    recurrence_rule: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    owner: Mapped["User"] = relationship(back_populates="events")
+
+
+class PlatformSubscription(Base):
+    __tablename__ = "platform_subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    kind: Mapped[PlatformSubscriptionKind] = mapped_column(
+        Enum(
+            PlatformSubscriptionKind,
+            name="platform_subscription_kind",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+        ),
+        nullable=False,
+    )
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[SubscriptionStatus] = mapped_column(
+        Enum(
+            SubscriptionStatus,
+            name="subscription_status",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+        ),
+        default=SubscriptionStatus.incomplete,
+        nullable=False,
+    )
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    user: Mapped["User"] = relationship(back_populates="platform_subscriptions")
+
+
+class Business(Base):
+    __tablename__ = "businesses"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    owner_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
+    bank_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    swift_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    iban: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    stripe_connect_account_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    connect_onboarding_complete: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    entity_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    connect_onboarding_mode: Mapped[str] = mapped_column(
+        String(16), default="embedded", nullable=False
+    )
+    connect_wizard_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    event_fee_display_mode: Mapped[str] = mapped_column(
+        String(16), default=EventFeeDisplayMode.included.value, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    owner: Mapped["User"] = relationship(back_populates="businesses")
+    subscription: Mapped["BusinessSubscription | None"] = relationship(
+        back_populates="business",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    plans: Mapped[list["BusinessSubscriptionPlan"]] = relationship(
+        back_populates="business",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    memberships: Mapped[list["BusinessMembership"]] = relationship(
+        back_populates="business",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    join_requests: Mapped[list["BusinessJoinRequest"]] = relationship(
+        back_populates="business",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class BusinessSubscription(Base):
+    __tablename__ = "business_subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("businesses.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[SubscriptionStatus] = mapped_column(
+        Enum(
+            SubscriptionStatus,
+            name="subscription_status",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+            create_constraint=False,
+        ),
+        default=SubscriptionStatus.incomplete,
+        nullable=False,
+    )
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    business: Mapped["Business"] = relationship(back_populates="subscription")
+
+
+class BusinessSubscriptionPlan(Base):
+    __tablename__ = "business_subscription_plans"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    stripe_product_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    stripe_price_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    amount_cents: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), default="usd", nullable=False)
+    interval: Mapped[str] = mapped_column(String(16), default="month", nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    business: Mapped["Business"] = relationship(back_populates="plans")
+    memberships: Mapped[list["BusinessMembership"]] = relationship(back_populates="plan")
+
+
+class BusinessMembership(Base):
+    __tablename__ = "business_memberships"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    plan_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("business_subscription_plans.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    member_user_id: Mapped[str | None] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    external_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[MembershipStatus] = mapped_column(
+        Enum(
+            MembershipStatus,
+            name="membership_status",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+        ),
+        default=MembershipStatus.pending,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    business: Mapped["Business"] = relationship(back_populates="memberships")
+    plan: Mapped["BusinessSubscriptionPlan | None"] = relationship(back_populates="memberships")
+    member_user: Mapped["User | None"] = relationship(
+        back_populates="memberships",
+        foreign_keys=[member_user_id],
+    )
+
+
+class BusinessJoinRequest(Base):
+    __tablename__ = "business_join_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    status: Mapped[JoinRequestStatus] = mapped_column(
+        Enum(
+            JoinRequestStatus,
+            name="join_request_status",
+            values_callable=lambda x: [e.value for e in x],
+            native_enum=False,
+        ),
+        default=JoinRequestStatus.pending,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    business: Mapped["Business"] = relationship(back_populates="join_requests")
+    user: Mapped["User"] = relationship(back_populates="join_requests")
+
+
+class EventPayment(Base):
+    __tablename__ = "event_payments"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    event_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    buyer_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    owner_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    list_price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    fee_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    customer_total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    stripe_session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(
+        String(32), default=EventPaymentStatus.paid.value, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    business: Mapped["Business"] = relationship()

@@ -4,6 +4,13 @@ Functional Box monorepo. Short name **fbx** (not fbox.ai).
 
 Flutter stays out of this repo. The product surface is Next.js (`apps/web`) on FastAPI + Postgres (`apps/core`), with a payments FastAPI service (`apps/api`).
 
+## Product surface (web)
+
+- **Public landing** stays at `/` (marketing, login/signup entry).
+- **After auth**, home is **Map Home** at `/explore` (not the old dashboard-as-home).
+- **`/dashboard`** remains a secondary authenticated screen.
+- Discovery events come from **Postgres via `apps/core`** (`GET /v1/events/search`). Demo events are only a local-dev fallback when Core is empty or unreachable.
+
 ## Layout
 
 ```

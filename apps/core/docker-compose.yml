@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fbx
+      POSTGRES_PASSWORD: fbx
+      POSTGRES_DB: fbx
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fbx -d fbx"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://fbx:fbx@postgres:5432/fbx
+      FIREBASE_PROJECT_ID: fbxbase
+      GOOGLE_APPLICATION_CREDENTIALS: /app/firebase-service-account.json
+      CORS_ORIGINS: http://localhost:3000,http://localhost:8080
+      AUTH_ALLOW_TEST_HEADER: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+    command: >
+      sh -c "uv run alembic upgrade head &&
+             uv run uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000 --reload"
+
+volumes:
+  pgdata:

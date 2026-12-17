@@ -1,0 +1,66 @@
+# Manual until Contabo/Hidora cutover secrets live on this repo.
+name: Deploy web staging
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-staging:
+    name: Build and Deploy web (staging)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          NODE_ENV: production
+      - name: Prepare deployment package
+        run: |
+          tar -czf staging-build-${{ github.sha }}.tar.gz \
+            .next/ \
+            public/ \
+            package.json \
+            package-lock.json \
+            next.config.ts \
+            node_modules/
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_PRIVATE_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ secrets.STAGING_SERVER_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to staging server
+        run: |
+          scp -i ~/.ssh/staging_key \
+            -P ${{ secrets.STAGING_SERVER_PORT || 22 }} \
+            staging-build-${{ github.sha }}.tar.gz \
+            ${{ secrets.STAGING_SERVER_USER }}@${{ secrets.STAGING_SERVER_HOST }}:${{ secrets.STAGING_DEPLOY_PATH }}/
+
+          ssh -i ~/.ssh/staging_key \
+            -p ${{ secrets.STAGING_SERVER_PORT || 22 }} \
+            ${{ secrets.STAGING_SERVER_USER }}@${{ secrets.STAGING_SERVER_HOST }} << ENDSSH
+          cd ${{ secrets.STAGING_DEPLOY_PATH }}
+          if [ -d "current" ]; then
+            timestamp=\$(date +%Y%m%d_%H%M%S)
+            mv current backup_\$timestamp
+          fi
+          mkdir -p current
+          tar -xzf staging-build-${{ github.sha }}.tar.gz -C current/
+          cd current
+          npm ci --omit=dev
+          pm2 restart staging-web || pm2 start npm --name "staging-web" -- start
+          cd ..
+          ls -t backup_* 2>/dev/null | tail -n +6 | xargs -r rm -rf
+          rm staging-build-${{ github.sha }}.tar.gz
+          ENDSSH
+      - if: always()
+        run: rm -f ~/.ssh/staging_key
+        working-directory: .

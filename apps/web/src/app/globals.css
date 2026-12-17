@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --fbx-primary: #ff5e3a;
+  --fbx-magento: #b44d92;
+  --fbx-blue: #3f547d;
+  --background: #0f0f12;
+  --foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-fbx-primary: var(--fbx-primary);
+  --color-fbx-magento: var(--fbx-magento);
+  --color-fbx-blue: var(--fbx-blue);
+  --font-sans: var(--font-roboto);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-roboto), system-ui, sans-serif;
+}
+
+/* Fitness doodle pattern (from Flutter `assets/images/bg1.png`) */
+.fbx-doodle {
+  background-image: url("/bg1.png");
+  background-size: 420px 420px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  filter: invert(1);
+  mix-blend-mode: soft-light;
+  animation: fbx-doodle-drift 40s linear infinite;
+}
+
+.fbx-mesh {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 94, 58, 0.95) 0%,
+    rgba(180, 77, 146, 0.85) 35%,
+    rgba(63, 84, 125, 0.9) 65%,
+    rgba(10, 10, 12, 0.98) 100%
+  );
+  background-size: 200% 200%;
+  animation: fbx-mesh-drift 18s ease-in-out infinite alternate;
+}
+
+.fbx-overlay {
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 94, 58, 0.35),
+    transparent 50%,
+    rgba(0, 0, 0, 0.5)
+  );
+}
+
+@keyframes fbx-doodle-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 420px 420px;
+  }
+}
+
+@keyframes fbx-mesh-drift {
+  0% {
+    background-position: 0% 50%;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    background-position: 100% 50%;
+    transform: scale(1.05) translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbx-doodle {
+    animation: none;
+  }
+  .fbx-mesh {
+    animation: none;
+    background-size: 100% 100%;
+  }
+}
