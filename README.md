@@ -41,25 +41,36 @@ feature → PR → dev → (approved + tested) → test → PR → main
 
 Bootstrap landed on `main` once; from here on, all new work starts from `dev`.
 
+## Ports
+
+| Service | Path | Host port | Notes |
+| --- | --- | --- | --- |
+| Web (Next.js) | `apps/web` | **3000** | Landing + Map Home |
+| Core API | `apps/core` | **8000** | FastAPI + Alembic (uv) |
+| Payments API | `apps/api` | **8001** | Stripe FastAPI |
+| Postgres | (compose) | **5432** | Used by core |
+
+`apps/core` **does not** contain the web app. Web is a separate image/service.
+
 ## Local stack
 
-Each app keeps its own `docker-compose.yml`. From the repo root you can also start the API stack together:
+Full stack from the repo root (Postgres + core + payments + web):
 
 ```bash
-# Core API + Postgres (port 8000)
-cd apps/core && cp .env.example .env && docker compose up --build
-
-# Payments API (port 8001) — separate terminal
-cd apps/api && docker compose up --build
-
-# Web (Node, port 3000)
-cd apps/web && npm install && npm run dev
+# Place real Firebase Admin JSON at apps/core/firebase-service-account.json
+# Optional: apps/web/.env.local with NEXT_PUBLIC_FIREBASE_*
+docker compose up --build
 ```
 
-Root orchestrator (Postgres + core + payments):
+- Web: http://localhost:3000  
+- Core docs/health: http://localhost:8000/docs · http://localhost:8000/health  
+- Payments: http://localhost:8001  
+
+Per-app compose still works when you only need one service:
 
 ```bash
-docker compose up --build
+cd apps/core && docker compose up --build   # postgres + core only
+cd apps/web && npm run dev                  # Next in dev mode against core :8000
 ```
 
 ## Out of scope here
