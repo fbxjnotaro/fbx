@@ -14,6 +14,7 @@ PR: [#2](https://github.com/fbxjnotaro/fbx/pull/2)
 | Mobile/desktop | README stubs only | Capacitor/Tauri after web+core stable |
 | usablebox | Out of repo | Same pattern later; not this monorepo |
 | Deploy workflows | Root + `workflow_dispatch` | Nested `apps/web/.github` never runs; avoid auto-deploy before cutover |
+| Branching | `dev` → `test` → `main` | Feature PRs to `dev`; promote when approved/tested; production via `test`→`main` PR |
 
 ## Verification for this PR
 

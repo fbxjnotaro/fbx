@@ -17,6 +17,10 @@ Short name **fbx** (Functional Box). Do not confuse with fbox.ai.
 
 Flutter (`functionalbox/front`) is intentionally out of this repo.
 
+## Branching
+
+Work on `dev`. After approval and testing, promote to `test`. Production is a PR `test` → `main`. Feature PRs target `dev`, not `main`.
+
 ## Agent notes
 
 - Next.js rules for the web app live in `apps/web/AGENTS.md` (breaking Next 16 APIs).

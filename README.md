@@ -27,6 +27,20 @@ design/      Design notes and Map Home artifacts
 
 Tracking issue: [#1 Migrate Functional Box into fbx monorepo](https://github.com/fbxjnotaro/fbx/issues/1)
 
+## Branching
+
+```
+feature → PR → dev → (approved + tested) → test → PR → main
+```
+
+| Branch | Role |
+| --- | --- |
+| `dev` | Day-to-day integration. Open feature PRs against `dev`. |
+| `test` | Staging after approval/testing on `dev`. |
+| `main` | Production. Only via PR from `test`. |
+
+Bootstrap landed on `main` once; from here on, all new work starts from `dev`.
+
 ## Local stack
 
 Each app keeps its own `docker-compose.yml`. From the repo root you can also start the API stack together:
