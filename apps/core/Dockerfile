@@ -21,4 +21,5 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000"]
+# uv remains the runner; --no-sync uses the baked .venv (no PyPI at container start).
+CMD ["sh", "-c", "uv run --frozen --no-sync alembic upgrade head && uv run --frozen --no-sync uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000"]
