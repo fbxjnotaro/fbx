@@ -17,6 +17,14 @@ Short name **fbx** (Functional Box). Do not confuse with fbox.ai.
 
 Flutter (`functionalbox/front`) is intentionally out of this repo.
 
+## Ports
+
+- `apps/web` → 3000  
+- `apps/core` → 8000 (Postgres 5432)  
+- `apps/api` → 8001  
+
+Root `docker compose up --build` starts all of them. Core’s image is API-only; it does not embed the Next app.
+
 ## Branching
 
 Work on `dev`. After approval and testing, promote to `test`. Production is a PR `test` → `main`. Feature PRs target `dev`, not `main`.

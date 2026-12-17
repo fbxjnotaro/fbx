@@ -1,5 +1,5 @@
-# Root orchestrator for local API stack.
-# Prefer per-app compose when working on a single service.
+# Full local stack: Postgres + core API + payments + web.
+# Per-app compose remains available under apps/*/docker-compose.yml.
 
 services:
   postgres:
@@ -39,6 +39,12 @@ services:
     command: >
       sh -c "uv run --frozen --no-sync alembic upgrade head &&
              uv run --frozen --no-sync uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000 --reload"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   payments:
     build: ./apps/api
@@ -51,6 +57,28 @@ services:
       DEBUG: "True"
     depends_on:
       - postgres
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        # Baked into the Next client bundle at image build time.
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    depends_on:
+      core:
+        condition: service_healthy
+    # Pass Firebase web keys via apps/web/.env.local (or env_file) when you have them.
+    env_file:
+      - path: ./apps/web/.env.local
+        required: false
 
 volumes:
   pgdata:
