@@ -23,5 +23,5 @@ PR: [#2](https://github.com/fbxjnotaro/fbx/pull/2)
 - [x] `apps/web` `npm ci && npm run build` (passed on agent VM)
 - [x] `apps/core` `alembic upgrade` + `GET /health` → `{"status":"ok","database":"ok"}` on local Postgres
 - [x] `apps/api` imports FastAPI app with `requirements.runtime.txt`
-- [ ] Root CI green on GitHub Actions (after push)
+- [x] Root CI green on GitHub Actions (PR #2: Web build + Core tests)
 - [ ] Docker Compose images (Docker not installed on this VM)
