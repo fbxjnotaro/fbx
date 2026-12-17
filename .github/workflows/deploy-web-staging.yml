@@ -1,41 +1,27 @@
-name: Deploy to Staging (Hidora)
+# Manual until Contabo/Hidora cutover secrets live on this repo.
+name: Deploy web staging
 
 on:
-  push:
-    branches:
-      - test
+  workflow_dispatch:
 
 jobs:
   deploy-staging:
-    name: Build and Deploy to Hidora Staging
+    name: Build and Deploy web (staging)
     runs-on: ubuntu-latest
-    
+    defaults:
+      run:
+        working-directory: apps/web
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Build Next.js app for staging
-        run: |
-          if [ -f "scripts/build_hidora_test.sh" ]; then
-            echo "Building with scripts/build_hidora_test.sh"
-            chmod +x scripts/build_hidora_test.sh
-            ./scripts/build_hidora_test.sh
-          else
-            echo "Using standard Next.js build"
-            npm run build
-          fi
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
         env:
           NODE_ENV: production
-          
       - name: Prepare deployment package
         run: |
           tar -czf staging-build-${{ github.sha }}.tar.gz \
@@ -45,50 +31,36 @@ jobs:
             package-lock.json \
             next.config.ts \
             node_modules/
-          
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.STAGING_SSH_PRIVATE_KEY }}" > ~/.ssh/staging_key
           chmod 600 ~/.ssh/staging_key
           ssh-keyscan -H ${{ secrets.STAGING_SERVER_HOST }} >> ~/.ssh/known_hosts
-          
-      - name: Deploy to Hidora staging server
+      - name: Deploy to staging server
         run: |
           scp -i ~/.ssh/staging_key \
             -P ${{ secrets.STAGING_SERVER_PORT || 22 }} \
             staging-build-${{ github.sha }}.tar.gz \
             ${{ secrets.STAGING_SERVER_USER }}@${{ secrets.STAGING_SERVER_HOST }}:${{ secrets.STAGING_DEPLOY_PATH }}/
-          
+
           ssh -i ~/.ssh/staging_key \
             -p ${{ secrets.STAGING_SERVER_PORT || 22 }} \
-            ${{ secrets.STAGING_SERVER_USER }}@${{ secrets.STAGING_SERVER_HOST }} << 'ENDSSH'
+            ${{ secrets.STAGING_SERVER_USER }}@${{ secrets.STAGING_SERVER_HOST }} << ENDSSH
           cd ${{ secrets.STAGING_DEPLOY_PATH }}
           if [ -d "current" ]; then
-            timestamp=$(date +%Y%m%d_%H%M%S)
-            mv current backup_$timestamp
+            timestamp=\$(date +%Y%m%d_%H%M%S)
+            mv current backup_\$timestamp
           fi
           mkdir -p current
           tar -xzf staging-build-${{ github.sha }}.tar.gz -C current/
           cd current
-          npm ci --production
+          npm ci --omit=dev
           pm2 restart staging-web || pm2 start npm --name "staging-web" -- start
           cd ..
           ls -t backup_* 2>/dev/null | tail -n +6 | xargs -r rm -rf
           rm staging-build-${{ github.sha }}.tar.gz
           ENDSSH
-          
-      - name: Clean up SSH key
-        if: always()
+      - if: always()
         run: rm -f ~/.ssh/staging_key
-        
-      - name: Deployment notification
-        if: success()
-        run: |
-          echo "✅ Successfully deployed to Hidora staging server"
-          
-      - name: Deployment failure notification
-        if: failure()
-        run: |
-          echo "❌ Deployment to staging failed"
-          exit 1
+        working-directory: .

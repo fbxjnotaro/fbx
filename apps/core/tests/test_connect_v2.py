@@ -51,23 +51,16 @@ def _setup_verified_business(db_session, owner_uid: str) -> Business:
     return business
 
 
-def test_connect_onboard_returns_url(client, partner_headers, db_session):
+def test_connect_onboard_hosted_disabled(client, partner_headers, db_session):
+    """Hosted Stripe Connect URL flow is retired; use connect/init + in-app wizard."""
     business = _setup_verified_business(db_session, "partner-test-uid")
 
     resp = client.post(
         f"/v1/businesses/{business.id}/connect/onboard",
         headers=partner_headers,
     )
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert "url" in body
-    assert body["url"]
-
-    status = client.get(
-        f"/v1/businesses/{business.id}/connect/status",
-        headers=partner_headers,
-    )
-    assert status.json()["account_id"] is not None
+    assert resp.status_code == 410, resp.text
+    assert "connect/init" in resp.json()["detail"]
 
 
 def test_connect_status_stub_not_ready(client, partner_headers, db_session):

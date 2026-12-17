@@ -1,6 +1,7 @@
 # Monorepo bootstrap decisions
 
 Issue: [#1](https://github.com/fbxjnotaro/fbx/issues/1)
+PR: [#2](https://github.com/fbxjnotaro/fbx/pull/2)
 
 | Decision | Choice | Why |
 | --- | --- | --- |
@@ -8,10 +9,11 @@ Issue: [#1](https://github.com/fbxjnotaro/fbx/issues/1)
 | Flutter | Excluded | Product moving to Next; front archives after cutover |
 | First imports | `web`, `core`, `api` + `concepts/` + `design/` | Smallest set that runs the product |
 | History | Tree copy, not filter-repo | Land structure first; history rewrite can follow |
-| Compose | Per-app + root orchestrator | User asked for compose per project; root for one-command API stack |
+| Compose | Per-app + root orchestrator | Compose per project; root for one-command API stack |
 | Payments image | `requirements.runtime.txt` | Legacy `requirements.txt` pulls broken/optional ML stacks |
 | Mobile/desktop | README stubs only | Capacitor/Tauri after web+core stable |
 | usablebox | Out of repo | Same pattern later; not this monorepo |
+| Deploy workflows | Root + `workflow_dispatch` | Nested `apps/web/.github` never runs; avoid auto-deploy before cutover |
 
 ## Verification for this PR
 
@@ -19,5 +21,7 @@ Issue: [#1](https://github.com/fbxjnotaro/fbx/issues/1)
 - [x] `concepts/` and `design/` present at repo root
 - [x] `apps/web`, `apps/core`, `apps/api` trees present without secrets
 - [x] `apps/web` `npm ci && npm run build` (passed on agent VM)
-- [ ] `apps/core` docker compose health (needs Firebase SA; Docker not on this VM)
-- [ ] `apps/api` docker compose build (Docker not on this VM)
+- [x] `apps/core` `alembic upgrade` + `GET /health` → `{"status":"ok","database":"ok"}` on local Postgres
+- [x] `apps/api` imports FastAPI app with `requirements.runtime.txt`
+- [ ] Root CI green on GitHub Actions (after push)
+- [ ] Docker Compose images (Docker not installed on this VM)
