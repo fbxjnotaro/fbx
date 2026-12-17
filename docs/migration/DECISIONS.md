@@ -18,5 +18,6 @@ Issue: [#1](https://github.com/fbxjnotaro/fbx/issues/1)
 - [x] Issue #1 exists
 - [x] `concepts/` and `design/` present at repo root
 - [x] `apps/web`, `apps/core`, `apps/api` trees present without secrets
-- [ ] `apps/core` docker compose health (needs Firebase SA + Docker on runner)
-- [ ] `apps/web` `npm run build` after install
+- [x] `apps/web` `npm ci && npm run build` (passed on agent VM)
+- [ ] `apps/core` docker compose health (needs Firebase SA; Docker not on this VM)
+- [ ] `apps/api` docker compose build (Docker not on this VM)
