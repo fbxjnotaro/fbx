@@ -1,0 +1,44 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+!.env*.example
+firebase-service-account.json
+*.pem
+
+# Node
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Mobile / desktop scaffolds (generated later)
+apps/mobile/ios/
+apps/mobile/android/
+apps/desktop/src-tauri/target/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
