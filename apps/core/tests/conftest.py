@@ -1,0 +1,71 @@
+import os
+import sys
+from collections.abc import Generator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+# Must set before app imports settings
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
+os.environ["FIREBASE_PROJECT_ID"] = "fbxfirebase-test"
+os.environ["STRIPE_SECRET_KEY"] = ""
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "packages" / "fbx_platform"))
+
+from fbx_platform.config import get_settings  # noqa: E402
+from fbx_platform.database import Base, get_db  # noqa: E402
+from apps.fbx_api.main import app  # noqa: E402
+
+get_settings.cache_clear()
+
+
+@pytest.fixture()
+def db_engine():
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    yield engine
+    Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture()
+def db_session(db_engine) -> Generator[Session, None, None]:
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=db_engine)
+    session = TestingSessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
+
+
+@pytest.fixture()
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    def override_get_db():
+        try:
+            yield db_session
+        finally:
+            pass
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def partner_headers() -> dict[str, str]:
+    return {
+        "X-Test-Uid": "partner-test-uid",
+        "X-Test-Email": "partner@example.com",
+        "X-Test-Name": "Partner User",
+    }

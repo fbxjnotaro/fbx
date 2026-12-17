@@ -1,0 +1,237 @@
+# FBX Subscriptions & Businesses (Core / Postgres)
+
+Living spec for platform tiers, owned businesses, business subscription products, and Stripe billing. Implementation lives in [`../../core/`](../../core/). Flutter integration: Phase 8 in [subscriptions phased plan](../.cursor/plans/subscriptions_postgres_phases_22f21f0f.plan.md).
+
+Related: [core_platform_phase1.md](./core_platform_phase1.md), [migration_to_postgres.txt](../future/migration_to_postgres.txt), [fbx_concept.md § Discovery](./fbx_concept.md#discovery-and-matching) (universal recommendation feed for **all** tiers; v1 uses Firestore, not Core events API).
+
+## FBX Payments (user-facing)
+
+End users and Partners see **FBX Payments** / **Payout setup** in the app — not the underlying provider name. Checkout, billing hub, and Connect onboarding run **in-app** (embedded checkout + Financial Connections for bank linking).
+
+**Operators / developers** still configure **Stripe** (Accounts v2, webhooks, env keys). Implementation is behind `fbx_platform.payments.facade` in Core and `lib/services/payments/*` adapters in Flutter. Outward API fields use neutral names (`payout_available_cents`, `payments_api_version`); DB columns remain `stripe_*` internally.
+
+## Product model
+
+| Concept | Rule | Stripe |
+|---------|------|--------|
+| **Common** | Default `users.role = common` | — |
+| **Partner** | Upgrade from Common | **$39/mo** (`platform_subscriptions`, kind `partner`) |
+| **Business entity** | Owned only by Partner; max **3** per owner | **$49/mo** per business (`business_subscriptions`) |
+| **Business plans** | Owner sells up to **3** products to customers | Stripe Connect + Prices |
+| **Memberships** | In-app buyers + external email customers | Connect subscriptions |
+
+Legacy Flutter pricing ($20 Business / $100 Partner) and single `myBusinessId` are **deprecated**.
+
+## Entity diagram
+
+```mermaid
+erDiagram
+  users ||--o| user_profiles : has
+  users ||--o{ platform_subscriptions : pays
+  users ||--o{ businesses : owns
+  businesses ||--o| business_subscriptions : pays
+  businesses ||--o{ business_subscription_plans : offers
+  businesses ||--o{ business_memberships : has
+  businesses ||--o{ business_join_requests : receives
+  business_subscription_plans ||--o{ business_memberships : enrolls
+  users ||--o{ business_memberships : member
+```
+
+## Postgres tables
+
+| Table | Purpose |
+|-------|---------|
+| `users` | + `stripe_customer_id`; `role` = common \| partner |
+| `platform_subscriptions` | FBX Partner $39 sub per user |
+| `businesses` | Owned business records + bank + Connect account |
+| `business_subscriptions` | FBX $49/mo per business entity |
+| `business_subscription_plans` | Up to 3 sellable plans per business |
+| `business_memberships` | Customer enrollments |
+| `business_join_requests` | In-app join requests |
+
+## API (v1)
+
+### Users
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/users/me` |
+| PATCH | `/v1/users/me` |
+
+`GET /v1/users/me` includes `platform_subscription` summary when present.
+
+### Platform (FBX → user)
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/platform/subscription` |
+| POST | `/v1/platform/checkout` `{ "kind": "partner" }` → `{ session_id, client_secret }` (embedded Checkout) |
+| POST | `/v1/platform/checkout/confirm` `{ "session_id": "cs_..." }` — apply paid session after embedded complete (webhook fallback) |
+| POST | `/v1/platform/checkout/sync` — recover latest paid Partner session from Stripe for current user |
+| POST | `/v1/platform/portal` | **Deprecated (410)** — use in-app billing hub |
+
+### Businesses
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/businesses?mine=true` |
+| GET | `/v1/businesses/{id}` |
+| POST | `/v1/businesses` |
+| PATCH | `/v1/businesses/{id}` |
+| DELETE | `/v1/businesses/{id}` |
+| POST | `/v1/businesses/{id}/checkout` → `{ session_id, client_secret }` |
+| POST | `/v1/businesses/{id}/checkout/confirm` `{ "session_id": "cs_..." }` |
+| GET | `/v1/businesses/{id}/subscription` |
+
+### Plans (nested)
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/businesses/{id}/plans` |
+| POST | `/v1/businesses/{id}/plans` |
+| PATCH | `/v1/businesses/{id}/plans/{plan_id}` |
+| DELETE | `/v1/businesses/{id}/plans/{plan_id}` |
+| POST | `/v1/businesses/{id}/plans/{plan_id}/checkout` → `{ session_id, client_secret }` |
+| POST | `/v1/businesses/{id}/plans/{plan_id}/checkout/confirm` `{ "session_id": "cs_..." }` |
+
+### Memberships & requests
+
+| Method | Path |
+|--------|------|
+| GET/POST | `/v1/businesses/{id}/requests` |
+| POST | `/v1/businesses/{id}/requests/{user_id}/accept` |
+| POST | `/v1/businesses/{id}/requests/{user_id}/reject` |
+| GET | `/v1/businesses/{id}/members` — enriched with `plan_name`, `plan_amount_cents`, `business_title`, `member_display_name`, `member_email` |
+| POST | `/v1/businesses/{id}/members` `{ external_email, plan_id? }` — invite / pending row |
+| DELETE | `/v1/businesses/{id}/members/{member_id}` — cancel membership |
+| GET | `/v1/memberships/mine` — enriched consumer memberships |
+
+### Billing (in-app hub — replaces Billing Portal)
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/billing/summary` — Partner + owned business subs |
+| GET | `/v1/billing/invoices` |
+| GET | `/v1/billing/payment-method` |
+| POST | `/v1/billing/payment-method/setup` → `{ client_secret }` |
+| POST | `/v1/billing/subscription/cancel` `{ subscription_id, kind, at_period_end }` |
+
+**Flutter:** `FbxEmbeddedCheckoutSheet` (Stripe.js embedded on web; stub confirm on mobile). Profile → **Manage billing** opens `FbxBillingHubScreen` at `/profile/billing`. Customers ERP at `/business/customers`. Consumer subscribe at `/business/:id/plans/:planId/subscribe`.
+
+### Connect (Accounts v2 — embedded in-app only)
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/businesses/{id}/connect/config` |
+| POST | `/v1/businesses/{id}/connect/init` |
+| GET | `/v1/businesses/{id}/connect/requirements` |
+| PATCH | `/v1/businesses/{id}/connect/identity` |
+| POST | `/v1/businesses/{id}/connect/person-token` |
+| POST | `/v1/businesses/{id}/connect/person` |
+| POST | `/v1/businesses/{id}/connect/files` |
+| POST | `/v1/businesses/{id}/connect/documents` |
+| POST | `/v1/businesses/{id}/connect/bank-session` |
+| POST | `/v1/businesses/{id}/connect/bank-complete` |
+| POST | `/v1/businesses/{id}/connect/accept-tos` |
+| POST | `/v1/businesses/{id}/connect/submit` |
+| GET | `/v1/businesses/{id}/connect/status` |
+
+Deprecated (return 410): `POST /connect/hosted-fallback`, `GET /connect/dashboard-link`, `POST /connect/onboard`.
+
+**Flow:** Partner pays $49 → `is_verified=true` → **in-app Flexboard wizard** at `/business/{id}/connect/onboard` (`/connect/init` … `/submit`). Requirements-driven steps: country → identity → representative → extra fields → documents → bank (Financial Connections) → terms → review. No Stripe-hosted Account Links or Express dashboard links in the UI.
+
+**Role visibility (Flutter, `DATA_BACKEND=core`):**
+
+| Role | Subscriptions UI | Business ERP |
+|------|------------------|--------------|
+| Common | Partner $39 upgrade only | Hidden |
+| Partner (active $39) | Businesses, $49, Connect wizard, plans | After business picker |
+
+Connected businesses use **Stripe Accounts v2** with `configuration.merchant`. Payout bank via in-app Financial Connections. **Accounts v2 must be enabled** on the platform Stripe account or `POST /connect/init` returns 503.
+
+**Charge model:** Direct charges — business plan Checkout Sessions are created on the connected account with `subscription_data.application_fee_percent` (default 10%, env `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`). Platform Partner ($39) and business entity ($49) checkouts remain on the platform account with v1 Customers.
+
+### One-time event tickets (Connect)
+
+Paid Firestore events use embedded Checkout `mode=payment` on the business Connect account (not legacy platform PaymentIntent).
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/payments/event-quote?event_id=` | Server-side price breakdown |
+| `POST /v1/payments/event-checkout` | `{ event_id, business_id? }` → `{ session_id, client_secret }` |
+| `POST /v1/payments/event-checkout/confirm` | RSVP + `event_payments` row after pay |
+| `GET /v1/payments/fee-summary/{business_id}` | Partner settings preview |
+
+**Platform fee (tier-controlled, not self-service):** `STRIPE_PARTNER_EVENT_FEE_PERCENT` (default 8%) for Partner-owned tickets; `STRIPE_CONNECT_APPLICATION_FEE_PERCENT` (default 10%) for other roles.
+
+**Display mode (per business, Partner-toggle):** `businesses.event_fee_display_mode` = `included` (fee deducted from list price) or `on_top` (fee added at checkout). Configured in Settings → Payments.
+
+**Gating:** Paid events require `connect_onboarding_complete` and `businessId` on the Firestore event doc when the owner has multiple businesses.
+
+**Gating:** `POST /plans` and `POST /plans/{id}/checkout` require `connect_onboarding_complete` (merchant `card_payments` active).
+
+### Webhooks
+
+| Method | Path |
+|--------|------|
+| POST | `/v1/webhooks/stripe` |
+
+## Stripe setup (test mode)
+
+1. **Enable Accounts v2** in Stripe Dashboard → Connect settings ([docs](https://docs.stripe.com/connect/accounts-v2)).
+2. Create Products/Prices in Stripe Dashboard (or use env price IDs):
+   - Partner platform: $39/mo → `STRIPE_PARTNER_PRICE_ID`
+   - Per business: $49/mo → `STRIPE_BUSINESS_PRICE_ID`
+3. Core `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_API_VERSION` (preview, e.g. `2025-12-15.clover`), `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`, price IDs, redirect URLs. **Do not** put the secret in `front/`.
+4. Web `.env.local`: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (optional, for future Stripe.js on marketing).
+5. Flutter (all platforms): `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_...` for PaymentSheet and embedded Connect (Financial Connections, live-mode person tokens).
+6. Webhook endpoint: `https://api.functionalbox.com/v1/webhooks/stripe`
+7. Events:
+   - `checkout.session.completed`
+   - `customer.subscription.updated`, `customer.subscription.deleted`
+   - `v2.core.account.created`, `v2.core.account.updated`
+   - (optional during v1→v2 transition) `account.updated`
+
+**Local Stripe CLI:**
+
+```bash
+stripe listen --forward-to localhost:8000/v1/webhooks/stripe \
+  --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,v2.core.account.updated,v2.core.account.created
+```
+
+When `STRIPE_SECRET_KEY` is unset, Core returns stub checkout URLs (local dev / pytest).
+
+## Firestore → Postgres mapping
+
+| Firestore | Postgres |
+|-----------|----------|
+| `users.status` = Partner | `users.role` = partner + `platform_subscriptions` |
+| `users.myBusinessId` | `businesses` row(s) by `owner_id` |
+| `businesses` collection | `businesses` + `business_subscriptions` |
+| `businesses.isVerifed` | `businesses.is_verified` |
+| `customerList` | `business_memberships` |
+| `receivedRequests` | `business_join_requests` |
+| `deviceNotificationList` | separate wave (`user_push_devices`) |
+
+## Limits (enforced in API)
+
+- Partner businesses: max 3 per `owner_id`
+- Active plans per business: max 3
+- Create business: requires `role = partner` and active platform subscription
+
+## Manual test checklist
+
+- [ ] Common user cannot POST `/v1/businesses`
+- [ ] Partner checkout → webhook → `role=partner`
+- [ ] Create 3 businesses; 4th returns 422
+- [ ] Business checkout $49 → `is_verified=true`
+- [ ] Embedded Connect init after $49 verified
+- [ ] Connect submit / webhook sets `connect_onboarding_complete`
+- [ ] Hosted fallback returns Account Link URL when needed
+- [ ] After Connect onboarding webhook, `connect_onboarding_complete=true`
+- [ ] Plan create blocked until Connect ready (402)
+- [ ] Create 3 plans; 4th returns 422
+- [ ] Plan checkout opens Stripe (direct charge on connected account)
+- [ ] Join request accept creates membership
+- [ ] Flutter: verified business shows Connect status + plans UI
+- [ ] `uv run pytest` green

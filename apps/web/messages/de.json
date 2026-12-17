@@ -1,0 +1,347 @@
+{
+  "common": {
+    "logIn": "Anmelden",
+    "signUp": "Registrieren",
+    "home": "Startseite",
+    "accept": "Akzeptieren",
+    "pleaseWait": "Bitte warten…",
+    "functionalBox": "Functional Box"
+  },
+  "header": {
+    "logoAlt": "Functional Box",
+    "about": "Über uns"
+  },
+  "home": {
+    "title": "Entdecke Events und Services, die zu dir passen",
+    "subtitle": "Functional Box empfiehlt Aktivitäten in deiner Nähe basierend auf deinen Interessen und Fähigkeiten. Partner veröffentlichen Kurse und Erlebnisse—du findest, was passt.",
+    "getStarted": "Kostenlos starten",
+    "learnMore": "So funktioniert's",
+    "openApp": "App öffnen"
+  },
+  "footer": {
+    "privacy": "Datenschutz",
+    "cookies": "Cookies",
+    "terms": "AGB",
+    "about": "Über uns",
+    "copyright": "© {year} Functional Box"
+  },
+  "about": {
+    "metadata": {
+      "title": "Über Functional Box — Events, die zu dir passen",
+      "description": "Erfahre, wie Functional Box dich mit lokalen Kursen, Meetups und Workshops in deiner Nähe verbindet. Kostenlos starten — deine Interessen, deine Stadt."
+    },
+    "hero": {
+      "title": "Dein nächster Kurs, Meetup oder Workshop — schon für dich ausgewählt",
+      "subtitle": "Sag uns, was du liebst und wo du bist. Wir zeigen dir passende Events vor Ort — kostenlos starten, keine Kreditkarte."
+    },
+    "steps": {
+      "heading": "So funktioniert's",
+      "step1": {
+        "title": "Kostenlos dabei",
+        "body": "Erstelle dein Konto in Minuten. Keine Zahlung, kein Risiko — nur ein Vorgeschmack auf das, was bei dir in der Nähe passiert."
+      },
+      "step2": {
+        "title": "Kurzes Profil",
+        "body": "Teile Interessen, Skills und Standort. Du behältst die Kontrolle — wir nutzen das, um zu finden, was wirklich zu dir passt."
+      },
+      "step3": {
+        "title": "Für dich in der Nähe",
+        "body": "Öffne deinen Feed und sieh Empfehlungen in deinem Radius. Weniger Scrollen, mehr „genau das wollte ich.“"
+      },
+      "step4": {
+        "title": "Einfach dabei sein",
+        "body": "Platz reservieren oder mit einem Tipp buchen. Kostenlose Events mit einem Klick; bezahlte, wenn Creator sie anbieten."
+      }
+    },
+    "map": {
+      "title": "Entdecke Events in deiner Nähe",
+      "body": "Öffne die Karte in der App, um Events in deiner Nähe zu finden. Verschiebe die Karte, um weitere Gegenden zu erkunden. Tippe auf eine Markierung, um die Eventdetails zu sehen."
+    },
+    "pillars": {
+      "heading": "Was uns unterscheidet",
+      "matched": {
+        "title": "Passend",
+        "body": "Keine endlose Liste. Events nach dem, was dir wichtig ist und was du kannst."
+      },
+      "local": {
+        "title": "Lokal",
+        "body": "Deine Nachbarschaft, dein Radius. Entdecke, was um die Ecke los ist."
+      },
+      "fair": {
+        "title": "Fair",
+        "body": "Als Mitglied kostenlos nutzbar. Creator bestimmen ihr Angebot — du wählst, wobei du dabei bist."
+      }
+    },
+    "creators": {
+      "heading": "Bewegen, lehren oder hosten?",
+      "intro": "Alle können kostenlose Events teilen. Wachse zu bezahlten Tickets oder einem vollen Business, wenn du bereit bist.",
+      "common": {
+        "title": "Mitglied",
+        "body": "Hoste kostenlose Meetups und Kurse. Sichtbar im gleichen Discovery-Feed wie alle anderen."
+      },
+      "partner": {
+        "title": "Partner",
+        "body": "Veröffentliche bezahlte Erlebnisse und erreiche Menschen, die schon zu deinem Thema passen."
+      },
+      "business": {
+        "title": "Business",
+        "body": "Verwalte Abos, Kunden und Kalender — gebaut für Studios und Profis."
+      }
+    },
+    "stats": {
+      "line1": "Für lokale Communities gemacht",
+      "line2": "Schließ dich an — entdecke Events, die passen, keine generischen Listen."
+    },
+    "cta": {
+      "title": "Bereit zu sehen, was zu dir passt?",
+      "subtitle": "Dein Profil dauert Minuten. Dein nächstes Event könnte heute Abend sein."
+    }
+  },
+  "cookies": {
+    "title": "Cookie-Einwilligung",
+    "intro": "Diese Website verwendet Cookies, um die Nutzererfahrung zu verbessern. Mit Klick auf Akzeptieren stimmst du der Verwendung von Cookies zu. Weitere Details in unserer",
+    "privacyLink": "Datenschutzerklärung"
+  },
+  "auth": {
+    "logInTitle": "Anmelden",
+    "signUpTitle": "Konto erstellen",
+    "email": "E-Mail",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "password": "Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "passwordMinHint": "Mindestens {min} Zeichen",
+    "continueGoogle": "Mit Google fortfahren",
+    "googleSignUpNote": "Mit der Registrierung über Google stimmst du ebenfalls unseren AGB, der Datenschutzerklärung und der Cookie-Richtlinie zu.",
+    "noAccount": "Noch kein Konto?",
+    "hasAccount": "Bereits ein Konto?",
+    "termsAgreeLead": "Ich stimme den",
+    "termsAgreeAnd": "und der",
+    "termsLink": "AGB",
+    "privacyLink": "Datenschutzerklärung",
+    "cookiesLink": "Cookie-Richtlinie",
+    "forgotPassword": "Passwort vergessen?",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotIntro": "Gib die E-Mail deines Kontos ein. Wir senden dir einen Link für ein neues Passwort.",
+    "sendResetLink": "Link senden",
+    "forgotEmailSent": "Wenn ein Konto existiert, haben wir einen Link gesendet.",
+    "forgotCheckSpam": "Prüfe Posteingang und Spam. Der Link läuft nach einer Weile ab.",
+    "backToLogin": "Zur Anmeldung",
+    "resetTitle": "Neues Passwort wählen",
+    "resetForEmail": "Neues Passwort für {email}",
+    "newPassword": "Neues Passwort",
+    "setNewPassword": "Passwort aktualisieren",
+    "resetSuccess": "Passwort aktualisiert. Du kannst dich jetzt anmelden.",
+    "requestNewLink": "Neuen Link anfordern",
+    "verifyEmailTitle": "E-Mail bestätigen",
+    "verifyEmailIntro": "Wir haben einen Bestätigungslink an {email} gesendet. Öffne ihn und fahre dann hier fort.",
+    "verifyEmailSent": "Prüfe dein Postfach auf die Bestätigungs-E-Mail.",
+    "verifyEmailCheckSpam": "Falls du sie nicht siehst, prüfe den Spam-Ordner.",
+    "resendVerification": "Bestätigungs-E-Mail erneut senden",
+    "verificationResent": "Bestätigungs-E-Mail erneut gesendet.",
+    "iVerified": "E-Mail ist bestätigt",
+    "checkingVerification": "Wird geprüft…",
+    "verifyEmailSuccess": "Deine E-Mail ist bestätigt. Du kannst dich jetzt anmelden.",
+    "errors": {
+      "emailRequired": "Bitte gib deine E-Mail-Adresse ein.",
+      "passwordMin": "Das Passwort muss mindestens {min} Zeichen haben.",
+      "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+      "termsRequired": "Bitte akzeptiere die AGB, Datenschutzerklärung und Cookie-Richtlinie.",
+      "emailExistsPassword": "Ein Konto mit dieser E-Mail existiert bereits. Bitte melde dich an.",
+      "emailExistsGoogle": "Diese E-Mail ist mit Google registriert. Nutze „Mit Google fortfahren“ oder melde dich an.",
+      "emailExists": "Ein Konto mit dieser E-Mail existiert bereits. Versuche dich anzumelden.",
+      "loginFailed": "Anmeldung fehlgeschlagen.",
+      "signUpFailed": "Registrierung fehlgeschlagen.",
+      "googleFailed": "Google-Anmeldung fehlgeschlagen.",
+      "handoffFailed": "Anmeldung ok, aber die App konnte nicht geöffnet werden. Läuft die Core-API auf Port 8000?",
+      "popupBlocked": "Pop-up blockiert. Erlaube Pop-ups für diese Seite.",
+      "unauthorizedDomain": "Diese Domain ist in Firebase nicht autorisiert. localhost hinzufügen.",
+      "emailInUse": "Ein Konto mit dieser E-Mail existiert bereits. Versuche dich anzumelden.",
+      "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "weakPassword": "Passwort zu schwach. Mindestens 6 Zeichen verwenden.",
+      "userNotFound": "Kein Konto mit dieser E-Mail gefunden.",
+      "wrongPassword": "Falsches Passwort. Erneut versuchen oder zurücksetzen.",
+      "invalidCredential": "Ungültige E-Mail oder Passwort.",
+      "tooManyRequests": "Zu viele Versuche. Bitte warte einen Moment.",
+      "popupClosed": "Anmeldung abgebrochen.",
+      "accountExistsDifferent": "Ein Konto mit dieser E-Mail existiert mit einer anderen Anmeldemethode.",
+      "operationNotAllowed": "Diese Anmeldemethode ist nicht aktiviert. Kontaktiere den Support.",
+      "networkFailed": "Netzwerkfehler. Verbindung prüfen und erneut versuchen.",
+      "resetFailed": "Passwort konnte nicht zurückgesetzt werden. Bitte erneut versuchen.",
+      "invalidResetLink": "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an.",
+      "botBlocked": "Anfrage konnte nicht verifiziert werden. Schließe die Sicherheitsprüfung ab und versuche es erneut.",
+      "submitTooFast": "Bitte warte einen Moment, bevor du es erneut versuchst.",
+      "emailNotVerified": "Bitte bestätige deine E-Mail über den Link, den wir gesendet haben.",
+      "verificationSendFailed": "Bestätigungs-E-Mail konnte nicht gesendet werden. Versuche es später erneut.",
+      "verifyEmailLinkInvalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Melde dich an und fordere eine neue E-Mail an."
+    }
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "metadata": {
+    "title": "Functional Box — Events, die zu dir passen",
+    "description": "Entdecke Events und Services in deiner Nähe, passend zu deinen Interessen und Fähigkeiten."
+  },
+  "legal": {
+    "backHome": "← Startseite",
+    "seeAlso": "Siehe auch:",
+    "privacyPolicy": "Datenschutzerklärung",
+    "cookiePolicy": "Cookie-Richtlinie",
+    "termsAndConditions": "Allgemeine Geschäftsbedingungen",
+    "copyright": "© {year} Functional Box LLC"
+  },
+  "appShell": {
+    "checkingSession": "Sitzung wird geprüft…",
+    "nav": {
+      "label": "Hauptnavigation",
+      "explore": "Entdecken",
+      "dashboard": "Dashboard"
+    },
+    "profile": {
+      "label": "Profil",
+      "settings": "Entdecken-Einstellungen",
+      "signOut": "Abmelden",
+      "devPreview": "Entwicklervorschau · Firebase ist nicht konfiguriert"
+    }
+  },
+  "dashboard": {
+    "metadataTitle": "Dashboard · Functional Box",
+    "title": "Dein Dashboard",
+    "body": "Dein persönliches Dashboard ist ein eigener Bereich. Die Inhalte folgen bald.",
+    "backToExplore": "Zurück zu Entdecken"
+  },
+  "mapHome": {
+    "metadataTitle": "Entdecken · Functional Box",
+    "title": "In der Nähe entdecken",
+    "search": {
+      "label": "Events suchen",
+      "placeholder": "Events oder Orte suchen"
+    },
+    "location": {
+      "button": "Suchgebiet und Standort",
+      "finding": "Deine Region wird ermittelt…",
+      "yourArea": "Deine Region",
+      "myLocation": "Dein Standort",
+      "mapArea": "Kartenausschnitt",
+      "fallbackArea": "Standardgebiet",
+      "fallbackPrecision": "Region nicht erkannt · Stadt wählen",
+      "km": "{km} km",
+      "mode": {
+        "approximate": "Ungefährer Standort",
+        "precise": "Genauer Standort",
+        "manual": "Gewähltes Gebiet"
+      },
+      "deniedApproximate": "Standort abgelehnt · ungefähr per IP"
+    },
+    "map": {
+      "label": "Eventkarte",
+      "withinRadius": "Im Umkreis von {km} km",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "useMyLocation": "Meinen Standort verwenden",
+      "locating": "Standort wird ermittelt…",
+      "outside": {
+        "title": "Du bist außerhalb deines Suchgebiets unterwegs.",
+        "expand": "Radius auf {km} km erweitern",
+        "searchHere": "Hier suchen",
+        "back": "Zurück zu meinem Gebiet"
+      }
+    },
+    "filters": {
+      "label": "Eventfilter",
+      "all": "Alle Events"
+    },
+    "kinds": {
+      "sport": "Sport",
+      "wellness": "Wellness",
+      "community": "Community",
+      "unclassified": "Event"
+    },
+    "benefits": {
+      "freeEntry": "Freier Eintritt",
+      "freeFood": "Gratis Essen",
+      "freeDrinks": "Gratis Getränke"
+    },
+    "results": {
+      "label": "Eventergebnisse",
+      "title": "Events in der Nähe",
+      "count": "{count, plural, one {# Event} other {# Events}}",
+      "loading": "Events in der Nähe werden geladen…",
+      "updating": "Wird aktualisiert…",
+      "expand": "Eventliste erweitern",
+      "collapse": "Mehr Karte anzeigen",
+      "sortLabel": "Events sortieren",
+      "sort": {
+        "recommended": "Für dich",
+        "distance": "Am nächsten",
+        "date": "Am frühesten"
+      },
+      "viewEvent": "Event ansehen",
+      "demoNote": "Demo-Events (nur Entwicklung). Core hat für dieses Gebiet noch keine Events."
+    },
+    "states": {
+      "emptyArea": "Noch keine Events im Umkreis von {km} km.",
+      "widen": "Auf {km} km erweitern",
+      "changeArea": "Anderes Gebiet wählen",
+      "emptyFiltered": "Keine passenden Events. Probiere einen anderen Filter oder einen größeren Radius.",
+      "clearFilters": "Filter zurücksetzen",
+      "error": "Events konnten gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "denied": "Der genaue Standort ist aus. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
+      "unavailable": "Dein genauer Standort ist nicht verfügbar. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
+      "chooseArea": "Gebiet wählen"
+    },
+    "picker": {
+      "title": "Suchgebiet",
+      "placeLabel": "Ort oder Postleitzahl",
+      "placePlaceholder": "Rapperswil-Jona",
+      "apply": "Dieses Gebiet verwenden",
+      "searching": "Suche läuft…",
+      "notFound": "Dieser Ort wurde nicht gefunden. Versuche einen Ortsnamen oder eine Postleitzahl.",
+      "failed": "Die Ortssuche ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
+      "radiusLabel": "Suchradius",
+      "requesting": "Standort wird angefragt…",
+      "denied": "Die Standortfreigabe wurde abgelehnt. Suche stattdessen nach einem Ort oder einer Postleitzahl.",
+      "unavailable": "Dein Gerät konnte den Standort nicht teilen. Suche stattdessen nach einem Ort oder einer Postleitzahl.",
+      "granted": "Dein genauer Standort wird verwendet.",
+      "close": "Schließen"
+    },
+    "settings": {
+      "title": "Entdecken-Einstellungen",
+      "perks": "Events mit Gratis Essen oder Getränken bevorzugen",
+      "interests": "Interessen",
+      "hint": "Diese Einstellungen bestimmen die Reihenfolge unter „Für dich“. Alle Events bleiben sichtbar.",
+      "close": "Schließen"
+    },
+    "details": {
+      "label": "Eventdetails",
+      "close": "Eventdetails schließen",
+      "date": "Datum",
+      "place": "Ort",
+      "price": "Preis",
+      "benefits": "Vorteile",
+      "conditions": "Bedingungen",
+      "source": "Quelle",
+      "free": "Gratis",
+      "priceUnknown": "Noch nicht angegeben",
+      "noBenefits": "Keine angegeben",
+      "sourceFunctionalBox": "Functional-Box-Veranstalter",
+      "hostedBy": "Veranstaltet von {host}",
+      "sourceImported": "Importiert von {name}",
+      "demo": "Demo-Event",
+      "join": "Am Event teilnehmen",
+      "joinUnavailable": "Die Anmeldung im Web ist noch nicht verfügbar.",
+      "joinDemo": "Demo-Aktion. Es wurde keine Anmeldung vorgenommen.",
+      "organizerPage": "Seite des Veranstalters ansehen",
+      "openInMaps": "In Google Maps öffnen"
+    },
+    "mobileNav": {
+      "label": "Mobile Navigation",
+      "map": "Karte",
+      "list": "Liste",
+      "dashboard": "Dashboard",
+      "profile": "Profil"
+    }
+  }
+}

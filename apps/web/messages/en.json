@@ -1,0 +1,347 @@
+{
+  "common": {
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "home": "Home",
+    "accept": "Accept",
+    "pleaseWait": "Please wait…",
+    "functionalBox": "Functional Box"
+  },
+  "header": {
+    "logoAlt": "Functional Box",
+    "about": "About"
+  },
+  "home": {
+    "title": "Discover events and services matched to you",
+    "subtitle": "Functional Box recommends activities near you based on your interests and capabilities. Partners publish classes and experiences—you find what fits.",
+    "getStarted": "Get started free",
+    "learnMore": "Learn more",
+    "openApp": "Open app"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "terms": "Terms",
+    "about": "About",
+    "copyright": "© {year} Functional Box"
+  },
+  "about": {
+    "metadata": {
+      "title": "About Functional Box — Events picked for you",
+      "description": "See how Functional Box matches you with local classes, meetups, and workshops near you. Free to join — your interests, your city."
+    },
+    "hero": {
+      "title": "Your next class, meetup, or workshop — already picked for you",
+      "subtitle": "Tell us what you love and where you are. We surface local events that fit — free to start, no credit card."
+    },
+    "steps": {
+      "heading": "How it works",
+      "step1": {
+        "title": "Join free",
+        "body": "Create your account in minutes. No payment, no commitment — just a front row seat to what’s happening near you."
+      },
+      "step2": {
+        "title": "Quick profile",
+        "body": "Share your interests, skills, and place. You stay in control — we use this to find what actually matches you."
+      },
+      "step3": {
+        "title": "For you nearby",
+        "body": "Open your feed and see recommendations within your radius. Less scrolling, more “that’s exactly what I wanted.”"
+      },
+      "step4": {
+        "title": "Show up",
+        "body": "Reserve a spot or book in a tap. Free events are one click away; paid ones when creators offer them."
+      }
+    },
+    "map": {
+      "title": "Discover events near you",
+      "body": "Open the map in the app to find nearby events. Move around the map to explore other areas. Tap a pin for event details."
+    },
+    "pillars": {
+      "heading": "What makes us different",
+      "matched": {
+        "title": "Matched",
+        "body": "Not another endless list. Events ranked by what you care about and can do."
+      },
+      "local": {
+        "title": "Local",
+        "body": "Your neighborhood, your radius. Discover what’s on around the corner."
+      },
+      "fair": {
+        "title": "Fair",
+        "body": "Free to use as a member. Creators set their own offerings — you choose what to join."
+      }
+    },
+    "creators": {
+      "heading": "Move, teach, or host?",
+      "intro": "Everyone can share free events. Grow into paid tickets or a full business when you’re ready.",
+      "common": {
+        "title": "Member",
+        "body": "Host free meetups and classes. Show up in the same discovery feed everyone uses."
+      },
+      "partner": {
+        "title": "Partner",
+        "body": "Publish paid experiences and reach people who already match your topic."
+      },
+      "business": {
+        "title": "Business",
+        "body": "Run subscriptions, customers, and your calendar — built for studios and pros."
+      }
+    },
+    "stats": {
+      "line1": "Built for local communities",
+      "line2": "Join others discovering events that fit — not generic listings."
+    },
+    "cta": {
+      "title": "Ready to see what fits you?",
+      "subtitle": "Your profile takes minutes. Your next event could be tonight."
+    }
+  },
+  "cookies": {
+    "title": "Cookie consent",
+    "intro": "This website uses cookies to improve the user experience. By clicking accept, you agree to the use of cookies. Find more details in our",
+    "privacyLink": "privacy policy"
+  },
+  "auth": {
+    "logInTitle": "Log in",
+    "signUpTitle": "Create account",
+    "email": "Email",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordMinHint": "At least {min} characters",
+    "continueGoogle": "Continue with Google",
+    "googleSignUpNote": "By signing up with Google, you also agree to our Terms, Privacy Policy, and Cookie Policy.",
+    "noAccount": "No account?",
+    "hasAccount": "Already have an account?",
+    "termsAgreeLead": "I agree to the",
+    "termsAgreeAnd": "and",
+    "termsLink": "Terms",
+    "privacyLink": "Privacy Policy",
+    "cookiesLink": "Cookie Policy",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter the email for your account. We will send you a link to choose a new password.",
+    "sendResetLink": "Send reset link",
+    "forgotEmailSent": "If an account exists for that email, we sent a reset link.",
+    "forgotCheckSpam": "Check your inbox and spam folder. The link expires after a while.",
+    "backToLogin": "Back to log in",
+    "resetTitle": "Choose a new password",
+    "resetForEmail": "Set a new password for {email}",
+    "newPassword": "New password",
+    "setNewPassword": "Update password",
+    "resetSuccess": "Your password was updated. You can log in now.",
+    "requestNewLink": "Request a new link",
+    "verifyEmailTitle": "Verify your email",
+    "verifyEmailIntro": "We sent a confirmation link to {email}. Open it, then continue below.",
+    "verifyEmailSent": "Check your inbox for the verification email.",
+    "verifyEmailCheckSpam": "If you do not see it, check your spam folder.",
+    "resendVerification": "Resend verification email",
+    "verificationResent": "Verification email sent again.",
+    "iVerified": "I've verified my email",
+    "checkingVerification": "Checking…",
+    "verifyEmailSuccess": "Your email is verified. You can log in now.",
+    "errors": {
+      "emailRequired": "Please enter your email address.",
+      "passwordMin": "Password must be at least {min} characters.",
+      "passwordMismatch": "Passwords do not match.",
+      "termsRequired": "Please accept the Terms, Privacy Policy, and Cookie Policy to continue.",
+      "emailExistsPassword": "An account with this email already exists. Log in instead.",
+      "emailExistsGoogle": "This email is registered with Google. Use “Continue with Google” or log in.",
+      "emailExists": "An account with this email already exists. Try logging in instead.",
+      "loginFailed": "Log in failed.",
+      "signUpFailed": "Sign up failed.",
+      "googleFailed": "Google sign-in failed.",
+      "handoffFailed": "Signed in, but could not open the app. Is Core API running on port 8000?",
+      "popupBlocked": "Pop-up was blocked. Allow pop-ups for this site and try again.",
+      "unauthorizedDomain": "This site is not authorized in Firebase. Add localhost to Authorized domains.",
+      "emailInUse": "An account with this email already exists. Try logging in instead.",
+      "invalidEmail": "Please enter a valid email address.",
+      "weakPassword": "Password is too weak. Use at least 6 characters.",
+      "userNotFound": "No account found with this email.",
+      "wrongPassword": "Incorrect password. Try again or reset your password.",
+      "invalidCredential": "Invalid email or password.",
+      "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+      "popupClosed": "Sign-in was cancelled.",
+      "accountExistsDifferent": "An account already exists with this email using a different sign-in method.",
+      "operationNotAllowed": "This sign-in method is not enabled. Contact support if this continues.",
+      "networkFailed": "Network error. Check your connection and try again.",
+      "resetFailed": "Could not complete password reset. Try again.",
+      "invalidResetLink": "This reset link is invalid or has expired. Request a new one.",
+      "botBlocked": "Could not verify this request. Complete the security check and try again.",
+      "submitTooFast": "Please wait a moment before trying again.",
+      "emailNotVerified": "Please verify your email using the link we sent, then try again.",
+      "verificationSendFailed": "Could not send verification email. Try again in a moment.",
+      "verifyEmailLinkInvalid": "This verification link is invalid or has expired. Sign in and request a new email."
+    }
+  },
+  "language": {
+    "label": "Language"
+  },
+  "metadata": {
+    "title": "Functional Box — Events matched to you",
+    "description": "Discover events and services near you, matched to your interests and skills."
+  },
+  "legal": {
+    "backHome": "← Home",
+    "seeAlso": "See also:",
+    "privacyPolicy": "Privacy Policy",
+    "cookiePolicy": "Cookie Policy",
+    "termsAndConditions": "Terms and Conditions",
+    "copyright": "© {year} Functional Box LLC"
+  },
+  "appShell": {
+    "checkingSession": "Checking your session…",
+    "nav": {
+      "label": "Main navigation",
+      "explore": "Explore",
+      "dashboard": "Dashboard"
+    },
+    "profile": {
+      "label": "Profile",
+      "settings": "Discovery settings",
+      "signOut": "Sign out",
+      "devPreview": "Dev preview · Firebase is not configured"
+    }
+  },
+  "dashboard": {
+    "metadataTitle": "Dashboard · Functional Box",
+    "title": "Your dashboard",
+    "body": "Your personal dashboard is a separate destination. Its content is coming soon.",
+    "backToExplore": "Back to Explore"
+  },
+  "mapHome": {
+    "metadataTitle": "Explore · Functional Box",
+    "title": "Explore nearby",
+    "search": {
+      "label": "Search events",
+      "placeholder": "Search events or places"
+    },
+    "location": {
+      "button": "Search area and location",
+      "finding": "Finding your area…",
+      "yourArea": "Your area",
+      "myLocation": "Your location",
+      "mapArea": "Map area",
+      "fallbackArea": "Default area",
+      "fallbackPrecision": "Couldn’t detect your area · choose a city",
+      "km": "{km} km",
+      "mode": {
+        "approximate": "Approximate location",
+        "precise": "Precise location",
+        "manual": "Chosen area"
+      },
+      "deniedApproximate": "Location denied · approximate by IP"
+    },
+    "map": {
+      "label": "Event map",
+      "withinRadius": "Within {km} km",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "useMyLocation": "Use my location",
+      "locating": "Locating…",
+      "outside": {
+        "title": "You’re exploring outside your search area.",
+        "expand": "Expand radius to {km} km",
+        "searchHere": "Search this area",
+        "back": "Back to my area"
+      }
+    },
+    "filters": {
+      "label": "Event filters",
+      "all": "All events"
+    },
+    "kinds": {
+      "sport": "Sport",
+      "wellness": "Wellness",
+      "community": "Community",
+      "unclassified": "Event"
+    },
+    "benefits": {
+      "freeEntry": "Free entry",
+      "freeFood": "Free food",
+      "freeDrinks": "Free drinks"
+    },
+    "results": {
+      "label": "Event results",
+      "title": "Events nearby",
+      "count": "{count, plural, one {# event} other {# events}}",
+      "loading": "Loading nearby events…",
+      "updating": "Updating…",
+      "expand": "Expand event list",
+      "collapse": "Show more map",
+      "sortLabel": "Sort events",
+      "sort": {
+        "recommended": "For you",
+        "distance": "Nearest",
+        "date": "Soonest"
+      },
+      "viewEvent": "View event",
+      "demoNote": "Demo events (development only). Core has no events for this area yet."
+    },
+    "states": {
+      "emptyArea": "No events within {km} km yet.",
+      "widen": "Widen to {km} km",
+      "changeArea": "Choose another area",
+      "emptyFiltered": "No events match. Try another filter or a wider radius.",
+      "clearFilters": "Clear filters",
+      "error": "We couldn’t load events right now.",
+      "retry": "Try again",
+      "denied": "Precise location is off. Explore around your approximate location or choose an area.",
+      "unavailable": "We couldn’t get your precise location. Explore around your approximate location or choose an area.",
+      "chooseArea": "Choose an area"
+    },
+    "picker": {
+      "title": "Search area",
+      "placeLabel": "City or postcode",
+      "placePlaceholder": "Rapperswil-Jona",
+      "apply": "Use this area",
+      "searching": "Searching…",
+      "notFound": "We couldn’t find that place. Try a city name or postcode.",
+      "failed": "Place search is unavailable right now. Try again in a moment.",
+      "radiusLabel": "Search radius",
+      "requesting": "Asking for your location…",
+      "denied": "Location permission was denied. Search for a city or postcode instead.",
+      "unavailable": "Your device couldn’t share its location. Search for a city or postcode instead.",
+      "granted": "Using your precise location.",
+      "close": "Close"
+    },
+    "settings": {
+      "title": "Discovery settings",
+      "perks": "Prioritize events with free food or drinks",
+      "interests": "Interests",
+      "hint": "These preferences shape the For you order. Every event stays visible.",
+      "close": "Close"
+    },
+    "details": {
+      "label": "Event details",
+      "close": "Close event details",
+      "date": "Date",
+      "place": "Place",
+      "price": "Price",
+      "benefits": "Benefits",
+      "conditions": "Conditions",
+      "source": "Source",
+      "free": "Free",
+      "priceUnknown": "Not listed yet",
+      "noBenefits": "None listed",
+      "sourceFunctionalBox": "Functional Box organizer",
+      "hostedBy": "Hosted by {host}",
+      "sourceImported": "Imported from {name}",
+      "demo": "Demo event",
+      "join": "Join event",
+      "joinUnavailable": "Joining from the web isn’t available yet.",
+      "joinDemo": "Demo action. No registration was made.",
+      "organizerPage": "View organizer’s page",
+      "openInMaps": "Open in Google Maps"
+    },
+    "mobileNav": {
+      "label": "Mobile navigation",
+      "map": "Map",
+      "list": "List",
+      "dashboard": "Dashboard",
+      "profile": "Profile"
+    }
+  }
+}

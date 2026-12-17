@@ -1,0 +1,260 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { filterEvents, NO_FILTERS } from "@/lib/map-home/filters";
+import { outsideAreaProposal } from "@/lib/map-home/location";
+import { savePreferences, usePreferences } from "@/lib/map-home/preferences";
+import { sortEvents } from "@/lib/map-home/sort";
+import {
+  EVENT_KINDS,
+  MAX_RADIUS_KM,
+  type Filters,
+  type LatLng,
+  type SortMode,
+} from "@/lib/map-home/types";
+import { useDiscoveryEvents } from "@/lib/map-home/use-discovery-events";
+import { useSearchArea } from "@/lib/map-home/use-search-area";
+import { AppNavigation } from "./AppNavigation";
+import { DiscoveryFilters } from "./DiscoveryFilters";
+import { DiscoverySettings } from "./DiscoverySettings";
+import { EventDetailsSheet } from "./EventDetailsSheet";
+import { EventList } from "./EventList";
+import { LocationPicker } from "./LocationPicker";
+import styles from "./map-home.module.css";
+
+const EventMap = dynamic(() => import("./EventMap"), {
+  ssr: false,
+  loading: () => <div className={styles.mapCanvas} />,
+});
+
+type OpenDialog = "location" | "settings" | null;
+
+export function MapHomeShell() {
+  const t = useTranslations("mapHome");
+  const locale = useLocale();
+  const search = useSearchArea(locale);
+  const { area, radiusKm, precise } = search;
+  const discovery = useDiscoveryEvents(area, radiusKm);
+  const preferences = usePreferences();
+
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sort, setSort] = useState<SortMode>("recommended");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<"map" | "list">("map");
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [viewCenter, setViewCenter] = useState<LatLng | null>(null);
+  const [fitRequest, setFitRequest] = useState(0);
+  const sheetRef = useRef<HTMLElement>(null);
+
+  const inArea = discovery.data?.events ?? [];
+  const visible = sortEvents(filterEvents(inArea, filters), sort, preferences);
+  const selected = visible.find((event) => event.id === selectedId) ?? null;
+  const kindChips = EVENT_KINDS.filter(
+    (kind) =>
+      kind !== "community" ||
+      filters.kind === "community" ||
+      inArea.some((event) => event.kind === "community"),
+  );
+  const outside =
+    area && viewCenter ? outsideAreaProposal(area.center, radiusKm, viewCenter) : null;
+  const showLocationNotice =
+    area?.mode === "approximate" &&
+    !area.isFallback &&
+    (precise === "denied" || precise === "unavailable");
+
+  useEffect(() => {
+    setViewCenter(null);
+  }, [area?.center.lat, area?.center.lng, radiusKm, fitRequest]);
+
+  useEffect(() => {
+    if (selectedId !== null && selected === null) {
+      setSelectedId(null);
+    }
+  }, [selectedId, selected]);
+
+  const placeLabel =
+    area === null
+      ? t("location.finding")
+      : area.isFallback
+        ? t("location.fallbackArea")
+        : (area.label ??
+          t(
+            area.mode === "precise"
+              ? "location.myLocation"
+              : area.mode === "manual"
+                ? "location.mapArea"
+                : "location.yourArea",
+          ));
+  const precisionLabel = area?.isFallback
+    ? t("location.fallbackPrecision")
+    : area?.mode === "approximate" && (precise === "denied" || precise === "unavailable")
+      ? t("location.deniedApproximate")
+      : t(`location.mode.${area?.mode ?? "approximate"}`);
+
+  async function locateMe() {
+    const status = await search.requestPrecise();
+    if (status === "denied" || status === "unavailable") {
+      setDialog("location");
+    }
+    return status;
+  }
+
+  return (
+    <div className={styles.screen}>
+      <AppNavigation onOpenSettings={() => setDialog("settings")} />
+
+      <section className={styles.toolbar}>
+        <div>
+          <h1 className={styles.title}>{t("title")}</h1>
+          <button
+            type="button"
+            className={styles.locationButton}
+            title={t("location.button")}
+            aria-haspopup="dialog"
+            onClick={() => setDialog("location")}
+          >
+            ◎ <strong>{placeLabel}</strong> · {t("location.km", { km: radiusKm })} ·{" "}
+            {precisionLabel} ⌄
+          </button>
+        </div>
+        <label className={styles.search}>
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            aria-label={t("search.label")}
+            placeholder={t("search.placeholder")}
+            value={filters.query}
+            onChange={(event) => setFilters({ ...filters, query: event.target.value })}
+          />
+        </label>
+      </section>
+
+      <DiscoveryFilters filters={filters} kinds={kindChips} onChange={setFilters} />
+
+      <main className={styles.split}>
+        <section
+          className={`${styles.mapPane} ${mobileView === "list" ? styles.mapHidden : ""}`}
+          aria-label={t("map.label")}
+        >
+          <EventMap
+            area={area}
+            radiusKm={radiusKm}
+            events={visible}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onViewChange={setViewCenter}
+            onLocateMe={() => void locateMe()}
+            locating={precise === "requesting"}
+            fitRequest={fitRequest}
+            sheetRef={sheetRef}
+          />
+          <div className={styles.mapLabel}>
+            {placeLabel}
+            <small>{t("map.withinRadius", { km: radiusKm })}</small>
+          </div>
+          {outside && viewCenter && (
+            <div className={styles.outsidePrompt} role="status">
+              <p>{t("map.outside.title")}</p>
+              <div className={styles.promptActions}>
+                {outside.expandToKm !== null && (
+                  <button
+                    type="button"
+                    className={`${styles.chip} ${styles.primary}`}
+                    onClick={() => search.setRadius(outside.expandToKm!)}
+                  >
+                    {t("map.outside.expand", { km: outside.expandToKm })}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={`${styles.chip} ${outside.expandToKm === null ? styles.primary : ""}`}
+                  onClick={() => search.exploreAt(viewCenter)}
+                >
+                  {t("map.outside.searchHere")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => setFitRequest((value) => value + 1)}
+                >
+                  {t("map.outside.back")}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <EventList
+          locating={area === null}
+          status={discovery.status}
+          events={visible}
+          totalInArea={inArea.length}
+          isDemo={discovery.data?.origin === "demo"}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          sort={sort}
+          onSortChange={setSort}
+          radiusKm={radiusKm}
+          showLocationNotice={showLocationNotice}
+          precise={precise}
+          expanded={mobileView === "list"}
+          onToggleExpanded={() => setMobileView(mobileView === "map" ? "list" : "map")}
+          onRetry={discovery.retry}
+          onClearFilters={() => setFilters(NO_FILTERS)}
+          onWiden={() => search.setRadius(MAX_RADIUS_KM)}
+          onChooseArea={() => setDialog("location")}
+        />
+
+        {selected && (
+          <EventDetailsSheet
+            key={selected.id}
+            event={selected}
+            onClose={() => setSelectedId(null)}
+            sheetRef={sheetRef}
+          />
+        )}
+      </main>
+
+      <nav className={styles.mobileNav} aria-label={t("mobileNav.label")}>
+        <button type="button" aria-pressed={mobileView === "map"} onClick={() => setMobileView("map")}>
+          <span aria-hidden="true">◉</span>
+          {t("mobileNav.map")}
+        </button>
+        <button type="button" aria-pressed={mobileView === "list"} onClick={() => setMobileView("list")}>
+          <span aria-hidden="true">☷</span>
+          {t("mobileNav.list")}
+        </button>
+        <Link href="/dashboard">
+          <span aria-hidden="true">▤</span>
+          {t("mobileNav.dashboard")}
+        </Link>
+        <button type="button" onClick={() => setDialog("settings")}>
+          <span aria-hidden="true">◯</span>
+          {t("mobileNav.profile")}
+        </button>
+      </nav>
+
+      <LocationPicker
+        open={dialog === "location"}
+        onClose={() => setDialog(null)}
+        radiusKm={radiusKm}
+        onRadiusChange={search.setRadius}
+        precise={precise}
+        onLocateMe={locateMe}
+        onSearchPlace={search.searchPlace}
+      />
+      <DiscoverySettings
+        open={dialog === "settings"}
+        onClose={() => setDialog(null)}
+        preferences={preferences}
+        onChange={(next) => {
+          savePreferences(next);
+          setSort("recommended");
+        }}
+      />
+    </div>
+  );
+}
