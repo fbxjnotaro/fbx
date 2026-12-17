@@ -27,7 +27,7 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://fbx:fbx@postgres:5432/fbx
-      FIREBASE_PROJECT_ID: fbxbase
+      FIREBASE_PROJECT_ID: fbxfirebase
       GOOGLE_APPLICATION_CREDENTIALS: /app/firebase-service-account.json
       CORS_ORIGINS: http://localhost:3000,http://localhost:8080
       AUTH_ALLOW_TEST_HEADER: "true"
@@ -37,8 +37,8 @@ services:
     volumes:
       - ./apps/core/firebase-service-account.json:/app/firebase-service-account.json:ro
     command: >
-      sh -c "uv run alembic upgrade head &&
-             uv run uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000 --reload"
+      sh -c "uv run --frozen --no-sync alembic upgrade head &&
+             uv run --frozen --no-sync uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000 --reload"
 
   payments:
     build: ./apps/api
