@@ -3,9 +3,12 @@
 
 services:
   core:
+    # Compose merges environment with docker-compose.yml, and these win over apps/core/.env.
     environment:
       AUTH_ALLOW_TEST_HEADER: "false"
       CORS_ORIGINS: ${FBX_CORS_ORIGINS:-https://staging.functionalbox.net,https://functionalbox.com,https://www.functionalbox.com}
+      SESSION_COOKIE_SECURE: "true"
+      PUBLIC_WEB_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
     # No --reload on Contabo.
     command: >
       sh -c "uv run --frozen --no-sync alembic upgrade head &&
@@ -26,7 +29,10 @@ services:
         API_INTERNAL_URL: ${FBX_API_INTERNAL_URL:-http://core:8000}
         NEXT_PUBLIC_SITE_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
         NEXT_PUBLIC_APP_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
+        # Blank the local guest preview inherited from docker-compose.yml.
+        NEXT_PUBLIC_ALLOW_DEV_PREVIEW: ""
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_SITE_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
+      NEXT_PUBLIC_ALLOW_DEV_PREVIEW: ""
     restart: unless-stopped
