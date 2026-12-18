@@ -5,18 +5,58 @@
     "home": "Accueil",
     "accept": "Accepter",
     "pleaseWait": "Veuillez patienter…",
-    "functionalBox": "Functional Box"
+    "functionalBox": "Functional Box",
+    "brand": "fbx"
   },
   "header": {
     "logoAlt": "Functional Box",
     "about": "À propos"
   },
   "home": {
-    "title": "Découvrez des événements et services faits pour vous",
-    "subtitle": "Functional Box recommande des activités près de chez vous selon vos intérêts et compétences. Les partenaires publient cours et expériences—vous trouvez ce qui vous convient.",
     "getStarted": "Commencer gratuitement",
-    "learnMore": "En savoir plus",
-    "openApp": "Ouvrir l'app"
+    "openApp": "Ouvrir l'app",
+    "hero": {
+      "title": "Cours, meetups et ateliers locaux sur une seule carte",
+      "subtitle": "Trouvez ce qui vous convient près de chez vous. Les organisateurs publient gratuitement et n'achètent des crédits que pour montrer un événement à plus de monde.",
+      "howItWorks": "Comment fonctionne fbx"
+    },
+    "model": {
+      "heading": "Publier est gratuit. Payez pour la visibilité ou pour les outils.",
+      "intro": "Chaque organisateur commence gratuitement. Ajoutez des crédits pour une grosse semaine, ou un plan si vous gérez une entreprise.",
+      "listing": {
+        "tag": "Gratuit",
+        "title": "Publiez tout événement",
+        "body": "Les événements gratuits et payants apparaissent sur la carte et dans le fil sans frais. Publier ne demande jamais de crédits."
+      },
+      "credits": {
+        "tag": "Crédits",
+        "title": "Achetez de la visibilité au bon moment",
+        "body": "Un crédit met un événement en avant sur la carte et dans le fil pendant 7 jours. Quand la semaine se termine, la mise en avant aussi."
+      },
+      "business": {
+        "tag": "Plan annuel",
+        "title": "Business",
+        "body": "Pour les organisateurs qui gèrent leurs propres cours et clients.",
+        "features": {
+          "crm": "CRM pour vos clients, même sans compte fbx",
+          "checkout": "Vendez via le paiement fbx",
+          "commission": "Fixez votre propre commission",
+          "seats": "1 entreprise"
+        }
+      },
+      "partner": {
+        "tag": "Plan annuel",
+        "title": "Partner",
+        "body": "Pour les studios avec plusieurs sites.",
+        "features": {
+          "business": "Tout ce que contient Business",
+          "erp": "ERP léger pour membres, formules et versements",
+          "offline": "App hors ligne qui se synchronise à la reconnexion",
+          "seats": "Jusqu'à 3 entreprises"
+        }
+      },
+      "note": "Les plans n'incluent pas de crédits. Les crédits fonctionnent avec ou sans plan."
+    }
   },
   "footer": {
     "privacy": "Confidentialité",
@@ -27,8 +67,8 @@
   },
   "about": {
     "metadata": {
-      "title": "À propos de Functional Box — Des événements choisis pour vous",
-      "description": "Découvrez comment Functional Box vous connecte aux cours, meetups et ateliers près de chez vous. Gratuit pour commencer — vos passions, votre ville."
+      "title": "À propos de fbx · Des événements choisis pour vous",
+      "description": "Découvrez comment fbx vous connecte aux cours, meetups et ateliers près de chez vous. Gratuit pour commencer — vos passions, votre ville."
     },
     "hero": {
       "title": "Votre prochain cours, meetup ou atelier — déjà sélectionné pour vous",
@@ -69,28 +109,8 @@
       },
       "fair": {
         "title": "Équitable",
-        "body": "Gratuit en tant que membre. Les créateurs fixent leurs offres — vous choisissez ce que vous rejoignez."
+        "body": "Gratuit pour les membres, et gratuit pour les organisateurs qui publient. Vous choisissez ce que vous rejoignez."
       }
-    },
-    "creators": {
-      "heading": "Bouger, enseigner ou organiser ?",
-      "intro": "Tout le monde peut partager des événements gratuits. Passez aux billets payants ou à un vrai business quand vous êtes prêt.",
-      "common": {
-        "title": "Membre",
-        "body": "Organisez des meetups et cours gratuits. Visible dans le même fil de découverte que tout le monde."
-      },
-      "partner": {
-        "title": "Partenaire",
-        "body": "Publiez des expériences payantes et touchez des personnes qui correspondent déjà à votre thème."
-      },
-      "business": {
-        "title": "Business",
-        "body": "Gérez abonnements, clients et calendrier — conçu pour les studios et les pros."
-      }
-    },
-    "stats": {
-      "line1": "Conçu pour les communautés locales",
-      "line2": "Rejoignez ceux qui découvrent des événements qui leur vont — pas des listes génériques."
     },
     "cta": {
       "title": "Prêt à voir ce qui vous correspond ?",
@@ -180,8 +200,8 @@
     "label": "Langue"
   },
   "metadata": {
-    "title": "Functional Box — Événements faits pour vous",
-    "description": "Découvrez des événements et services près de chez vous, adaptés à vos intérêts et compétences."
+    "title": "fbx · Événements locaux sur une seule carte",
+    "description": "Trouvez des cours, meetups et ateliers près de chez vous. Les organisateurs publient gratuitement."
   },
   "legal": {
     "backHome": "← Accueil",

@@ -5,18 +5,58 @@
     "home": "Inicio",
     "accept": "Aceptar",
     "pleaseWait": "Espere…",
-    "functionalBox": "Functional Box"
+    "functionalBox": "Functional Box",
+    "brand": "fbx"
   },
   "header": {
     "logoAlt": "Functional Box",
     "about": "Sobre nosotros"
   },
   "home": {
-    "title": "Descubre eventos y servicios hechos para ti",
-    "subtitle": "Functional Box recomienda actividades cerca de ti según tus intereses y capacidades. Los partners publican clases y experiencias—tú encuentras lo que encaja.",
     "getStarted": "Empezar gratis",
-    "learnMore": "Saber más",
-    "openApp": "Abrir app"
+    "openApp": "Abrir app",
+    "hero": {
+      "title": "Clases, meetups y talleres locales en un solo mapa",
+      "subtitle": "Encuentra lo que encaja contigo cerca de ti. Los organizadores publican gratis y compran créditos solo cuando quieren que más gente vea un evento.",
+      "howItWorks": "Cómo funciona fbx"
+    },
+    "model": {
+      "heading": "Publicar es gratis. Paga por alcance o por herramientas.",
+      "intro": "Todo organizador empieza gratis. Añade créditos para una semana importante, o un plan cuando tienes un negocio.",
+      "listing": {
+        "tag": "Gratis",
+        "title": "Publica cualquier evento",
+        "body": "Los eventos gratuitos y de pago aparecen en el mapa y en el feed sin coste. Publicar nunca requiere créditos."
+      },
+      "credits": {
+        "tag": "Créditos",
+        "title": "Compra alcance cuando importa",
+        "body": "Un crédito destaca un evento en el mapa y en el feed durante 7 días. Cuando termina la semana, termina el impulso."
+      },
+      "business": {
+        "tag": "Plan anual",
+        "title": "Business",
+        "body": "Para organizadores con sus propias clases y clientes.",
+        "features": {
+          "crm": "CRM para tus clientes, aunque no usen fbx",
+          "checkout": "Vende con el checkout de fbx",
+          "commission": "Fija tu propia comisión",
+          "seats": "1 negocio"
+        }
+      },
+      "partner": {
+        "tag": "Plan anual",
+        "title": "Partner",
+        "body": "Para estudios con más de un local.",
+        "features": {
+          "business": "Todo lo de Business",
+          "erp": "ERP ligero para miembros, planes y pagos",
+          "offline": "App offline que se sincroniza al volver a conectarte",
+          "seats": "Hasta 3 negocios"
+        }
+      },
+      "note": "Los planes no incluyen créditos. Los créditos funcionan con o sin plan."
+    }
   },
   "footer": {
     "privacy": "Privacidad",
@@ -27,8 +67,8 @@
   },
   "about": {
     "metadata": {
-      "title": "Sobre Functional Box — Eventos elegidos para ti",
-      "description": "Descubre cómo Functional Box te conecta con clases, meetups y talleres locales cerca de ti. Gratis para empezar — tus intereses, tu ciudad."
+      "title": "Sobre fbx · Eventos elegidos para ti",
+      "description": "Descubre cómo fbx te conecta con clases, meetups y talleres locales cerca de ti. Gratis para empezar — tus intereses, tu ciudad."
     },
     "hero": {
       "title": "Tu próxima clase, meetup o taller — ya elegido para ti",
@@ -69,28 +109,8 @@
       },
       "fair": {
         "title": "Justo",
-        "body": "Gratis como miembro. Los creators eligen sus ofertas — tú decides a qué unirte."
+        "body": "Gratis para miembros, y publicar es gratis para organizadores. Tú decides a qué unirte."
       }
-    },
-    "creators": {
-      "heading": "¿Te mueves, enseñas u organizas?",
-      "intro": "Todos pueden compartir eventos gratis. Crece hacia entradas de pago o un negocio completo cuando estés listo.",
-      "common": {
-        "title": "Miembro",
-        "body": "Organiza meetups y clases gratis. Visible en el mismo feed de descubrimiento que todos."
-      },
-      "partner": {
-        "title": "Partner",
-        "body": "Publica experiencias de pago y llega a personas que ya encajan con tu tema."
-      },
-      "business": {
-        "title": "Business",
-        "body": "Gestiona suscripciones, clientes y calendario — pensado para estudios y profesionales."
-      }
-    },
-    "stats": {
-      "line1": "Hecho para comunidades locales",
-      "line2": "Únete a quienes descubren eventos que encajan — no listados genéricos."
     },
     "cta": {
       "title": "¿Listo para ver qué encaja contigo?",
@@ -180,8 +200,8 @@
     "label": "Idioma"
   },
   "metadata": {
-    "title": "Functional Box — Eventos hechos para ti",
-    "description": "Descubre eventos y servicios cerca de ti, según tus intereses y capacidades."
+    "title": "fbx · Eventos locales en un mapa",
+    "description": "Encuentra clases, meetups y talleres cerca de ti. Los organizadores publican gratis."
   },
   "legal": {
     "backHome": "← Inicio",

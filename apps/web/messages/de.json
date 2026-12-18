@@ -5,18 +5,58 @@
     "home": "Startseite",
     "accept": "Akzeptieren",
     "pleaseWait": "Bitte warten…",
-    "functionalBox": "Functional Box"
+    "functionalBox": "Functional Box",
+    "brand": "fbx"
   },
   "header": {
     "logoAlt": "Functional Box",
     "about": "Über uns"
   },
   "home": {
-    "title": "Entdecke Events und Services, die zu dir passen",
-    "subtitle": "Functional Box empfiehlt Aktivitäten in deiner Nähe basierend auf deinen Interessen und Fähigkeiten. Partner veröffentlichen Kurse und Erlebnisse—du findest, was passt.",
     "getStarted": "Kostenlos starten",
-    "learnMore": "So funktioniert's",
-    "openApp": "App öffnen"
+    "openApp": "App öffnen",
+    "hero": {
+      "title": "Lokale Kurse, Meetups und Workshops auf einer Karte",
+      "subtitle": "Finde in deiner Nähe, was zu dir passt. Veranstalter veröffentlichen kostenlos und kaufen Credits nur, wenn mehr Leute ein Event sehen sollen.",
+      "howItWorks": "So funktioniert fbx"
+    },
+    "model": {
+      "heading": "Kostenlos veröffentlichen. Zahlen für Reichweite oder Tools.",
+      "intro": "Jeder Veranstalter startet kostenlos. Hol dir Credits für eine starke Woche oder einen Plan, wenn du einen Betrieb führst.",
+      "listing": {
+        "tag": "Kostenlos",
+        "title": "Jedes Event veröffentlichen",
+        "body": "Kostenlose und bezahlte Events erscheinen gratis auf der Karte und im Feed. Zum Veröffentlichen brauchst du nie Credits."
+      },
+      "credits": {
+        "tag": "Credits",
+        "title": "Reichweite kaufen, wenn es zählt",
+        "body": "Ein Credit hebt ein Event 7 Tage lang auf der Karte und im Feed hervor. Endet die Woche, endet der Boost."
+      },
+      "business": {
+        "tag": "Jahresplan",
+        "title": "Business",
+        "body": "Für Veranstalter mit eigenen Kursen und Kunden.",
+        "features": {
+          "crm": "CRM für deine Kunden, auch ohne fbx-Konto",
+          "checkout": "Verkaufen über den fbx-Checkout",
+          "commission": "Eigene Provision festlegen",
+          "seats": "1 Betrieb"
+        }
+      },
+      "partner": {
+        "tag": "Jahresplan",
+        "title": "Partner",
+        "body": "Für Studios mit mehr als einem Standort.",
+        "features": {
+          "business": "Alles aus Business",
+          "erp": "Leichtes ERP für Mitglieder, Pläne und Auszahlungen",
+          "offline": "Offline-App, die synchronisiert, sobald du wieder online bist",
+          "seats": "Bis zu 3 Betriebe"
+        }
+      },
+      "note": "Pläne enthalten keine Credits. Credits funktionieren mit oder ohne Plan."
+    }
   },
   "footer": {
     "privacy": "Datenschutz",
@@ -27,8 +67,8 @@
   },
   "about": {
     "metadata": {
-      "title": "Über Functional Box — Events, die zu dir passen",
-      "description": "Erfahre, wie Functional Box dich mit lokalen Kursen, Meetups und Workshops in deiner Nähe verbindet. Kostenlos starten — deine Interessen, deine Stadt."
+      "title": "Über fbx · Events, die zu dir passen",
+      "description": "Erfahre, wie fbx dich mit lokalen Kursen, Meetups und Workshops in deiner Nähe verbindet. Kostenlos starten — deine Interessen, deine Stadt."
     },
     "hero": {
       "title": "Dein nächster Kurs, Meetup oder Workshop — schon für dich ausgewählt",
@@ -69,28 +109,8 @@
       },
       "fair": {
         "title": "Fair",
-        "body": "Als Mitglied kostenlos nutzbar. Creator bestimmen ihr Angebot — du wählst, wobei du dabei bist."
+        "body": "Kostenlos für Mitglieder, und Veranstalter veröffentlichen gratis. Du wählst, wobei du dabei bist."
       }
-    },
-    "creators": {
-      "heading": "Bewegen, lehren oder hosten?",
-      "intro": "Alle können kostenlose Events teilen. Wachse zu bezahlten Tickets oder einem vollen Business, wenn du bereit bist.",
-      "common": {
-        "title": "Mitglied",
-        "body": "Hoste kostenlose Meetups und Kurse. Sichtbar im gleichen Discovery-Feed wie alle anderen."
-      },
-      "partner": {
-        "title": "Partner",
-        "body": "Veröffentliche bezahlte Erlebnisse und erreiche Menschen, die schon zu deinem Thema passen."
-      },
-      "business": {
-        "title": "Business",
-        "body": "Verwalte Abos, Kunden und Kalender — gebaut für Studios und Profis."
-      }
-    },
-    "stats": {
-      "line1": "Für lokale Communities gemacht",
-      "line2": "Schließ dich an — entdecke Events, die passen, keine generischen Listen."
     },
     "cta": {
       "title": "Bereit zu sehen, was zu dir passt?",
@@ -180,8 +200,8 @@
     "label": "Sprache"
   },
   "metadata": {
-    "title": "Functional Box — Events, die zu dir passen",
-    "description": "Entdecke Events und Services in deiner Nähe, passend zu deinen Interessen und Fähigkeiten."
+    "title": "fbx · Lokale Events auf einer Karte",
+    "description": "Finde Kurse, Meetups und Workshops in deiner Nähe. Veranstalter veröffentlichen kostenlos."
   },
   "legal": {
     "backHome": "← Startseite",
