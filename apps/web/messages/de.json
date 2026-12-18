@@ -196,6 +196,7 @@
     "nav": {
       "label": "Hauptnavigation",
       "explore": "Entdecken",
+      "events": "Events",
       "dashboard": "Dashboard"
     },
     "profile": {
@@ -209,7 +210,132 @@
     "metadataTitle": "Dashboard · Functional Box",
     "title": "Dein Dashboard",
     "body": "Dein persönliches Dashboard ist ein eigener Bereich. Die Inhalte folgen bald.",
-    "backToExplore": "Zurück zu Entdecken"
+    "backToExplore": "Zurück zu Entdecken",
+    "manageEvents": "Deine Events verwalten"
+  },
+  "events": {
+    "metadata": {
+      "list": "Deine Events · Functional Box",
+      "new": "Neues Event · Functional Box",
+      "edit": "Event bearbeiten · Functional Box",
+      "import": "Events importieren · Functional Box"
+    },
+    "list": {
+      "title": "Deine Events",
+      "subtitle": "Veröffentlichte öffentliche Events mit Kartenstandort erscheinen unter Entdecken.",
+      "new": "Neues Event",
+      "import": "CSV oder Excel importieren",
+      "loading": "Deine Events werden geladen…",
+      "empty": "Du hast noch keine Events. Erstelle eins oder importiere eine Datei.",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "confirmDelete": "„{title}“ löschen? Das lässt sich nicht rückgängig machen.",
+      "onMap": "Auf der Karte",
+      "notOnMap": "Nicht auf der Karte",
+      "public": "Öffentlich",
+      "private": "Privat",
+      "columns": {
+        "event": "Event",
+        "when": "Wann",
+        "status": "Status",
+        "actions": "Aktionen"
+      }
+    },
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert",
+      "pending_outreach": "Kontakt ausstehend"
+    },
+    "form": {
+      "newTitle": "Neues Event",
+      "editTitle": "Event bearbeiten",
+      "back": "Zurück zu deinen Events",
+      "loading": "Event wird geladen…",
+      "cancel": "Abbrechen",
+      "save": "Event speichern",
+      "saving": "Wird gespeichert…",
+      "fixErrors": "Prüfe die markierten Felder.",
+      "sections": {
+        "what": "Was",
+        "whenWhere": "Wann und wo",
+        "capacity": "Plätze und Preis",
+        "perks": "Extras",
+        "publish": "Veröffentlichen"
+      },
+      "title": "Titel",
+      "description": "Beschreibung",
+      "kind": "Art",
+      "kindNone": "Art wählen",
+      "language": "Sprache von Titel und Beschreibung",
+      "tags": "Tags",
+      "tagsHint": "Mit Kommas trennen, z. B. yoga, outdoor",
+      "from": "Beginn",
+      "to": "Ende",
+      "timezone": "Zeitzone",
+      "allDay": "Ganztägiges Event",
+      "location": "Ort oder Adresse",
+      "findOnMap": "Auf Karte finden",
+      "finding": "Wird gesucht…",
+      "found": "Pin bei {place} gesetzt.",
+      "notFound": "Ort nicht gefunden. Gib stattdessen Koordinaten ein.",
+      "geocodeFailed": "Die Ortssuche ist gerade nicht verfügbar. Gib stattdessen Koordinaten ein.",
+      "latitude": "Breitengrad",
+      "longitude": "Längengrad",
+      "memberLimit": "Teilnehmerlimit",
+      "memberLimitHint": "0 bedeutet unbegrenzt.",
+      "price": "Preis",
+      "priceHint": "0 bedeutet freier Eintritt. Das Einstellen ist immer kostenlos.",
+      "currency": "Währung",
+      "freeEntry": "Freier Eintritt",
+      "freeFood": "Gratis Essen",
+      "freeDrink": "Gratis Getränke",
+      "statusLabel": "Status",
+      "isPublic": "Für alle sichtbar",
+      "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen."
+    },
+    "import": {
+      "title": "Events importieren",
+      "intro": "Fülle die Vorlage mit einem Event pro Zeile aus. active=1 veröffentlicht das Event, 0 speichert es als Entwurf. Zeilen mit einer bereits verwendeten external_id aktualisieren dieses Event.",
+      "templateTitle": "1. Vorlage herunterladen",
+      "templateCsv": "CSV-Vorlage",
+      "templateXlsx": "Excel-Vorlage",
+      "templateHint": "Spaltennamen und Reihenfolge genau beibehalten. In Excel das Blatt „events“ verwenden.",
+      "uploadTitle": "2. Datei hochladen",
+      "fileLabel": "CSV- oder Excel-Datei (.csv, .xlsx)",
+      "checking": "{file} wird geprüft…",
+      "summary": "{ready, plural, one {# Zeile bereit} other {# Zeilen bereit}} · {problems, plural, =0 {keine Probleme} one {# Problem} other {# Probleme}}",
+      "errorsTitle": "Behebe diese Probleme und lade die Datei erneut hoch",
+      "rowsTitle": "Bereit zum Import",
+      "wholeFile": "Datei",
+      "columns": {
+        "row": "Zeile",
+        "field": "Spalte",
+        "problem": "Problem",
+        "title": "Titel",
+        "starts": "Beginn",
+        "status": "Status",
+        "action": "Aktion"
+      },
+      "actions": {
+        "create": "Erstellen",
+        "update": "Aktualisieren"
+      },
+      "confirm": "{count, plural, one {# Event importieren} other {# Events importieren}}",
+      "importing": "Wird importiert…",
+      "done": "{created} erstellt, {updated} aktualisiert.",
+      "viewEvents": "Deine Events ansehen",
+      "another": "Weitere Datei importieren"
+    },
+    "errors": {
+      "signIn": "Melde dich an, um deine Events zu verwalten.",
+      "load": "Deine Events konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "save": "Das Event konnte nicht gespeichert werden. Versuche es erneut.",
+      "delete": "Das Event konnte nicht gelöscht werden. Versuche es erneut.",
+      "notFound": "Dieses Event konnte nicht geladen werden.",
+      "import": "Die Datei konnte nicht geprüft werden. Versuche es erneut."
+    }
   },
   "mapHome": {
     "metadataTitle": "Entdecken · Functional Box",

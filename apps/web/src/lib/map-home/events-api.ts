@@ -21,7 +21,7 @@ function demoAllowed(): boolean {
 
 type Json = Record<string, unknown>;
 
-/** Core `tags` are always `[]` today (core#1); this table maps them once they land. */
+/** Core search tags: the event kind, its `free_*` flags, then organizer tags. */
 const CORE_TAGS: Record<string, { kind: EventKind } | { benefit: Benefit }> = {
   sport: { kind: "sport" },
   sports: { kind: "sport" },
@@ -29,6 +29,7 @@ const CORE_TAGS: Record<string, { kind: EventKind } | { benefit: Benefit }> = {
   community: { kind: "community" },
   free_entry: { benefit: "freeEntry" },
   free_food: { benefit: "freeFood" },
+  free_drink: { benefit: "freeDrinks" },
   free_drinks: { benefit: "freeDrinks" },
 };
 

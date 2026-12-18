@@ -24,6 +24,9 @@ export default function DashboardPage() {
       <main className={styles.stub}>
         <h1>{t("title")}</h1>
         <p>{t("body")}</p>
+        <Link href="/events" className={styles.stubLink}>
+          {t("manageEvents")}
+        </Link>{" "}
         <Link href="/explore" className={styles.stubLink}>
           {t("backToExplore")}
         </Link>

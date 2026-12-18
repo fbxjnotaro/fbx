@@ -196,6 +196,7 @@
     "nav": {
       "label": "Main navigation",
       "explore": "Explore",
+      "events": "Events",
       "dashboard": "Dashboard"
     },
     "profile": {
@@ -209,7 +210,132 @@
     "metadataTitle": "Dashboard · Functional Box",
     "title": "Your dashboard",
     "body": "Your personal dashboard is a separate destination. Its content is coming soon.",
-    "backToExplore": "Back to Explore"
+    "backToExplore": "Back to Explore",
+    "manageEvents": "Manage your events"
+  },
+  "events": {
+    "metadata": {
+      "list": "Your events · Functional Box",
+      "new": "New event · Functional Box",
+      "edit": "Edit event · Functional Box",
+      "import": "Import events · Functional Box"
+    },
+    "list": {
+      "title": "Your events",
+      "subtitle": "Published public events with a map location appear on Explore.",
+      "new": "New event",
+      "import": "Import CSV or Excel",
+      "loading": "Loading your events…",
+      "empty": "You have no events yet. Create one or import a file.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete “{title}”? This cannot be undone.",
+      "onMap": "On the map",
+      "notOnMap": "Not on the map",
+      "public": "Public",
+      "private": "Private",
+      "columns": {
+        "event": "Event",
+        "when": "When",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived",
+      "pending_outreach": "Pending outreach"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "back": "Back to your events",
+      "loading": "Loading event…",
+      "cancel": "Cancel",
+      "save": "Save event",
+      "saving": "Saving…",
+      "fixErrors": "Check the highlighted fields.",
+      "sections": {
+        "what": "What",
+        "whenWhere": "When and where",
+        "capacity": "Capacity and price",
+        "perks": "Perks",
+        "publish": "Publish"
+      },
+      "title": "Title",
+      "description": "Description",
+      "kind": "Kind",
+      "kindNone": "Choose a kind",
+      "language": "Language of title and description",
+      "tags": "Tags",
+      "tagsHint": "Separate with commas, e.g. yoga, outdoor",
+      "from": "Starts",
+      "to": "Ends",
+      "timezone": "Timezone",
+      "allDay": "All-day event",
+      "location": "Venue or address",
+      "findOnMap": "Find on map",
+      "finding": "Finding…",
+      "found": "Pin set at {place}.",
+      "notFound": "We couldn’t find that place. Enter coordinates instead.",
+      "geocodeFailed": "Place search is unavailable right now. Enter coordinates instead.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "memberLimit": "Member limit",
+      "memberLimitHint": "0 means unlimited.",
+      "price": "Price",
+      "priceHint": "0 means free entry. Listing is always free.",
+      "currency": "Currency",
+      "freeEntry": "Free entry",
+      "freeFood": "Free food",
+      "freeDrink": "Free drinks",
+      "statusLabel": "Status",
+      "isPublic": "Show to everyone",
+      "publishHint": "Published public events need a map location to appear on Explore."
+    },
+    "import": {
+      "title": "Import events",
+      "intro": "Fill in the template with one event per row. active=1 publishes the event, 0 saves it as a draft. Rows with an external_id you already used update that event.",
+      "templateTitle": "1. Download the template",
+      "templateCsv": "CSV template",
+      "templateXlsx": "Excel template",
+      "templateHint": "Keep the column names and order exactly. In Excel, use the sheet named “events”.",
+      "uploadTitle": "2. Upload your file",
+      "fileLabel": "CSV or Excel file (.csv, .xlsx)",
+      "checking": "Checking {file}…",
+      "summary": "{ready, plural, one {# row ready} other {# rows ready}} · {problems, plural, =0 {no problems} one {# problem} other {# problems}}",
+      "errorsTitle": "Fix these problems and upload the file again",
+      "rowsTitle": "Ready to import",
+      "wholeFile": "File",
+      "columns": {
+        "row": "Row",
+        "field": "Column",
+        "problem": "Problem",
+        "title": "Title",
+        "starts": "Starts",
+        "status": "Status",
+        "action": "Action"
+      },
+      "actions": {
+        "create": "Create",
+        "update": "Update"
+      },
+      "confirm": "{count, plural, one {Import # event} other {Import # events}}",
+      "importing": "Importing…",
+      "done": "Created {created}, updated {updated}.",
+      "viewEvents": "View your events",
+      "another": "Import another file"
+    },
+    "errors": {
+      "signIn": "Sign in to manage your events.",
+      "load": "We couldn’t load your events.",
+      "retry": "Try again",
+      "save": "We couldn’t save this event. Try again.",
+      "delete": "We couldn’t delete this event. Try again.",
+      "notFound": "We couldn’t load this event.",
+      "import": "We couldn’t check this file. Try again."
+    }
   },
   "mapHome": {
     "metadataTitle": "Explore · Functional Box",

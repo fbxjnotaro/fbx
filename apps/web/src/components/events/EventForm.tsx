@@ -1,0 +1,653 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { LOCALE_OPTIONS, type AppLocale } from "@/i18n/routing";
+import { CoreApiError } from "@/lib/core-api";
+import {
+  ORGANIZER_STATUSES,
+  createEvent,
+  getEvent,
+  updateEvent,
+  wallTime,
+  type EventPayload,
+  type EventStatus,
+  type OrganizerEvent,
+} from "@/lib/events/organizer-api";
+import { geocodePlace } from "@/lib/map-home/location";
+import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
+import styles from "./events.module.css";
+
+/** Input state: strings for text/number inputs, converted to an EventPayload on save. */
+type FormValues = {
+  title: string;
+  description: string;
+  kind: EventKind | "";
+  tags: string;
+  source_locale: AppLocale;
+  location: string;
+  latitude: string;
+  longitude: string;
+  from_datetime: string;
+  to_datetime: string;
+  timezone: string;
+  is_all_day: boolean;
+  member_limit: string;
+  price: string;
+  currency: string;
+  free_entry: boolean;
+  free_food: boolean;
+  free_drink: boolean;
+  is_public: boolean;
+  status: EventStatus;
+};
+
+/** Core error fields shown next to an input; anything else goes to the form banner. */
+const FIELD_KEYS = new Set([
+  "title",
+  "description",
+  "kind",
+  "tags",
+  "source_locale",
+  "location",
+  "latitude",
+  "longitude",
+  "from_datetime",
+  "to_datetime",
+  "timezone",
+  "member_limit",
+  "price_cents",
+  "currency",
+  "free_entry",
+  "status",
+]);
+
+type Geocode =
+  | { status: "idle" | "searching" | "notFound" | "failed" }
+  | { status: "found"; label: string };
+
+const subscribeNever = () => () => {};
+const NO_ZONES: readonly string[] = [];
+let clientZones: readonly string[] | null = null;
+
+function browserTimeZones(): readonly string[] {
+  clientZones ??= Intl.supportedValuesOf("timeZone");
+  return clientZones;
+}
+
+/** True after hydration; browser timezone and "now" must not render on the server. */
+function useIsClient(): boolean {
+  return useSyncExternalStore(subscribeNever, () => true, () => false);
+}
+
+function newEventValues(locale: AppLocale): FormValues {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const start = new Date();
+  start.setDate(start.getDate() + 7);
+  start.setHours(18, 0, 0, 0);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  return {
+    title: "",
+    description: "",
+    kind: "",
+    tags: "",
+    source_locale: locale,
+    location: "",
+    latitude: "",
+    longitude: "",
+    from_datetime: wallTime(start.toISOString(), timezone),
+    to_datetime: wallTime(end.toISOString(), timezone),
+    timezone,
+    is_all_day: false,
+    member_limit: "0",
+    price: "0",
+    currency: "CHF",
+    free_entry: true,
+    free_food: false,
+    free_drink: false,
+    is_public: true,
+    status: "published",
+  };
+}
+
+function valuesFromEvent(event: OrganizerEvent): FormValues {
+  return {
+    title: event.name,
+    description: event.description,
+    kind: event.kind ?? "",
+    tags: event.tags.join(", "),
+    source_locale: event.source_locale,
+    location: event.location,
+    latitude: event.latitude === null ? "" : String(event.latitude),
+    longitude: event.longitude === null ? "" : String(event.longitude),
+    from_datetime: wallTime(event.starts_at, event.timezone),
+    to_datetime: wallTime(event.ends_at, event.timezone),
+    timezone: event.timezone,
+    is_all_day: event.is_all_day,
+    member_limit: String(event.member_limit),
+    price: (event.price_cents / 100).toFixed(2),
+    currency: event.currency,
+    free_entry: event.free_entry,
+    free_food: event.free_food,
+    free_drink: event.free_drink,
+    is_public: event.is_public,
+    status: event.status,
+  };
+}
+
+function toPayload(values: FormValues): EventPayload {
+  const priceCents = Math.round(Number(values.price || 0) * 100);
+  const coordinate = (value: string) => (value.trim() === "" ? null : Number(value));
+  return {
+    title: values.title.trim(),
+    description: values.description.trim(),
+    kind: values.kind || null,
+    tags: values.tags,
+    source_locale: values.source_locale,
+    location: values.location.trim(),
+    latitude: coordinate(values.latitude),
+    longitude: coordinate(values.longitude),
+    from_datetime: values.from_datetime,
+    to_datetime: values.to_datetime,
+    timezone: values.timezone,
+    is_all_day: values.is_all_day,
+    member_limit: Number(values.member_limit || 0),
+    price_cents: priceCents,
+    currency: values.currency.trim().toUpperCase(),
+    free_entry: priceCents === 0 && values.free_entry,
+    free_food: values.free_food,
+    free_drink: values.free_drink,
+    is_public: values.is_public,
+    status: values.status,
+  };
+}
+
+export function NewEventForm() {
+  const t = useTranslations("events");
+  const locale = useLocale() as AppLocale;
+  if (!useIsClient()) {
+    return (
+      <EventFormFrame title={t("form.newTitle")}>
+        <p className={styles.state}>{t("form.loading")}</p>
+      </EventFormFrame>
+    );
+  }
+  return (
+    <EventFormFrame title={t("form.newTitle")}>
+      <EventFields initial={newEventValues(locale)} eventId={null} />
+    </EventFormFrame>
+  );
+}
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "failed"; signIn: boolean }
+  | { status: "ready"; event: OrganizerEvent };
+
+export function EditEventForm({ eventId }: { eventId: string }) {
+  const t = useTranslations("events");
+  const [loaded, setLoaded] = useState<{ id: string; state: LoadState } | null>(null);
+  const state: LoadState = loaded?.id === eventId ? loaded.state : { status: "loading" };
+
+  useEffect(() => {
+    let live = true;
+    getEvent(eventId)
+      .then((event) => live && setLoaded({ id: eventId, state: { status: "ready", event } }))
+      .catch((error: unknown) => {
+        const signIn = error instanceof CoreApiError && error.status === 401;
+        if (live) {
+          setLoaded({ id: eventId, state: { status: "failed", signIn } });
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [eventId]);
+
+  return (
+    <EventFormFrame title={t("form.editTitle")}>
+      {state.status === "loading" && <p className={styles.state}>{t("form.loading")}</p>}
+      {state.status === "failed" && (
+        <p className={styles.banner} role="alert">
+          {state.signIn ? t("errors.signIn") : t("errors.notFound")}
+        </p>
+      )}
+      {state.status === "ready" && (
+        <EventFields initial={valuesFromEvent(state.event)} eventId={eventId} />
+      )}
+    </EventFormFrame>
+  );
+}
+
+function EventFormFrame({ title, children }: { title: string; children: React.ReactNode }) {
+  const t = useTranslations("events.form");
+  return (
+    <main className={styles.page}>
+      <Link href="/events" className={styles.backLink}>
+        ← {t("back")}
+      </Link>
+      <h1 className={styles.title}>{title}</h1>
+      {children}
+    </main>
+  );
+}
+
+function EventFields({ initial, eventId }: { initial: FormValues; eventId: string | null }) {
+  const t = useTranslations("events");
+  const tKinds = useTranslations("mapHome.kinds");
+  const locale = useLocale();
+  const router = useRouter();
+  const formId = useId();
+  const zones = useSyncExternalStore(subscribeNever, browserTimeZones, () => NO_ZONES);
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [geocode, setGeocode] = useState<Geocode>({ status: "idle" });
+
+  const priced = Number(values.price || 0) > 0;
+  const statuses: readonly EventStatus[] = ORGANIZER_STATUSES.some((s) => s === initial.status)
+    ? ORGANIZER_STATUSES
+    : [...ORGANIZER_STATUSES, initial.status];
+  const timeZones = zones.includes(values.timezone) ? zones : [values.timezone, ...zones];
+
+  function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function field(name: string) {
+    return {
+      id: `${formId}-${name}`,
+      "aria-invalid": errors[name] ? true : undefined,
+      "aria-describedby": errors[name] ? `${formId}-${name}-error` : undefined,
+    };
+  }
+
+  function fieldError(name: string) {
+    return errors[name] ? (
+      <p id={`${formId}-${name}-error`} className={styles.error}>
+        {errors[name]}
+      </p>
+    ) : null;
+  }
+
+  async function findOnMap() {
+    const query = values.location.trim();
+    if (!query) {
+      return;
+    }
+    setGeocode({ status: "searching" });
+    const result = await geocodePlace(query, locale);
+    if (result.status === "found") {
+      setValues((current) => ({
+        ...current,
+        latitude: result.center.lat.toFixed(6),
+        longitude: result.center.lng.toFixed(6),
+      }));
+      setGeocode({ status: "found", label: result.label });
+    } else {
+      setGeocode({ status: result.status });
+    }
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setErrors({});
+    setFormError(null);
+    try {
+      const payload = toPayload(values);
+      if (eventId) {
+        await updateEvent(eventId, payload);
+      } else {
+        await createEvent(payload);
+      }
+      router.push("/events");
+    } catch (error) {
+      if (error instanceof CoreApiError && error.errors.length > 0) {
+        const byField: Record<string, string> = {};
+        const other: string[] = [];
+        for (const item of error.errors) {
+          if (item.field && FIELD_KEYS.has(item.field)) {
+            byField[item.field] ??= item.message;
+          } else {
+            other.push(item.field ? `${item.field}: ${item.message}` : item.message);
+          }
+        }
+        setErrors(byField);
+        setFormError(other.length > 0 ? other.join(" ") : t("form.fixErrors"));
+      } else if (error instanceof CoreApiError && error.status === 401) {
+        setFormError(t("errors.signIn"));
+      } else {
+        setFormError(t("errors.save"));
+      }
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <section className={styles.section} aria-labelledby={`${formId}-what`}>
+        <h2 id={`${formId}-what`} className={styles.sectionTitle}>
+          {t("form.sections.what")}
+        </h2>
+        <div className={styles.grid}>
+          <div className={`${styles.field} ${styles.wide}`}>
+            <label htmlFor={`${formId}-title`}>{t("form.title")}</label>
+            <input
+              {...field("title")}
+              className={styles.input}
+              required
+              maxLength={255}
+              value={values.title}
+              onChange={(e) => set("title", e.target.value)}
+            />
+            {fieldError("title")}
+          </div>
+          <div className={`${styles.field} ${styles.wide}`}>
+            <label htmlFor={`${formId}-description`}>{t("form.description")}</label>
+            <textarea
+              {...field("description")}
+              className={styles.input}
+              value={values.description}
+              onChange={(e) => set("description", e.target.value)}
+            />
+            {fieldError("description")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-kind`}>{t("form.kind")}</label>
+            <select
+              {...field("kind")}
+              className={styles.input}
+              value={values.kind}
+              onChange={(e) => set("kind", e.target.value as EventKind | "")}
+            >
+              <option value="">{t("form.kindNone")}</option>
+              {EVENT_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {tKinds(kind)}
+                </option>
+              ))}
+            </select>
+            {fieldError("kind")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-source_locale`}>{t("form.language")}</label>
+            <select
+              {...field("source_locale")}
+              className={styles.input}
+              value={values.source_locale}
+              onChange={(e) => set("source_locale", e.target.value as AppLocale)}
+            >
+              {LOCALE_OPTIONS.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {fieldError("source_locale")}
+          </div>
+          <div className={`${styles.field} ${styles.wide}`}>
+            <label htmlFor={`${formId}-tags`}>{t("form.tags")}</label>
+            <input
+              {...field("tags")}
+              className={styles.input}
+              value={values.tags}
+              onChange={(e) => set("tags", e.target.value)}
+            />
+            {fieldError("tags") ?? <p className={styles.hint}>{t("form.tagsHint")}</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${formId}-when`}>
+        <h2 id={`${formId}-when`} className={styles.sectionTitle}>
+          {t("form.sections.whenWhere")}
+        </h2>
+        <div className={styles.grid}>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-from_datetime`}>{t("form.from")}</label>
+            <input
+              {...field("from_datetime")}
+              type="datetime-local"
+              className={styles.input}
+              required
+              value={values.from_datetime}
+              onChange={(e) => set("from_datetime", e.target.value)}
+            />
+            {fieldError("from_datetime")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-to_datetime`}>{t("form.to")}</label>
+            <input
+              {...field("to_datetime")}
+              type="datetime-local"
+              className={styles.input}
+              required
+              value={values.to_datetime}
+              onChange={(e) => set("to_datetime", e.target.value)}
+            />
+            {fieldError("to_datetime")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-timezone`}>{t("form.timezone")}</label>
+            <select
+              {...field("timezone")}
+              className={styles.input}
+              value={values.timezone}
+              onChange={(e) => set("timezone", e.target.value)}
+            >
+              {timeZones.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone}
+                </option>
+              ))}
+            </select>
+            {fieldError("timezone")}
+          </div>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={values.is_all_day}
+              onChange={(e) => set("is_all_day", e.target.checked)}
+            />
+            {t("form.allDay")}
+          </label>
+          <div className={`${styles.field} ${styles.wide}`}>
+            <label htmlFor={`${formId}-location`}>{t("form.location")}</label>
+            <div className={styles.inline}>
+              <input
+                {...field("location")}
+                className={styles.input}
+                value={values.location}
+                onChange={(e) => set("location", e.target.value)}
+              />
+              <button
+                type="button"
+                className={styles.button}
+                disabled={geocode.status === "searching" || !values.location.trim()}
+                onClick={() => void findOnMap()}
+              >
+                {geocode.status === "searching" ? t("form.finding") : t("form.findOnMap")}
+              </button>
+            </div>
+            {fieldError("location")}
+            <p
+              className={
+                geocode.status === "notFound" || geocode.status === "failed"
+                  ? styles.error
+                  : styles.hint
+              }
+              aria-live="polite"
+            >
+              {geocode.status === "found" && t("form.found", { place: geocode.label })}
+              {geocode.status === "notFound" && t("form.notFound")}
+              {geocode.status === "failed" && t("form.geocodeFailed")}
+            </p>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-latitude`}>{t("form.latitude")}</label>
+            <input
+              {...field("latitude")}
+              type="number"
+              step="any"
+              min={-90}
+              max={90}
+              className={styles.input}
+              value={values.latitude}
+              onChange={(e) => set("latitude", e.target.value)}
+            />
+            {fieldError("latitude")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-longitude`}>{t("form.longitude")}</label>
+            <input
+              {...field("longitude")}
+              type="number"
+              step="any"
+              min={-180}
+              max={180}
+              className={styles.input}
+              value={values.longitude}
+              onChange={(e) => set("longitude", e.target.value)}
+            />
+            {fieldError("longitude")}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${formId}-capacity`}>
+        <h2 id={`${formId}-capacity`} className={styles.sectionTitle}>
+          {t("form.sections.capacity")}
+        </h2>
+        <div className={styles.grid}>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-member_limit`}>{t("form.memberLimit")}</label>
+            <input
+              {...field("member_limit")}
+              type="number"
+              min={0}
+              step={1}
+              className={styles.input}
+              value={values.member_limit}
+              onChange={(e) => set("member_limit", e.target.value)}
+            />
+            {fieldError("member_limit") ?? (
+              <p className={styles.hint}>{t("form.memberLimitHint")}</p>
+            )}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-price_cents`}>{t("form.price")}</label>
+            <div className={styles.inline}>
+              <input
+                {...field("price_cents")}
+                type="number"
+                min={0}
+                step={0.01}
+                className={styles.input}
+                value={values.price}
+                onChange={(e) =>
+                  setValues((current) => ({
+                    ...current,
+                    price: e.target.value,
+                    free_entry: Number(e.target.value || 0) === 0,
+                  }))
+                }
+              />
+              <input
+                {...field("currency")}
+                aria-label={t("form.currency")}
+                className={`${styles.input} ${styles.currency}`}
+                maxLength={3}
+                value={values.currency}
+                onChange={(e) => set("currency", e.target.value.toUpperCase())}
+              />
+            </div>
+            {fieldError("price_cents") ?? fieldError("currency") ?? (
+              <p className={styles.hint}>{t("form.priceHint")}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${formId}-perks`}>
+        <h2 id={`${formId}-perks`} className={styles.sectionTitle}>
+          {t("form.sections.perks")}
+        </h2>
+        <div className={styles.checks}>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              disabled={priced}
+              checked={!priced && values.free_entry}
+              onChange={(e) => set("free_entry", e.target.checked)}
+            />
+            {t("form.freeEntry")}
+          </label>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={values.free_food}
+              onChange={(e) => set("free_food", e.target.checked)}
+            />
+            {t("form.freeFood")}
+          </label>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={values.free_drink}
+              onChange={(e) => set("free_drink", e.target.checked)}
+            />
+            {t("form.freeDrink")}
+          </label>
+        </div>
+        {fieldError("free_entry")}
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${formId}-publish`}>
+        <h2 id={`${formId}-publish`} className={styles.sectionTitle}>
+          {t("form.sections.publish")}
+        </h2>
+        <fieldset className={`${styles.checks} ${styles.statusGroup}`}>
+          <legend className={styles.label}>{t("form.statusLabel")}</legend>
+          {statuses.map((status) => (
+            <label key={status} className={styles.check}>
+              <input
+                type="radio"
+                name={`${formId}-status`}
+                value={status}
+                checked={values.status === status}
+                onChange={() => set("status", status)}
+              />
+              {t(`status.${status}`)}
+            </label>
+          ))}
+        </fieldset>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={values.is_public}
+            onChange={(e) => set("is_public", e.target.checked)}
+          />
+          {t("form.isPublic")}
+        </label>
+        {fieldError("status") ?? <p className={styles.hint}>{t("form.publishHint")}</p>}
+      </section>
+
+      {formError && (
+        <p className={styles.banner} role="alert">
+          {formError}
+        </p>
+      )}
+      <div className={styles.footer}>
+        <Link href="/events" className={styles.button}>
+          {t("form.cancel")}
+        </Link>
+        <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={saving}>
+          {saving ? t("form.saving") : t("form.save")}
+        </button>
+      </div>
+    </form>
+  );
+}
