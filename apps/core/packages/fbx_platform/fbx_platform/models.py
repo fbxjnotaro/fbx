@@ -12,6 +12,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
     func,
 )
@@ -60,6 +61,42 @@ class EventFeeDisplayMode(str, enum.Enum):
 class EventPaymentStatus(str, enum.Enum):
     paid = "paid"
     refunded = "refunded"
+
+
+class EventStatus(str, enum.Enum):
+    draft = "draft"
+    published = "published"
+    archived = "archived"
+    pending_outreach = "pending_outreach"
+
+
+class EventKind(str, enum.Enum):
+    sport = "sport"
+    wellness = "wellness"
+    community = "community"
+
+
+class EventSource(str, enum.Enum):
+    user = "user"
+    imported = "imported"
+    partner_feed = "partner_feed"
+
+
+class TranslationStatus(str, enum.Enum):
+    source = "source"
+    machine = "machine"
+    human = "human"
+
+
+def _string_enum(enum_cls: type[enum.Enum], name: str) -> Enum:
+    """VARCHAR-backed enum: adding a value later needs no ALTER TYPE."""
+    return Enum(
+        enum_cls,
+        name=name,
+        values_callable=lambda x: [e.value for e in x],
+        native_enum=False,
+        length=32,
+    )
 
 
 class User(Base):
@@ -121,6 +158,9 @@ class UserProfile(Base):
 
 class Event(Base):
     __tablename__ = "events"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "external_id", name="uq_events_owner_external_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -141,6 +181,32 @@ class Event(Base):
     member_limit: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     color: Mapped[int | None] = mapped_column(Integer, nullable=True)
     recurrence_rule: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    external_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    business_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True
+    )
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC", nullable=False)
+    price_cents: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), default="CHF", nullable=False)
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    free_entry: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    free_food: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    free_drink: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    kind: Mapped[EventKind | None] = mapped_column(
+        _string_enum(EventKind, "event_kind"), nullable=True
+    )
+    source: Mapped[EventSource] = mapped_column(
+        _string_enum(EventSource, "event_source"), default=EventSource.user, nullable=False
+    )
+    source_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    organizer_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    status: Mapped[EventStatus] = mapped_column(
+        _string_enum(EventStatus, "event_status"), default=EventStatus.draft, nullable=False
+    )
+    source_locale: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    listing_credits_spent: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    commission_bps: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -152,6 +218,28 @@ class Event(Base):
     )
 
     owner: Mapped["User"] = relationship(back_populates="events")
+    translations: Mapped[list["EventTranslation"]] = relationship(
+        back_populates="event",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+
+class EventTranslation(Base):
+    __tablename__ = "event_translations"
+
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("events.id", ondelete="CASCADE"), primary_key=True
+    )
+    locale: Mapped[str] = mapped_column(String(8), primary_key=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    translation_status: Mapped[TranslationStatus] = mapped_column(
+        _string_enum(TranslationStatus, "translation_status"), nullable=False
+    )
+
+    event: Mapped["Event"] = relationship(back_populates="translations")
 
 
 class PlatformSubscription(Base):
