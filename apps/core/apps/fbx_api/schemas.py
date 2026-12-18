@@ -23,12 +23,36 @@ class HealthResponse(BaseModel):
     database: str
 
 
-class CustomTokenRequest(BaseModel):
-    id_token: str
+class CredentialsRequest(BaseModel):
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=256)
 
 
-class CustomTokenResponse(BaseModel):
-    custom_token: str
+class EmailRequest(BaseModel):
+    email: str = Field(max_length=320)
+
+
+class TokenRequest(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(max_length=200)
+    password: str = Field(max_length=256)
+
+
+class AcceptedResponse(BaseModel):
+    """Same answer whether or not the address has an account."""
+
+    status: Literal["accepted"] = "accepted"
+
+
+class SessionUserResponse(BaseModel):
+    id: str
+    email: str | None
+    display_name: str | None
+    email_verified: bool
+    role: UserRole
 
 
 class UserProfileResponse(BaseModel):

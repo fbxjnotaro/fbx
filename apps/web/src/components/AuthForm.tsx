@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  createUserWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-} from "firebase/auth";
 import { AuthHoneypot } from "@/components/AuthHoneypot";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { useAuthState } from "@/hooks/use-auth-state";
@@ -14,17 +8,16 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { FormEvent, useEffect, useState } from "react";
 import { PasswordField } from "@/components/PasswordField";
-import { getAuthErrorKey } from "@/lib/auth-errors";
-import { getFirebaseAuth } from "@/lib/firebase";
 import {
-  sendUserVerificationEmail,
-  userNeedsEmailVerification,
-} from "@/lib/email-verification";
+  PASSWORD_MIN_LENGTH,
+  authErrorKey,
+  isEmailNotVerified,
+  login,
+  register,
+} from "@/lib/auth-api";
 import { VerifyEmailPending } from "@/components/VerifyEmailPending";
 
 type Mode = "login" | "signup";
-
-const MIN_PASSWORD_LENGTH = 6;
 
 function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -39,7 +32,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const { honeypot, setHoneypot, setTurnstileToken, guardBeforeSubmit } =
@@ -56,47 +48,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
     }
   }, [authState.status, router]);
 
-  function enterMapHome() {
+  async function logInAndEnter(normalizedEmail: string) {
+    await login(normalizedEmail, password);
     router.replace("/explore");
   }
 
-  async function requireVerifiedOrPending(): Promise<boolean> {
-    const auth = getFirebaseAuth();
-    const user = auth.currentUser;
-    if (!user) {
-      return false;
-    }
-    await user.reload();
-    if (userNeedsEmailVerification(user)) {
-      setPendingVerifyEmail(user.email ?? email);
-      return false;
-    }
-    return true;
-  }
-
-  async function afterEmailPasswordAuth(isNewSignup: boolean) {
-    const auth = getFirebaseAuth();
-    const user = auth.currentUser;
-    if (!user) {
-      return;
-    }
-    if (isNewSignup) {
-      try {
-        await sendUserVerificationEmail(user);
-      } catch {
-        setError(t("errors.verificationSendFailed"));
-        return;
-      }
-    }
-    if (!(await requireVerifiedOrPending())) {
-      return;
-    }
-    enterMapHome();
-  }
-
   function validateSignupFields(): string | null {
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      return t("errors.passwordMin", { min: MIN_PASSWORD_LENGTH });
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      return t("errors.passwordMin", { min: PASSWORD_MIN_LENGTH });
     }
     if (password !== confirmPassword) {
       return t("errors.passwordMismatch");
@@ -110,7 +69,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setErrorKey(null);
 
     const normalizedEmail = normalizeEmail(email);
     if (!normalizedEmail) {
@@ -134,67 +92,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
     setLoading(true);
     try {
-      const auth = getFirebaseAuth();
-      if (mode === "login") {
-        await signInWithEmailAndPassword(auth, normalizedEmail, password);
+      if (isSignup) {
+        await register(normalizedEmail, password);
+        setPendingVerifyEmail(normalizedEmail);
       } else {
-        await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+        await logInAndEnter(normalizedEmail);
       }
-      await afterEmailPasswordAuth(isSignup);
     } catch (err) {
-      console.error("Email sign-in flow:", err);
-      const key = getAuthErrorKey(err);
-      if (key) {
-        setErrorKey(key);
-        setError(t(key as "errors.loginFailed"));
-      } else {
-        setErrorKey(null);
-        setError(
-          mode === "login" ? t("errors.loginFailed") : t("errors.signUpFailed"),
-        );
+      if (isEmailNotVerified(err)) {
+        setPendingVerifyEmail(normalizedEmail);
+        return;
       }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function setAuthError(err: unknown, fallbackKey: "errors.loginFailed" | "errors.googleFailed") {
-    const key = getAuthErrorKey(err);
-    if (key) {
-      setErrorKey(key);
-      setError(t(key as typeof fallbackKey));
-      return;
-    }
-    if (err instanceof Error && err.message) {
-      setErrorKey(null);
-      setError(err.message);
-      return;
-    }
-    setErrorKey(null);
-    setError(t(fallbackKey));
-  }
-
-  async function onGoogle() {
-    setError(null);
-    setErrorKey(null);
-    if (isSignup && !acceptedTerms) {
-      setError(t("errors.termsRequired"));
-      return;
-    }
-
-    const guardError = await guardBeforeSubmit();
-    if (guardError) {
-      setError(guardError);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
-      enterMapHome();
-    } catch (err) {
-      console.error("Google sign-in flow:", err);
-      setAuthError(err, "errors.googleFailed");
+      const key = authErrorKey(err);
+      setError(
+        key
+          ? t(key as "errors.loginFailed")
+          : t(isSignup ? "errors.signUpFailed" : "errors.loginFailed"),
+      );
     } finally {
       setLoading(false);
     }
@@ -202,7 +116,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   if (pendingVerifyEmail) {
     return (
-      <VerifyEmailPending email={pendingVerifyEmail} onVerified={enterMapHome} />
+      <VerifyEmailPending
+        email={pendingVerifyEmail}
+        onContinue={() => logInAndEnter(pendingVerifyEmail)}
+        onBack={() => {
+          setPendingVerifyEmail(null);
+          router.replace("/login");
+        }}
+      />
     );
   }
 
@@ -244,12 +165,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <PasswordField
             name="password"
             autoComplete={isSignup ? "new-password" : "current-password"}
-            minLength={MIN_PASSWORD_LENGTH}
+            minLength={PASSWORD_MIN_LENGTH}
             value={password}
             onChange={setPassword}
           />
           <span className="mt-1 block text-xs text-white/50">
-            {t("passwordMinHint", { min: MIN_PASSWORD_LENGTH })}
+            {t("passwordMinHint", { min: PASSWORD_MIN_LENGTH })}
           </span>
         </label>
         {isSignup && (
@@ -258,7 +179,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <PasswordField
               name="confirmPassword"
               autoComplete="new-password"
-              minLength={MIN_PASSWORD_LENGTH}
+              minLength={PASSWORD_MIN_LENGTH}
               value={confirmPassword}
               onChange={setConfirmPassword}
             />
@@ -307,14 +228,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {error && (
           <p className="text-sm text-red-300" role="alert">
             {error}
-            {isSignup && errorKey === "errors.emailInUse" && (
-              <>
-                {" "}
-                <Link href="/login" className="underline hover:text-white">
-                  {tCommon("logIn")}
-                </Link>
-              </>
-            )}
           </p>
         )}
         <TurnstileWidget onTokenChange={setTurnstileToken} />
@@ -330,20 +243,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
               : tCommon("signUp")}
         </button>
       </form>
-      <button
-        type="button"
-        onClick={onGoogle}
-        disabled={loading}
-        className="mt-3 w-full rounded-lg border border-white/30 py-2.5 text-sm text-white hover:bg-white/10 disabled:opacity-60"
-      >
-        {t("continueGoogle")}
-      </button>
-      <p
-        className={`mt-3 text-center text-xs text-white/50 ${isSignup ? "" : "invisible"}`}
-        aria-hidden={!isSignup}
-      >
-        {t("googleSignUpNote")}
-      </p>
       <p className="mt-6 text-center text-sm text-white/70">
         {mode === "login" ? (
           <>

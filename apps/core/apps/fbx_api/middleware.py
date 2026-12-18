@@ -5,7 +5,7 @@ from starlette.responses import JSONResponse
 from fbx_platform.config import get_settings
 from fbx_platform.rate_limit import check_rate_limit
 
-AUTH_CUSTOM_TOKEN_PATH = "/v1/auth/custom-token"
+AUTH_PATH_PREFIX = "/v1/auth/"
 
 
 def _client_ip(request: Request) -> str:
@@ -18,18 +18,15 @@ def _client_ip(request: Request) -> str:
 
 
 class AuthRateLimitMiddleware(BaseHTTPMiddleware):
-    """Throttle unauthenticated auth endpoints by IP."""
+    """Throttle unauthenticated auth endpoints (login, sign-up, e-mail links) by IP."""
 
     async def dispatch(self, request: Request, call_next):
-        if (
-            request.method == "POST"
-            and request.url.path.rstrip("/") == AUTH_CUSTOM_TOKEN_PATH
-        ):
+        if request.method == "POST" and request.url.path.startswith(AUTH_PATH_PREFIX):
             settings = get_settings()
             ip = _client_ip(request)
             if not check_rate_limit(
-                f"auth:custom-token:{ip}",
-                settings.auth_custom_token_rate_limit,
+                f"auth:{ip}",
+                settings.auth_rate_limit,
                 settings.auth_rate_limit_window_seconds,
             ):
                 return JSONResponse(

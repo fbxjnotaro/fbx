@@ -44,8 +44,8 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://fbx:fbx@localhost:5432/fbx
-      FIREBASE_PROJECT_ID: fbxfirebase
       AUTH_ALLOW_TEST_HEADER: "true"
+      SESSION_COOKIE_SECURE: "false"
       CORS_ORIGINS: http://localhost:3000
     steps:
       - uses: actions/checkout@v4

@@ -1,84 +1,35 @@
 "use client";
 
-import { confirmPasswordReset, verifyPasswordResetCode } from "firebase/auth";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { AuthHoneypot } from "@/components/AuthHoneypot";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { useHashToken } from "@/hooks/use-hash-token";
 import { usePublicFormGuard } from "@/hooks/use-public-form-guard";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { PasswordField } from "@/components/PasswordField";
-import { getAuthErrorKey } from "@/lib/auth-errors";
-import { getFirebaseAuth } from "@/lib/firebase";
-
-const MIN_PASSWORD_LENGTH = 6;
+import { PASSWORD_MIN_LENGTH, authErrorKey, confirmPasswordReset } from "@/lib/auth-api";
 
 export function ResetPasswordForm() {
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");
-  const searchParams = useSearchParams();
+  const token = useHashToken();
 
-  const oobCode = searchParams.get("oobCode") ?? searchParams.get("code");
-  const mode = searchParams.get("mode");
-
-  const canVerify =
-    Boolean(oobCode) && (mode === "resetPassword" || mode === null);
-
-  const [emailHint, setEmailHint] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [linkInvalid, setLinkInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [verifying, setVerifying] = useState(canVerify);
-  const [verifyFailed, setVerifyFailed] = useState(false);
   const [done, setDone] = useState(false);
   const { honeypot, setHoneypot, setTurnstileToken, guardBeforeSubmit } =
     usePublicFormGuard();
-
-  useEffect(() => {
-    if (!oobCode || !canVerify) {
-      return;
-    }
-
-    let cancelled = false;
-    verifyPasswordResetCode(getFirebaseAuth(), oobCode)
-      .then((email) => {
-        if (!cancelled) {
-          setEmailHint(email);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setVerifyFailed(true);
-          const key = getAuthErrorKey(err);
-          setError(
-            key ? t(key as "errors.invalidResetLink") : t("errors.invalidResetLink"),
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setVerifying(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [oobCode, canVerify, t]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (!oobCode) {
-      setError(t("errors.invalidResetLink"));
-      return;
-    }
-
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t("errors.passwordMin", { min: MIN_PASSWORD_LENGTH }));
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      setError(t("errors.passwordMin", { min: PASSWORD_MIN_LENGTH }));
       return;
     }
 
@@ -95,17 +46,18 @@ export function ResetPasswordForm() {
 
     setLoading(true);
     try {
-      await confirmPasswordReset(getFirebaseAuth(), oobCode, password);
+      await confirmPasswordReset(token!, password);
       setDone(true);
     } catch (err) {
-      const key = getAuthErrorKey(err);
+      const key = authErrorKey(err);
+      setLinkInvalid(key === "errors.invalidResetLink");
       setError(key ? t(key as "errors.resetFailed") : t("errors.resetFailed"));
     } finally {
       setLoading(false);
     }
   }
 
-  if (verifying) {
+  if (token === undefined) {
     return (
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 backdrop-blur-md text-center text-white/80">
         {tCommon("pleaseWait")}
@@ -113,12 +65,12 @@ export function ResetPasswordForm() {
     );
   }
 
-  if (!canVerify || verifyFailed) {
+  if (token === null || linkInvalid) {
     return (
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 backdrop-blur-md">
         <h1 className="mb-4 text-2xl font-bold text-white">{t("resetTitle")}</h1>
         <p className="mb-6 text-sm text-red-300" role="alert">
-          {error ?? t("errors.invalidResetLink")}
+          {t("errors.invalidResetLink")}
         </p>
         <Link href="/forgot-password" className="text-fbx-primary hover:underline">
           {t("requestNewLink")}
@@ -150,10 +102,7 @@ export function ResetPasswordForm() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 backdrop-blur-md">
-      <h1 className="mb-2 text-2xl font-bold text-white">{t("resetTitle")}</h1>
-      {emailHint && (
-        <p className="mb-6 text-sm text-white/70">{t("resetForEmail", { email: emailHint })}</p>
-      )}
+      <h1 className="mb-6 text-2xl font-bold text-white">{t("resetTitle")}</h1>
       <form onSubmit={onSubmit} className="relative space-y-4" noValidate>
         <AuthHoneypot value={honeypot} onChange={setHoneypot} />
         <label className="block text-sm text-white/80">
@@ -161,12 +110,12 @@ export function ResetPasswordForm() {
           <PasswordField
             name="password"
             autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
+            minLength={PASSWORD_MIN_LENGTH}
             value={password}
             onChange={setPassword}
           />
           <span className="mt-1 block text-xs text-white/50">
-            {t("passwordMinHint", { min: MIN_PASSWORD_LENGTH })}
+            {t("passwordMinHint", { min: PASSWORD_MIN_LENGTH })}
           </span>
         </label>
         <label className="block text-sm text-white/80">
@@ -174,7 +123,7 @@ export function ResetPasswordForm() {
           <PasswordField
             name="confirmPassword"
             autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
+            minLength={PASSWORD_MIN_LENGTH}
             value={confirmPassword}
             onChange={setConfirmPassword}
           />

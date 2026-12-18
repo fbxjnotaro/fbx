@@ -3,14 +3,14 @@
 One-time backfill: Firestore businesses + user status → Core Postgres.
 
 Requires:
-  - firebase-admin (uv sync --group auth)
+  - firebase-admin (not a Core dependency; pulled in per run with `uv run --with`)
   - GOOGLE_APPLICATION_CREDENTIALS
   - DATABASE_URL
 
 Usage:
-  cd core
-  uv run python scripts/firestore_subscriptions_backfill.py --dry-run
-  uv run python scripts/firestore_subscriptions_backfill.py
+  cd apps/core
+  uv run --with firebase-admin python scripts/firestore_subscriptions_backfill.py --dry-run
+  uv run --with firebase-admin python scripts/firestore_subscriptions_backfill.py
 
 Maps:
   users.status Partner → users.role partner

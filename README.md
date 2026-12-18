@@ -57,8 +57,7 @@ Bootstrap landed on `main` once; from here on, all new work starts from `dev`.
 Full stack from the repo root (Postgres + core + payments + web):
 
 ```bash
-# Place real Firebase Admin JSON at apps/core/firebase-service-account.json
-# Optional: apps/web/.env.local with NEXT_PUBLIC_FIREBASE_*
+# Optional: apps/core/.env (see apps/core/.env.example) for Stripe / session flags
 docker compose up --build
 ```
 
@@ -82,8 +81,7 @@ Full-stack Contabo scripts live under `deploy/`:
 ./deploy/deploy-prod.sh --help      # branch main
 ```
 
-See [deploy/README.md](deploy/README.md). Secrets stay in `apps/core/.env`,
-`apps/core/firebase-service-account.json`, and `apps/web/.env.local` on the server.
+See [deploy/README.md](deploy/README.md). Secrets stay in `apps/core/.env` on the server.
 
 ## Out of scope here
 

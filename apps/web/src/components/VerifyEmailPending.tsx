@@ -1,17 +1,17 @@
 "use client";
 
-import { sendUserVerificationEmail } from "@/lib/email-verification";
-import { getFirebaseAuth } from "@/lib/firebase";
+import { authErrorKey, resendVerification } from "@/lib/auth-api";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { signOut } from "firebase/auth";
 
 type VerifyEmailPendingProps = {
   email: string;
-  onVerified: () => void | Promise<void>;
+  /** Retries sign-in; rejects while the address is still unverified. */
+  onContinue: () => Promise<void>;
+  onBack: () => void;
 };
 
-export function VerifyEmailPending({ email, onVerified }: VerifyEmailPendingProps) {
+export function VerifyEmailPending({ email, onContinue, onBack }: VerifyEmailPendingProps) {
   const t = useTranslations("auth");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -20,14 +20,9 @@ export function VerifyEmailPending({ email, onVerified }: VerifyEmailPendingProp
   async function resend() {
     setError(null);
     setMessage(null);
-    const user = getFirebaseAuth().currentUser;
-    if (!user) {
-      setError(t("errors.emailNotVerified"));
-      return;
-    }
     setLoading(true);
     try {
-      await sendUserVerificationEmail(user);
+      await resendVerification(email);
       setMessage(t("verificationResent"));
     } catch {
       setError(t("errors.verificationSendFailed"));
@@ -41,27 +36,12 @@ export function VerifyEmailPending({ email, onVerified }: VerifyEmailPendingProp
     setMessage(null);
     setLoading(true);
     try {
-      const user = getFirebaseAuth().currentUser;
-      if (!user) {
-        setError(t("errors.emailNotVerified"));
-        return;
-      }
-      await user.reload();
-      if (user.emailVerified) {
-        await onVerified();
-        return;
-      }
-      setError(t("errors.emailNotVerified"));
-    } catch {
-      setError(t("errors.emailNotVerified"));
+      await onContinue();
+    } catch (err) {
+      setError(t((authErrorKey(err) ?? "errors.emailNotVerified") as "errors.emailNotVerified"));
     } finally {
       setLoading(false);
     }
-  }
-
-  async function signOutAndBack() {
-    await signOut(getFirebaseAuth());
-    window.location.href = "/login";
   }
 
   return (
@@ -100,7 +80,7 @@ export function VerifyEmailPending({ email, onVerified }: VerifyEmailPendingProp
         <button
           type="button"
           disabled={loading}
-          onClick={() => void signOutAndBack()}
+          onClick={onBack}
           className="w-full text-sm text-white/60 hover:text-white"
         >
           {t("backToLogin")}

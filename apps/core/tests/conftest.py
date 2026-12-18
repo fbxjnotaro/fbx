@@ -12,7 +12,9 @@ from sqlalchemy.pool import StaticPool
 # Must set before app imports settings
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
-os.environ["FIREBASE_PROJECT_ID"] = "fbxfirebase-test"
+os.environ["AUTH_RATE_LIMIT"] = "100000"
+# The test client talks plain http, where a Secure cookie would never be sent back.
+os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["STRIPE_SECRET_KEY"] = ""
 
 ROOT = Path(__file__).resolve().parents[1]

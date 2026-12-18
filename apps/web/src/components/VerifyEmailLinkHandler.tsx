@@ -1,49 +1,30 @@
 "use client";
 
-import { applyEmailVerificationCode } from "@/lib/email-verification";
+import { useHashToken } from "@/hooks/use-hash-token";
+import { verifyEmail } from "@/lib/auth-api";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function VerifyEmailLinkHandler() {
   const t = useTranslations("auth");
-  const searchParams = useSearchParams();
-  const oobCode = searchParams.get("oobCode") ?? searchParams.get("code");
-  const mode = searchParams.get("mode");
-
-  const shouldApply =
-    Boolean(oobCode) && (mode === "verifyEmail" || mode === null);
-
-  const [status, setStatus] = useState<"idle" | "working" | "ok" | "error">(
-    shouldApply ? "working" : "error",
-  );
+  const token = useHashToken();
+  const [result, setResult] = useState<"ok" | "error" | null>(null);
+  // The link works once, so a Strict Mode effect re-run must not spend it a second time.
+  const sentToken = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!oobCode || !shouldApply) {
+    if (!token || sentToken.current === token) {
       return;
     }
+    sentToken.current = token;
+    verifyEmail(token).then(
+      () => setResult("ok"),
+      () => setResult("error"),
+    );
+  }, [token]);
 
-    let cancelled = false;
-
-    applyEmailVerificationCode(oobCode)
-      .then(() => {
-        if (!cancelled) {
-          setStatus("ok");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setStatus("error");
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [oobCode, shouldApply]);
-
-  if (status === "working") {
+  if (token === undefined || (token && result === null)) {
     return (
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 text-center text-white/80">
         {t("checkingVerification")}
@@ -51,7 +32,7 @@ export function VerifyEmailLinkHandler() {
     );
   }
 
-  if (status === "ok") {
+  if (result === "ok") {
     return (
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 backdrop-blur-md">
         <h1 className="mb-4 text-2xl font-bold text-white">{t("verifyEmailTitle")}</h1>
