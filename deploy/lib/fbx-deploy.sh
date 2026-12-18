@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # Shared Contabo deploy helpers for fbx (Functional Box monorepo).
-# shellcheck disable=SC2034
-
 set -euo pipefail
 
 fbx_repo_root() {
@@ -26,7 +24,7 @@ Modes:
   --skip-build Skip docker compose build (only up -d).
 
 Required on the server (secrets stay off git):
-  apps/core/.env
+  apps/core/.env with non-empty RESEND_API_KEY and EMAIL_FROM
 
 Remote mode also needs:
   FBX_SSH_HOST, FBX_SSH_USER
@@ -82,12 +80,12 @@ fbx_load_env_file() {
 
 fbx_check_secrets() {
   local root="$1"
+  local env_file="$root/apps/core/.env"
   local missing=0
-  for f in \
-    "$root/apps/core/.env"
-  do
-    if [[ ! -f "$f" ]]; then
-      fbx_log "MISSING (required on Contabo): $f"
+  [[ -f "$env_file" ]] || fbx_die "MISSING (required on Contabo): $env_file (see deploy/README.md)"
+  for key in RESEND_API_KEY EMAIL_FROM; do
+    if ! grep -E "^[[:space:]]*${key}=" "$env_file" | tail -n1 | grep -q "=.*[^[:space:]\"']"; then
+      fbx_log "MISSING (required on Contabo): $key in $env_file"
       missing=1
     fi
   done
@@ -154,8 +152,8 @@ fbx_healthcheck() {
       fbx_log "DRY-RUN: curl -sf http://127.0.0.1:8000/health"
       return 0
     fi
-    local i
-    for i in $(seq 1 30); do
+    local _
+    for _ in $(seq 1 30); do
       if curl -sf "http://127.0.0.1:8000/health" >/dev/null; then
         fbx_log "Local core health: ok"
         return 0
@@ -170,8 +168,8 @@ fbx_healthcheck() {
     fbx_log "DRY-RUN: curl -sfI $url"
     return 0
   fi
-  local i
-  for i in $(seq 1 30); do
+  local _
+  for _ in $(seq 1 30); do
     if curl -sfI "$url" >/dev/null; then
       fbx_log "Health URL ok: $url"
       return 0
@@ -222,7 +220,6 @@ fbx_deploy_remote() {
   [[ "$FBX_SKIP_BUILD" -eq 1 ]] && remote_args+=(--skip-build)
 
   fbx_log "Remote deploy via ${FBX_SSH_USER}@${FBX_SSH_HOST}:$port → $path"
-  # Run the same entrypoint on the server (script must exist in the clone).
   fbx_run "${ssh[@]}" \
     "cd $(printf %q "$path") && FBX_DEPLOY_PATH=$(printf %q "$path") ./deploy/$(printf %q "$entry") ${remote_args[*]}"
 }

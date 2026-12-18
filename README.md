@@ -81,7 +81,7 @@ Full-stack Contabo scripts live under `deploy/`:
 ./deploy/deploy-prod.sh --help      # branch main
 ```
 
-See [deploy/README.md](deploy/README.md). Secrets stay in `apps/core/.env` on the server.
+See [deploy/README.md](deploy/README.md#where-each-env-setting-lives) for which file holds each env setting on Contabo.
 
 ## Out of scope here
 

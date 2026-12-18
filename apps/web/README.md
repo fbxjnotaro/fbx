@@ -16,6 +16,8 @@ Open http://localhost:3000
 
 ## Environment
 
+`.env.local` is for local dev only. On Contabo, the web image bakes its URLs from `FBX_*` build args. See [deploy/README.md](../../deploy/README.md).
+
 | Variable | Purpose |
 |----------|---------|
 | `API_INTERNAL_URL` | Where Next rewrites `/v1/*` (default `http://localhost:8000`) |
