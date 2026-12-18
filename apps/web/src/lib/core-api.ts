@@ -29,6 +29,7 @@ export async function coreRequest<T>(
   const response = await fetch(path, {
     method: init.method ?? "GET",
     headers,
+    credentials: "same-origin",
     body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
   });
   if (!response.ok) {

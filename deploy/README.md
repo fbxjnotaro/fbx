@@ -20,16 +20,12 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 | File | Purpose |
 | --- | --- |
-| `apps/core/.env` | `DATABASE_URL`, Stripe, etc. |
-| `apps/core/firebase-service-account.json` | Firebase Admin |
-| `apps/web/.env.local` | `NEXT_PUBLIC_FIREBASE_*` for the web image build |
+| `apps/core/.env` | `DATABASE_URL`, Stripe, session cookie flags |
 
 Copy examples:
 
 ```bash
 cp apps/core/.env.example apps/core/.env
-cp apps/web/.env.example apps/web/.env.local
-# place real firebase-service-account.json next to apps/core/
 cp deploy/env.staging.example deploy/env.staging.local   # staging
 cp deploy/env.prod.example deploy/env.prod.local         # prod
 ```
