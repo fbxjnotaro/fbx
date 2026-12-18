@@ -6,7 +6,6 @@ export type EventStatus = "draft" | "published" | "archived" | "pending_outreach
 
 /** Statuses an organizer picks in the form; `pending_outreach` is set by importers. */
 export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
-export type OrganizerStatus = (typeof ORGANIZER_STATUSES)[number];
 
 /** Core `EventResponse` fields the organizer UI reads. Datetimes are UTC ISO strings. */
 export type OrganizerEvent = {
@@ -58,7 +57,7 @@ export type EventPayload = {
   status: EventStatus;
 };
 
-export type BulkRow = {
+type BulkRow = {
   row: number;
   external_id: string | null;
   title: string;
