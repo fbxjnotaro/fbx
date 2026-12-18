@@ -193,18 +193,20 @@ export function EventImport() {
             </>
           )}
 
-          <div className={`${styles.footer} ${styles.spaced}`}>
-            <button
-              type="button"
-              className={`${styles.button} ${styles.primary}`}
-              disabled={problems > 0 || ready === 0 || state.step === "importing"}
-              onClick={() => void onConfirm(preview.file, preview.result)}
-            >
-              {state.step === "importing"
-                ? t("import.importing")
-                : t("import.confirm", { count: ready })}
-            </button>
-          </div>
+          {ready > 0 && (
+            <div className={`${styles.footer} ${styles.spaced}`}>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.primary}`}
+                disabled={problems > 0 || state.step === "importing"}
+                onClick={() => void onConfirm(preview.file, preview.result)}
+              >
+                {state.step === "importing"
+                  ? t("import.importing")
+                  : t("import.confirm", { count: ready })}
+              </button>
+            </div>
+          )}
         </section>
       )}
     </main>
