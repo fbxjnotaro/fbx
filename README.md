@@ -73,6 +73,18 @@ cd apps/core && docker compose up --build   # postgres + core only
 cd apps/web && npm run dev                  # Next in dev mode against core :8000
 ```
 
+## Contabo deploy
+
+Full-stack Contabo scripts live under `deploy/`:
+
+```bash
+./deploy/deploy-staging.sh --help   # branch test
+./deploy/deploy-prod.sh --help      # branch main
+```
+
+See [deploy/README.md](deploy/README.md). Secrets stay in `apps/core/.env`,
+`apps/core/firebase-service-account.json`, and `apps/web/.env.local` on the server.
+
 ## Out of scope here
 
 - `functionalbox/front` (Flutter) — archive after cutover

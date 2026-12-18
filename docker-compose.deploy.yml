@@ -1,0 +1,38 @@
+# Production/staging overrides for Contabo (used by deploy/*.sh).
+# Keeps root docker-compose.yml for local reload-friendly development.
+
+services:
+  core:
+    environment:
+      AUTH_ALLOW_TEST_HEADER: "false"
+      CORS_ORIGINS: ${FBX_CORS_ORIGINS:-https://staging.functionalbox.net,https://functionalbox.com,https://www.functionalbox.com}
+    # No --reload on Contabo.
+    command: >
+      sh -c "uv run --frozen --no-sync alembic upgrade head &&
+             uv run --frozen --no-sync uvicorn apps.fbx_api.main:app --host 0.0.0.0 --port 8000"
+    restart: unless-stopped
+
+  payments:
+    restart: unless-stopped
+
+  postgres:
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${FBX_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SITE_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
+        NEXT_PUBLIC_APP_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:-}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:-}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${FBX_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_SITE_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
+    restart: unless-stopped
