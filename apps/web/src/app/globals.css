@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --fbx-primary: #ff5e3a;
-  --fbx-magento: #b44d92;
-  --fbx-blue: #3f547d;
-  --background: #0f0f12;
+  --fbx-primary: #ff603e;
+  --fbx-sand: #f7f6f4;
+  --fbx-ink: #202a26;
+  --fbx-muted: #59665d;
+  --fbx-forest: #34353e;
+  --fbx-line: #e6e5dc;
+  --background: var(--fbx-ink);
   --foreground: #ffffff;
 }
 
@@ -12,8 +15,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-fbx-primary: var(--fbx-primary);
-  --color-fbx-magento: var(--fbx-magento);
-  --color-fbx-blue: var(--fbx-blue);
+  --color-fbx-sand: var(--fbx-sand);
+  --color-fbx-ink: var(--fbx-ink);
+  --color-fbx-muted: var(--fbx-muted);
+  --color-fbx-forest: var(--fbx-forest);
+  --color-fbx-line: var(--fbx-line);
   --font-sans: var(--font-roboto);
 }
 
@@ -21,6 +27,19 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-roboto), system-ui, sans-serif;
+}
+
+.fbx-base {
+  background: linear-gradient(160deg, var(--fbx-ink), var(--fbx-forest));
+}
+
+.fbx-glow {
+  background: radial-gradient(
+    circle at 82% 12%,
+    color-mix(in oklab, var(--fbx-primary) 30%, transparent),
+    transparent 55%
+  );
+  animation: fbx-glow-drift 24s ease-in-out infinite alternate;
 }
 
 /* Fitness doodle pattern (from Flutter `assets/images/bg1.png`) */
@@ -34,25 +53,76 @@ body {
   animation: fbx-doodle-drift 40s linear infinite;
 }
 
-.fbx-mesh {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 94, 58, 0.95) 0%,
-    rgba(180, 77, 146, 0.85) 35%,
-    rgba(63, 84, 125, 0.9) 65%,
-    rgba(10, 10, 12, 0.98) 100%
-  );
-  background-size: 200% 200%;
-  animation: fbx-mesh-drift 18s ease-in-out infinite alternate;
+/* Map pins whose reach rings grow and fade, like a 7-day boost running out. */
+.fbx-reach span {
+  --reach-size: clamp(12rem, 36vw, 26rem);
+  --reach-delay: 0s;
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--fbx-primary);
+  box-shadow: 0 0 0 2px var(--fbx-sand);
+}
+
+.fbx-reach span:nth-child(1) {
+  left: 72%;
+  top: 30%;
+}
+
+.fbx-reach span:nth-child(2) {
+  --reach-delay: -2.3s;
+  left: 88%;
+  top: 58%;
+}
+
+.fbx-reach span:nth-child(3) {
+  --reach-delay: -4.6s;
+  left: 62%;
+  top: 78%;
+}
+
+.fbx-reach span::before,
+.fbx-reach span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--reach-size);
+  height: var(--reach-size);
+  margin: calc(var(--reach-size) / -2) 0 0 calc(var(--reach-size) / -2);
+  border: 2px solid var(--fbx-primary);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--fbx-primary) 8%, transparent);
+  opacity: 0;
+  animation: fbx-reach 7s ease-out var(--reach-delay) infinite;
+}
+
+.fbx-reach span::after {
+  animation-delay: calc(var(--reach-delay) - 3.5s);
 }
 
 .fbx-overlay {
-  background: linear-gradient(
-    to bottom right,
-    rgba(255, 94, 58, 0.35),
-    transparent 50%,
-    rgba(0, 0, 0, 0.5)
-  );
+  background:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--fbx-ink) 55%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 45%,
+      color-mix(in oklab, var(--fbx-ink) 85%, transparent)
+    );
+}
+
+@keyframes fbx-glow-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-6%, 5%, 0) scale(1.08);
+  }
 }
 
 @keyframes fbx-doodle-drift {
@@ -64,23 +134,29 @@ body {
   }
 }
 
-@keyframes fbx-mesh-drift {
+@keyframes fbx-reach {
   0% {
-    background-position: 0% 50%;
-    transform: scale(1) translateY(0);
+    transform: scale(0.15);
+    opacity: 0.6;
   }
   100% {
-    background-position: 100% 50%;
-    transform: scale(1.05) translateY(-12px);
+    transform: scale(1);
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fbx-doodle {
+  .fbx-glow,
+  .fbx-doodle,
+  .fbx-reach span::before,
+  .fbx-reach span::after {
     animation: none;
   }
-  .fbx-mesh {
-    animation: none;
-    background-size: 100% 100%;
+  .fbx-reach span::before {
+    transform: scale(0.6);
+    opacity: 0.25;
+  }
+  .fbx-reach span::after {
+    display: none;
   }
 }

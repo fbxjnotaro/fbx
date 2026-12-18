@@ -1,18 +1,24 @@
-"use client";
-
 /** Tune doodle visibility here (inline style avoids stale CSS cache). */
-const DOODLE_OPACITY = 0.65;
+const DOODLE_OPACITY = 0.3;
 
 export function AnimatedBackground() {
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      aria-hidden
+    >
+      <div className="fbx-base absolute inset-0" />
+      <div className="fbx-glow absolute inset-[-10%]" />
       <div
         className="fbx-doodle absolute inset-[-10%] scale-105"
         style={{ opacity: DOODLE_OPACITY }}
-        aria-hidden
       />
-      <div className="fbx-mesh absolute inset-[-20%] opacity-90" aria-hidden />
-      <div className="fbx-overlay absolute inset-0" aria-hidden />
+      <div className="fbx-reach absolute inset-0">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="fbx-overlay absolute inset-0" />
     </div>
   );
 }
