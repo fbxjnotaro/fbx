@@ -20,7 +20,7 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 | File | Purpose |
 | --- | --- |
-| `apps/core/.env` | `DATABASE_URL`, Stripe, session cookie flags |
+| `apps/core/.env` | `DATABASE_URL`, Stripe, etc. (`SESSION_COOKIE_SECURE` and `PUBLIC_WEB_URL` come from `docker-compose.deploy.yml`) |
 
 Copy examples:
 

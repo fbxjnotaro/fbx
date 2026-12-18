@@ -27,8 +27,6 @@ Modes:
 
 Required on the server (secrets stay off git):
   apps/core/.env
-  apps/core/firebase-service-account.json
-  apps/web/.env.local   (NEXT_PUBLIC_FIREBASE_* for the web image build)
 
 Remote mode also needs:
   FBX_SSH_HOST, FBX_SSH_USER
@@ -86,9 +84,7 @@ fbx_check_secrets() {
   local root="$1"
   local missing=0
   for f in \
-    "$root/apps/core/.env" \
-    "$root/apps/core/firebase-service-account.json" \
-    "$root/apps/web/.env.local"
+    "$root/apps/core/.env"
   do
     if [[ ! -f "$f" ]]; then
       fbx_log "MISSING (required on Contabo): $f"
