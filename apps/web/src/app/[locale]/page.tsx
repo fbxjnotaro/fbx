@@ -18,10 +18,10 @@ export default async function HomePage({
   return (
     <div className="relative flex min-h-screen flex-col">
       <AnimatedBackground />
+      <HomeReachRings />
       <SiteHeader />
       <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-6 pb-20 md:px-12">
-        <section className="relative flex min-h-[calc(100svh-5.5rem)] max-w-3xl flex-col justify-center py-16">
-          <HomeReachRings />
+        <section className="flex min-h-[calc(100svh-5.5rem)] max-w-3xl flex-col justify-center py-16">
           <h1>
             <span className="block text-[clamp(4.5rem,14vw,9rem)] font-black leading-none text-fbx-sand">
               {t("common.brand")}
