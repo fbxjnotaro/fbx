@@ -5,18 +5,21 @@
     "home": "Home",
     "accept": "Accetta",
     "pleaseWait": "Attendere…",
-    "functionalBox": "Functional Box"
+    "functionalBox": "Functional Box",
+    "brand": "fbx"
   },
   "header": {
     "logoAlt": "Functional Box",
     "about": "Chi siamo"
   },
   "home": {
-    "title": "Scopri eventi e servizi su misura per te",
-    "subtitle": "Functional Box consiglia attività vicino a te in base ai tuoi interessi e competenze. I partner pubblicano corsi ed esperienze—tu trovi quello che fa per te.",
     "getStarted": "Inizia gratis",
-    "learnMore": "Scopri di più",
-    "openApp": "Apri l'app"
+    "openApp": "Apri l'app",
+    "hero": {
+      "title": "Corsi, meetup e workshop locali su una sola mappa",
+      "subtitle": "Trova quello che fa per te qui vicino. Gli organizzatori pubblicano gratis e comprano crediti solo quando vogliono far vedere un evento a più persone.",
+      "howItWorks": "Come funziona fbx"
+    }
   },
   "footer": {
     "privacy": "Privacy",
@@ -27,8 +30,8 @@
   },
   "about": {
     "metadata": {
-      "title": "Chi è Functional Box — Eventi scelti per te",
-      "description": "Scopri come Functional Box ti abbina a corsi, meetup e workshop locali vicino a te. Gratis per iniziare — i tuoi interessi, la tua città."
+      "title": "Chi è fbx · Eventi scelti per te",
+      "description": "Scopri come fbx ti abbina a corsi, meetup e workshop locali vicino a te. Gratis per iniziare — i tuoi interessi, la tua città."
     },
     "hero": {
       "title": "Il tuo prossimo corso, meetup o workshop — già scelto per te",
@@ -69,28 +72,8 @@
       },
       "fair": {
         "title": "Equo",
-        "body": "Gratis come membro. I creator scelgono le loro offerte — tu decidi a cosa partecipare."
+        "body": "Gratis per i membri, e gratis per gli organizzatori che pubblicano. Tu decidi a cosa partecipare."
       }
-    },
-    "creators": {
-      "heading": "Ti muovi, insegni o organizzi?",
-      "intro": "Tutti possono condividere eventi gratuiti. Cresci verso biglietti a pagamento o un business completo quando sei pronto.",
-      "common": {
-        "title": "Membro",
-        "body": "Organizza meetup e corsi gratuiti. Visibile nello stesso feed di scoperta di tutti."
-      },
-      "partner": {
-        "title": "Partner",
-        "body": "Pubblica esperienze a pagamento e raggiungi persone che già corrispondono al tuo tema."
-      },
-      "business": {
-        "title": "Business",
-        "body": "Gestisci abbonamenti, clienti e calendario — pensato per studi e professionisti."
-      }
-    },
-    "stats": {
-      "line1": "Creato per le comunità locali",
-      "line2": "Unisciti a chi scopre eventi che calzano — non elenchi generici."
     },
     "cta": {
       "title": "Pronto a vedere cosa fa per te?",
@@ -180,8 +163,8 @@
     "label": "Lingua"
   },
   "metadata": {
-    "title": "Functional Box — Eventi su misura per te",
-    "description": "Scopri eventi e servizi vicino a te, in base ai tuoi interessi e competenze."
+    "title": "fbx · Eventi locali su una sola mappa",
+    "description": "Trova corsi, meetup e workshop vicino a te. Gli organizzatori pubblicano gratis."
   },
   "legal": {
     "backHome": "← Home",
@@ -469,5 +452,44 @@
       "dashboard": "Dashboard",
       "profile": "Profilo"
     }
+  },
+  "offer": {
+    "heading": "Pubblicare è gratis. Paghi per la visibilità o per gli strumenti.",
+    "intro": "Ogni organizzatore parte gratis. Aggiungi crediti per una settimana importante, o un piano se gestisci un'attività.",
+    "items": {
+      "listing": {
+        "tag": "Gratis",
+        "title": "Pubblica qualsiasi evento",
+        "body": "Eventi gratuiti e a pagamento compaiono sulla mappa e nel feed senza costi. Per pubblicare non servono mai crediti."
+      },
+      "credits": {
+        "tag": "Crediti",
+        "title": "Compra visibilità quando conta",
+        "body": "Un credito mette in evidenza un evento sulla mappa e nel feed per 7 giorni. Finita la settimana, finisce la spinta."
+      },
+      "business": {
+        "tag": "Piano annuale",
+        "title": "Business",
+        "body": "Per organizzatori con corsi e clienti propri.",
+        "features": {
+          "crm": "CRM per i tuoi clienti, anche senza fbx",
+          "checkout": "Vendi con il checkout di fbx",
+          "commission": "Scegli la tua commissione",
+          "seats": "1 attività"
+        }
+      },
+      "partner": {
+        "tag": "Piano annuale",
+        "title": "Partner",
+        "body": "Per studi con più di una sede.",
+        "features": {
+          "business": "Tutto ciò che include Business",
+          "erp": "ERP leggero per membri, piani e pagamenti",
+          "offline": "App offline che si sincronizza quando torni online",
+          "seats": "Fino a 3 attività"
+        }
+      }
+    },
+    "note": "I piani non includono crediti. I crediti funzionano con o senza piano."
   }
 }

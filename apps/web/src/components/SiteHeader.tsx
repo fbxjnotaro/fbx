@@ -30,7 +30,7 @@ export function SiteHeader() {
         </Link>
         <Link
           href="/signup"
-          className="rounded-full bg-fbx-primary px-4 py-2 text-white shadow-lg hover:bg-fbx-primary/90"
+          className="text-white underline-offset-4 hover:underline"
         >
           {t("common.signUp")}
         </Link>

@@ -1,10 +1,10 @@
 .root {
-  --forest: #34353e;
-  --sand: #f7f6f4;
-  --line: #e6e5dc;
-  --orange: #ff603e;
-  --muted: #59665d;
-  --ink: #202a26;
+  --forest: var(--fbx-forest);
+  --sand: var(--fbx-sand);
+  --line: var(--fbx-line);
+  --orange: var(--fbx-primary);
+  --muted: var(--fbx-muted);
+  --ink: var(--fbx-ink);
   --sport: #174a3b;
   --wellness: #704d80;
   --community: #995132;

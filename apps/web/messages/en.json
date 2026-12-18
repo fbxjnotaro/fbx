@@ -5,18 +5,21 @@
     "home": "Home",
     "accept": "Accept",
     "pleaseWait": "Please wait…",
-    "functionalBox": "Functional Box"
+    "functionalBox": "Functional Box",
+    "brand": "fbx"
   },
   "header": {
     "logoAlt": "Functional Box",
     "about": "About"
   },
   "home": {
-    "title": "Discover events and services matched to you",
-    "subtitle": "Functional Box recommends activities near you based on your interests and capabilities. Partners publish classes and experiences—you find what fits.",
     "getStarted": "Get started free",
-    "learnMore": "Learn more",
-    "openApp": "Open app"
+    "openApp": "Open app",
+    "hero": {
+      "title": "Local classes, meetups and workshops on one map",
+      "subtitle": "Find what fits you nearby. Organizers list for free and buy credits only when they want more people to see an event.",
+      "howItWorks": "How fbx works"
+    }
   },
   "footer": {
     "privacy": "Privacy",
@@ -27,8 +30,8 @@
   },
   "about": {
     "metadata": {
-      "title": "About Functional Box — Events picked for you",
-      "description": "See how Functional Box matches you with local classes, meetups, and workshops near you. Free to join — your interests, your city."
+      "title": "About fbx · Events picked for you",
+      "description": "See how fbx matches you with local classes, meetups, and workshops near you. Free to join — your interests, your city."
     },
     "hero": {
       "title": "Your next class, meetup, or workshop — already picked for you",
@@ -69,28 +72,8 @@
       },
       "fair": {
         "title": "Fair",
-        "body": "Free to use as a member. Creators set their own offerings — you choose what to join."
+        "body": "Free for members, and free for organizers to list. You choose what to join."
       }
-    },
-    "creators": {
-      "heading": "Move, teach, or host?",
-      "intro": "Everyone can share free events. Grow into paid tickets or a full business when you’re ready.",
-      "common": {
-        "title": "Member",
-        "body": "Host free meetups and classes. Show up in the same discovery feed everyone uses."
-      },
-      "partner": {
-        "title": "Partner",
-        "body": "Publish paid experiences and reach people who already match your topic."
-      },
-      "business": {
-        "title": "Business",
-        "body": "Run subscriptions, customers, and your calendar — built for studios and pros."
-      }
-    },
-    "stats": {
-      "line1": "Built for local communities",
-      "line2": "Join others discovering events that fit — not generic listings."
     },
     "cta": {
       "title": "Ready to see what fits you?",
@@ -180,8 +163,8 @@
     "label": "Language"
   },
   "metadata": {
-    "title": "Functional Box — Events matched to you",
-    "description": "Discover events and services near you, matched to your interests and skills."
+    "title": "fbx · Local events on one map",
+    "description": "Find classes, meetups and workshops near you. Organizers list for free."
   },
   "legal": {
     "backHome": "← Home",
@@ -469,5 +452,44 @@
       "dashboard": "Dashboard",
       "profile": "Profile"
     }
+  },
+  "offer": {
+    "heading": "Free to list. Pay for reach or for tools.",
+    "intro": "Every organizer starts free. Add credits for a big week, or a plan when you run a business.",
+    "items": {
+      "listing": {
+        "tag": "Free",
+        "title": "List any event",
+        "body": "Free and paid events go on the map and in the feed at no cost. Publishing never needs credits."
+      },
+      "credits": {
+        "tag": "Credits",
+        "title": "Buy reach when it matters",
+        "body": "One credit lifts one event on the map and feed for 7 days. When the week ends, the boost ends."
+      },
+      "business": {
+        "tag": "Annual plan",
+        "title": "Business",
+        "body": "For organizers who run their own classes and clients.",
+        "features": {
+          "crm": "CRM for your clients, even those not on fbx",
+          "checkout": "Sell through fbx checkout",
+          "commission": "Set your own commission",
+          "seats": "1 business"
+        }
+      },
+      "partner": {
+        "tag": "Annual plan",
+        "title": "Partner",
+        "body": "For studios that run more than one place.",
+        "features": {
+          "business": "Everything in Business",
+          "erp": "Light ERP for members, plans and payouts",
+          "offline": "Offline app that syncs when you reconnect",
+          "seats": "Up to 3 businesses"
+        }
+      }
+    },
+    "note": "Plans do not include credits. Credits work with or without a plan."
   }
 }
