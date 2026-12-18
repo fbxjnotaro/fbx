@@ -1,22 +1,40 @@
+import json
 import math
+from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select, func
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
+from fastapi.responses import JSONResponse
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile
 
-from apps.fbx_api.deps import get_current_user, require_partner
+from apps.fbx_api.deps import get_current_user
 from apps.fbx_api.schemas import (
-    EventCreate,
+    EventBulkResult,
+    EventBulkRow,
+    EventErrorsResponse,
     EventGeoSearchResponse,
     EventGeoSearchResult,
     EventResponse,
-    EventUpdate,
+    EventTranslationResponse,
 )
 from fbx_platform.database import get_db
-from fbx_platform.models import Event, User
+from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
+from fbx_platform.event_input import (
+    EventInput,
+    EventInputError,
+    RowError,
+    apply_input,
+    input_from_event,
+    merge_patch,
+    parse_event,
+)
+from fbx_platform.models import Event, EventStatus, User
 
 router = APIRouter(prefix="/events", tags=["events"])
+
+_INPUT_ERRORS: dict[int | str, dict[str, Any]] = {422: {"model": EventErrorsResponse}}
 
 
 def _haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -54,9 +72,84 @@ def _event_to_response(event: Event) -> EventResponse:
         member_limit=event.member_limit,
         color=event.color,
         recurrence_rule=event.recurrence_rule,
+        external_id=event.external_id,
+        business_id=event.business_id,
+        timezone=event.timezone,
+        price_cents=event.price_cents,
+        currency=event.currency,
+        tags=event.tags,
+        free_entry=event.free_entry,
+        free_food=event.free_food,
+        free_drink=event.free_drink,
+        kind=event.kind,
+        source=event.source,
+        source_name=event.source_name,
+        source_url=event.source_url,
+        organizer_email=event.organizer_email,
+        status=event.status,
+        active=event.status == EventStatus.published,
+        on_map=_on_map(event),
+        source_locale=event.source_locale,
+        listing_credits_spent=event.listing_credits_spent,
+        commission_bps=event.commission_bps,
+        translations={
+            t.locale: EventTranslationResponse(
+                title=t.title,
+                description=t.description,
+                translation_status=t.translation_status,
+            )
+            for t in event.translations
+        },
         created_at=event.created_at,
         updated_at=event.updated_at,
     )
+
+
+def _on_map(event: Event) -> bool:
+    return (
+        event.is_public
+        and event.status == EventStatus.published
+        and event.latitude is not None
+        and event.longitude is not None
+    )
+
+
+def _search_tags(event: Event) -> list[str]:
+    kind = [event.kind.value] if event.kind else []
+    flags = [flag for flag in ("free_entry", "free_food", "free_drink") if getattr(event, flag)]
+    return list(dict.fromkeys([*kind, *flags, *event.tags]))
+
+
+def _visible_to(user: User):
+    return or_(
+        and_(Event.is_public.is_(True), Event.status == EventStatus.published),
+        Event.owner_id == user.id,
+    )
+
+
+def _owned_event(db: Session, event_id: UUID, user: User) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    if event.owner_id != user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not owner")
+    return event
+
+
+def _assert_external_id_free(
+    db: Session, user: User, data: EventInput, event_id: UUID | None = None
+) -> None:
+    if data.external_id is None:
+        return
+    taken = db.scalar(
+        select(Event.id).where(
+            Event.owner_id == user.id, Event.external_id == data.external_id
+        )
+    )
+    if taken is not None and taken != event_id:
+        raise EventInputError(
+            [RowError(row=None, field="external_id", message="You already have an event with this external_id")]
+        )
 
 
 @router.get("", response_model=list[EventResponse])
@@ -69,7 +162,7 @@ def list_events(
     if mine:
         stmt = stmt.where(Event.owner_id == user.id)
     else:
-        stmt = stmt.where(or_(Event.is_public.is_(True), Event.owner_id == user.id))
+        stmt = stmt.where(_visible_to(user))
     stmt = stmt.order_by(Event.starts_at.asc())
     events = db.scalars(stmt).all()
     return [_event_to_response(e) for e in events]
@@ -86,20 +179,18 @@ def search_events_by_location(
     db: Session = Depends(get_db),
 ) -> EventGeoSearchResult:
     """
-    Search for public events within a geographic radius.
+    Search for published public events within a geographic radius.
     
     This endpoint is public and does not require authentication.
     """
-    # Query all public events with coordinates
     stmt = select(Event).where(
+        Event.status == EventStatus.published,
         Event.is_public.is_(True),
         Event.latitude.isnot(None),
         Event.longitude.isnot(None),
     )
     
     all_events = db.scalars(stmt).all()
-    
-    # Filter by distance using haversine
     nearby_events = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
@@ -107,16 +198,8 @@ def search_events_by_location(
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:
             nearby_events.append(event)
-    
-    # TODO: Filter by tags when tag system is implemented
-    # For now, we'll ignore the tags parameter
-    
     total = len(nearby_events)
-    
-    # Apply pagination
     paginated_events = nearby_events[offset : offset + limit]
-    
-    # Convert to response format
     events_response = []
     for event in paginated_events:
         owner = db.get(User, event.owner_id)
@@ -129,14 +212,14 @@ def search_events_by_location(
                 longitude=float(event.longitude),
                 start_time=event.starts_at.isoformat(),
                 end_time=event.ends_at.isoformat(),
-                tags=[],  # TODO: Implement tags system
+                tags=_search_tags(event),
                 venue=event.location,
                 host={
                     "id": owner.id if owner else event.owner_id,
                     "name": owner.display_name if owner and owner.display_name else "Unknown",
                     "avatarUrl": owner.photo_url if owner and owner.photo_url else None,
                 },
-                attendees_count=0,  # TODO: Implement attendees tracking
+                attendees_count=0,
                 max_capacity=event.member_limit,
             )
         )
@@ -148,6 +231,133 @@ def search_events_by_location(
     )
 
 
+@router.get("/template")
+def download_event_template(format: Literal["csv", "xlsx"] = Query("csv")) -> Response:
+    if format == "xlsx":
+        content = template_xlsx()
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    else:
+        content = template_csv()
+        media_type = "text/csv; charset=utf-8"
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="fbx-events-template.{format}"'},
+    )
+
+
+async def _bulk_rows(request: Request) -> list[SheetRow]:
+    if request.headers.get("content-type", "").startswith("multipart/form-data"):
+        upload = (await request.form()).get("file")
+        if not isinstance(upload, UploadFile):
+            raise EventInputError([RowError(row=None, field="file", message="Attach a .csv or .xlsx file")])
+        return read_event_file(upload.filename or "", await upload.read())
+
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        body = None
+    events = body.get("events") if isinstance(body, dict) else None
+    if not isinstance(events, list) or not events:
+        raise EventInputError(
+            [RowError(row=None, field="events", message='Send {"events": [...]} or a multipart file')]
+        )
+    if len(events) > MAX_ROWS:
+        raise EventInputError(
+            [RowError(row=None, field="events", message=f"Import at most {MAX_ROWS} events at once")]
+        )
+    return [
+        SheetRow(sheet_row=index, values=row if isinstance(row, dict) else {})
+        for index, row in enumerate(events, start=1)
+    ]
+
+
+@router.post(
+    "/bulk",
+    response_model=EventBulkResult,
+    responses={422: {"model": EventBulkResult}},
+)
+def bulk_upsert_events(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    rows: list[SheetRow] = Depends(_bulk_rows),
+    dry_run: bool = Query(False, description="Validate and preview without writing"),
+) -> EventBulkResult | JSONResponse:
+    """
+    Create events from JSON `{"events": [...]}` or a multipart `file` (.csv / .xlsx with the
+    template columns). Rows whose `external_id` you already used update that event.
+    Any row error writes nothing.
+    """
+    errors: list[RowError] = []
+    valid: list[tuple[int, EventInput]] = []
+    row_of_external_id: dict[str, int] = {}
+    for sheet_row in rows:
+        try:
+            data = parse_event(sheet_row.values, sheet_row.sheet_row)
+        except EventInputError as exc:
+            errors.extend(exc.errors)
+            continue
+        if data.external_id in row_of_external_id:
+            errors.append(
+                RowError(
+                    row=sheet_row.sheet_row,
+                    field="external_id",
+                    message=f"Same external_id as row {row_of_external_id[data.external_id]}",
+                )
+            )
+            continue
+        if data.external_id:
+            row_of_external_id[data.external_id] = sheet_row.sheet_row
+        valid.append((sheet_row.sheet_row, data))
+
+    existing = {
+        event.external_id: event
+        for event in db.scalars(
+            select(Event).where(
+                Event.owner_id == user.id,
+                Event.external_id.in_(list(row_of_external_id)),
+            )
+        )
+    }
+    result = EventBulkResult(
+        rows=[
+            EventBulkRow(
+                row=row,
+                external_id=data.external_id,
+                title=data.title,
+                starts_at=data.from_datetime,
+                status=data.status,
+                action="update" if data.external_id in existing else "create",
+            )
+            for row, data in valid
+        ],
+        errors=errors,
+    )
+    if dry_run:
+        return result
+    if errors:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=result.model_dump(mode="json"),
+        )
+
+    created: list[Event] = []
+    updated: list[Event] = []
+    for _, data in valid:
+        event = existing.get(data.external_id)
+        if event is None:
+            event = Event(owner_id=user.id)
+            db.add(event)
+            created.append(event)
+        else:
+            updated.append(event)
+        apply_input(event, data)
+    db.commit()
+    result.created = [_event_to_response(e) for e in created]
+    result.updated = [_event_to_response(e) for e in updated]
+    return result
+
+
 @router.get("/{event_id}", response_model=EventResponse)
 def get_event(
     event_id: UUID,
@@ -157,70 +367,45 @@ def get_event(
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if not event.is_public and event.owner_id != user.id:
+    if event.owner_id != user.id and not (
+        event.is_public and event.status == EventStatus.published
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return _event_to_response(event)
 
 
-@router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=EventResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses=_INPUT_ERRORS,
+)
 def create_event(
-    body: EventCreate,
-    user: User = Depends(require_partner),
+    body: dict[str, Any] = Body(...),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EventResponse:
-    if body.ends_at <= body.starts_at:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="ends_at must be after starts_at",
-        )
-    event = Event(
-        owner_id=user.id,
-        name=body.name,
-        description=body.description,
-        location=body.location,
-        latitude=body.latitude,
-        longitude=body.longitude,
-        starts_at=body.starts_at,
-        ends_at=body.ends_at,
-        is_all_day=body.is_all_day,
-        is_public=body.is_public,
-        price=body.price,
-        member_limit=body.member_limit,
-        color=body.color,
-        recurrence_rule=body.recurrence_rule,
-    )
+    data = parse_event(body)
+    _assert_external_id_free(db, user, data)
+    event = Event(owner_id=user.id)
+    apply_input(event, data)
     db.add(event)
     db.commit()
     db.refresh(event)
     return _event_to_response(event)
 
 
-@router.patch("/{event_id}", response_model=EventResponse)
+@router.patch("/{event_id}", response_model=EventResponse, responses=_INPUT_ERRORS)
 def update_event(
     event_id: UUID,
-    body: EventUpdate,
-    user: User = Depends(require_partner),
+    body: dict[str, Any] = Body(...),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EventResponse:
-    event = db.get(Event, event_id)
-    if event is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not owner")
-
-    data = body.model_dump(exclude_unset=True)
-    if "starts_at" in data or "ends_at" in data:
-        starts = data.get("starts_at", event.starts_at)
-        ends = data.get("ends_at", event.ends_at)
-        if ends <= starts:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="ends_at must be after starts_at",
-            )
-
-    for key, value in data.items():
-        setattr(event, key, value)
-
+    event = _owned_event(db, event_id, user)
+    data = parse_event(merge_patch(input_from_event(event), body))
+    _assert_external_id_free(db, user, data, event.id)
+    apply_input(event, data)
     db.commit()
     db.refresh(event)
     return _event_to_response(event)
@@ -229,13 +414,8 @@ def update_event(
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_event(
     event_id: UUID,
-    user: User = Depends(require_partner),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
-    event = db.get(Event, event_id)
-    if event is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not owner")
-    db.delete(event)
+    db.delete(_owned_event(db, event_id, user))
     db.commit()

@@ -196,6 +196,7 @@
     "nav": {
       "label": "Navigazione principale",
       "explore": "Esplora",
+      "events": "Eventi",
       "dashboard": "Dashboard"
     },
     "profile": {
@@ -209,7 +210,132 @@
     "metadataTitle": "Dashboard · Functional Box",
     "title": "La tua dashboard",
     "body": "La tua dashboard personale è una destinazione separata. I contenuti arriveranno presto.",
-    "backToExplore": "Torna a Esplora"
+    "backToExplore": "Torna a Esplora",
+    "manageEvents": "Gestisci i tuoi eventi"
+  },
+  "events": {
+    "metadata": {
+      "list": "I tuoi eventi · Functional Box",
+      "new": "Nuovo evento · Functional Box",
+      "edit": "Modifica evento · Functional Box",
+      "import": "Importa eventi · Functional Box"
+    },
+    "list": {
+      "title": "I tuoi eventi",
+      "subtitle": "Gli eventi pubblici pubblicati con una posizione sulla mappa compaiono in Esplora.",
+      "new": "Nuovo evento",
+      "import": "Importa CSV o Excel",
+      "loading": "Caricamento dei tuoi eventi…",
+      "empty": "Non hai ancora eventi. Creane uno o importa un file.",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "confirmDelete": "Eliminare “{title}”? L’operazione è definitiva.",
+      "onMap": "Sulla mappa",
+      "notOnMap": "Non sulla mappa",
+      "public": "Pubblico",
+      "private": "Privato",
+      "columns": {
+        "event": "Evento",
+        "when": "Quando",
+        "status": "Stato",
+        "actions": "Azioni"
+      }
+    },
+    "status": {
+      "draft": "Bozza",
+      "published": "Pubblicato",
+      "archived": "Archiviato",
+      "pending_outreach": "Contatto in attesa"
+    },
+    "form": {
+      "newTitle": "Nuovo evento",
+      "editTitle": "Modifica evento",
+      "back": "Torna ai tuoi eventi",
+      "loading": "Caricamento evento…",
+      "cancel": "Annulla",
+      "save": "Salva evento",
+      "saving": "Salvataggio…",
+      "fixErrors": "Controlla i campi evidenziati.",
+      "sections": {
+        "what": "Cosa",
+        "whenWhere": "Quando e dove",
+        "capacity": "Posti e prezzo",
+        "perks": "Vantaggi",
+        "publish": "Pubblicazione"
+      },
+      "title": "Titolo",
+      "description": "Descrizione",
+      "kind": "Tipo",
+      "kindNone": "Scegli un tipo",
+      "language": "Lingua di titolo e descrizione",
+      "tags": "Tag",
+      "tagsHint": "Separati da virgole, ad es. yoga, outdoor",
+      "from": "Inizio",
+      "to": "Fine",
+      "timezone": "Fuso orario",
+      "allDay": "Tutto il giorno",
+      "location": "Luogo o indirizzo",
+      "findOnMap": "Trova sulla mappa",
+      "finding": "Ricerca…",
+      "found": "Puntina posizionata a {place}.",
+      "notFound": "Luogo non trovato. Inserisci invece le coordinate.",
+      "geocodeFailed": "La ricerca dei luoghi non è disponibile. Inserisci invece le coordinate.",
+      "latitude": "Latitudine",
+      "longitude": "Longitudine",
+      "memberLimit": "Numero massimo di partecipanti",
+      "memberLimitHint": "0 significa illimitato.",
+      "price": "Prezzo",
+      "priceHint": "0 significa ingresso libero. Pubblicare è sempre gratuito.",
+      "currency": "Valuta",
+      "freeEntry": "Ingresso libero",
+      "freeFood": "Cibo gratuito",
+      "freeDrink": "Bevande gratuite",
+      "statusLabel": "Stato",
+      "isPublic": "Visibile a tutti",
+      "publishHint": "Un evento pubblico pubblicato deve avere una posizione sulla mappa per comparire in Esplora."
+    },
+    "import": {
+      "title": "Importa eventi",
+      "intro": "Compila il modello con un evento per riga. active=1 pubblica l’evento, 0 lo salva come bozza. Le righe con un external_id già usato aggiornano quell’evento.",
+      "templateTitle": "1. Scarica il modello",
+      "templateCsv": "Modello CSV",
+      "templateXlsx": "Modello Excel",
+      "templateHint": "Mantieni esattamente nomi e ordine delle colonne. In Excel usa il foglio “events”.",
+      "uploadTitle": "2. Carica il file",
+      "fileLabel": "File CSV o Excel (.csv, .xlsx)",
+      "checking": "Verifica di {file}…",
+      "summary": "{ready, plural, one {# riga pronta} other {# righe pronte}} · {problems, plural, =0 {nessun problema} one {# problema} other {# problemi}}",
+      "errorsTitle": "Correggi questi problemi e ricarica il file",
+      "rowsTitle": "Pronto per l’importazione",
+      "wholeFile": "File",
+      "columns": {
+        "row": "Riga",
+        "field": "Colonna",
+        "problem": "Problema",
+        "title": "Titolo",
+        "starts": "Inizio",
+        "status": "Stato",
+        "action": "Azione"
+      },
+      "actions": {
+        "create": "Crea",
+        "update": "Aggiorna"
+      },
+      "confirm": "{count, plural, one {Importa # evento} other {Importa # eventi}}",
+      "importing": "Importazione…",
+      "done": "{created} creati, {updated} aggiornati.",
+      "viewEvents": "Vedi i tuoi eventi",
+      "another": "Importa un altro file"
+    },
+    "errors": {
+      "signIn": "Accedi per gestire i tuoi eventi.",
+      "load": "Impossibile caricare i tuoi eventi.",
+      "retry": "Riprova",
+      "save": "Impossibile salvare questo evento. Riprova.",
+      "delete": "Impossibile eliminare questo evento. Riprova.",
+      "notFound": "Impossibile caricare questo evento.",
+      "import": "Impossibile verificare questo file. Riprova."
+    }
   },
   "mapHome": {
     "metadataTitle": "Esplora · Functional Box",

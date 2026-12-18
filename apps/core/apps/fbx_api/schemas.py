@@ -4,11 +4,16 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from fbx_platform.event_input import RowError
 from fbx_platform.models import (
+    EventKind,
+    EventSource,
+    EventStatus,
     JoinRequestStatus,
     MembershipStatus,
     PlatformSubscriptionKind,
     SubscriptionStatus,
+    TranslationStatus,
     UserRole,
 )
 
@@ -67,36 +72,10 @@ class LanguageResponse(BaseModel):
     flag_emoji: str
 
 
-class EventCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=255)
-    description: str = ""
-    location: str = ""
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    starts_at: datetime
-    ends_at: datetime
-    is_all_day: bool = False
-    is_public: bool = True
-    price: float = Field(default=0, ge=0)
-    member_limit: int = Field(default=0, ge=0)
-    color: int | None = None
-    recurrence_rule: str = ""
-
-
-class EventUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=255)
-    description: str | None = None
-    location: str | None = None
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    starts_at: datetime | None = None
-    ends_at: datetime | None = None
-    is_all_day: bool | None = None
-    is_public: bool | None = None
-    price: float | None = Field(default=None, ge=0)
-    member_limit: int | None = Field(default=None, ge=0)
-    color: int | None = None
-    recurrence_rule: str | None = None
+class EventTranslationResponse(BaseModel):
+    title: str
+    description: str
+    translation_status: TranslationStatus
 
 
 class EventResponse(BaseModel):
@@ -115,10 +94,51 @@ class EventResponse(BaseModel):
     member_limit: int
     color: int | None
     recurrence_rule: str
+    external_id: str | None
+    business_id: UUID | None
+    timezone: str
+    price_cents: int
+    currency: str
+    tags: list[str]
+    free_entry: bool
+    free_food: bool
+    free_drink: bool
+    kind: EventKind | None
+    source: EventSource
+    source_name: str | None
+    source_url: str | None
+    organizer_email: str | None
+    status: EventStatus
+    active: bool
+    on_map: bool
+    source_locale: str
+    listing_credits_spent: int
+    commission_bps: int
+    translations: dict[str, EventTranslationResponse]
     created_at: datetime
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class EventErrorsResponse(BaseModel):
+    errors: list[RowError]
+
+
+class EventBulkRow(BaseModel):
+    row: int
+    external_id: str | None
+    title: str
+    starts_at: datetime
+    status: EventStatus
+    action: Literal["create", "update"]
+
+
+class EventBulkResult(BaseModel):
+    rows: list[EventBulkRow]
+    errors: list[RowError]
+    created: list[EventResponse] = Field(default_factory=list)
+    updated: list[EventResponse] = Field(default_factory=list)
 
 
 class EventGeoSearchResponse(BaseModel):

@@ -3,7 +3,6 @@ export type LatLng = { lat: number; lng: number };
 export const EVENT_KINDS = ["sport", "wellness", "community"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
-/** Core events carry no category yet; they render as "unclassified". */
 export type KindKey = EventKind | "unclassified";
 
 export const KIND_GLYPHS: Record<KindKey, string> = {

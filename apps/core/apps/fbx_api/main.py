@@ -1,4 +1,5 @@
 import logging
+from dataclasses import asdict
 
 import stripe
 from fastapi import FastAPI, Request
@@ -24,6 +25,7 @@ from apps.fbx_api.routers import (
     webhooks,
 )
 from fbx_platform.config import get_settings
+from fbx_platform.event_input import EventInputError
 
 settings = get_settings()
 
@@ -48,6 +50,14 @@ async def http_exception_handler(
     request: Request, exc: StarletteHTTPException
 ) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.exception_handler(EventInputError)
+async def event_input_exception_handler(request: Request, exc: EventInputError) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"errors": [asdict(error) for error in exc.errors]},
+    )
 
 
 @app.exception_handler(stripe.StripeError)

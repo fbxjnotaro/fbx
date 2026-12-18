@@ -196,6 +196,7 @@
     "nav": {
       "label": "Navigation principale",
       "explore": "Explorer",
+      "events": "Événements",
       "dashboard": "Tableau de bord"
     },
     "profile": {
@@ -209,7 +210,132 @@
     "metadataTitle": "Tableau de bord · Functional Box",
     "title": "Votre tableau de bord",
     "body": "Votre tableau de bord personnel est une destination à part. Son contenu arrive bientôt.",
-    "backToExplore": "Retour à Explorer"
+    "backToExplore": "Retour à Explorer",
+    "manageEvents": "Gérer vos événements"
+  },
+  "events": {
+    "metadata": {
+      "list": "Vos événements · Functional Box",
+      "new": "Nouvel événement · Functional Box",
+      "edit": "Modifier l’événement · Functional Box",
+      "import": "Importer des événements · Functional Box"
+    },
+    "list": {
+      "title": "Vos événements",
+      "subtitle": "Les événements publics publiés avec un emplacement sur la carte apparaissent dans Explorer.",
+      "new": "Nouvel événement",
+      "import": "Importer CSV ou Excel",
+      "loading": "Chargement de vos événements…",
+      "empty": "Vous n’avez pas encore d’événement. Créez-en un ou importez un fichier.",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer « {title} » ? Cette action est définitive.",
+      "onMap": "Sur la carte",
+      "notOnMap": "Pas sur la carte",
+      "public": "Public",
+      "private": "Privé",
+      "columns": {
+        "event": "Événement",
+        "when": "Quand",
+        "status": "Statut",
+        "actions": "Actions"
+      }
+    },
+    "status": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "archived": "Archivé",
+      "pending_outreach": "Contact en attente"
+    },
+    "form": {
+      "newTitle": "Nouvel événement",
+      "editTitle": "Modifier l’événement",
+      "back": "Retour à vos événements",
+      "loading": "Chargement de l’événement…",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "fixErrors": "Vérifiez les champs signalés.",
+      "sections": {
+        "what": "Quoi",
+        "whenWhere": "Quand et où",
+        "capacity": "Places et prix",
+        "perks": "Avantages",
+        "publish": "Publication"
+      },
+      "title": "Titre",
+      "description": "Description",
+      "kind": "Type",
+      "kindNone": "Choisir un type",
+      "language": "Langue du titre et de la description",
+      "tags": "Tags",
+      "tagsHint": "Séparés par des virgules, p. ex. yoga, outdoor",
+      "from": "Début",
+      "to": "Fin",
+      "timezone": "Fuseau horaire",
+      "allDay": "Toute la journée",
+      "location": "Lieu ou adresse",
+      "findOnMap": "Trouver sur la carte",
+      "finding": "Recherche…",
+      "found": "Épingle placée à {place}.",
+      "notFound": "Lieu introuvable. Saisissez plutôt les coordonnées.",
+      "geocodeFailed": "La recherche de lieu est indisponible. Saisissez plutôt les coordonnées.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "memberLimit": "Nombre maximal de participants",
+      "memberLimitHint": "0 signifie illimité.",
+      "price": "Prix",
+      "priceHint": "0 signifie entrée libre. La publication est toujours gratuite.",
+      "currency": "Devise",
+      "freeEntry": "Entrée libre",
+      "freeFood": "Repas offert",
+      "freeDrink": "Boissons offertes",
+      "statusLabel": "Statut",
+      "isPublic": "Visible par tous",
+      "publishHint": "Un événement public publié doit avoir un emplacement sur la carte pour apparaître dans Explorer."
+    },
+    "import": {
+      "title": "Importer des événements",
+      "intro": "Remplissez le modèle avec un événement par ligne. active=1 publie l’événement, 0 l’enregistre comme brouillon. Une ligne avec un external_id déjà utilisé met à jour cet événement.",
+      "templateTitle": "1. Télécharger le modèle",
+      "templateCsv": "Modèle CSV",
+      "templateXlsx": "Modèle Excel",
+      "templateHint": "Conservez exactement les noms et l’ordre des colonnes. Dans Excel, utilisez la feuille « events ».",
+      "uploadTitle": "2. Envoyer votre fichier",
+      "fileLabel": "Fichier CSV ou Excel (.csv, .xlsx)",
+      "checking": "Vérification de {file}…",
+      "summary": "{ready, plural, one {# ligne prête} other {# lignes prêtes}} · {problems, plural, =0 {aucun problème} one {# problème} other {# problèmes}}",
+      "errorsTitle": "Corrigez ces problèmes puis renvoyez le fichier",
+      "rowsTitle": "Prêt à importer",
+      "wholeFile": "Fichier",
+      "columns": {
+        "row": "Ligne",
+        "field": "Colonne",
+        "problem": "Problème",
+        "title": "Titre",
+        "starts": "Début",
+        "status": "Statut",
+        "action": "Action"
+      },
+      "actions": {
+        "create": "Créer",
+        "update": "Mettre à jour"
+      },
+      "confirm": "{count, plural, one {Importer # événement} other {Importer # événements}}",
+      "importing": "Importation…",
+      "done": "{created} créé(s), {updated} mis à jour.",
+      "viewEvents": "Voir vos événements",
+      "another": "Importer un autre fichier"
+    },
+    "errors": {
+      "signIn": "Connectez-vous pour gérer vos événements.",
+      "load": "Impossible de charger vos événements.",
+      "retry": "Réessayer",
+      "save": "Impossible d’enregistrer cet événement. Réessayez.",
+      "delete": "Impossible de supprimer cet événement. Réessayez.",
+      "notFound": "Impossible de charger cet événement.",
+      "import": "Impossible de vérifier ce fichier. Réessayez."
+    }
   },
   "mapHome": {
     "metadataTitle": "Explorer · Functional Box",

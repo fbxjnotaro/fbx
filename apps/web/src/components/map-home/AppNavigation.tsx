@@ -11,6 +11,7 @@ import styles from "./map-home.module.css";
 
 const NAV_ITEMS = [
   { href: "/explore", labelKey: "nav.explore" },
+  { href: "/events", labelKey: "nav.events" },
   { href: "/dashboard", labelKey: "nav.dashboard" },
 ] as const;
 
@@ -48,7 +49,9 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
             key={item.href}
             href={item.href}
             className={styles.navLink}
-            aria-current={pathname === item.href ? "page" : undefined}
+            aria-current={
+              pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined
+            }
           >
             {t(item.labelKey)}
           </Link>

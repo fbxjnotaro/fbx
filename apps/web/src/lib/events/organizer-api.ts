@@ -1,0 +1,134 @@
+import type { AppLocale } from "@/i18n/routing";
+import { coreRequest, coreUrl, type RowError } from "@/lib/core-api";
+import type { EventKind } from "@/lib/map-home/types";
+
+export type EventStatus = "draft" | "published" | "archived" | "pending_outreach";
+
+export type UtcIso = string & { readonly __utcIso: unique symbol };
+export type WallTime = string & { readonly __wallTime: unique symbol };
+
+export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
+
+export type OrganizerEvent = {
+  id: string;
+  name: string;
+  description: string;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  starts_at: UtcIso;
+  ends_at: UtcIso;
+  timezone: string;
+  is_all_day: boolean;
+  is_public: boolean;
+  price_cents: number;
+  currency: string;
+  member_limit: number;
+  kind: EventKind | null;
+  tags: string[];
+  free_entry: boolean;
+  free_food: boolean;
+  free_drink: boolean;
+  status: EventStatus;
+  on_map: boolean;
+  source_locale: AppLocale;
+  external_id: string | null;
+};
+
+export type EventPayload = {
+  title: string;
+  description: string;
+  kind: EventKind | null;
+  tags: string;
+  source_locale: AppLocale;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  from_datetime: WallTime;
+  to_datetime: WallTime;
+  timezone: string;
+  is_all_day: boolean;
+  member_limit: number;
+  price_cents: number;
+  currency: string;
+  free_entry: boolean;
+  free_food: boolean;
+  free_drink: boolean;
+  is_public: boolean;
+  status: EventStatus;
+};
+
+type BulkRow = {
+  row: number;
+  external_id: string | null;
+  title: string;
+  starts_at: UtcIso;
+  status: EventStatus;
+  action: "create" | "update";
+};
+
+export type BulkResult = {
+  rows: BulkRow[];
+  errors: RowError[];
+  created: OrganizerEvent[];
+  updated: OrganizerEvent[];
+};
+
+export function isOnMap(event: OrganizerEvent): boolean {
+  return event.on_map;
+}
+
+export function listMyEvents(): Promise<OrganizerEvent[]> {
+  return coreRequest("/v1/events?mine=true");
+}
+
+export function getEvent(id: string): Promise<OrganizerEvent> {
+  return coreRequest(`/v1/events/${encodeURIComponent(id)}`);
+}
+
+export function createEvent(payload: EventPayload): Promise<OrganizerEvent> {
+  return coreRequest("/v1/events", { method: "POST", json: payload });
+}
+
+export function updateEvent(id: string, payload: EventPayload): Promise<OrganizerEvent> {
+  return coreRequest(`/v1/events/${encodeURIComponent(id)}`, { method: "PATCH", json: payload });
+}
+
+export function deleteEvent(id: string): Promise<void> {
+  return coreRequest(`/v1/events/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function importEventsFile(file: File, dryRun: boolean): Promise<BulkResult> {
+  const body = new FormData();
+  body.append("file", file);
+  return coreRequest(`/v1/events/bulk${dryRun ? "?dry_run=true" : ""}`, { method: "POST", body });
+}
+
+export function templateUrl(format: "csv" | "xlsx"): string {
+  return coreUrl(`/v1/events/template?format=${format}`);
+}
+
+export function wallTime(iso: string, timeZone: string): WallTime {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(iso))
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}` as WallTime;
+}
+
+export function formatEventTime(event: OrganizerEvent, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: event.is_all_day ? undefined : "short",
+    timeZone: event.timezone,
+  }).format(new Date(event.starts_at));
+}
