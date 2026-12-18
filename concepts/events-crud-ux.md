@@ -41,10 +41,10 @@ One scroll form, sections in order:
 2. **When / where.** Datetime, timezone, map pin picker (lat/lng required to publish public).
 3. **Capacity & price.** Member limit. Price `0` locks listing to free path.
 4. **Perks.** Free entry/food/drink toggles (entry auto-on if price 0).
-5. **Money.** Only if price > 0.
-   - Credits cost to publish (or “included in abo”).
-   - Checkout path: fbx payments (shows **min commission**) vs external/door (credits only).
-   - Optional **boost** slider (commission above floor) with live rank hint.
+5. **Money.**
+   - Listing is free. Optional **credits** buy a time-boxed boost (works for free events too).
+   - If price > 0: checkout path fbx payments (shows **min commission**) vs external/door (0% platform).
+   - Optional **boost** slider (commission above floor) with live rank hint and a clear **Sponsored** preview.
 6. **Publish.** Draft vs publish. Block publish if paid + no credits/abo entitlement + Connect not ready when using fbx payments.
 
 Edit reuses the same form. Changing price from 0 → paid runs the money gate again.
@@ -65,11 +65,11 @@ Same field set as single create. No second schema.
 
 | State | UI |
 |-------|-----|
-| Free | “Free to list”. No credit burn. |
-| Paid + no abo | “Uses N listing credits”. Show balance + buy pack link. |
-| Paid + VIP/Business abo | “Listing included” or discounted credits; “Checkout via fbx: minimum 3% per sale”. |
-| Booster on | Slider + “Higher share → higher placement among relevant results”. Never promise #1 pin. |
-| Imported | Read-only for non-owners; “Source: …” link. |
+| Free or paid | “Free to list”. |
+| Credits | “Boost with credits” (optional). Show balance + buy pack. |
+| Paid + VIP/Business abo + fbx pay | “Checkout via fbx: minimum 3% per sale” (or own-customer floor if enabled). |
+| Booster on | Slider + Sponsored preview + “Higher share → higher placement among relevant results”. Never promise #1 pin. Never add boost to buyer price. |
+| Imported | Read-only for non-owners; “Source: …” link. Claim flow may grant one free boost. |
 
 ## Empty / error / trust
 

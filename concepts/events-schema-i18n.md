@@ -90,17 +90,21 @@ JSON array uses the same keys (snake_case). Bulk endpoint accepts `{ "events": [
 
 ## Monetization hooks (product rules)
 
-Full analysis: [events-monetization-competitors.md](./events-monetization-competitors.md).
+Full analysis and competitor tables: [events-monetization-competitors.md](./events-monetization-competitors.md).
 
-| Rule | Behavior |
-|------|----------|
-| Free events | No listing charge |
-| Paid events (default) | Fixed **listing credits** per publish; **0%** platform commission on ticket by default |
-| VIP / Business abo using fbx payments | Fewer or zero listing credits; **minimum 3%** per transaction always |
-| Visibility booster | Organizer may set commission **above** 3%; higher commission → better search/map ranking |
-| Card processing | Stripe (or successor) fees always apply on top; show both lines in quote UI |
+**Recommended (adjusted after competitor pass).** Jefferson baseline kept as options until he confirms.
 
-Reconcile with current code defaults in `subscriptions.md` (~8-10% Connect fee): treat those as **legacy until this model lands**. New fee service should read `commission_bps` per event with floor from abo tier.
+| Rule | Recommended behavior |
+|------|----------------------|
+| Listing | Always free (free and paid events) |
+| Credits | Spend on **reach** (`boost_until` window), not on the right to list. Track spend in `listing_credits_spent` or rename to `boost_credits_spent` when implementing |
+| fbx checkout + abo | Floor `commission_bps` ≥ 300. Prefer lower floor for own CRM / invited buyers if attribution exists |
+| External / door pay | 0% platform commission (fbx not in money flow) |
+| Booster | Organizer may raise `commission_bps` above floor (cap TBD). Rank uses capped boost weight. UI shows **Sponsored** |
+| Buyer price | All-in. Boost never via `on_top` |
+| Stripe | Prefer organizer pays processing (`fees_collector: stripe`). CHF/EUR + TWINT for CH |
+
+Legacy Core 8%/10% role fees stay until **PR-E2**.
 
 ## Out of scope here
 

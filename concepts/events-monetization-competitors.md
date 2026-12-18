@@ -1,77 +1,80 @@
 # fbx - Event monetization vs competitors
 
-Explanation doc. Product rules for engineers live in [events-schema-i18n.md](./events-schema-i18n.md). Subscriptions context: [subscriptions.md](./subscriptions.md).
+Explanation doc. Product field hooks: [events-schema-i18n.md](./events-schema-i18n.md). Subscriptions today: [subscriptions.md](./subscriptions.md). Phased work: [../plans/events-phased-prs.md](../plans/events-phased-prs.md).
 
-## Proposed fbx model
+Competitor prices from each platform's pricing or help pages (read Oct–Dec 2026). Figures marked **computed** are our arithmetic. Not legal advice.
+
+Deep working notes (fee math, code line refs): Project store `internal/events-monetization-competitors-draft.md` from [Events monetization competitors](bc-1fa7647e-4c45-5b9b-87ae-a7f7ac21926c).
+
+## Jefferson's ask (baseline)
 
 | Surface | Rule |
 |---------|------|
-| Free listing | Free events list at **€0** |
-| Paid listing (default) | Fixed **credits** per listing; **no** per-ticket commission by default |
-| VIP + Business abo | Offline download + CRM/ERP; may use fbx payments → **fewer/zero listing credits**, but **≥ 3%** per transaction always |
+| Free listing | Free events list at €0 / CHF 0 |
+| Paid listing (default) | Fixed **credits** per listing; **0%** ticket commission by default |
+| VIP + Business abo | Offline + CRM/ERP; may use fbx payments → fewer/zero listing credits; **≥ 3%** per transaction |
 | Booster | Organizer raises commission **above 3%** for better search/map rank |
 
-Card processing (Stripe) stays separate and always charged when money moves.
+## Verdict
 
-## Competitor snapshot (public pages, 2025-2026)
+**Partly sound.** Keep free listings, abo-lowered take, and optional commission-for-rank. Change three parts before coding money UI.
 
-| Player | Free events | Paid tickets (platform) | Subscription angle | Boost / ads |
-|--------|-------------|-------------------------|--------------------|-------------|
-| **Eventbrite** | Free to publish | US ~**3.7% + $1.79**/ticket service + **~2.9%** processing (effective often **~8-16%** on cheap tickets) | Pro tools / email caps | Paid ads / promo |
-| **Luma** | Free | **5%** + Stripe; **Luma Plus** (~$59/mo annual) → **0%** platform | Plus buys 0% take | Weak vs Eventbrite ads |
-| **Meetup** | Organizer **sub required** (~$30+/mo entry, varies) | Organizer keeps ticket; Meetup adds **attendee service fee**; processing via PayPal/Stripe | Sub is the main gate | Pro paid promos |
-| **Facebook Events** | Free discovery | Ticketing not the core; Meta monetizes ads/attention | n/a | Ads dominate placement |
-| **ClassPass-like** | n/a (inventory B2B) | Marketplace take / wholesale slots | Venue contracts | Rank by inventory deals |
+1. **Listing credits for paid events are the weak point in CH.** No major ticketing platform charges per listing. Eventfrog (Swiss calendar) lists free and sells tickets up to CHF 50 at **0%**. Credits should buy **reach**, not the right to list.
+2. **3% is margin only if the organizer pays Stripe** (`fees_collector: stripe` on Connect Accounts v2). If fbx pays Stripe, 3% loses money on Swiss cards under CHF 300 (**computed**). Core does not set this yet. Decide before the first live Connect account.
+3. **Commission ranking needs a “Sponsored” / “Patrocinado” label** next to each boosted result (UCPD Annex I point 11a; Omnibus recital 20 names increased commission as paid ranking). Boost must not raise the buyer price via `on_top`. Free events cannot boost via commission alone.
 
-Sources: Eventbrite organizer pricing; Luma pricing / Plus help; Meetup organizer subscription + event fee help. Figures change by country. Recheck before launch pricing UI.
+Sell the abo on ERP, CRM, offline, and sport/wellness audience. Do not sell it on beating Luma Plus fees (Plus is $59–69/mo at 0%; fbx abo stack is ~$88/mo + 3%).
 
-## Soundness verdict
+## Competitor snapshot
 
-**Sound after the tweaks below.** fbx is closer to Luma’s abo-for-lower-take pattern, but keeps a **floor take rate** when fbx is the payment path, and uses **listing credits** (not a default ticket cut) for non-abo paid events. That avoids Eventbrite’s flat **$1.79** hit on €15-30 sport classes.
+Reference ticket = **25** in local currency. Fees include processing where the platform publishes it.
 
-### What works
+| Platform | Free events | Fees on a 25 ticket (computed) | Notes |
+|----------|-------------|-------------------------------|-------|
+| Eventbrite US | free | ~14% (3.7% + $1.79 + processing) | buyer pays by default |
+| Luma Free | free | ~9% (5% + Stripe) | organizer absorbs |
+| Luma Plus | free | ~4% (Stripe only) | $59–69/mo |
+| Meetup | free host only on tiny Starter | guest fee heavy on cheap tickets | organizer sub required to scale |
+| Eventfrog CH | free | 0% up to CHF 50 (Free model); Plus/Pro ~4–6% | promotions from ~CHF 24.90/event |
+| Ticketcorner.Light CH | small free-ticket fee | own shop ~6%; their channels ~14% | channel split |
+| Eversports DACH | n/a (studio) | payment fee on own customers; **+25%** (cap €75) on marketplace new customers | channel split |
+| fbx today Partner | free | 8% + Stripe ~12% on CHF 25 | env-driven |
+| fbx proposed abo | free | 3% + Stripe ~7% on CHF 25 | if organizer pays Stripe |
 
-1. **Free events free** matches Eventbrite/Luma and fills the map (needed for fbx discovery).
-2. **Credits instead of default ticket cut** is a clear pitch vs Eventbrite on mid/low ticket prices (our sport/wellness band).
-3. **≥3% when using fbx payments** is below current code defaults (8-10% in `fee_service`) and near Eventbrite’s *percentage* leg, without their flat fee. Honest if processing is shown separately.
-4. **Commission-as-booster** aligns incentive: pay more only when the organizer wants reach. Better than pure ads for a cold-start map if ranking is transparent.
+Sources: Eventbrite / Luma / Meetup / Eventfrog / Ticketcorner / Eversports public pricing pages. Recheck before launch UI.
 
-### What breaks without changes
+## Recommended adjusted model
 
-1. **Conflict with shipped Connect fees (8-10%).** Leaving both live confuses Partners. **Decision:** migrate event tickets to `commission_bps` with tier floor (3% abo / 0% non-abo default). Document cutover in subscriptions when implemented.
-2. **0% default + free listings = weak unit economics** until abo or booster volume exists. Credits must be priced so a typical paid class listing is cheaper than Eventbrite’s all-in on the first N tickets, then abo wins on volume.
-3. **Booster via commission only** can look like pay-to-win and invite race-to-top. Cap visible rank weight, show “boosted” affordance, and keep relevance (distance, tags, freshness) as primary sort keys.
-4. **VIP vs Business naming** in [fbx_concept.md](./fbx_concept.md) still drifts from Partner $39 / Business $49 in [subscriptions.md](./subscriptions.md). Monetization copy must use one tier lexicon.
+| Rule | Behavior |
+|------|----------|
+| Listing | **Always free** (free and paid). Matches Eventfrog/Eventbrite. Feeds the import outreach story. |
+| Credits | Buy **time-boxed reach** (boost window) for any event, including free/external. Optional free first boost when claiming an imported event. |
+| fbx checkout + abo | Floor **≥ 3%** on buyers fbx found (feed/map/search). Prefer a **lower floor** on own CRM / invited members (Ticketcorner/Eversports pattern). |
+| Booster | Organizer sets `commission_bps` above floor (cap guess 1500 bps). Rank weight from `commission_bps - floor`. **Sponsored** label. Cap boosted slots (guess 1 in 5). Quality gate later. |
+| Buyer price | All-in price on cards/pins/checkout. Boost share always `included`, never passed via `on_top`. |
+| Stripe | Prefer `fees_collector: stripe` so 3% is real margin. Price checkout in **CHF/EUR**; add TWINT for CH. |
+| Legacy Core | Replace 8%/10% role env fees with floor/cap + per-event `commission_bps`. Membership-plan 10% needs an explicit decision. |
 
-## Market advantages to keep
+## Market advantages to print
 
-Lead with these in UI and sales copy:
-
-1. **Map-native sport/wellness discovery** (not generic ticketing). Competitors are calendars or social graphs first.
-2. **Cheap-ticket fairness:** no Eventbrite-style large flat fee on small classes.
-3. **Abo that sells ERP + offline + lower listing cost**, not “pay monthly for the right to post” like Meetup’s gate.
-4. **Optional self-serve visibility** via commission slider, with a hard floor when using fbx checkout.
-5. **Credits pack** as prepaid inventory for seasonal organizers who refuse % deals.
-
-## Recommended product tweaks
-
-| Tweak | Why |
-|-------|-----|
-| Publish a **credit price card** (e.g. N credits / paid listing) before coding checkout | Makes the “vs Eventbrite” claim falsifiable |
-| Floor **3% only on fbx-processed** payments; external “pay at door” stays 0% + credits | Avoids taxing cash/door flows organizers already distrust |
-| Booster: commission slider **3%→15%** with diminishing rank returns after ~8-10% | Stops arms race; still monetizes demand |
-| Rank formula: `relevance * (1 + boost_weight(commission))`, boost_weight capped | Experience First: users still see nearby/fit events |
-| Show **two lines** at checkout: processing + platform commission | Trust; matches how Luma explains Stripe |
-| Rename marketing “VIP” → existing **Partner** (or redefine Partner once) | One name per thing |
+1. Listing always free. Credits buy reach.
+2. Higher take mainly when fbx brings the buyer (if own-customer floor lands).
+3. Boost costs nothing unless tickets sell through fbx (pay-per-sale commission).
+4. Price shown is price paid.
+5. Map-native sport/wellness + ERP/offline for studios (not pure ticketing).
 
 ## Open decisions for Jefferson
 
-1. Exact **credits per paid listing** and pack prices (CHF/EUR).
-2. Confirm **Partner** vs “VIP” naming in customer copy.
-3. Approve **3% floor** only when Connect/fbx payments used (recommended) vs on all paid RSVPs.
-4. Max commission for booster (recommend **15%**).
-5. Whether Common users can publish paid events (credits) or only Partner/Business.
+1. Accept **credits-for-reach** (recommended) vs keep credits-to-list paid events.
+2. `fees_collector: stripe` vs `application` (irreversible per Connect account).
+3. Own-customer floor: same 3%, or lower.
+4. Credit pack price and what one credit buys (days / slots / map highlight).
+5. Boost cap (bps) and max boosted feed share.
+6. Membership-plan fee after ticket cutover (today 10%).
+7. Can non-abo sellers use fbx checkout at a higher rate (Luma Free–style ladder)?
+8. One tier name: VIP vs Partner.
+9. CHF/EUR + TWINT before CH launch.
 
 ## Plan impact
 
-Phased PRs should ship **fee model + quote API** before booster UI. Do not build booster ranking on top of the old 8-10% hard-coded percents. See [../plans/events-phased-prs.md](../plans/events-phased-prs.md).
+Ship fee policy + `fees_collector` decision in **PR-E2** before booster UI (**E6**). Do not build booster ranking on hard-coded 8–10%. Add Sponsored copy in all five locales with E6.

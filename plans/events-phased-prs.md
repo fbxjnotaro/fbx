@@ -51,13 +51,13 @@ Review-gated (operator UI review before merge): **E4**, **E5**, **E6**.
 
 ## PR-E2. Credits + commission floor
 
-- [ ] Depends on: E1 preferred (event id for `listing_credits_spent` / `commission_bps`)
-- [ ] Files: `fee_service.py`, payments quote/checkout, new credits tables, `subscriptions.md` note
-- [ ] One change: replace hard-coded 8-10% event fee with `commission_bps` (0 default; ≥300 bps if abo+fbx pay); debit credits on paid publish
-- [ ] Result: quote API shows processing + platform lines; free publish never debits
+- [ ] Depends on: E1 preferred (event id for credit spend / `commission_bps`); Jefferson decisions on credits-for-reach and `fees_collector`
+- [ ] Files: `fee_service.py`, payments quote/checkout, Connect account defaults, credits tables, `subscriptions.md` note
+- [ ] One change: replace hard-coded 8-10% with floor/cap + per-event `commission_bps`; listing free; credits debit **boost windows** not publish; set `fees_collector` intentionally
+- [ ] Result: quote shows all-in buyer price; boost never `on_top`; free publish never requires credits
 - [ ] Verify:
-  - [ ] Unit: quote matrix (free, paid 0%, paid 3%, boost 10%)
-  - [ ] Live: Partner checkout for a paid event; Connect application fee matches `commission_bps`
+  - [ ] Unit: quote matrix (free, paid external 0%, paid 3%, boost 10%, Swiss card break-even with application collector)
+  - [ ] Live: Partner checkout; Connect application fee matches `commission_bps`
   - [ ] Perf: quote endpoint p95 ≤ 100ms local excluding Stripe network
 
 ## PR-E3. CRUD + bulk API
@@ -94,10 +94,10 @@ Review-gated (operator UI review before merge): **E4**, **E5**, **E6**.
 ## PR-E6. Map filters + boost ranking
 
 - [ ] Depends on: E1, E2
-- [ ] Files: Core search + web Map Home filters/sort
-- [ ] One change: honor `free_*` / `kind` / tags; apply capped boost weight
-- [ ] Result: filters match UX; promoted line only in sheet
-- [ ] Verify: live filter scenarios; ranking fixture; **operator review**; perf search p95 gate as E1
+- [ ] Files: Core search + web Map Home filters/sort; i18n “Sponsored” strings
+- [ ] One change: honor `free_*` / `kind` / tags; capped boost weight; **Sponsored** on card/sheet/pin chrome (not floating sticker spam)
+- [ ] Result: filters match UX; paid ranking disclosed
+- [ ] Verify: live filter scenarios; ranking fixture with label; **operator review**; perf search p95 gate as E0/E1
 
 ## PR-E7. Detect + translate job
 
