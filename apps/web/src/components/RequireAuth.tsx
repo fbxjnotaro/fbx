@@ -1,15 +1,15 @@
 "use client";
 
-import type { User } from "firebase/auth";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useAuthState } from "@/hooks/use-auth-state";
 import { useRouter } from "@/i18n/navigation";
+import type { SessionUser } from "@/lib/auth-api";
 
-const SessionUserContext = createContext<User | null>(null);
+const SessionUserContext = createContext<SessionUser | null>(null);
 
-/** Signed-in Firebase user, or null in local/demo guest preview. */
-export function useSessionUser(): User | null {
+/** Signed-in Core user, or null in local/demo guest preview. */
+export function useSessionUser(): SessionUser | null {
   return useContext(SessionUserContext);
 }
 
@@ -28,12 +28,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const t = useTranslations("appShell");
 
   const allowed =
-    auth.status === "signedIn" ||
-    (allowDevPreview &&
-      (auth.status === "unconfigured" || auth.status === "signedOut"));
-  const mustLeave =
-    !allowDevPreview &&
-    (auth.status === "signedOut" || auth.status === "unconfigured");
+    auth.status === "signedIn" || (allowDevPreview && auth.status === "signedOut");
+  const mustLeave = !allowDevPreview && auth.status === "signedOut";
 
   useEffect(() => {
     if (mustLeave) {

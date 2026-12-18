@@ -1,12 +1,11 @@
 "use client";
 
-import { signOut, type User } from "firebase/auth";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSessionUser } from "@/components/RequireAuth";
-import { Link, usePathname } from "@/i18n/navigation";
-import { getFirebaseAuth } from "@/lib/firebase";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { logout, type SessionUser } from "@/lib/auth-api";
 import styles from "./map-home.module.css";
 
 const NAV_ITEMS = [
@@ -15,8 +14,8 @@ const NAV_ITEMS = [
   { href: "/dashboard", labelKey: "nav.dashboard" },
 ] as const;
 
-function initialsOf(user: User | null): string {
-  const source = user?.displayName?.trim() || user?.email?.split("@")[0] || "";
+function initialsOf(user: SessionUser | null): string {
+  const source = user?.display_name?.trim() || user?.email?.split("@")[0] || "";
   const parts = source.split(/[\s._-]+/).filter(Boolean);
   const initials = parts
     .slice(0, 2)
@@ -65,6 +64,7 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
 function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const t = useTranslations("appShell.profile");
   const user = useSessionUser();
+  const router = useRouter();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -125,7 +125,7 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               type="button"
               role="menuitem"
               className={styles.menuItem}
-              onClick={() => void signOut(getFirebaseAuth())}
+              onClick={() => void logout().finally(() => router.replace("/login"))}
             >
               {t("signOut")}
             </button>

@@ -2,7 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { appUrl } from "@/lib/firebase";
+import { appUrl } from "@/lib/app-url";
 
 export function AboutCtaBand() {
   const tAbout = useTranslations("about.cta");

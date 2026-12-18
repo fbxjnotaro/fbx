@@ -1,33 +1,27 @@
 "use client";
 
-import { onAuthStateChanged, type User } from "firebase/auth";
 import { useEffect, useState } from "react";
-import { userNeedsEmailVerification } from "@/lib/email-verification";
-import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { fetchSessionUser, type SessionUser } from "@/lib/auth-api";
 
-/** `signedIn` means a usable session: email/password accounts must have verified their inbox. */
+/** Core only issues a session to a verified account, so `signedIn` is always usable. */
 export type AuthState =
   | { status: "checking" }
-  | { status: "signedIn"; user: User }
-  | { status: "signedOut" }
-  | { status: "unconfigured" };
+  | { status: "signedIn"; user: SessionUser }
+  | { status: "signedOut" };
 
 export function useAuthState(): AuthState {
-  const [state, setState] = useState<AuthState>(() =>
-    isFirebaseConfigured ? { status: "checking" } : { status: "unconfigured" },
-  );
+  const [state, setState] = useState<AuthState>({ status: "checking" });
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
-      return;
-    }
-    return onAuthStateChanged(getFirebaseAuth(), (user) => {
-      setState(
-        user && !userNeedsEmailVerification(user)
-          ? { status: "signedIn", user }
-          : { status: "signedOut" },
-      );
+    let cancelled = false;
+    void fetchSessionUser().then((user) => {
+      if (!cancelled) {
+        setState(user ? { status: "signedIn", user } : { status: "signedOut" });
+      }
     });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return state;

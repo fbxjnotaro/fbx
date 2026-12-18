@@ -1,17 +1,12 @@
 "use client";
 
-import { sendPasswordResetEmail } from "firebase/auth";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { AuthHoneypot } from "@/components/AuthHoneypot";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { usePublicFormGuard } from "@/hooks/use-public-form-guard";
 import { FormEvent, useState } from "react";
-import { getAuthErrorKey } from "@/lib/auth-errors";
-import { getFirebaseAuth } from "@/lib/firebase";
-import { passwordResetContinueUrl } from "@/lib/password-reset";
-
-const MIN_PASSWORD_LENGTH = 6;
+import { PASSWORD_MIN_LENGTH, authErrorKey, requestPasswordReset } from "@/lib/auth-api";
 
 function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -46,12 +41,9 @@ export function ForgotPasswordForm() {
 
     setLoading(true);
     try {
-      await sendPasswordResetEmail(getFirebaseAuth(), normalizedEmail, {
-        url: passwordResetContinueUrl(),
-        handleCodeInApp: true,
-      });
+      await requestPasswordReset(normalizedEmail);
     } catch (err) {
-      const key = getAuthErrorKey(err);
+      const key = authErrorKey(err);
       if (key === "errors.tooManyRequests") {
         setError(t(key));
         return;
@@ -116,7 +108,7 @@ export function ForgotPasswordForm() {
       )}
 
       <p className="mt-4 text-center text-xs text-white/50">
-        {t("passwordMinHint", { min: MIN_PASSWORD_LENGTH })}
+        {t("passwordMinHint", { min: PASSWORD_MIN_LENGTH })}
       </p>
     </div>
   );

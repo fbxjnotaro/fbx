@@ -1,5 +1,3 @@
-import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
-
 export type RowError = { row: number | null; field: string | null; message: string };
 
 export class CoreApiError extends Error {
@@ -14,32 +12,21 @@ export class CoreApiError extends Error {
   }
 }
 
-export function coreUrl(path: string): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not set");
-  }
-  return `${apiUrl}${path}`;
-}
-
-async function authHeaders(): Promise<Record<string, string>> {
-  const user = isFirebaseConfigured ? getFirebaseAuth().currentUser : null;
-  if (user) {
-    return { Authorization: `Bearer ${await user.getIdToken()}` };
-  }
-  const devUid = process.env.NEXT_PUBLIC_DEV_TEST_UID;
-  return devUid ? { "X-Test-Uid": devUid } : {};
-}
-
+/** Core answers same-origin under /v1 (Next rewrite), so the HttpOnly session cookie travels by itself. */
 export async function coreRequest<T>(
   path: string,
   init: { method?: string; json?: unknown; body?: FormData } = {},
 ): Promise<T> {
-  const headers = await authHeaders();
+  const headers: Record<string, string> = {};
+  // Local/demo only: Core honours it with AUTH_ALLOW_TEST_HEADER and prefers a real session cookie.
+  const devUid = process.env.NEXT_PUBLIC_DEV_TEST_UID;
+  if (devUid) {
+    headers["X-Test-Uid"] = devUid;
+  }
   if (init.json !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-  const response = await fetch(coreUrl(path), {
+  const response = await fetch(path, {
     method: init.method ?? "GET",
     headers,
     body: init.json !== undefined ? JSON.stringify(init.json) : init.body,

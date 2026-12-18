@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
-import { coreRequest, coreUrl, type RowError } from "@/lib/core-api";
+import { coreRequest, type RowError } from "@/lib/core-api";
 import type { EventKind } from "@/lib/map-home/types";
 
 export type EventStatus = "draft" | "published" | "archived" | "pending_outreach";
@@ -105,7 +105,7 @@ export function importEventsFile(file: File, dryRun: boolean): Promise<BulkResul
 }
 
 export function templateUrl(format: "csv" | "xlsx"): string {
-  return coreUrl(`/v1/events/template?format=${format}`);
+  return `/v1/events/template?format=${format}`;
 }
 
 export function wallTime(iso: string, timeZone: string): WallTime {

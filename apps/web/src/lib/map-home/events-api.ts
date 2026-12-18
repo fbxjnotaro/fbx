@@ -103,17 +103,13 @@ async function fetchCoreEvents(
   radiusKm: number,
   signal: AbortSignal,
 ): Promise<DiscoveryEvent[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not set");
-  }
   const params = new URLSearchParams({
     lat: center.lat.toFixed(5),
     lng: center.lng.toFixed(5),
     radius: String(radiusKm),
     limit: "100",
   });
-  const response = await fetch(`${apiUrl}/v1/events/search?${params}`, { signal });
+  const response = await fetch(`/v1/events/search?${params}`, { signal });
   if (!response.ok) {
     throw new Error(`Core events search responded ${response.status}`);
   }
