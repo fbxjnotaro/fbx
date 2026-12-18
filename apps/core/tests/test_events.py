@@ -55,20 +55,20 @@ def test_partner_event_crud(client, partner_headers, db_session):
     assert deleted.status_code == 204
 
 
-def test_common_cannot_create_event(client):
+def test_any_signed_in_user_can_create_event(client):
     common_headers = {
         "X-Test-Uid": "common-test-uid",
         "X-Test-Email": "common@example.com",
     }
-    client.get("/v1/users/me", headers=common_headers)
     starts, ends = _future_range()
     body = {
-        "name": "Blocked",
+        "name": "Community walk",
         "starts_at": starts,
         "ends_at": ends,
     }
+    assert client.post("/v1/events", json=body).status_code == 401
     response = client.post("/v1/events", json=body, headers=common_headers)
-    assert response.status_code == 403
+    assert response.status_code == 201
 
 
 def test_geo_search_events(client, partner_headers, db_session):
@@ -93,6 +93,7 @@ def test_geo_search_events(client, partner_headers, db_session):
         "ends_at": ends,
         "is_all_day": False,
         "is_public": True,
+        "active": 1,
         "price": 10.0,
         "member_limit": 50,
     }
@@ -110,6 +111,7 @@ def test_geo_search_events(client, partner_headers, db_session):
         "ends_at": ends,
         "is_all_day": False,
         "is_public": True,
+        "active": 1,
         "price": 15.0,
         "member_limit": 30,
     }
@@ -127,6 +129,7 @@ def test_geo_search_events(client, partner_headers, db_session):
         "ends_at": ends,
         "is_all_day": False,
         "is_public": True,
+        "active": 1,
         "price": 20.0,
         "member_limit": 100,
     }
