@@ -35,11 +35,12 @@ Pergunta: correr o scraper **no mesmo Contabo** onde está a app/API.
 
 | Nível | Conclusão |
 |-------|-----------|
-| Custo € Contabo (CPU/RAM/tráfego) | **Aceitável** para scrape leve e periódico. Não é o problema. |
-| Risco operacional / IP | **Bloqueador duro** se o scraper partilha o IP de egress da API/prod. |
-| Legal / ToS | **Risco sério por fonte**, não absoluto. Bloqueia scrape “à bruta”; não bloqueia o schema CRUD. |
+| Custo € Contabo (CPU/RAM/tráfego) | **Aceitável** para scrape HTML estático leve. Incremental ≈ €0 no VPS já pago. |
+| Box partilhado com prod | **Não fazer.** Probabilidade de abuse Contabo é baixa a volumes educados *(guess)*, mas o impacto é **outage de prod** (suspensão do servidor inteiro se falhar o prazo do email de abuse). Separar o worker. |
+| Legal / ToS por fonte | **Bloqueador duro** para Eventbrite, Meetup e Facebook Events (ToS + DB rights / produto concorrente). Outras fontes: allowlist + parecer. |
+| Schema / CRUD | **Pode seguir.** O bloqueio é aquisição, não o modelo de evento. |
 
-**Não** implementar scrape no IP de produção Contabo. O issue de schema/CRUD/i18n **pode** seguir. A aquisição automatizada fica em fase própria com egress isolado ou sem scrape.
+Evidence detail (measured search bench, Contabo abuse process, CJEU notes): Project store `internal/events-crawler-contabo-cost-risk-analysis.md`.
 
 ### Compute (medido / inferido / guess)
 
@@ -55,20 +56,21 @@ Pergunta: correr o scraper **no mesmo Contabo** onde está a app/API.
 
 ### IP reputation e blocks
 
-- IPs Contabo / datacenter são fáceis de classificar. Muitos sites bloqueiam ou desafiam (403, CAPTCHA, rate limit).
-- **Pior caso:** o mesmo IP serve a API pública. Um ban ou rate-limit no IP pode afetar health checks, webhooks Stripe, ou clientes que partilhem allowlists. Isto é o bloqueador duro.
-- Mitigações obrigatórias se algum dia houver scrape:
-  1. Host/worker scraper com **IP distinto** (segundo VPS, ou proxy pool).
-  2. Nunca scrapear a partir do processo da API.
+- Contabo é AS51167 (hosting). Cloudflare e WAFs tratam isto como bot/hosting. Um segundo Contabo VPS **isola abuse**, mas **não** melhora a taxa de block nos alvos.
+- Outbound autenticado da API (Stripe, Firebase Admin, Turnstile) usa secret keys. Um IP “queimado” sozinho é improvável de partir esses calls *(inferido)*. O risco real no box partilhado é o **processo de abuse Contabo** (email com deadline → suspensão do servidor).
+- Nominatim público: quota **por aplicação**. Geocode de scrape no mesmo User-Agent que o mapa partilha o budget e um ban parte o map search. Preferir coords da fonte (JSON-LD); senão geocoder comercial ou Nominatim self-hosted + cache.
+- Outreach email: **nunca** do IP Contabo. Usar provider transacional.
+- Mitigações se houver scrape:
+  1. Worker em **VPS separado**, sem secrets de prod; escreve só staging.
+  2. Nunca no processo da API.
   3. User-Agent honesto + robots.txt + backoff; preferir feeds.
 
 ### Legal / ToS (EU/CH context)
 
-- ToS do site-alvo podem proibir scraping; violar ToS ≠ crime automático, mas abre risco civil e de ban permanente.
-- Conteúdo e bases de dados: direitos de autor / *sui generis* DB rights (UE) podem restringir extração sistemática.
-- Publicar evento pago **sem autorização** do organizador é má fé de produto e risco reputacional; a regra “paid → outreach” mantém-se.
-- Email de outreach: GDPR/LSG (CH). Base legal, opt-out, identidade clara fbx. Sem listas compradas.
-- **Não somos advogados.** Antes de scrape em produção: lista de fontes + parecer curto (ToS + robots + uso justo). Até lá: só APIs, iCal, CSV parceiro, ou user-created.
+- **Não scrapear Eventbrite / Meetup / Facebook Events.** ToS proíbem; listagens de agregadores encaixam no padrão “parasitical competing product” (CJEU C-762/19 *CV-Online*). Copiar factos (título, data, venue, preço) + link a partir do **site do organizador** é risco mais baixo; não copiar descrições/imagens.
+- Contactos de organizador = dados pessoais (GDPR / revFADP). Legitimate-interest assessment + art. 14; outreach em PT/DE/CH tem regras de consentimento de marketing. Parecer antes de escala.
+- Publicar evento pago sem autorização: regra “paid → outreach” mantém-se.
+- **Não somos advogados.** Allowlist de fontes + parecer curto antes de qualquer HTML scrape.
 
 ### Ops
 
@@ -78,9 +80,9 @@ Pergunta: correr o scraper **no mesmo Contabo** onde está a app/API.
 
 ### Rate limits e proxies
 
-- Sem proxy: suficiente para 1-2 feeds/APIs educadas. *(inferido)*
-- Com scrape HTML agressivo multi-fonte: datacenter IP falha cedo; proxies residenciais custam tipicamente **dezenas-centenas USD/mês** conforme volume. *(guess; validar quote antes de comprar)*
-- Proxies não resolvem ToS/legal; só mascaram IP.
+- 1 conexão/host, 5–10 s entre pedidos (ou `Crawl-delay`), circuit breaker em 403/429.
+- **Não usar proxies residenciais** para contornar blocks. Isso vira evasão de medida técnica. Se o alvo bloqueia um bot educado, pedir feed ou largar a fonte.
+- Proxies datacenter não melhoram AS51167.
 
 ### Alternativas mais seguras (preferidas)
 

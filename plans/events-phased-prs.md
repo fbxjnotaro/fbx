@@ -13,18 +13,30 @@ Postgres/API event model gains translations, discovery flags, monetization field
 ```text
 trunk = dev
 
-PR-E1  schema + translations + flags          [from dev]  ──┐
-PR-E2  fee model + credits ledger               [from dev]  ──┼── independent of E1 files if careful; prefer after E1
+PR-E0  search bbox + date filter + owner join  [from dev]  ──┐  before volume import
+PR-E1  schema + translations + flags          [from dev]  ──┤
+PR-E2  fee model + credits ledger               [from dev]  ──┼── prefer after E1
 PR-E3  CRUD/bulk API parity                     [needs E1] ──┤
 PR-E4  web organizer UI (single + list)         [needs E3] ──┤
 PR-E5  web bulk import UI                       [needs E3, E4]
 PR-E6  map filters + ranking boost hooks        [needs E1, E2]
 PR-E7  translate job                            [needs E1]
-PR-E8  importer worker (non-prod IP) optional   [needs E1, E3; gated by legal]
+PR-E8  importer worker (non-prod IP) optional   [needs E0, E1, E3; gated by legal]
 ```
 
-Independent from `dev`: **E1**, and **E2** if it only touches payments/credits tables. 
+Independent from `dev`: **E0**, **E1**, and **E2** if it only touches payments/credits tables.  
 Review-gated (operator UI review before merge): **E4**, **E5**, **E6**.
+
+## PR-E0. Search scale before volume
+
+- [ ] Depends on: nothing (branch from `dev`)
+- [ ] Files: `apps/core/.../events.py` search path; index on lat/lng if missing
+- [ ] One change: SQL bounding-box prefilter, `starts_at >= now()`, batch-load owners. Stop loading every public event into Python per request.
+- [ ] Result: search stays usable as the table grows
+- [ ] Verify:
+  - [ ] Unit: bbox + date filter fixtures
+  - [ ] Live: same Lisbon 10 km query against seeded DB
+  - [ ] Perf: at 50k public events, median search **under 200 ms** local (today’s SQLite bench was ~750 ms with full table scan; measured in crawler analysis). Fail if ≥ trunk median at same seed without the prefilter win documented.
 
 ## PR-E1. Event schema + multilingual
 
@@ -97,7 +109,7 @@ Review-gated (operator UI review before merge): **E4**, **E5**, **E6**.
 
 ## PR-E8. Importer acquisition (optional)
 
-- [ ] Depends on: E1, E3; **legal source list approved**
+- [ ] Depends on: E0, E1, E3; **legal source list approved** (no Eventbrite/Meetup/Facebook scrape)
 - [ ] Files: separate worker deploy; **not** Contabo prod API egress
 - [ ] One change: feed/API → normalize → free publish / paid outreach queue
 - [ ] Result: documented source produces N free events/day
