@@ -1,130 +1,126 @@
-# fbx — Credits packs and annual abo options
+# fbx credit packs and annual abo options
 
-Concrete **CHF / EUR guesses** for credit packs and two annual abos. Anchored to [events-monetization-competitors.md](./events-monetization-competitors.md). Implements the open pricing questions in [#12](https://github.com/fbxjnotaro/fbx/issues/12). Not legal advice; not Stripe live prices.
+Goal: lock one CHF/EUR offer for reach credits and two annual abos so PR-E2 can price SKUs without reopening the model. Anchored to [events-monetization-competitors.md](./events-monetization-competitors.md) and issue [#12](https://github.com/fbxjnotaro/fbx/issues/12). Figures marked **computed** are arithmetic on the guesses below or on competitor public prices (Oct-Dec 2026). Not legal advice. Not live Stripe Price IDs.
 
-**Assumptions (recommended defaults from the competitor doc):** listing is always free; credits buy **reach** (time-boxed boost), not the right to list; abo sellers using fbx checkout face a floor of **≥ 3%** on fbx-found buyers; boost above floor is optional and labeled **Sponsored**. FX: treat **CHF ≈ EUR ≈ 1:1** for planning; publish both currencies at launch.
+## Verdict
 
-Legacy monthly stack in [subscriptions.md](./subscriptions.md) (Partner **$39**/mo + Business **$49**/mo ≈ **$88**/mo) is the comparison baseline to beat on **value**, not on beating Luma Plus fees.
+The **structure is sound**. Sell free listing, credits for time-boxed reach, Business CRM, Partner CRM+ERP+offline sync, choosable commission above a floor, and CRM clients who are not fbx users. That matches how Eventfrog sells promos, how Luma sells a fee-lowering abo, and how Eversports/Ticketcorner split own vs marketplace buyers.
 
----
+The **draft three-pack ladder with heavy abo grants is not sound**. A Partner grant of 5 credits/month is 60 credits/year (**computed**). A studio that boosts eight times a year never buys a pack. Cut grants and ship two packs.
 
-## What one credit buys (proposal)
+**Ship set B (Lean reach + annual CRM/ERP)** below. Use it for Stripe SKUs and billing copy until Jefferson overrides a line item.
 
-| Unit | Proposal | Rationale |
-|------|----------|-----------|
-| **1 credit** | **7-day** map + feed **boost window** on **one** event (Sponsored) | Matches Eventfrog “premium visibility” as a paid reach choice, not a listing fee |
-| Free events | May spend credits for boost | Commission-only boost does not apply when there is no ticket |
-| Paid + fbx checkout | Boost may also raise `commission_bps` above floor (pay-per-sale) | Credits = guaranteed window; commission = rank weight while selling |
-| Abo bonus | Business / Partner get a small monthly credit grant (below) | Softens pack pressure for paying studios |
+## Recommended option set
 
-Open: exact days (3 / 7 / 14) and whether one credit = one slot or one calendar week.
+| SKU | What it is | CHF | EUR |
+|-----|------------|-----|-----|
+| Credit unit | 7-day map+feed boost on one event (Sponsored) | - | - |
+| Pack **Starter** | 3 credits | **24** | **22** |
+| Pack **Season** | 25 credits | **149** | **139** |
+| Abo **Business** (annual) | CRM + fbx checkout + commission control | **390** | **360** |
+| Abo **Partner** (annual) | Business + light ERP + offline app with sync + up to 3 businesses | **790** | **730** |
 
----
+| Rule | Value |
+|------|-------|
+| Listing | Always free (free and paid) |
+| Business credit grant | **1**/month, expires end of month |
+| Partner credit grant | **2**/month, expires end of month |
+| Floor on fbx-found buyers | **3%** (300 bps) |
+| Floor on own CRM / invited members | **0%** platform (Stripe only) |
+| External / door pay | **0%** platform |
+| Organizer may raise commission | Up to **15%** (1500 bps), Sponsored label, boost share always `included` |
+| Non-abo fbx checkout | **8%** floor (same ladder idea as Luma Free) |
+| `fees_collector` | **stripe** (organizer pays processing) |
+| Monthly abo billing | Optional at **+15%** versus annual price divided by 12 |
 
-## Credit pack sale options (2–3)
+Drop the middle **Studio** pack. Two packs match Eventfrog's "try one promo vs buy a season of reach" without a third price to explain.
 
-Anchor: Eventfrog Premium visibility ≈ **CHF 24.90** / event; web/app placements from ≈ **CHF 29.90**; app highlight from ≈ **CHF 79.90** (public Eventfrog promos, late 2026).
+## Why this beats the alternatives
 
-| Pack | Credits | CHF | EUR | Effective / credit | vs Eventfrog |
-|------|---------|-----|-----|--------------------|--------------|
-| **Starter** | 3 | **24** | **22** | ~CHF 8.00 | ~1× Premium visibility; try-before-scale |
-| **Studio** | 10 | **69** | **64** | ~CHF 6.90 | ~2.3× Eventfrog Premium for ~10 weeks of boost |
-| **Season** | 30 | **179** | **165** | ~CHF 5.97 | Best unit price; ~full season of weekly boosts |
+Three option sets were scored with the same studio year (40 fbx-found tickets/month at CHF 25, 20 CRM tickets/month, 8 boosts/year). Script: `python3` fee math under `/tmp/interrogate-pricing/` during the pricing pass.
 
-**Computed** savings vs buying Starter repeatedly: Studio ≈ **14%** cheaper per credit; Season ≈ **25%**.
+| Set | Packs | Business / Partner CHF/yr | Partner grants/yr | Studio year to fbx (abo+commission+packs, **computed**) | Problem |
+|-----|-------|---------------------------|-------------------|----------------------------------------------------------|---------|
+| A Draft | 3 / 10 / 30 @ 24 / 69 / 179 | 390 / 790 | 60 | **1150** (0 pack spend) | Grants kill pack revenue |
+| **B Lean (ship)** | 3 + 25 @ 24 / 149 | 390 / 790 | **24** | **1150** at 8 boosts; packs appear when boosts exceed grants | Best balance |
+| C Premium | 2 / 8 / 24 @ 24 / 79 / 199 | 490 / 990 | 72 | **1410** | Priced like Eversports without their marketplace density |
 
-**Who buys packs:** Common organizers and anyone without an abo; abo holders top up after monthly grant runs out. Packs never unlock listing (already free).
+Set B keeps Partner annual (**790**) under Luma Plus at $69/mo (**$828**/yr, **computed** 69x12) on the fixed fee alone. The organizer still pays **3%** on fbx-found tickets (360/yr in the scenario, **computed** 480x25x0.03). That **+322** vs Luma's 0% platform fee (**computed** 1150-828) is the CRM/ERP/offline premium. Do not market Partner as a cheaper Luma.
 
-**Optional abo grants (guess):** Business **2 credits / month**; Partner **5 credits / month** (unused expire end of month — decide separately).
+Eventfrog Free lists at 0 and sells tickets to CHF 50 at 0%. Eight Eventfrog Premium placements ~ **CHF 199** (**computed** 8x24.90). fbx Starter at CHF 24 sits on that promo rung. Credits stay optional reach.
 
----
+## Feature split (locked)
 
-## Annual abos (two tiers)
-
-Rename clarity for [#12](https://github.com/fbxjnotaro/fbx/issues/12) open decision #8: ship **Business** and **Partner** (drop VIP in UI copy). Both are **annual** list prices below; monthly billing optional at ~+15% annualized.
-
-### Feature split
-
-| Capability | **Business** | **Partner** |
-|------------|--------------|-------------|
-| CRM — register **own clients** (email / phone); clients **need not** be fbx users | yes | yes |
-| Light calendar / class / paid-event tools | yes | yes |
+| Capability | Business | Partner |
+|------------|----------|---------|
+| CRM: register own clients (email/phone); clients need not be fbx users | yes | yes |
+| Calendar / classes / paid events | yes | yes |
 | fbx checkout (Connect) | yes | yes |
-| Choose commission ≥ floor for rank boost | yes | yes |
-| Light ERP (members, plans, requests, payouts) | — | yes |
-| Offline desktop / tablet app **with sync** | — | yes |
-| Businesses owned | 1 | up to **3** (today’s Core limit) |
-| Monthly credit grant (guess) | 2 | 5 |
+| Choose commission >= floor for Sponsored rank | yes | yes |
+| Light ERP (members, plans, requests, payouts) | no | yes |
+| Offline desktop/tablet with sync | no | yes |
+| Businesses owned | 1 | up to 3 |
 
-### List prices (guess)
+Name tiers **Business** and **Partner** in UI. Drop VIP.
 
-| Abo | Annual CHF | Annual EUR | ≈ / month | vs today’s $88/mo stack |
-|-----|------------|------------|-----------|-------------------------|
-| **Business** (CRM) | **390** | **360** | ~CHF 32.50 | Far below Partner+Business monthly; sells CRM + checkout |
-| **Partner** (CRM + ERP + offline sync) | **790** | **730** | ~CHF 65.80 | Still under ~$88/mo if USD≈CHF; sells ERP + offline |
+## Pack math (**computed**)
 
-**Computed** monthly equivalents use ÷12. No VAT included; CH/EU VAT on top at checkout.
+| Pack | Credits | CHF | EUR | CHF / credit | vs Starter unit |
+|------|---------|-----|-----|--------------|-----------------|
+| Starter | 3 | 24 | 22 | 8.00 | - |
+| Season | 25 | 149 | 139 | 5.96 | **25%** cheaper per credit |
 
-### Commission ladder (both abos)
+Who buys packs: Common organizers, non-abo sellers, and abo holders who boost more than their monthly grant. Packs never gate listing.
 
-| Buyer attribution | Floor (guess) | Organizer may raise |
-|-------------------|---------------|---------------------|
-| fbx-found (map / feed / search) | **3%** (300 bps) | up to **15%** (1500 bps) for Sponsored rank |
-| Own CRM / invited member | **0–1%** (prefer **0%** + Stripe only) | optional boost still allowed with label |
-| External / door pay | **0%** platform | n/a |
+## Studio year example (**computed**, recommended set, Partner)
 
-Prefer `fees_collector: stripe` so the 3% floor is real margin ([events-monetization-competitors.md](./events-monetization-competitors.md)).
-
----
-
-## vs competitors (same reference ticket = 25)
-
-| Offer | Organizer fixed cost | Fees on ticket 25 (platform + processing where published) | Notes for fbx |
-|-------|----------------------|-------------------------------------------------------------|---------------|
-| Eventfrog Free CH | 0 | **0%** up to CHF 50 | Credits must stay optional reach |
-| Eventfrog promo | ~CHF 24.90 / event | ticket fees separate | Starter pack ≈ same cash outlay |
-| Luma Plus | $59–69 / mo | Stripe only (~4%) | fbx abo is cheaper annually than 12× Plus **if** sold on CRM/ERP, not 0% fees |
-| Meetup Standard | from ~$30 / mo | guest fees heavy on cheap tickets | fbx listing free without sub |
-| Eversports | €49–249 / mo + setup | own customers = payment fee; marketplace **+25%** (cap €75) | Own-CRM floor = our copy of their channel split |
-| Ticketcorner.Light | — | own shop ~6%; their channels ~14% | Same story: lower take on own clients |
-| fbx today Partner ticket | $39+$49 / mo | **8%** + Stripe ~12% on CHF 25 | Replace with abo floor + packs |
-| **fbx proposed** Business/Partner | CHF 390 or 790 / yr | **3%** + Stripe ~7% on CHF 25 (fbx-found); ~Stripe only on CRM clients | Sell CRM / ERP / offline |
-
-Sources: public pricing/help pages cited in the competitor doc (Oct–Dec 2026). Recheck before UI copy freeze.
-
----
-
-## Example year for a small studio (computed)
-
-Assumptions: CHF market; 40 paid tickets/month at CHF 25 through fbx-found; 20 tickets/month from own CRM; 8 credit-boosts/year via packs or grants; Partner abo.
+Assumptions: CHF; 40 fbx-found tickets/month at 25; 20 CRM tickets/month; 8 boosts/year; Partner abo; grants cover the boosts.
 
 | Line | CHF / year |
 |------|------------|
 | Partner abo | 790 |
-| Season pack (or grants cover most) | 0–179 |
-| Commission on 480 fbx-found tickets × 25 × 3% | 360 |
-| Commission on 240 CRM tickets × 25 × 0% | 0 |
-| Stripe (organizer-paid, rough Swiss card) on 720 × 25 | organizer cost, not fbx margin |
-| **fbx revenue (abo + commission + pack)** | **~1 150–1 329** |
+| Packs | 0 |
+| Commission fbx-found (480x25x3%) | 360 |
+| Commission CRM (240x25x0%) | 0 |
+| **fbx revenue** | **1150** |
 
-Same studio on Luma Plus at $69/mo ≈ **$828**/yr with **0%** platform fee — fbx earns more but must justify with CRM, ERP, offline sync, and map audience.
+Same mix with weekly boosts (52/year): grants 24, buy ~28 credits -> about one Season + one Starter ~ **173** packs -> **~1323** total to fbx (**computed**).
 
----
+If `fees_collector` were `application`, 3% on a CHF 25 Swiss-card ticket loses money (app fee 0.75, Stripe ~1.03, net ~**-0.28**, **computed**). Keep `fees_collector: stripe`.
 
-## Open decisions for Jefferson
+## vs competitors (ticket 25)
 
-1. Lock **credits = 7-day reach** (this doc) vs 3-day / 14-day / map-only.
-2. Ship all three packs or only **Starter + Season**.
-3. Abo credit grants: **2 / 5** per month, expire or roll?
-4. Own-CRM floor: **0%** (recommended) vs 1% vs same 3%.
-5. Annual-only at launch vs monthly at +15%.
-6. Partner offline sync scope (which entities; conflict rules) — product, not fee math.
-7. Non-abo sellers: fbx checkout at **8–10%** (Luma Free–style) or checkout **abo-only**?
-8. CHF+EUR+TWINT before CH launch (still open from competitor doc).
-9. Replace Core `$39` / `$49` USD prices with these CHF/EUR annual SKUs in Stripe (cutover wave).
+| Offer | Fixed organizer cost | Fees on ticket 25 | Read for fbx |
+|-------|----------------------|-------------------|--------------|
+| Eventfrog Free CH | 0 | 0% up to CHF 50 | Listing must stay free |
+| Eventfrog Premium | ~CHF 24.90 / event | ticket fees separate | Starter pack anchor |
+| Luma Plus | $59-69 / mo | Stripe only | Win on CRM/ERP/offline, not 0% fees |
+| Meetup Standard | from ~$30 / mo | guest fees on cheap tickets | fbx lists without a sub |
+| Eversports | €49-249 / mo + setup | own customers = payment fee; marketplace +25% (cap €75) | Copy the own-CRM 0% floor |
+| Ticketcorner.Light | - | own shop ~6%; channels ~14% | Same channel split story |
+| fbx today | $39+$49 / mo | 8% + Stripe ~12% on CHF 25 | Replace with this set |
+| **fbx recommended** | CHF 390 or 790 / yr | 3% + Stripe on fbx-found; Stripe only on CRM | Sell CRM / ERP / offline |
 
----
+Sources: public pricing pages cited in [events-monetization-competitors.md](./events-monetization-competitors.md). Recheck before UI freeze.
+
+## Rejected choices
+
+| Choice | Why reject |
+|--------|------------|
+| Credits to list paid events | Eventfrog/Eventbrite list free; hurts import outreach |
+| Three packs (Starter/Studio/Season) | Middle SKU adds copy without a distinct job |
+| Partner grant 5/mo | 60 credits/yr zero out pack sales for normal use |
+| Own-CRM floor = 3% | Punishes studios for members they already have |
+| Sell abo on beating Luma fees | Partner year + 3% costs more than Plus; false claim |
+| Checkout abo-only at launch | Blocks Common organizers; use 8% ladder instead |
+
+## Still open (implementation, not price list)
+
+1. Offline sync entity set and conflict rules (Partner only).
+2. CHF+EUR+TWINT before CH launch.
+3. Replace Core `$39` / `$49` USD Prices with these annual CHF/EUR SKUs.
+4. Membership-plan fee after ticket cutover (today 10% in [subscriptions.md](./subscriptions.md)).
 
 ## Plan impact
 
-Feed numbers into **PR-E2** (credits ledger + commission floor) and billing SKUs; UI packs belong with billing hub, not Map Home. Do not hard-code 8–10% once these SKUs land. See [plans/events-phased-prs.md](../plans/events-phased-prs.md) E2 / E6 and issue [#12](https://github.com/fbxjnotaro/fbx/issues/12).
+PR-E2 takes this table as the fee/credits defaults. PR-E6 uses the 15% cap and Sponsored chrome. See [plans/events-phased-prs.md](../plans/events-phased-prs.md) and [#12](https://github.com/fbxjnotaro/fbx/issues/12).
