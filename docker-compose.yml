@@ -65,6 +65,8 @@ services:
         # Baked into the Next client bundle at image build time.
         NEXT_PUBLIC_API_URL: http://localhost:8000
         NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        # Guest Map Home for local compose demos (not for Contabo).
+        NEXT_PUBLIC_ALLOW_DEV_PREVIEW: "1"
     ports:
       - "3000:3000"
     environment:
@@ -72,6 +74,7 @@ services:
       PORT: "3000"
       NEXT_PUBLIC_API_URL: http://localhost:8000
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_ALLOW_DEV_PREVIEW: "1"
     depends_on:
       core:
         condition: service_healthy
