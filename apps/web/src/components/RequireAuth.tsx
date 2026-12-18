@@ -8,12 +8,19 @@ import { useRouter } from "@/i18n/navigation";
 
 const SessionUserContext = createContext<User | null>(null);
 
-/** Signed-in Firebase user, or null in the local dev preview without Firebase config. */
+/** Signed-in Firebase user, or null in local/demo guest preview. */
 export function useSessionUser(): User | null {
   return useContext(SessionUserContext);
 }
 
-const allowDevPreview = process.env.NODE_ENV === "development";
+/**
+ * Local/demo only. `next build` inlines NODE_ENV as production, so the Docker
+ * stack also accepts NEXT_PUBLIC_ALLOW_DEV_PREVIEW=1 (compose / .env.local).
+ * Do not set that flag on Contabo staging/prod.
+ */
+const allowDevPreview =
+  process.env.NODE_ENV === "development" ||
+  process.env.NEXT_PUBLIC_ALLOW_DEV_PREVIEW === "1";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const auth = useAuthState();
@@ -22,10 +29,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   const allowed =
     auth.status === "signedIn" ||
-    (auth.status === "unconfigured" && allowDevPreview);
+    (allowDevPreview &&
+      (auth.status === "unconfigured" || auth.status === "signedOut"));
   const mustLeave =
-    auth.status === "signedOut" ||
-    (auth.status === "unconfigured" && !allowDevPreview);
+    !allowDevPreview &&
+    (auth.status === "signedOut" || auth.status === "unconfigured");
 
   useEffect(() => {
     if (mustLeave) {
