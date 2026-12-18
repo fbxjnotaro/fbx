@@ -19,43 +19,6 @@
       "title": "Cours, meetups et ateliers locaux sur une seule carte",
       "subtitle": "Trouvez ce qui vous convient près de chez vous. Les organisateurs publient gratuitement et n'achètent des crédits que pour montrer un événement à plus de monde.",
       "howItWorks": "Comment fonctionne fbx"
-    },
-    "model": {
-      "heading": "Publier est gratuit. Payez pour la visibilité ou pour les outils.",
-      "intro": "Chaque organisateur commence gratuitement. Ajoutez des crédits pour une grosse semaine, ou un plan si vous gérez une entreprise.",
-      "listing": {
-        "tag": "Gratuit",
-        "title": "Publiez tout événement",
-        "body": "Les événements gratuits et payants apparaissent sur la carte et dans le fil sans frais. Publier ne demande jamais de crédits."
-      },
-      "credits": {
-        "tag": "Crédits",
-        "title": "Achetez de la visibilité au bon moment",
-        "body": "Un crédit met un événement en avant sur la carte et dans le fil pendant 7 jours. Quand la semaine se termine, la mise en avant aussi."
-      },
-      "business": {
-        "tag": "Plan annuel",
-        "title": "Business",
-        "body": "Pour les organisateurs qui gèrent leurs propres cours et clients.",
-        "features": {
-          "crm": "CRM pour vos clients, même sans compte fbx",
-          "checkout": "Vendez via le paiement fbx",
-          "commission": "Fixez votre propre commission",
-          "seats": "1 entreprise"
-        }
-      },
-      "partner": {
-        "tag": "Plan annuel",
-        "title": "Partner",
-        "body": "Pour les studios avec plusieurs sites.",
-        "features": {
-          "business": "Tout ce que contient Business",
-          "erp": "ERP léger pour membres, formules et versements",
-          "offline": "App hors ligne qui se synchronise à la reconnexion",
-          "seats": "Jusqu'à 3 entreprises"
-        }
-      },
-      "note": "Les plans n'incluent pas de crédits. Les crédits fonctionnent avec ou sans plan."
     }
   },
   "footer": {
@@ -489,5 +452,44 @@
       "dashboard": "Tableau de bord",
       "profile": "Profil"
     }
+  },
+  "offer": {
+    "heading": "Publier est gratuit. Payez pour la visibilité ou pour les outils.",
+    "intro": "Chaque organisateur commence gratuitement. Ajoutez des crédits pour une grosse semaine, ou un plan si vous gérez une entreprise.",
+    "items": {
+      "listing": {
+        "tag": "Gratuit",
+        "title": "Publiez tout événement",
+        "body": "Les événements gratuits et payants apparaissent sur la carte et dans le fil sans frais. Publier ne demande jamais de crédits."
+      },
+      "credits": {
+        "tag": "Crédits",
+        "title": "Achetez de la visibilité au bon moment",
+        "body": "Un crédit met un événement en avant sur la carte et dans le fil pendant 7 jours. Quand la semaine se termine, la mise en avant aussi."
+      },
+      "business": {
+        "tag": "Plan annuel",
+        "title": "Business",
+        "body": "Pour les organisateurs qui gèrent leurs propres cours et clients.",
+        "features": {
+          "crm": "CRM pour vos clients, même sans compte fbx",
+          "checkout": "Vendez via le paiement fbx",
+          "commission": "Fixez votre propre commission",
+          "seats": "1 entreprise"
+        }
+      },
+      "partner": {
+        "tag": "Plan annuel",
+        "title": "Partner",
+        "body": "Pour les studios avec plusieurs sites.",
+        "features": {
+          "business": "Tout ce que contient Business",
+          "erp": "ERP léger pour membres, formules et versements",
+          "offline": "App hors ligne qui se synchronise à la reconnexion",
+          "seats": "Jusqu'à 3 entreprises"
+        }
+      }
+    },
+    "note": "Les plans n'incluent pas de crédits. Les crédits fonctionnent avec ou sans plan."
   }
 }

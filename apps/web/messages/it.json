@@ -19,43 +19,6 @@
       "title": "Corsi, meetup e workshop locali su una sola mappa",
       "subtitle": "Trova quello che fa per te qui vicino. Gli organizzatori pubblicano gratis e comprano crediti solo quando vogliono far vedere un evento a più persone.",
       "howItWorks": "Come funziona fbx"
-    },
-    "model": {
-      "heading": "Pubblicare è gratis. Paghi per la visibilità o per gli strumenti.",
-      "intro": "Ogni organizzatore parte gratis. Aggiungi crediti per una settimana importante, o un piano se gestisci un'attività.",
-      "listing": {
-        "tag": "Gratis",
-        "title": "Pubblica qualsiasi evento",
-        "body": "Eventi gratuiti e a pagamento compaiono sulla mappa e nel feed senza costi. Per pubblicare non servono mai crediti."
-      },
-      "credits": {
-        "tag": "Crediti",
-        "title": "Compra visibilità quando conta",
-        "body": "Un credito mette in evidenza un evento sulla mappa e nel feed per 7 giorni. Finita la settimana, finisce la spinta."
-      },
-      "business": {
-        "tag": "Piano annuale",
-        "title": "Business",
-        "body": "Per organizzatori con corsi e clienti propri.",
-        "features": {
-          "crm": "CRM per i tuoi clienti, anche senza fbx",
-          "checkout": "Vendi con il checkout di fbx",
-          "commission": "Scegli la tua commissione",
-          "seats": "1 attività"
-        }
-      },
-      "partner": {
-        "tag": "Piano annuale",
-        "title": "Partner",
-        "body": "Per studi con più di una sede.",
-        "features": {
-          "business": "Tutto ciò che include Business",
-          "erp": "ERP leggero per membri, piani e pagamenti",
-          "offline": "App offline che si sincronizza quando torni online",
-          "seats": "Fino a 3 attività"
-        }
-      },
-      "note": "I piani non includono crediti. I crediti funzionano con o senza piano."
     }
   },
   "footer": {
@@ -489,5 +452,44 @@
       "dashboard": "Dashboard",
       "profile": "Profilo"
     }
+  },
+  "offer": {
+    "heading": "Pubblicare è gratis. Paghi per la visibilità o per gli strumenti.",
+    "intro": "Ogni organizzatore parte gratis. Aggiungi crediti per una settimana importante, o un piano se gestisci un'attività.",
+    "items": {
+      "listing": {
+        "tag": "Gratis",
+        "title": "Pubblica qualsiasi evento",
+        "body": "Eventi gratuiti e a pagamento compaiono sulla mappa e nel feed senza costi. Per pubblicare non servono mai crediti."
+      },
+      "credits": {
+        "tag": "Crediti",
+        "title": "Compra visibilità quando conta",
+        "body": "Un credito mette in evidenza un evento sulla mappa e nel feed per 7 giorni. Finita la settimana, finisce la spinta."
+      },
+      "business": {
+        "tag": "Piano annuale",
+        "title": "Business",
+        "body": "Per organizzatori con corsi e clienti propri.",
+        "features": {
+          "crm": "CRM per i tuoi clienti, anche senza fbx",
+          "checkout": "Vendi con il checkout di fbx",
+          "commission": "Scegli la tua commissione",
+          "seats": "1 attività"
+        }
+      },
+      "partner": {
+        "tag": "Piano annuale",
+        "title": "Partner",
+        "body": "Per studi con più di una sede.",
+        "features": {
+          "business": "Tutto ciò che include Business",
+          "erp": "ERP leggero per membri, piani e pagamenti",
+          "offline": "App offline che si sincronizza quando torni online",
+          "seats": "Fino a 3 attività"
+        }
+      }
+    },
+    "note": "I piani non includono crediti. I crediti funzionano con o senza piano."
   }
 }

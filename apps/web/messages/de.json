@@ -19,43 +19,6 @@
       "title": "Lokale Kurse, Meetups und Workshops auf einer Karte",
       "subtitle": "Finde in deiner Nähe, was zu dir passt. Veranstalter veröffentlichen kostenlos und kaufen Credits nur, wenn mehr Leute ein Event sehen sollen.",
       "howItWorks": "So funktioniert fbx"
-    },
-    "model": {
-      "heading": "Kostenlos veröffentlichen. Zahlen für Reichweite oder Tools.",
-      "intro": "Jeder Veranstalter startet kostenlos. Hol dir Credits für eine starke Woche oder einen Plan, wenn du einen Betrieb führst.",
-      "listing": {
-        "tag": "Kostenlos",
-        "title": "Jedes Event veröffentlichen",
-        "body": "Kostenlose und bezahlte Events erscheinen gratis auf der Karte und im Feed. Zum Veröffentlichen brauchst du nie Credits."
-      },
-      "credits": {
-        "tag": "Credits",
-        "title": "Reichweite kaufen, wenn es zählt",
-        "body": "Ein Credit hebt ein Event 7 Tage lang auf der Karte und im Feed hervor. Endet die Woche, endet der Boost."
-      },
-      "business": {
-        "tag": "Jahresplan",
-        "title": "Business",
-        "body": "Für Veranstalter mit eigenen Kursen und Kunden.",
-        "features": {
-          "crm": "CRM für deine Kunden, auch ohne fbx-Konto",
-          "checkout": "Verkaufen über den fbx-Checkout",
-          "commission": "Eigene Provision festlegen",
-          "seats": "1 Betrieb"
-        }
-      },
-      "partner": {
-        "tag": "Jahresplan",
-        "title": "Partner",
-        "body": "Für Studios mit mehr als einem Standort.",
-        "features": {
-          "business": "Alles aus Business",
-          "erp": "Leichtes ERP für Mitglieder, Pläne und Auszahlungen",
-          "offline": "Offline-App, die synchronisiert, sobald du wieder online bist",
-          "seats": "Bis zu 3 Betriebe"
-        }
-      },
-      "note": "Pläne enthalten keine Credits. Credits funktionieren mit oder ohne Plan."
     }
   },
   "footer": {
@@ -489,5 +452,44 @@
       "dashboard": "Dashboard",
       "profile": "Profil"
     }
+  },
+  "offer": {
+    "heading": "Kostenlos veröffentlichen. Zahlen für Reichweite oder Tools.",
+    "intro": "Jeder Veranstalter startet kostenlos. Hol dir Credits für eine starke Woche oder einen Plan, wenn du einen Betrieb führst.",
+    "items": {
+      "listing": {
+        "tag": "Kostenlos",
+        "title": "Jedes Event veröffentlichen",
+        "body": "Kostenlose und bezahlte Events erscheinen gratis auf der Karte und im Feed. Zum Veröffentlichen brauchst du nie Credits."
+      },
+      "credits": {
+        "tag": "Credits",
+        "title": "Reichweite kaufen, wenn es zählt",
+        "body": "Ein Credit hebt ein Event 7 Tage lang auf der Karte und im Feed hervor. Endet die Woche, endet der Boost."
+      },
+      "business": {
+        "tag": "Jahresplan",
+        "title": "Business",
+        "body": "Für Veranstalter mit eigenen Kursen und Kunden.",
+        "features": {
+          "crm": "CRM für deine Kunden, auch ohne fbx-Konto",
+          "checkout": "Verkaufen über den fbx-Checkout",
+          "commission": "Eigene Provision festlegen",
+          "seats": "1 Betrieb"
+        }
+      },
+      "partner": {
+        "tag": "Jahresplan",
+        "title": "Partner",
+        "body": "Für Studios mit mehr als einem Standort.",
+        "features": {
+          "business": "Alles aus Business",
+          "erp": "Leichtes ERP für Mitglieder, Pläne und Auszahlungen",
+          "offline": "Offline-App, die synchronisiert, sobald du wieder online bist",
+          "seats": "Bis zu 3 Betriebe"
+        }
+      }
+    },
+    "note": "Pläne enthalten keine Credits. Credits funktionieren mit oder ohne Plan."
   }
 }

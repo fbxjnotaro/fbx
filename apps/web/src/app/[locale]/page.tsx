@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { ModelLadder } from "@/components/ModelLadder";
+import { HomeReachRings } from "@/components/home/HomeReachRings";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Link } from "@/i18n/navigation";
@@ -19,7 +20,8 @@ export default async function HomePage({
       <AnimatedBackground />
       <SiteHeader />
       <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-6 pb-20 md:px-12">
-        <section className="flex min-h-[calc(100svh-5.5rem)] max-w-3xl flex-col justify-center py-16">
+        <section className="relative flex min-h-[calc(100svh-5.5rem)] max-w-3xl flex-col justify-center py-16">
+          <HomeReachRings />
           <h1>
             <span className="block text-[clamp(4.5rem,14vw,9rem)] font-black leading-none text-fbx-sand">
               {t("common.brand")}

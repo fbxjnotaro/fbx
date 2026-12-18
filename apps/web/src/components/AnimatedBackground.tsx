@@ -13,11 +13,6 @@ export function AnimatedBackground() {
         className="fbx-doodle absolute inset-[-10%] scale-105"
         style={{ opacity: DOODLE_OPACITY }}
       />
-      <div className="fbx-reach absolute inset-0">
-        <span />
-        <span />
-        <span />
-      </div>
       <div className="fbx-overlay absolute inset-0" />
     </div>
   );

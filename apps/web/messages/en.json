@@ -19,43 +19,6 @@
       "title": "Local classes, meetups and workshops on one map",
       "subtitle": "Find what fits you nearby. Organizers list for free and buy credits only when they want more people to see an event.",
       "howItWorks": "How fbx works"
-    },
-    "model": {
-      "heading": "Free to list. Pay for reach or for tools.",
-      "intro": "Every organizer starts free. Add credits for a big week, or a plan when you run a business.",
-      "listing": {
-        "tag": "Free",
-        "title": "List any event",
-        "body": "Free and paid events go on the map and in the feed at no cost. Publishing never needs credits."
-      },
-      "credits": {
-        "tag": "Credits",
-        "title": "Buy reach when it matters",
-        "body": "One credit lifts one event on the map and feed for 7 days. When the week ends, the boost ends."
-      },
-      "business": {
-        "tag": "Annual plan",
-        "title": "Business",
-        "body": "For organizers who run their own classes and clients.",
-        "features": {
-          "crm": "CRM for your clients, even those not on fbx",
-          "checkout": "Sell through fbx checkout",
-          "commission": "Set your own commission",
-          "seats": "1 business"
-        }
-      },
-      "partner": {
-        "tag": "Annual plan",
-        "title": "Partner",
-        "body": "For studios that run more than one place.",
-        "features": {
-          "business": "Everything in Business",
-          "erp": "Light ERP for members, plans and payouts",
-          "offline": "Offline app that syncs when you reconnect",
-          "seats": "Up to 3 businesses"
-        }
-      },
-      "note": "Plans do not include credits. Credits work with or without a plan."
     }
   },
   "footer": {
@@ -489,5 +452,44 @@
       "dashboard": "Dashboard",
       "profile": "Profile"
     }
+  },
+  "offer": {
+    "heading": "Free to list. Pay for reach or for tools.",
+    "intro": "Every organizer starts free. Add credits for a big week, or a plan when you run a business.",
+    "items": {
+      "listing": {
+        "tag": "Free",
+        "title": "List any event",
+        "body": "Free and paid events go on the map and in the feed at no cost. Publishing never needs credits."
+      },
+      "credits": {
+        "tag": "Credits",
+        "title": "Buy reach when it matters",
+        "body": "One credit lifts one event on the map and feed for 7 days. When the week ends, the boost ends."
+      },
+      "business": {
+        "tag": "Annual plan",
+        "title": "Business",
+        "body": "For organizers who run their own classes and clients.",
+        "features": {
+          "crm": "CRM for your clients, even those not on fbx",
+          "checkout": "Sell through fbx checkout",
+          "commission": "Set your own commission",
+          "seats": "1 business"
+        }
+      },
+      "partner": {
+        "tag": "Annual plan",
+        "title": "Partner",
+        "body": "For studios that run more than one place.",
+        "features": {
+          "business": "Everything in Business",
+          "erp": "Light ERP for members, plans and payouts",
+          "offline": "Offline app that syncs when you reconnect",
+          "seats": "Up to 3 businesses"
+        }
+      }
+    },
+    "note": "Plans do not include credits. Credits work with or without a plan."
   }
 }

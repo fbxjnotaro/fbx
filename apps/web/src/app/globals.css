@@ -53,7 +53,6 @@ body {
   animation: fbx-doodle-drift 40s linear infinite;
 }
 
-/* Map pins whose reach rings grow and fade, like a 7-day boost running out. */
 .fbx-reach span {
   --reach-size: clamp(12rem, 36vw, 26rem);
   --reach-delay: 0s;

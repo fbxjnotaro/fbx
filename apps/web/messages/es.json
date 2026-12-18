@@ -19,43 +19,6 @@
       "title": "Clases, meetups y talleres locales en un solo mapa",
       "subtitle": "Encuentra lo que encaja contigo cerca de ti. Los organizadores publican gratis y compran créditos solo cuando quieren que más gente vea un evento.",
       "howItWorks": "Cómo funciona fbx"
-    },
-    "model": {
-      "heading": "Publicar es gratis. Paga por alcance o por herramientas.",
-      "intro": "Todo organizador empieza gratis. Añade créditos para una semana importante, o un plan cuando tienes un negocio.",
-      "listing": {
-        "tag": "Gratis",
-        "title": "Publica cualquier evento",
-        "body": "Los eventos gratuitos y de pago aparecen en el mapa y en el feed sin coste. Publicar nunca requiere créditos."
-      },
-      "credits": {
-        "tag": "Créditos",
-        "title": "Compra alcance cuando importa",
-        "body": "Un crédito destaca un evento en el mapa y en el feed durante 7 días. Cuando termina la semana, termina el impulso."
-      },
-      "business": {
-        "tag": "Plan anual",
-        "title": "Business",
-        "body": "Para organizadores con sus propias clases y clientes.",
-        "features": {
-          "crm": "CRM para tus clientes, aunque no usen fbx",
-          "checkout": "Vende con el checkout de fbx",
-          "commission": "Fija tu propia comisión",
-          "seats": "1 negocio"
-        }
-      },
-      "partner": {
-        "tag": "Plan anual",
-        "title": "Partner",
-        "body": "Para estudios con más de un local.",
-        "features": {
-          "business": "Todo lo de Business",
-          "erp": "ERP ligero para miembros, planes y pagos",
-          "offline": "App offline que se sincroniza al volver a conectarte",
-          "seats": "Hasta 3 negocios"
-        }
-      },
-      "note": "Los planes no incluyen créditos. Los créditos funcionan con o sin plan."
     }
   },
   "footer": {
@@ -489,5 +452,44 @@
       "dashboard": "Panel",
       "profile": "Perfil"
     }
+  },
+  "offer": {
+    "heading": "Publicar es gratis. Paga por alcance o por herramientas.",
+    "intro": "Todo organizador empieza gratis. Añade créditos para una semana importante, o un plan cuando tienes un negocio.",
+    "items": {
+      "listing": {
+        "tag": "Gratis",
+        "title": "Publica cualquier evento",
+        "body": "Los eventos gratuitos y de pago aparecen en el mapa y en el feed sin coste. Publicar nunca requiere créditos."
+      },
+      "credits": {
+        "tag": "Créditos",
+        "title": "Compra alcance cuando importa",
+        "body": "Un crédito destaca un evento en el mapa y en el feed durante 7 días. Cuando termina la semana, termina el impulso."
+      },
+      "business": {
+        "tag": "Plan anual",
+        "title": "Business",
+        "body": "Para organizadores con sus propias clases y clientes.",
+        "features": {
+          "crm": "CRM para tus clientes, aunque no usen fbx",
+          "checkout": "Vende con el checkout de fbx",
+          "commission": "Fija tu propia comisión",
+          "seats": "1 negocio"
+        }
+      },
+      "partner": {
+        "tag": "Plan anual",
+        "title": "Partner",
+        "body": "Para estudios con más de un local.",
+        "features": {
+          "business": "Todo lo de Business",
+          "erp": "ERP ligero para miembros, planes y pagos",
+          "offline": "App offline que se sincroniza al volver a conectarte",
+          "seats": "Hasta 3 negocios"
+        }
+      }
+    },
+    "note": "Los planes no incluyen créditos. Los créditos funcionan con o sin plan."
   }
 }
