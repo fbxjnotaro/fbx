@@ -7,11 +7,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "postgresql+psycopg://fbx:fbx@localhost:5432/fbx"
-    firebase_project_id: str = "fbxfirebase"
-    google_application_credentials: str | None = None
     cors_origins: str = "http://localhost:3000,http://localhost:8080"
+    # Base URL of the web app, used to build links in account e-mails.
+    public_web_url: str = "http://localhost:3000"
+    session_cookie_name: str = "fbx_session"
+    session_cookie_secure: bool = True
+    session_absolute_hours: int = 12
+    session_idle_minutes: int = 120
+    email_verification_valid_hours: int = 48
+    password_reset_valid_minutes: int = 60
     auth_allow_test_header: bool = False
-    auth_custom_token_rate_limit: int = 30
+    auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"
     api_port: int = 8000

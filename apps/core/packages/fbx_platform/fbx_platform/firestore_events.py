@@ -1,4 +1,4 @@
-"""Read Firestore event documents for server-side payment validation."""
+"""Firestore event documents for server-side payment validation (test-injected only)."""
 
 from __future__ import annotations
 
@@ -94,24 +94,10 @@ def _doc_to_event(event_id: str, data: dict[str, Any]) -> FirestoreEvent:
 
 
 def get_firestore_event(event_id: str) -> FirestoreEvent | None:
-    if _firestore_test_events is not None:
-        raw = _firestore_test_events.get(event_id)
-        if raw is None:
-            return None
-        return _doc_to_event(event_id, raw)
-
-    try:
-        from fbx_platform.auth import _init_firebase
-        from firebase_admin import firestore
-    except ImportError:
+    """Fails closed outside tests: Core no longer holds Firebase Admin credentials."""
+    if _firestore_test_events is None:
         return None
-
-    try:
-        _init_firebase()
-        doc = firestore.client().collection("events").document(event_id).get()
-        if not doc.exists:
-            return None
-        data = doc.to_dict() or {}
-        return _doc_to_event(event_id, data)
-    except Exception:
+    raw = _firestore_test_events.get(event_id)
+    if raw is None:
         return None
+    return _doc_to_event(event_id, raw)

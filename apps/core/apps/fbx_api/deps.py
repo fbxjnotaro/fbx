@@ -1,17 +1,52 @@
 import uuid
+from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from fbx_platform.auth import get_auth_user_from_request, upsert_user_from_auth
+from fbx_platform.auth import resolve_session, upsert_test_user
+from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
-from fbx_platform.models import Business, User, UserRole
+from fbx_platform.models import Business, User, UserRole, UserSession
 from fbx_platform.subscription_service import assert_business_owner, get_business_or_404
 
 
-def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
-    auth_user = get_auth_user_from_request(request)
-    return upsert_user_from_auth(db, auth_user)
+@dataclass
+class Authenticated:
+    session: UserSession
+    user: User
+
+
+def optional_session(request: Request, db: Session = Depends(get_db)) -> Authenticated | None:
+    token = request.cookies.get(get_settings().session_cookie_name)
+    if not token:
+        return None
+    resolved = resolve_session(db, token)
+    return Authenticated(*resolved) if resolved else None
+
+
+def require_session(auth: Authenticated | None = Depends(optional_session)) -> Authenticated:
+    if auth is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    return auth
+
+
+def get_current_user(
+    request: Request,
+    db: Session = Depends(get_db),
+    auth: Authenticated | None = Depends(optional_session),
+) -> User:
+    if auth is not None:
+        return auth.user
+    test_uid = request.headers.get("X-Test-Uid")
+    if test_uid and get_settings().auth_allow_test_header:
+        return upsert_test_user(
+            db,
+            test_uid,
+            email=request.headers.get("X-Test-Email"),
+            display_name=request.headers.get("X-Test-Name", "Test User"),
+        )
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
 
 
 def require_partner(user: User = Depends(get_current_user)) -> User:

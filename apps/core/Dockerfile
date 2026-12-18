@@ -14,7 +14,7 @@ COPY apps ./apps
 COPY alembic.ini .
 COPY alembic ./alembic
 
-RUN uv sync --frozen --no-dev --group auth
+RUN uv sync --frozen --no-dev
 
 ENV PYTHONPATH=/app:/app/packages
 ENV PATH="/app/.venv/bin:$PATH"
