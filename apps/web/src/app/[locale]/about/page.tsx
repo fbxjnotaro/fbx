@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AboutCreators } from "@/components/about/AboutCreators";
 import { AboutCtaBand } from "@/components/about/AboutCtaBand";
 import { AboutHero } from "@/components/about/AboutHero";
 import { AboutMap } from "@/components/about/AboutMap";
 import { AboutPageShell } from "@/components/about/AboutPageShell";
 import { AboutPillars } from "@/components/about/AboutPillars";
-import { AboutStats } from "@/components/about/AboutStats";
 import { AboutSteps } from "@/components/about/AboutSteps";
+import { ModelLadder } from "@/components/ModelLadder";
 import type { AppLocale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -40,8 +39,7 @@ export default async function AboutPage({
       <AboutSteps />
       <AboutMap />
       <AboutPillars />
-      <AboutCreators />
-      <AboutStats />
+      <ModelLadder />
       <AboutCtaBand />
     </AboutPageShell>
   );
