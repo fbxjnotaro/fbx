@@ -20,7 +20,8 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 | File | Purpose |
 | --- | --- |
-| `apps/core/.env` | `DATABASE_URL`, Stripe, etc. (`SESSION_COOKIE_SECURE` and `PUBLIC_WEB_URL` come from `docker-compose.deploy.yml`) |
+| `apps/core/.env` | `DATABASE_URL`, Stripe, Resend (`RESEND_API_KEY`, `EMAIL_FROM`, optional `EMAIL_REPLY_TO`), etc. (`SESSION_COOKIE_SECURE` and `PUBLIC_WEB_URL` come from `docker-compose.deploy.yml`) |
+| `deploy/env.*.local` | Deploy-script knobs only (SSH, `FBX_PUBLIC_*`, CORS) — not Resend |
 
 Copy examples:
 
