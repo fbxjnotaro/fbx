@@ -16,6 +16,10 @@ os.environ["AUTH_RATE_LIMIT"] = "100000"
 # The test client talks plain http, where a Secure cookie would never be sent back.
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["STRIPE_SECRET_KEY"] = ""
+# Console/outbox mailer unless a test opts into Resend.
+os.environ.pop("RESEND_API_KEY", None)
+os.environ.pop("EMAIL_FROM", None)
+os.environ.pop("EMAIL_REPLY_TO", None)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

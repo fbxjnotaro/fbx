@@ -12,7 +12,7 @@ FastAPI + PostgreSQL backend for Functional Box. Python tooling uses **[uv](http
 ```bash
 cd apps/core
 cp .env.example .env
-# Edit .env (session cookie + Stripe as needed)
+# Edit .env (session cookie, Stripe, optional Resend)
 
 uv sync --group dev
 
@@ -21,6 +21,8 @@ uv run uvicorn apps.fbx_api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Auth is Core-owned: Argon2 passwords and an HttpOnly `fbx_session` cookie (same pattern as Taskoff). The web app reaches these routes same-origin via a Next `/v1` rewrite.
+
+Outbound mail (verify / password reset / signup guidance) uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set in `.env`; otherwise Core prints to the console and keeps messages in `mailer.outbox` (local/dev).
 
 ## Docker Compose
 

@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     session_idle_minutes: int = 120
     email_verification_valid_hours: int = 48
     password_reset_valid_minutes: int = 60
+    # Resend outbound mail (optional). Missing key → console/outbox only (local/dev).
+    resend_api_key: str | None = None
+    email_from: str | None = None
+    email_reply_to: str | None = None
     auth_allow_test_header: bool = False
     auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
