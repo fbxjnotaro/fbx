@@ -4,10 +4,11 @@ import type { EventKind } from "@/lib/map-home/types";
 
 export type EventStatus = "draft" | "published" | "archived" | "pending_outreach";
 
-/** Statuses an organizer picks in the form; `pending_outreach` is set by importers. */
+export type UtcIso = string & { readonly __utcIso: unique symbol };
+export type WallTime = string & { readonly __wallTime: unique symbol };
+
 export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
 
-/** Core `EventResponse` fields the organizer UI reads. Datetimes are UTC ISO strings. */
 export type OrganizerEvent = {
   id: string;
   name: string;
@@ -15,8 +16,8 @@ export type OrganizerEvent = {
   location: string;
   latitude: number | null;
   longitude: number | null;
-  starts_at: string;
-  ends_at: string;
+  starts_at: UtcIso;
+  ends_at: UtcIso;
   timezone: string;
   is_all_day: boolean;
   is_public: boolean;
@@ -29,11 +30,11 @@ export type OrganizerEvent = {
   free_food: boolean;
   free_drink: boolean;
   status: EventStatus;
+  on_map: boolean;
   source_locale: AppLocale;
   external_id: string | null;
 };
 
-/** Write body in Core's template keys. Naive datetimes are read in `timezone`. */
 export type EventPayload = {
   title: string;
   description: string;
@@ -43,8 +44,8 @@ export type EventPayload = {
   location: string;
   latitude: number | null;
   longitude: number | null;
-  from_datetime: string;
-  to_datetime: string;
+  from_datetime: WallTime;
+  to_datetime: WallTime;
   timezone: string;
   is_all_day: boolean;
   member_limit: number;
@@ -61,7 +62,7 @@ type BulkRow = {
   row: number;
   external_id: string | null;
   title: string;
-  starts_at: string;
+  starts_at: UtcIso;
   status: EventStatus;
   action: "create" | "update";
 };
@@ -73,14 +74,8 @@ export type BulkResult = {
   updated: OrganizerEvent[];
 };
 
-/** Mirrors Core's search filter: what Explore can show. */
 export function isOnMap(event: OrganizerEvent): boolean {
-  return (
-    event.status === "published" &&
-    event.is_public &&
-    event.latitude !== null &&
-    event.longitude !== null
-  );
+  return event.on_map;
 }
 
 export function listMyEvents(): Promise<OrganizerEvent[]> {
@@ -113,8 +108,7 @@ export function templateUrl(format: "csv" | "xlsx"): string {
   return coreUrl(`/v1/events/template?format=${format}`);
 }
 
-/** `YYYY-MM-DDTHH:mm` wall time of `iso` in `timeZone`, for datetime-local inputs. */
-export function wallTime(iso: string, timeZone: string): string {
+export function wallTime(iso: string, timeZone: string): WallTime {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
       timeZone,
@@ -128,7 +122,7 @@ export function wallTime(iso: string, timeZone: string): string {
       .formatToParts(new Date(iso))
       .map((part) => [part.type, part.value]),
   );
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}` as WallTime;
 }
 
 export function formatEventTime(event: OrganizerEvent, locale: string): string {

@@ -14,12 +14,12 @@ import {
   type EventPayload,
   type EventStatus,
   type OrganizerEvent,
+  type WallTime,
 } from "@/lib/events/organizer-api";
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
 import styles from "./events.module.css";
 
-/** Input state: strings for text/number inputs, converted to an EventPayload on save. */
 type FormValues = {
   title: string;
   description: string;
@@ -43,8 +43,7 @@ type FormValues = {
   status: EventStatus;
 };
 
-/** Core error fields shown next to an input; anything else goes to the form banner. */
-const FIELD_KEYS = new Set([
+const INLINE_ERROR_FIELDS = new Set([
   "title",
   "description",
   "kind",
@@ -76,7 +75,6 @@ function browserTimeZones(): readonly string[] {
   return clientZones;
 }
 
-/** True after hydration; browser timezone and "now" must not render on the server. */
 function useIsClient(): boolean {
   return useSyncExternalStore(subscribeNever, () => true, () => false);
 }
@@ -148,8 +146,8 @@ function toPayload(values: FormValues): EventPayload {
     location: values.location.trim(),
     latitude: coordinate(values.latitude),
     longitude: coordinate(values.longitude),
-    from_datetime: values.from_datetime,
-    to_datetime: values.to_datetime,
+    from_datetime: values.from_datetime as WallTime,
+    to_datetime: values.to_datetime as WallTime,
     timezone: values.timezone,
     is_all_day: values.is_all_day,
     member_limit: Number(values.member_limit || 0),
@@ -309,7 +307,7 @@ function EventFields({ initial, eventId }: { initial: FormValues; eventId: strin
         const byField: Record<string, string> = {};
         const other: string[] = [];
         for (const item of error.errors) {
-          if (item.field && FIELD_KEYS.has(item.field)) {
+          if (item.field && INLINE_ERROR_FIELDS.has(item.field)) {
             byField[item.field] ??= item.message;
           } else {
             other.push(item.field ? `${item.field}: ${item.message}` : item.message);

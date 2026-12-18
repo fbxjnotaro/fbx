@@ -20,7 +20,7 @@ from apps.fbx_api.schemas import (
     EventTranslationResponse,
 )
 from fbx_platform.database import get_db
-from fbx_platform.event_files import MAX_ROWS, read_event_file, template_csv, template_xlsx
+from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
 from fbx_platform.event_input import (
     EventInput,
     EventInputError,
@@ -88,6 +88,7 @@ def _event_to_response(event: Event) -> EventResponse:
         organizer_email=event.organizer_email,
         status=event.status,
         active=event.status == EventStatus.published,
+        on_map=_on_map(event),
         source_locale=event.source_locale,
         listing_credits_spent=event.listing_credits_spent,
         commission_bps=event.commission_bps,
@@ -101,6 +102,15 @@ def _event_to_response(event: Event) -> EventResponse:
         },
         created_at=event.created_at,
         updated_at=event.updated_at,
+    )
+
+
+def _on_map(event: Event) -> bool:
+    return (
+        event.is_public
+        and event.status == EventStatus.published
+        and event.latitude is not None
+        and event.longitude is not None
     )
 
 
@@ -181,8 +191,6 @@ def search_events_by_location(
     )
     
     all_events = db.scalars(stmt).all()
-    
-    # Filter by distance using haversine
     nearby_events = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
@@ -190,16 +198,8 @@ def search_events_by_location(
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:
             nearby_events.append(event)
-    
-    # TODO: Filter by tags when tag system is implemented
-    # For now, we'll ignore the tags parameter
-    
     total = len(nearby_events)
-    
-    # Apply pagination
     paginated_events = nearby_events[offset : offset + limit]
-    
-    # Convert to response format
     events_response = []
     for event in paginated_events:
         owner = db.get(User, event.owner_id)
@@ -219,7 +219,7 @@ def search_events_by_location(
                     "name": owner.display_name if owner and owner.display_name else "Unknown",
                     "avatarUrl": owner.photo_url if owner and owner.photo_url else None,
                 },
-                attendees_count=0,  # TODO: Implement attendees tracking
+                attendees_count=0,
                 max_capacity=event.member_limit,
             )
         )
@@ -246,7 +246,7 @@ def download_event_template(format: Literal["csv", "xlsx"] = Query("csv")) -> Re
     )
 
 
-async def _bulk_rows(request: Request) -> list[tuple[int, Any]]:
+async def _bulk_rows(request: Request) -> list[SheetRow]:
     if request.headers.get("content-type", "").startswith("multipart/form-data"):
         upload = (await request.form()).get("file")
         if not isinstance(upload, UploadFile):
@@ -266,7 +266,10 @@ async def _bulk_rows(request: Request) -> list[tuple[int, Any]]:
         raise EventInputError(
             [RowError(row=None, field="events", message=f"Import at most {MAX_ROWS} events at once")]
         )
-    return list(enumerate(events, start=1))
+    return [
+        SheetRow(sheet_row=index, values=row if isinstance(row, dict) else {})
+        for index, row in enumerate(events, start=1)
+    ]
 
 
 @router.post(
@@ -277,7 +280,7 @@ async def _bulk_rows(request: Request) -> list[tuple[int, Any]]:
 def bulk_upsert_events(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-    rows: list[tuple[int, Any]] = Depends(_bulk_rows),
+    rows: list[SheetRow] = Depends(_bulk_rows),
     dry_run: bool = Query(False, description="Validate and preview without writing"),
 ) -> EventBulkResult | JSONResponse:
     """
@@ -288,24 +291,24 @@ def bulk_upsert_events(
     errors: list[RowError] = []
     valid: list[tuple[int, EventInput]] = []
     row_of_external_id: dict[str, int] = {}
-    for row, raw in rows:
+    for sheet_row in rows:
         try:
-            data = parse_event(raw, row)
+            data = parse_event(sheet_row.values, sheet_row.sheet_row)
         except EventInputError as exc:
             errors.extend(exc.errors)
             continue
         if data.external_id in row_of_external_id:
             errors.append(
                 RowError(
-                    row=row,
+                    row=sheet_row.sheet_row,
                     field="external_id",
                     message=f"Same external_id as row {row_of_external_id[data.external_id]}",
                 )
             )
             continue
         if data.external_id:
-            row_of_external_id[data.external_id] = row
-        valid.append((row, data))
+            row_of_external_id[data.external_id] = sheet_row.sheet_row
+        valid.append((sheet_row.sheet_row, data))
 
     existing = {
         event.external_id: event

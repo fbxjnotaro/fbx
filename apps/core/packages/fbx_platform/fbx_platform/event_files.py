@@ -1,12 +1,10 @@
-"""CSV / Excel event files: template columns in, raw row dicts out (validated by event_input)."""
-
 from __future__ import annotations
 
 import csv
 import io
 import zipfile
 from datetime import date, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 from openpyxl import Workbook, load_workbook
 
@@ -15,6 +13,11 @@ from fbx_platform.event_input import EVENT_COLUMNS, EventInputError, RowError
 MAX_ROWS = 500
 SHEET_NAME = "events"
 _MAGIC = "#FBX_EVENTS"
+
+
+class SheetRow(NamedTuple):
+    sheet_row: int
+    values: dict[str, Any]
 
 TEMPLATE_EXAMPLE: dict[str, str] = {
     "external_id": "lake-yoga-2027-06-05",
@@ -45,15 +48,11 @@ TEMPLATE_EXAMPLE: dict[str, str] = {
     "active": "1",
 }
 
-Rows = list[tuple[int, dict[str, str]]]
-
-
 def _fail(message: str, row: int | None = None) -> EventInputError:
     return EventInputError([RowError(row=row, field=None, message=message)])
 
 
-def read_event_file(filename: str, content: bytes) -> Rows:
-    """Rows keyed by template column, numbered as a spreadsheet shows them. Empty cells are omitted."""
+def read_event_file(filename: str, content: bytes) -> list[SheetRow]:
     name = filename.lower()
     if name.endswith(".csv"):
         lines = _csv_lines(content)
@@ -100,7 +99,7 @@ def _cell_text(value: Any) -> str:
     return str(value)
 
 
-def _table_rows(lines: list[tuple[int, list[str]]]) -> Rows:
+def _table_rows(lines: list[tuple[int, list[str]]]) -> list[SheetRow]:
     lines = [
         (number, [cell.strip() for cell in cells])
         for number, cells in lines
@@ -131,12 +130,12 @@ def _table_rows(lines: list[tuple[int, list[str]]]) -> Rows:
     if len(lines) > MAX_ROWS:
         raise _fail(f"Import at most {MAX_ROWS} events per file")
 
-    rows: Rows = []
+    rows: list[SheetRow] = []
     for number, cells in lines:
         raw = {column: cell for column, cell in zip(EVENT_COLUMNS, cells) if cell}
         if file_timezone and "timezone" not in raw:
             raw["timezone"] = file_timezone
-        rows.append((number, raw))
+        rows.append(SheetRow(sheet_row=number, values=raw))
     return rows
 
 

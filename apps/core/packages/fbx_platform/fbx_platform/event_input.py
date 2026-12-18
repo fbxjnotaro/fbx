@@ -1,5 +1,3 @@
-"""One validated event shape for every writer: single create/update, JSON bulk, CSV/XLSX rows."""
-
 from __future__ import annotations
 
 import re
@@ -43,8 +41,7 @@ EVENT_COLUMNS: tuple[str, ...] = (
     "active",
 )
 
-# Alternate request keys and the field each one sets.
-_ALIAS_OF: dict[str, str] = {
+_FIELD_FOR_ALIAS: dict[str, str] = {
     "name": "title",
     "starts_at": "from_datetime",
     "ends_at": "to_datetime",
@@ -52,7 +49,6 @@ _ALIAS_OF: dict[str, str] = {
     "active": "status",
 }
 
-# Input fields stored under a different column name.
 _COLUMN_OF: dict[str, str] = {
     "title": "name",
     "from_datetime": "starts_at",
@@ -244,7 +240,6 @@ def parse_event(raw: Any, row: int | None = None) -> EventInput:
 
 
 def input_from_event(event: Event) -> dict[str, Any]:
-    """Current event state as input keys, so a partial PATCH revalidates the whole event."""
     current: dict[str, Any] = {}
     for field in EventInput.model_fields:
         if field in ("price", "active"):
@@ -259,7 +254,7 @@ def input_from_event(event: Event) -> dict[str, Any]:
 
 def merge_patch(current: Mapping[str, Any], patch: Mapping[str, Any]) -> dict[str, Any]:
     merged = dict(current)
-    for alias, field in _ALIAS_OF.items():
+    for alias, field in _FIELD_FOR_ALIAS.items():
         if alias in patch and field not in patch:
             merged.pop(field, None)
     merged.update(patch)
@@ -273,14 +268,18 @@ def apply_input(event: Event, data: EventInput) -> None:
     _sync_source_translation(event)
 
 
-def _sync_source_translation(event: Event) -> None:
-    """Keep exactly one `source` translation: the source locale, mirroring name/description."""
+def _demote_stale_source_rows(event: Event) -> EventTranslation | None:
     source = None
     for translation in event.translations:
         if translation.locale == event.source_locale:
             source = translation
         elif translation.translation_status == TranslationStatus.source:
             translation.translation_status = TranslationStatus.human
+    return source
+
+
+def _sync_source_translation(event: Event) -> None:
+    source = _demote_stale_source_rows(event)
     if source is None:
         source = EventTranslation(locale=event.source_locale)
         event.translations.append(source)

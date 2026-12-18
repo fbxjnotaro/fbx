@@ -110,6 +110,7 @@ class EventResponse(BaseModel):
     organizer_email: str | None
     status: EventStatus
     active: bool
+    on_map: bool
     source_locale: str
     listing_credits_spent: int
     commission_bps: int

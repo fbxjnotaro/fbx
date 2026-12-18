@@ -82,14 +82,14 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("event_id", "locale"),
     )
 
-    # Only pinned rows reached the map before; keep exactly those visible.
     op.execute(
         "UPDATE events SET price_cents = ROUND(price * 100), free_entry = (price = 0)"
     )
-    op.execute(
+    publish_already_mapped = (
         "UPDATE events SET status = 'published' "
         "WHERE latitude IS NOT NULL AND longitude IS NOT NULL"
     )
+    op.execute(publish_already_mapped)
     op.execute(
         "INSERT INTO event_translations (event_id, locale, title, description, translation_status) "
         "SELECT id, 'en', name, description, 'source' FROM events"

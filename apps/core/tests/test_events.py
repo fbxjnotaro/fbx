@@ -16,8 +16,7 @@ def _future_range():
     return start.isoformat(), end.isoformat()
 
 
-def _event(**overrides):
-    """A valid row in template (CSV/JSON) keys."""
+def _template_row(**overrides):
     return {
         "title": "Sunset run",
         "from_datetime": "2027-06-05T19:00",
@@ -260,7 +259,7 @@ def test_event_with_coordinates(client, partner_headers, db_session):
 
 
 def test_event_fields_round_trip(client, partner_headers):
-    body = _event(
+    body = _template_row(
         external_id="run-1",
         source_locale="de",
         title="Abendlauf",
@@ -337,17 +336,17 @@ def test_event_fields_round_trip(client, partner_headers):
 
 
 def test_legacy_price_syncs_cents_and_free_entry(client, partner_headers):
-    paid = client.post("/v1/events", json=_event(price=12.5), headers=partner_headers).json()
+    paid = client.post("/v1/events", json=_template_row(price=12.5), headers=partner_headers).json()
     assert (paid["price_cents"], paid["price"], paid["free_entry"]) == (1250, 12.5, False)
 
-    free = client.post("/v1/events", json=_event(), headers=partner_headers).json()
+    free = client.post("/v1/events", json=_template_row(), headers=partner_headers).json()
     assert (free["price_cents"], free["free_entry"], free["status"]) == (0, True, "draft")
 
 
 def test_invalid_event_returns_field_errors(client, partner_headers):
     response = client.post(
         "/v1/events",
-        json=_event(
+        json=_template_row(
             to_datetime="2027-06-05T18:00",
             timezone="Mars/Olympus",
             kind="party",
@@ -372,14 +371,14 @@ def test_invalid_event_returns_field_errors(client, partner_headers):
 
 def test_only_published_public_events_reach_search(client, partner_headers):
     published = client.post(
-        "/v1/events", json=_event(title="Published", active=1), headers=partner_headers
+        "/v1/events", json=_template_row(title="Published", active=1), headers=partner_headers
     ).json()
     draft = client.post(
-        "/v1/events", json=_event(title="Draft", active=0), headers=partner_headers
+        "/v1/events", json=_template_row(title="Draft", active=0), headers=partner_headers
     ).json()
     client.post(
         "/v1/events",
-        json=_event(title="Private", active=1, is_public=False),
+        json=_template_row(title="Private", active=1, is_public=False),
         headers=partner_headers,
     )
     assert _search_titles(client) == ["Published"]
@@ -396,7 +395,7 @@ def test_only_published_public_events_reach_search(client, partner_headers):
 def test_search_tags_carry_kind_and_perks(client, partner_headers):
     client.post(
         "/v1/events",
-        json=_event(active=1, kind="wellness", free_drink=True, tags="yoga"),
+        json=_template_row(active=1, kind="wellness", free_drink=True, tags="yoga"),
         headers=partner_headers,
     )
     tags = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5").json()["events"][0]["tags"]
@@ -404,7 +403,7 @@ def test_search_tags_carry_kind_and_perks(client, partner_headers):
 
 
 def test_only_owner_can_change_event(client, partner_headers):
-    event = client.post("/v1/events", json=_event(active=1), headers=partner_headers).json()
+    event = client.post("/v1/events", json=_template_row(active=1), headers=partner_headers).json()
     url = f"/v1/events/{event['id']}"
     assert client.patch(url, json={"title": "Taken"}, headers=OTHER_HEADERS).status_code == 403
     assert client.delete(url, headers=OTHER_HEADERS).status_code == 403
@@ -413,7 +412,7 @@ def test_only_owner_can_change_event(client, partner_headers):
 
 
 def test_bulk_json_rejects_whole_batch_on_any_row_error(client, partner_headers):
-    batch = {"events": [_event(title="Good"), _event(title=""), _event(title="Also good", kind="x")]}
+    batch = {"events": [_template_row(title="Good"), _template_row(title=""), _template_row(title="Also good", kind="x")]}
 
     preview = client.post("/v1/events/bulk?dry_run=true", json=batch, headers=partner_headers)
     assert preview.status_code == 200
@@ -427,7 +426,7 @@ def test_bulk_json_rejects_whole_batch_on_any_row_error(client, partner_headers)
 
 
 def test_bulk_external_id_is_idempotent_per_owner(client, partner_headers):
-    batch = {"events": [_event(external_id="a", active=1), _event(external_id="b")]}
+    batch = {"events": [_template_row(external_id="a", active=1), _template_row(external_id="b")]}
     first = client.post("/v1/events/bulk", json=batch, headers=partner_headers).json()
     assert (len(first["created"]), len(first["updated"])) == (2, 0)
 
@@ -442,12 +441,12 @@ def test_bulk_external_id_is_idempotent_per_owner(client, partner_headers):
 
     duplicate = client.post(
         "/v1/events/bulk",
-        json={"events": [_event(external_id="c"), _event(external_id="c")]},
+        json={"events": [_template_row(external_id="c"), _template_row(external_id="c")]},
         headers=partner_headers,
     )
     assert _errors(duplicate) == {(2, "external_id")}
 
-    single = client.post("/v1/events", json=_event(external_id="a"), headers=partner_headers)
+    single = client.post("/v1/events", json=_template_row(external_id="a"), headers=partner_headers)
     assert _errors(single) == {(None, "external_id")}
 
 
@@ -503,7 +502,7 @@ def test_bulk_xlsx_reports_spreadsheet_rows(client, partner_headers):
     sheet.title = "events"
     columns = next(csv.reader(io.StringIO(client.get("/v1/events/template").text)))
     sheet.append(columns)
-    good = {**_event(external_id="x1"), "from_datetime": datetime(2027, 6, 5, 19, 0), "active": 1}
+    good = {**_template_row(external_id="x1"), "from_datetime": datetime(2027, 6, 5, 19, 0), "active": 1}
     sheet.append([good.get(column) for column in columns])
     sheet.append([{**good, "external_id": "x2", "latitude": None}.get(column) for column in columns])
     buffer = io.BytesIO()

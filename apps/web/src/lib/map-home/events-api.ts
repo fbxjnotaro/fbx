@@ -21,7 +21,6 @@ function demoAllowed(): boolean {
 
 type Json = Record<string, unknown>;
 
-/** Core search tags: the event kind, its `free_*` flags, then organizer tags. */
 const CORE_TAGS: Record<string, { kind: EventKind } | { benefit: Benefit }> = {
   sport: { kind: "sport" },
   sports: { kind: "sport" },

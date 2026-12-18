@@ -1,6 +1,5 @@
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 
-/** Core's validation error item: `row` is set for bulk rows, `field` names the input key. */
 export type RowError = { row: number | null; field: string | null; message: string };
 
 export class CoreApiError extends Error {
@@ -23,10 +22,6 @@ export function coreUrl(path: string): string {
   return `${apiUrl}${path}`;
 }
 
-/**
- * Firebase ID token for the signed-in user. Without one, local/demo stacks can set
- * NEXT_PUBLIC_DEV_TEST_UID, which Core honours only when AUTH_ALLOW_TEST_HEADER=true.
- */
 async function authHeaders(): Promise<Record<string, string>> {
   const user = isFirebaseConfigured ? getFirebaseAuth().currentUser : null;
   if (user) {
