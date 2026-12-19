@@ -43,7 +43,7 @@ def _apply_subscription_update(
         platform.current_period_end = period
         if status_value == SubscriptionStatus.active:
             user = db.get(User, platform.user_id)
-            if user:
+            if user and user.role != UserRole.admin:
                 user.role = UserRole.partner
         db.commit()
         return
