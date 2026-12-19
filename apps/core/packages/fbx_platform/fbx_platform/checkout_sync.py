@@ -35,7 +35,8 @@ def apply_checkout_session_completed(db: Session, session: dict) -> None:
         user = db.get(User, user_id)
         if user is None:
             return
-        user.role = UserRole.partner
+        if user.role != UserRole.admin:
+            user.role = UserRole.partner
         if customer_id:
             user.stripe_customer_id = str(customer_id)
 

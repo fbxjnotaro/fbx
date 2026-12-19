@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +22,11 @@ class Settings(BaseSettings):
     email_from: str | None = None
     email_reply_to: str | None = None
     auth_allow_test_header: bool = False
+    # Private config for `python -m fbx_platform.cli provision-ceo`. Never commit real values.
+    ceo_email: str = Field(default="", validation_alias=AliasChoices("FBX_CEO_EMAIL", "ceo_email"))
+    ceo_password: str = Field(
+        default="", validation_alias=AliasChoices("FBX_CEO_PASSWORD", "ceo_password")
+    )
     auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"

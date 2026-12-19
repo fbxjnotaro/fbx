@@ -7,7 +7,7 @@ export type SessionUser = {
   email: string | null;
   display_name: string | null;
   email_verified: boolean;
-  role: "common" | "partner";
+  role: "common" | "partner" | "admin";
 };
 
 function post<T = unknown>(path: string, json: unknown): Promise<T> {

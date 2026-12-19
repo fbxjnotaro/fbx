@@ -27,6 +27,7 @@ MAX_PLANS_PER_BUSINESS = 3
 class UserRole(str, enum.Enum):
     common = "common"
     partner = "partner"
+    admin = "admin"
 
 
 class UserStatus(str, enum.Enum):

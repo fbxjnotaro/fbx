@@ -1,0 +1,58 @@
+"""Server-side commands. Run inside the Core container, e.g. `python -m fbx_platform.cli provision-ceo`."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from fbx_platform.config import get_settings
+from fbx_platform.database import SessionLocal
+from fbx_platform.provision import ProvisionError, provision_ceo
+
+MESSAGES = {
+    "already_admin": "{email} is already an active Admin. Nothing changed.",
+    "created": "Created Admin {email}.",
+    "updated": "Promoted {email} to Admin and marked the account verified.",
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m fbx_platform.cli")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "provision-ceo",
+        help="Create or promote the CEO as the single fbx Admin. Reads FBX_CEO_EMAIL.",
+    )
+    args = parser.parse_args(argv)
+
+    if args.command == "provision-ceo":
+        settings = get_settings()
+        email = settings.ceo_email.strip()
+        if not email:
+            print(
+                "FBX_CEO_EMAIL is not set. Put it in the private .env file, not in the repository.",
+                file=sys.stderr,
+            )
+            return 2
+        password = settings.ceo_password or None
+        with SessionLocal() as db:
+            try:
+                outcome, generated = provision_ceo(db, email, password)
+            except ProvisionError as error:
+                print(f"Error: {error.code}: {error.detail}", file=sys.stderr)
+                return 1
+        print(MESSAGES[outcome].format(email=_mask_email(email.strip().lower())))
+        if generated:
+            print(f"Generated password (shown once): {generated}")
+    return 0
+
+
+def _mask_email(email: str) -> str:
+    local, _, domain = email.partition("@")
+    if not local or not domain:
+        return "***"
+    return f"{local[0]}***@{domain}"
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -24,6 +24,32 @@ Auth is Core-owned: Argon2 passwords and an HttpOnly `fbx_session` cookie (same 
 
 Outbound mail (verify / password reset / signup guidance) uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set in `.env`; otherwise Core prints to the console and keeps messages in `mailer.outbox` (local/dev).
 
+## CEO (the single Admin)
+
+fbx has one platform Admin: the CEO that `provision-ceo` creates. Put the e-mail in the untracked `apps/core/.env` (see `.env.example`), never in the repository:
+
+```bash
+# from the repo root, after docker compose up
+# set FBX_CEO_EMAIL=... in apps/core/.env, then recreate core so the container sees it
+docker compose up -d --force-recreate core
+docker compose exec core python -m fbx_platform.cli provision-ceo
+```
+
+If you started only Core with `apps/core/docker-compose.yml`, the service name is `api`:
+
+```bash
+cd apps/core
+docker compose exec api python -m fbx_platform.cli provision-ceo
+```
+
+Without Docker, from `apps/core` after `uv sync` and `alembic upgrade head`:
+
+```bash
+uv run python -m fbx_platform.cli provision-ceo
+```
+
+The command creates that user, or promotes an existing account, with `role=admin`, a verified e-mail, and a password. Log in with the session cookie (`POST /v1/auth/login`). If `FBX_CEO_PASSWORD` is empty and the account has no password yet, the command prints a generated password once. Running it again changes nothing once the CEO is an active Admin. The admin panel is not part of this command.
+
 ## Docker Compose
 
 ```bash
@@ -53,4 +79,4 @@ Tests use `X-Test-Uid` headers (`AUTH_ALLOW_TEST_HEADER=true`) when a real sessi
 
 ## Partner event API
 
-Requires `role=partner` on user (set in DB or future admin). Create events with `POST /v1/events` and a valid session cookie or test headers.
+Requires `role=partner` on user (set in DB). The CEO Admin is created by `provision-ceo` and is not a Partner. Create events with `POST /v1/events` and a valid session cookie or test headers.
