@@ -1,9 +1,3 @@
-"""Google OpenID Connect on top of the Core session cookie.
-
-A Google identity signs in only to the account it was linked to. A matching
-e-mail never links by itself. Linking needs that account's password.
-"""
-
 from __future__ import annotations
 
 import base64
@@ -49,7 +43,7 @@ class GoogleIdentityClaims:
 
 
 class GoogleAuthError(Exception):
-    """Google could not be reached or its answer cannot be trusted."""
+    pass
 
 
 @dataclass

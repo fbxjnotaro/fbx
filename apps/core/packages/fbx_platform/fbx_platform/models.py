@@ -113,7 +113,6 @@ class User(Base):
     )
     # Normalized (trimmed, lower case) so login and sign-up find one account per address.
     email: Mapped[str | None] = mapped_column(String(320), nullable=True, unique=True, index=True)
-    # Null for accounts created before Core owned passwords; a password reset sets one.
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     email_verified_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -193,8 +192,6 @@ class UserSession(Base):
 
 
 class GoogleIdentity(Base):
-    """A Google account that signs in to one fbx user. Only issuer and subject are kept."""
-
     __tablename__ = "google_identities"
     __table_args__ = (
         UniqueConstraint("issuer", "subject", name="google_identities_issuer_subject"),
@@ -216,8 +213,6 @@ class GoogleIdentity(Base):
 
 
 class GoogleLogin(Base):
-    """One Google round trip, from the button to the account it ends in."""
-
     __tablename__ = "google_logins"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

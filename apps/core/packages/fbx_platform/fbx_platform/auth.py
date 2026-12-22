@@ -299,7 +299,6 @@ def _web_link(page: str, token: str) -> str:
 
 
 def issue_verification(db: Session, user: User) -> str:
-    """Creates a fresh confirmation token. The caller commits, then sends the mail."""
     return _new_verification(db, user)
 
 

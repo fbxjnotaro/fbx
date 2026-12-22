@@ -1,9 +1,3 @@
-"""Google identity and one-time login attempt tables
-
-Revision ID: 009
-Revises: 008
-"""
-
 from typing import Sequence, Union
 
 import sqlalchemy as sa
