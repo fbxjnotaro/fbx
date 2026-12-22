@@ -26,21 +26,21 @@ function initialsOf(user: SessionUser | null): string {
 
 export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const t = useTranslations("appShell");
-  const tCommon = useTranslations("common");
+  const tHeader = useTranslations("header");
   const pathname = usePathname();
 
   return (
     <header className={styles.header}>
       <Link href="/explore" className={styles.brand}>
         <Image
-          src="/logo.svg"
-          alt=""
-          width={39}
+          src="/logo-lockup-on-light.svg"
+          alt={tHeader("logoAlt")}
+          width={152}
           height={39}
           className={styles.brandLogo}
+          unoptimized
           priority
         />
-        {tCommon("functionalBox")}
       </Link>
       <nav aria-label={t("nav.label")} className={styles.navLinks}>
         {NAV_ITEMS.map((item) => (

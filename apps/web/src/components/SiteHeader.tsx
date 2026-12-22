@@ -9,14 +9,15 @@ export function SiteHeader() {
   const t = useTranslations();
 
   return (
-    <header className="relative z-30 flex items-center justify-between overflow-visible px-6 py-5 md:px-12">
-      <Link href="/" className="block hover:opacity-90">
+    <header className="relative z-30 flex flex-wrap items-center justify-between gap-y-3 overflow-visible px-6 py-5 md:px-12">
+      <Link href="/" className="block shrink-0 hover:opacity-90">
         <Image
-          src="/logo.svg"
+          src="/logo-lockup-on-dark.svg"
           alt={t("header.logoAlt")}
-          width={52}
-          height={52}
-          className="h-11 w-11 md:h-14 md:w-14"
+          width={218}
+          height={56}
+          className="h-11 w-auto max-w-none md:h-14"
+          unoptimized
           priority
         />
       </Link>
