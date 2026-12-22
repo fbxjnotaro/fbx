@@ -101,6 +101,21 @@
     "termsLink": "AGB",
     "privacyLink": "Datenschutzerklärung",
     "cookiesLink": "Cookie-Richtlinie",
+    "googleContinue": "Weiter mit Google",
+    "googleOrEmail": "oder mit E-Mail",
+    "googleWorking": "Bitte warten",
+    "googleSignupIntro": "Kontoerstellung abschliessen.",
+    "googleLinkIntro": "Diese E-Mail hat bereits ein Konto. Gib das Passwort ein, um Google zu verbinden.",
+    "googleName": "Name",
+    "googleFinishSignup": "Konto erstellen",
+    "googleFinishLink": "Google verbinden und anmelden",
+    "googleStatus": {
+      "cancelled": "Die Google-Anmeldung wurde abgebrochen.",
+      "unavailable": "Die Google-Anmeldung ist gerade nicht verfügbar.",
+      "expired": "Die Google-Anmeldung ist abgelaufen. Versuche es erneut.",
+      "account_unavailable": "Dieses Konto kann sich nicht anmelden.",
+      "identity_taken": "Dieses Google-Konto meldet bereits einen anderen Benutzer an."
+    },
     "forgotPassword": "Passwort vergessen?",
     "forgotTitle": "Passwort zurücksetzen",
     "forgotIntro": "Gib die E-Mail deines Kontos ein. Wir senden dir einen Link für ein neues Passwort.",
@@ -140,7 +155,14 @@
       "submitTooFast": "Bitte warte einen Moment, bevor du es erneut versuchst.",
       "emailNotVerified": "Bitte bestätige deine E-Mail über den Link, den wir gesendet haben.",
       "verificationSendFailed": "Bestätigungs-E-Mail konnte nicht gesendet werden. Versuche es später erneut.",
-      "verifyEmailLinkInvalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Melde dich an und fordere eine neue E-Mail an."
+      "verifyEmailLinkInvalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Melde dich an und fordere eine neue E-Mail an.",
+      "googleUnavailable": "Die Google-Anmeldung ist noch nicht eingerichtet.",
+      "googleFailed": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es erneut.",
+      "googleExpired": "Die Google-Anmeldung ist abgelaufen. Versuche es erneut.",
+      "googleAccountExists": "Mit dieser E-Mail gibt es bereits ein Konto. Melde dich stattdessen an.",
+      "googleNameRequired": "Gib deinen Namen ein.",
+      "googleIdentityTaken": "Dieses Google-Konto meldet bereits einen anderen Benutzer an.",
+      "googleAlreadyLinked": "Dieses Konto verwendet bereits ein anderes Google-Konto."
     }
   },
   "language": {
