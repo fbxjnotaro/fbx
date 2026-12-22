@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { useSessionUser } from "@/components/RequireAuth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { logout, type SessionUser } from "@/lib/auth-api";
@@ -56,7 +57,12 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
           </Link>
         ))}
       </nav>
-      <ProfileMenu onOpenSettings={onOpenSettings} />
+      <div className={styles.headerActions}>
+        <CookieSettingsControl
+          className={styles.cookiesControl}
+        />
+        <ProfileMenu onOpenSettings={onOpenSettings} />
+      </div>
     </header>
   );
 }
@@ -120,6 +126,12 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               {t("settings")}
             </button>
           )}
+          <CookieSettingsControl
+            id="fbx-cookie-settings-menu"
+            role="menuitem"
+            className={styles.menuItem}
+            onOpen={() => setOpen(false)}
+          />
           {user && (
             <button
               type="button"

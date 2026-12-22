@@ -98,6 +98,22 @@
   border-bottom-color: var(--orange);
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.root .cookiesControl {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .profile {
   position: relative;
 }
@@ -860,6 +876,11 @@
     width: 34px;
     height: 34px;
     font-size: 11px;
+  }
+
+  .root .cookiesControl {
+    font-size: 12px;
+    padding: 8px;
   }
 
   .toolbar {

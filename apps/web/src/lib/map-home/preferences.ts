@@ -1,7 +1,11 @@
 import { useSyncExternalStore } from "react";
+import {
+  MAP_HOME_PREFERENCES_KEY,
+  preferencesAllowed,
+  readConsent,
+  subscribeConsent,
+} from "@/lib/cookie-consent";
 import { EVENT_KINDS, type EventKind, type Preferences } from "./types";
-
-const STORAGE_KEY = "fbx.mapHome.preferences.v1";
 
 export const DEFAULT_PREFERENCES: Preferences = { interests: [], prioritizePerks: false };
 
@@ -28,7 +32,12 @@ let cache: { raw: string | null; value: Preferences } = {
 };
 
 function readSnapshot(): Preferences {
-  const raw = window.localStorage.getItem(STORAGE_KEY);
+  if (!preferencesAllowed()) {
+    dropStoredPreferencesIfRejected();
+    cache = { raw: null, value: DEFAULT_PREFERENCES };
+    return DEFAULT_PREFERENCES;
+  }
+  const raw = window.localStorage.getItem(MAP_HOME_PREFERENCES_KEY);
   if (raw !== cache.raw) {
     cache = { raw, value: parse(raw) };
   }
@@ -37,17 +46,40 @@ function readSnapshot(): Preferences {
 
 const listeners = new Set<() => void>();
 
+function dropStoredPreferencesIfRejected(): void {
+  if (preferencesAllowed()) {
+    return;
+  }
+  try {
+    if (window.localStorage.getItem(MAP_HOME_PREFERENCES_KEY) !== null) {
+      window.localStorage.removeItem(MAP_HOME_PREFERENCES_KEY);
+      cache = { raw: null, value: DEFAULT_PREFERENCES };
+    }
+  } catch {
+    return;
+  }
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  const onChange = () => {
+    dropStoredPreferencesIfRejected();
+    listener();
+  };
+  window.addEventListener("storage", onChange);
+  const unsubscribeConsent = subscribeConsent(onChange);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onChange);
+    unsubscribeConsent();
   };
 }
 
 export function savePreferences(preferences: Preferences): void {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+  if (!preferencesAllowed()) {
+    return;
+  }
+  window.localStorage.setItem(MAP_HOME_PREFERENCES_KEY, JSON.stringify(preferences));
   listeners.forEach((listener) => listener());
 }
 
