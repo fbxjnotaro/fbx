@@ -1,50 +1,74 @@
 import type { LegalDocumentContent } from "./legal-types";
 
-/** Matches production / Flutter `cookies_policy_screen.dart` */
 export const cookiesDocument: LegalDocumentContent = {
   title: "Cookie Policy",
   blocks: [
     {
       type: "heading",
       level: 2,
-      text: "Definition and uses of cookies in this site",
+      text: "Storage this site uses",
     },
     {
       type: "paragraph",
-      text: "A cookie is a small text file that's stored on your computer or mobile device when you visit a website. We use them to:",
+      text: "fbx stores a small amount of information in cookies and in the browser. Necessary storage stays on so the service you ask for can run. Preference storage is optional. You can accept, reject non-essential storage, or customize the choice, and you can change it later on this page or from the cookies control.",
+    },
+    {
+      type: "heading",
+      level: 2,
+      text: "Necessary cookies and storage",
+    },
+    {
+      type: "paragraph",
+      text: "These items are required for sign-in, language, and remembering the consent choice. They stay on.",
     },
     {
       type: "list",
       items: [
-        "Remember your preferences.",
-        "Tailor our sites to your interests.",
+        "fbx_session: HttpOnly session cookie set after sign-in. It lasts 12 hours.",
+        "fbx_google: HttpOnly cookie used during Google sign-in on /v1/auth/google. It lasts 10 minutes.",
+        "NEXT_LOCALE: language cookie written by the site and the language switcher. It lasts 1 year.",
+        "fbx.cookieConsent.v1: localStorage record of your consent choice, including whether Preferences are allowed.",
       ],
     },
     {
       type: "heading",
       level: 2,
-      text: "What kind of cookies does this website use?",
+      text: "Preferences",
     },
     {
       type: "paragraph",
-      text: "First party cookies: These are set by the website when you login. Only that website can read them.",
+      text: "Preferences remember Map Home interests and whether to prioritize perks. The site writes them only when you allow Preferences.",
     },
     {
-      type: "paragraph",
-      text: "Session cookies: These are stored while you're browsing. They get deleted from your device when you close your browser e.g. Internet Explorer or Safari.",
-    },
-    {
-      type: "paragraph",
-      text: "Third party cookies (Google Analytics): These are set by someone other than the owner of the website you're visiting. Google Analytics is the tool which helps website and the owners of applications to understand the way in which their visitors interact with them. GA can use some cookies to collect statistical information regarding the user behaviour without personally identifying the users.",
+      type: "list",
+      items: [
+        "fbx.mapHome.preferences.v1: localStorage key for Map Home interests and prioritizePerks. If Preferences are off, the map still works with default values and this key is not written. If the key already exists and Preferences become off, the key is deleted.",
+      ],
     },
     {
       type: "heading",
       level: 2,
-      text: "Rejection or elimination of cookies",
+      text: "Third-party requests",
     },
     {
       type: "paragraph",
-      text: "You can allow, block or delete the cookies installed on your computer through your browser's settings options, in which case you may not be able to access certain areas of the website. If you wish to know how to manage your browser's cookies, please access the following links:",
+      text: "These are network requests to other services. They are not cookie categories on this site, and this policy does not treat them as optional cookie switches.",
+    },
+    {
+      type: "list",
+      items: [
+        "Cloudflare Turnstile: the sign-in, sign-up, password recovery, and password reset forms load the Turnstile script so the site can check the submission.",
+        "OpenStreetMap tiles: the map loads tiles from tile.openstreetmap.org so the map can be drawn.",
+      ],
+    },
+    {
+      type: "heading",
+      level: 2,
+      text: "Changing or deleting storage",
+    },
+    {
+      type: "paragraph",
+      text: "Use the controls on this page to change Preferences. You can also block or delete cookies and site data in the browser. If you do that, you may need to sign in again or choose a language again. Browser cookie settings:",
     },
     {
       type: "externalLinks",
