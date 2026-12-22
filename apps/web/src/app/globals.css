@@ -29,6 +29,16 @@ body {
   font-family: var(--font-roboto), system-ui, sans-serif;
 }
 
+.home-hero {
+  padding-bottom: 4rem;
+}
+
+html[data-cookie-consent="open"] .home-hero {
+  min-height: 0;
+  justify-content: flex-start;
+  padding-bottom: max(4rem, var(--cookie-card-space, 4rem));
+}
+
 .fbx-base {
   background: linear-gradient(160deg, var(--fbx-ink), var(--fbx-forest));
 }

@@ -97,6 +97,32 @@ export function CookieConsentBar() {
   }, [panel.kind, consent, showFallbackControl]);
 
   useEffect(() => {
+    const root = document.documentElement;
+    if (panel.kind === "closed") {
+      root.removeAttribute("data-cookie-consent");
+      root.style.removeProperty("--cookie-card-space");
+      return;
+    }
+    const card = cardRef.current;
+    if (!card) {
+      return;
+    }
+    const syncSpace = () => {
+      const height = Math.ceil(card.getBoundingClientRect().height);
+      root.setAttribute("data-cookie-consent", "open");
+      root.style.setProperty("--cookie-card-space", `${height + 24}px`);
+    };
+    syncSpace();
+    const observer = new ResizeObserver(syncSpace);
+    observer.observe(card);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute("data-cookie-consent");
+      root.style.removeProperty("--cookie-card-space");
+    };
+  }, [panel.kind]);
+
+  useEffect(() => {
     if (panel.kind === "closed") {
       return;
     }
@@ -126,8 +152,8 @@ export function CookieConsentBar() {
     ? "border-fbx-line bg-white/95 text-fbx-ink"
     : "border-white/15 bg-zinc-950/95 text-white";
   const action = light
-    ? "min-h-11 min-w-11 flex-1 rounded-lg border border-fbx-ink/40 px-2 py-2 text-sm font-semibold text-fbx-ink hover:bg-fbx-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fbx-ink"
-    : "min-h-11 min-w-11 flex-1 rounded-lg border border-white/40 px-2 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+    ? "min-h-11 min-w-11 flex-1 rounded-lg border border-fbx-ink/40 px-1.5 py-2 text-center text-sm font-semibold leading-tight text-fbx-ink hover:bg-fbx-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fbx-ink sm:px-2"
+    : "min-h-11 min-w-11 flex-1 rounded-lg border border-white/40 px-1.5 py-2 text-center text-sm font-semibold leading-tight text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-2";
   const linkClass = light
     ? "font-medium text-fbx-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fbx-ink"
     : "font-medium text-white underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
@@ -152,10 +178,12 @@ export function CookieConsentBar() {
           aria-labelledby={titleId}
           aria-describedby={descId}
           tabIndex={-1}
-          className={`fixed z-[1200] w-[min(22.5rem,calc(100vw-1.5rem))] rounded-xl border p-4 shadow-2xl backdrop-blur-md outline-none ${cardTone} ${
+          className={`fixed z-[1200] rounded-xl border p-3 shadow-2xl backdrop-blur-md outline-none sm:p-4 ${cardTone} ${
             offsetExplore
-              ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-3 min-[721px]:bottom-[max(1rem,env(safe-area-inset-bottom))] min-[721px]:left-4"
-              : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 min-[721px]:left-4"
+              ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-3 w-[min(22.5rem,calc(100vw-4.25rem))] min-[721px]:bottom-[max(1rem,env(safe-area-inset-bottom))] min-[721px]:left-4 min-[721px]:w-[min(22.5rem,calc(100vw-1.5rem))]"
+              : mapHome
+                ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 w-[min(22.5rem,calc(100vw-4.25rem))] min-[721px]:left-4 min-[721px]:w-[min(22.5rem,calc(100vw-1.5rem))]"
+                : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 w-auto min-[1100px]:left-auto min-[1100px]:right-4 min-[1100px]:w-[min(22.5rem,calc(100vw-1.5rem))]"
           }`}
         >
           <h2 id={titleId} className="text-base font-semibold">
@@ -163,7 +191,7 @@ export function CookieConsentBar() {
           </h2>
           <p
             id={descId}
-            className={`mt-2 text-sm leading-relaxed ${light ? "text-fbx-ink/90" : "text-white/90"}`}
+            className={`mt-2 text-sm leading-snug sm:leading-relaxed ${light ? "text-fbx-ink/90" : "text-white/90"}`}
           >
             {panel.kind === "customize" ? t("customizeIntro") : t("intro")}{" "}
             <Link href="/cookies" className={linkClass}>
@@ -178,7 +206,7 @@ export function CookieConsentBar() {
             {panel.kind === "customize" ? t("customizeOpened") : ""}
           </p>
           {panel.kind === "prompt" && (
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-3 flex flex-row gap-2 sm:mt-4">
               <button type="button" className={action} onClick={() => decide(true)}>
                 {t("accept")}
               </button>
@@ -201,7 +229,7 @@ export function CookieConsentBar() {
             </div>
           )}
           {panel.kind === "customize" && (
-            <div className="mt-4 flex flex-col gap-3">
+            <div className="mt-3 flex flex-col gap-3 sm:mt-4">
               <CookieCategoryControls
                 preferences={panel.draft}
                 onPreferencesChange={(draft) =>
