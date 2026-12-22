@@ -6,7 +6,7 @@ services:
     # Compose merges environment with docker-compose.yml, and these win over apps/core/.env.
     environment:
       AUTH_ALLOW_TEST_HEADER: "false"
-      CORS_ORIGINS: ${FBX_CORS_ORIGINS:-https://staging.functionalbox.net,https://functionalbox.com,https://www.functionalbox.com}
+      CORS_ORIGINS: ${FBX_CORS_ORIGINS:-https://staging.functionalbox.com,https://functionalbox.com,https://www.functionalbox.com}
       SESSION_COOKIE_SECURE: "true"
       PUBLIC_WEB_URL: ${FBX_PUBLIC_WEB_URL:-http://localhost:3000}
     # No --reload on Contabo.

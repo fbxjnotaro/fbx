@@ -1,0 +1,15 @@
+---
+description: Princípio de engenharia do monorepo fbx — mínimo viável escalável
+alwaysApply: true
+---
+
+## Mínimo viável escalável (MVSP)
+
+**Construir o mínimo. Entregar o completo. Validar na realidade. Escalar com evidências.**
+
+- Delimite a menor entrega que satisfaça integralmente os critérios de aceite e a jornada real do usuário. Entregue o fluxo de ponta a ponta, sem stubs, mocks ou etapas manuais ocultas no caminho que precisa funcionar (salvo se acordados explicitamente).
+- Escopo mínimo não significa baixa qualidade: mantenha os testes pertinentes, segurança, integridade de dados, tratamento de erros e observabilidade necessários à entrega.
+- Siga KISS, YAGNI e XP: reutilize o existente; evite abstrações, dependências, serviços, otimizações e funcionalidades especulativas. Preserve uma evolução possível sem implementar antecipadamente a escala futura.
+- Divida trabalhos maiores em incrementos pequenos, completos e verificáveis. Valide o comportamento pela entrada real do produto e registre evidências; testes que passam ou código que compila, isoladamente, não demonstram a jornada completa. Se algo impedir a verificação, declare a limitação; não declare concluído o que ainda não funciona.
+- Escale quando houver necessidade concreta ou evidência mensurável. Não amplie o escopo acordado nem comprometa custos adicionais sem aprovação; comunique o trade-off e proponha uma entrega posterior.
+- Aplique esta regra também ao usar Skills, `/poteto-mode` e Cloud Agents; ao delegar, transmita o escopo, os critérios de aceite e esta regra aos subagentes. Preserve as demais regras e o fluxo de branches do repositório.

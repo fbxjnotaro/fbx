@@ -69,7 +69,7 @@ Backend API endpoint base URL.
 
 ```json
 {
-  "CORE_API_URL": "https://api-staging.functionalbox.net"
+  "CORE_API_URL": "https://api-staging.functionalbox.com"
 }
 ```
 
@@ -121,7 +121,7 @@ flutter run -d chrome --dart-define-from-file=defines.contabo-staging.json
 ```
 
 **Behavior:**
-- Calls `GET https://api-staging.functionalbox.net/v1/events/search`
+- Calls `GET https://api-staging.functionalbox.com/v1/events/search`
 - Real network requests
 - Retry logic with exponential backoff (1s, 2s, 4s)
 - 10-second timeout per attempt
@@ -325,7 +325,7 @@ flutter run -d chrome --dart-define-from-file=defines.local.json
 
 **Prerequisites:**
 - Backend endpoint `/v1/events/search` deployed and responding
-- Network access to `https://api-staging.functionalbox.net`
+- Network access to `https://api-staging.functionalbox.com`
 
 ```bash
 # 1. Run with staging config
@@ -413,7 +413,7 @@ Add to:
 **Problem:** Backend not deployed or no events in database.
 
 **Fix:**
-1. Verify backend endpoint: `curl https://api-staging.functionalbox.net/v1/events/search?lat=46.2044&lng=6.1432&radius=2.5`
+1. Verify backend endpoint: `curl https://api-staging.functionalbox.com/v1/events/search?lat=46.2044&lng=6.1432&radius=2.5`
 2. Check backend logs for errors
 3. Seed database with test events
 

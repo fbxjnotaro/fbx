@@ -34,7 +34,11 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
     icons: {
-      icon: "/favicon.png",
+      icon: [
+        { url: "/favicon-on-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
+        { url: "/favicon-on-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+        { url: "/favicon.png", type: "image/png", sizes: "32x32" },
+      ],
       shortcut: "/favicon.png",
     },
   };

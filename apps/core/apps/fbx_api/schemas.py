@@ -55,6 +55,38 @@ class SessionUserResponse(BaseModel):
     role: UserRole
 
 
+class GoogleStartRequest(BaseModel):
+    locale: str = Field(default="en", max_length=16)
+
+
+class GoogleStartResponse(BaseModel):
+    authorize_url: str
+
+
+class GoogleTicketRequest(BaseModel):
+    ticket: str = Field(max_length=200)
+
+
+class GooglePendingResponse(BaseModel):
+    outcome: Literal["signup", "link_required"]
+    email: str | None
+    name: str | None
+    email_trusted: bool
+
+
+class GoogleSignupRequest(BaseModel):
+    ticket: str = Field(max_length=200)
+    name: str = Field(max_length=120)
+    email: str = Field(max_length=320)
+    accept_terms: bool
+
+
+class GoogleLinkRequest(BaseModel):
+    ticket: str = Field(max_length=200)
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=256)
+
+
 class UserProfileResponse(BaseModel):
     interests: list[str] = Field(default_factory=list)
     location: str | None = None

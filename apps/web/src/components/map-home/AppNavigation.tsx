@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { useSessionUser } from "@/components/RequireAuth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { logout, type SessionUser } from "@/lib/auth-api";
@@ -26,21 +27,21 @@ function initialsOf(user: SessionUser | null): string {
 
 export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const t = useTranslations("appShell");
-  const tCommon = useTranslations("common");
+  const tHeader = useTranslations("header");
   const pathname = usePathname();
 
   return (
     <header className={styles.header}>
       <Link href="/explore" className={styles.brand}>
         <Image
-          src="/logo.svg"
-          alt=""
-          width={39}
+          src="/logo-lockup-on-light.svg"
+          alt={tHeader("logoAlt")}
+          width={152}
           height={39}
           className={styles.brandLogo}
+          unoptimized
           priority
         />
-        {tCommon("functionalBox")}
       </Link>
       <nav aria-label={t("nav.label")} className={styles.navLinks}>
         {NAV_ITEMS.map((item) => (
@@ -56,7 +57,12 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
           </Link>
         ))}
       </nav>
-      <ProfileMenu onOpenSettings={onOpenSettings} />
+      <div className={styles.headerActions}>
+        <CookieSettingsControl
+          className={styles.cookiesControl}
+        />
+        <ProfileMenu onOpenSettings={onOpenSettings} />
+      </div>
     </header>
   );
 }
@@ -120,6 +126,12 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               {t("settings")}
             </button>
           )}
+          <CookieSettingsControl
+            id="fbx-cookie-settings-menu"
+            role="menuitem"
+            className={styles.menuItem}
+            onOpen={() => setOpen(false)}
+          />
           {user && (
             <button
               type="button"

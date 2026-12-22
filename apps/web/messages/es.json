@@ -82,8 +82,28 @@
   },
   "cookies": {
     "title": "Consentimiento de cookies",
-    "intro": "Este sitio usa cookies para mejorar la experiencia. Al hacer clic en Aceptar, aceptas el uso de cookies. Más detalles en nuestra",
-    "privacyLink": "política de privacidad"
+    "intro": "Las cookies necesarias siguen activas para iniciar sesión, recordar el idioma y guardar esta elección. Las preferencias son opcionales y recuerdan los intereses de Map Home. Elige Aceptar, Rechazar lo no esencial o Personalizar. Detalles:",
+    "cookiesLink": "política de cookies",
+    "privacyLink": "política de privacidad",
+    "accept": "Aceptar",
+    "reject": "Rechazar lo no esencial",
+    "customize": "Personalizar",
+    "save": "Guardar",
+    "customizeTitle": "Personalizar cookies",
+    "customizeIntro": "El almacenamiento necesario sigue activo. Activa o desactiva Preferencias y guarda.",
+    "customizeOpened": "Personalizar cookies está abierto.",
+    "necessary": "Necesarias",
+    "necessaryHint": "Inicio de sesión, idioma y este registro de consentimiento.",
+    "necessaryLocked": "Las cookies necesarias están activas y bloqueadas.",
+    "preferences": "Preferencias",
+    "preferencesHint": "Intereses de Map Home y orden de ventajas.",
+    "on": "Activadas",
+    "off": "Desactivadas",
+    "settingsControl": "Ajustes de cookies",
+    "pageControlsTitle": "Tu elección de cookies",
+    "statusUndecided": "Aún no hay una elección guardada. El almacenamiento necesario sigue activo. Las preferencias siguen desactivadas hasta que guardes.",
+    "statusPreferencesOn": "Elección actual: las preferencias están activadas.",
+    "statusPreferencesOff": "Elección actual: las preferencias están desactivadas."
   },
   "auth": {
     "logInTitle": "Iniciar sesión",
@@ -101,6 +121,21 @@
     "termsLink": "Términos",
     "privacyLink": "Política de privacidad",
     "cookiesLink": "Política de cookies",
+    "googleContinue": "Continuar con Google",
+    "googleOrEmail": "o con el correo",
+    "googleWorking": "Espera",
+    "googleSignupIntro": "Termina de crear tu cuenta.",
+    "googleLinkIntro": "Este correo ya tiene una cuenta. Introduce su contraseña para añadir Google.",
+    "googleName": "Nombre",
+    "googleFinishSignup": "Crear cuenta",
+    "googleFinishLink": "Vincular Google e iniciar sesión",
+    "googleStatus": {
+      "cancelled": "El inicio de sesión con Google se canceló.",
+      "unavailable": "El inicio de sesión con Google no está disponible ahora.",
+      "expired": "El inicio de sesión con Google caducó. Inténtalo de nuevo.",
+      "account_unavailable": "Esta cuenta no puede iniciar sesión.",
+      "identity_taken": "Esta cuenta de Google ya inicia sesión en otro usuario."
+    },
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "forgotTitle": "Restablecer contraseña",
     "forgotIntro": "Introduce el correo de tu cuenta. Te enviaremos un enlace para elegir una nueva contraseña.",
@@ -140,7 +175,14 @@
       "submitTooFast": "Espera un momento antes de volver a intentarlo.",
       "emailNotVerified": "Verifica tu correo con el enlace que enviamos y vuelve a intentarlo.",
       "verificationSendFailed": "No se pudo enviar el correo de verificación. Inténtalo más tarde.",
-      "verifyEmailLinkInvalid": "Este enlace no es válido o ha caducado. Inicia sesión y solicita un nuevo correo."
+      "verifyEmailLinkInvalid": "Este enlace no es válido o ha caducado. Inicia sesión y solicita un nuevo correo.",
+      "googleUnavailable": "El inicio de sesión con Google aún no está configurado.",
+      "googleFailed": "El inicio de sesión con Google falló. Inténtalo de nuevo.",
+      "googleExpired": "El inicio de sesión con Google caducó. Inténtalo de nuevo.",
+      "googleAccountExists": "Ya existe una cuenta con este correo. Inicia sesión.",
+      "googleNameRequired": "Introduce tu nombre.",
+      "googleIdentityTaken": "Esta cuenta de Google ya inicia sesión en otro usuario.",
+      "googleAlreadyLinked": "Esta cuenta ya usa otra cuenta de Google."
     }
   },
   "language": {

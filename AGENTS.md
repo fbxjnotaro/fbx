@@ -34,3 +34,4 @@ Work on `dev`. After approval and testing, promote to `test`. Production is a PR
 - Next.js rules for the web app live in `apps/web/AGENTS.md` (breaking Next 16 APIs).
 - Prefer per-app `docker-compose.yml`. Root compose orchestrates Postgres + core + payments.
 - Tracking epic: GitHub issue #1.
+- Aplique o princípio [Mínimo viável escalável (MVSP)](.cursor/rules/minimum-viable-scalable.mdc) em todos os apps, packages e demais entregas, também ao delegar trabalho a subagentes. Preserve as instruções específicas de cada diretório.

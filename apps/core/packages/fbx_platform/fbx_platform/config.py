@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     ceo_password: str = Field(
         default="", validation_alias=AliasChoices("FBX_CEO_PASSWORD", "ceo_password")
     )
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_attempt_valid_minutes: int = 10
+    google_ticket_valid_minutes: int = 30
     auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"

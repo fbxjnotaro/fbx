@@ -82,8 +82,28 @@
   },
   "cookies": {
     "title": "Cookie-Einwilligung",
-    "intro": "Diese Website verwendet Cookies, um die Nutzererfahrung zu verbessern. Mit Klick auf Akzeptieren stimmst du der Verwendung von Cookies zu. Weitere Details in unserer",
-    "privacyLink": "Datenschutzerklärung"
+    "intro": "Notwendige Cookies bleiben an, damit fbx dich anmelden, die Sprache merken und diese Wahl speichern kann. Präferenzen sind optional und merken sich Interessen auf der Map Home. Wähle Akzeptieren, Nicht notwendige ablehnen oder Anpassen. Details:",
+    "cookiesLink": "Cookie-Richtlinie",
+    "privacyLink": "Datenschutzerklärung",
+    "accept": "Akzeptieren",
+    "reject": "Nicht notwendige ablehnen",
+    "customize": "Anpassen",
+    "save": "Speichern",
+    "customizeTitle": "Cookies anpassen",
+    "customizeIntro": "Notwendige Speicherung bleibt an. Schalte Präferenzen ein oder aus und speichere.",
+    "customizeOpened": "Cookies anpassen ist geöffnet.",
+    "necessary": "Notwendig",
+    "necessaryHint": "Anmeldung, Sprache und dieser Einwilligungsnachweis.",
+    "necessaryLocked": "Notwendige Cookies sind an und gesperrt.",
+    "preferences": "Präferenzen",
+    "preferencesHint": "Map-Home-Interessen und Vorteil-Rangfolge.",
+    "on": "An",
+    "off": "Aus",
+    "settingsControl": "Cookie-Einstellungen",
+    "pageControlsTitle": "Deine Cookie-Wahl",
+    "statusUndecided": "Noch keine Wahl gespeichert. Notwendige Speicherung bleibt an. Präferenzen bleiben aus, bis du speicherst.",
+    "statusPreferencesOn": "Aktuelle Wahl: Präferenzen sind an.",
+    "statusPreferencesOff": "Aktuelle Wahl: Präferenzen sind aus."
   },
   "auth": {
     "logInTitle": "Anmelden",
@@ -101,6 +121,21 @@
     "termsLink": "AGB",
     "privacyLink": "Datenschutzerklärung",
     "cookiesLink": "Cookie-Richtlinie",
+    "googleContinue": "Weiter mit Google",
+    "googleOrEmail": "oder mit E-Mail",
+    "googleWorking": "Bitte warten",
+    "googleSignupIntro": "Kontoerstellung abschliessen.",
+    "googleLinkIntro": "Diese E-Mail hat bereits ein Konto. Gib das Passwort ein, um Google zu verbinden.",
+    "googleName": "Name",
+    "googleFinishSignup": "Konto erstellen",
+    "googleFinishLink": "Google verbinden und anmelden",
+    "googleStatus": {
+      "cancelled": "Die Google-Anmeldung wurde abgebrochen.",
+      "unavailable": "Die Google-Anmeldung ist gerade nicht verfügbar.",
+      "expired": "Die Google-Anmeldung ist abgelaufen. Versuche es erneut.",
+      "account_unavailable": "Dieses Konto kann sich nicht anmelden.",
+      "identity_taken": "Dieses Google-Konto meldet bereits einen anderen Benutzer an."
+    },
     "forgotPassword": "Passwort vergessen?",
     "forgotTitle": "Passwort zurücksetzen",
     "forgotIntro": "Gib die E-Mail deines Kontos ein. Wir senden dir einen Link für ein neues Passwort.",
@@ -140,7 +175,14 @@
       "submitTooFast": "Bitte warte einen Moment, bevor du es erneut versuchst.",
       "emailNotVerified": "Bitte bestätige deine E-Mail über den Link, den wir gesendet haben.",
       "verificationSendFailed": "Bestätigungs-E-Mail konnte nicht gesendet werden. Versuche es später erneut.",
-      "verifyEmailLinkInvalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Melde dich an und fordere eine neue E-Mail an."
+      "verifyEmailLinkInvalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Melde dich an und fordere eine neue E-Mail an.",
+      "googleUnavailable": "Die Google-Anmeldung ist noch nicht eingerichtet.",
+      "googleFailed": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es erneut.",
+      "googleExpired": "Die Google-Anmeldung ist abgelaufen. Versuche es erneut.",
+      "googleAccountExists": "Mit dieser E-Mail gibt es bereits ein Konto. Melde dich stattdessen an.",
+      "googleNameRequired": "Gib deinen Namen ein.",
+      "googleIdentityTaken": "Dieses Google-Konto meldet bereits einen anderen Benutzer an.",
+      "googleAlreadyLinked": "Dieses Konto verwendet bereits ein anderes Google-Konto."
     }
   },
   "language": {

@@ -82,8 +82,28 @@
   },
   "cookies": {
     "title": "Consentement aux cookies",
-    "intro": "Ce site utilise des cookies pour améliorer l'expérience utilisateur. En cliquant sur Accepter, vous acceptez l'utilisation des cookies. Plus de détails dans notre",
-    "privacyLink": "politique de confidentialité"
+    "intro": "Les cookies nécessaires restent actifs pour vous connecter, mémoriser la langue et enregistrer ce choix. Les préférences sont facultatives et mémorisent les centres d'intérêt de Map Home. Choisissez Accepter, Refuser le non essentiel ou Personnaliser. Détails :",
+    "cookiesLink": "politique relative aux cookies",
+    "privacyLink": "politique de confidentialité",
+    "accept": "Accepter",
+    "reject": "Refuser le non essentiel",
+    "customize": "Personnaliser",
+    "save": "Enregistrer",
+    "customizeTitle": "Personnaliser les cookies",
+    "customizeIntro": "Le stockage nécessaire reste actif. Activez ou désactivez les préférences, puis enregistrez.",
+    "customizeOpened": "La personnalisation des cookies est ouverte.",
+    "necessary": "Nécessaires",
+    "necessaryHint": "Connexion, langue et cet enregistrement de consentement.",
+    "necessaryLocked": "Les cookies nécessaires sont actifs et verrouillés.",
+    "preferences": "Préférences",
+    "preferencesHint": "Centres d'intérêt Map Home et classement des avantages.",
+    "on": "Activé",
+    "off": "Désactivé",
+    "settingsControl": "Paramètres des cookies",
+    "pageControlsTitle": "Votre choix de cookies",
+    "statusUndecided": "Aucun choix n'est encore enregistré. Le stockage nécessaire reste actif. Les préférences restent désactivées jusqu'à l'enregistrement.",
+    "statusPreferencesOn": "Choix actuel : les préférences sont activées.",
+    "statusPreferencesOff": "Choix actuel : les préférences sont désactivées."
   },
   "auth": {
     "logInTitle": "Se connecter",
@@ -101,6 +121,21 @@
     "termsLink": "Conditions",
     "privacyLink": "Politique de confidentialité",
     "cookiesLink": "Politique des cookies",
+    "googleContinue": "Continuer avec Google",
+    "googleOrEmail": "ou avec l'e-mail",
+    "googleWorking": "Veuillez patienter",
+    "googleSignupIntro": "Terminez la création de votre compte.",
+    "googleLinkIntro": "Cet e-mail a déjà un compte. Saisissez son mot de passe pour ajouter Google.",
+    "googleName": "Nom",
+    "googleFinishSignup": "Créer un compte",
+    "googleFinishLink": "Lier Google et se connecter",
+    "googleStatus": {
+      "cancelled": "La connexion Google a été annulée.",
+      "unavailable": "La connexion Google est indisponible pour le moment.",
+      "expired": "La connexion Google a expiré. Réessayez.",
+      "account_unavailable": "Ce compte ne peut pas se connecter.",
+      "identity_taken": "Ce compte Google connecte déjà un autre utilisateur."
+    },
     "forgotPassword": "Mot de passe oublié ?",
     "forgotTitle": "Réinitialiser le mot de passe",
     "forgotIntro": "Saisissez l'e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -140,7 +175,14 @@
       "submitTooFast": "Veuillez patienter un instant avant de réessayer.",
       "emailNotVerified": "Veuillez confirmer votre e-mail via le lien envoyé, puis réessayez.",
       "verificationSendFailed": "Impossible d'envoyer l'e-mail de confirmation. Réessayez plus tard.",
-      "verifyEmailLinkInvalid": "Ce lien de confirmation est invalide ou expiré. Connectez-vous et demandez un nouvel e-mail."
+      "verifyEmailLinkInvalid": "Ce lien de confirmation est invalide ou expiré. Connectez-vous et demandez un nouvel e-mail.",
+      "googleUnavailable": "La connexion Google n'est pas encore configurée.",
+      "googleFailed": "La connexion Google a échoué. Réessayez.",
+      "googleExpired": "La connexion Google a expiré. Réessayez.",
+      "googleAccountExists": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
+      "googleNameRequired": "Saisissez votre nom.",
+      "googleIdentityTaken": "Ce compte Google connecte déjà un autre utilisateur.",
+      "googleAlreadyLinked": "Ce compte utilise déjà un autre compte Google."
     }
   },
   "language": {

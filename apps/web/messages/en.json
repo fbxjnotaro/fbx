@@ -82,8 +82,28 @@
   },
   "cookies": {
     "title": "Cookie consent",
-    "intro": "This website uses cookies to improve the user experience. By clicking accept, you agree to the use of cookies. Find more details in our",
-    "privacyLink": "privacy policy"
+    "intro": "Necessary cookies stay on so fbx can sign you in, remember language, and store this choice. Preferences are optional and remember Map Home interests. Choose Accept, Reject non-essential, or Customize. Details:",
+    "cookiesLink": "cookie policy",
+    "privacyLink": "privacy policy",
+    "accept": "Accept",
+    "reject": "Reject non-essential",
+    "customize": "Customize",
+    "save": "Save",
+    "customizeTitle": "Customize cookies",
+    "customizeIntro": "Necessary storage stays on. Turn Preferences on or off, then save.",
+    "customizeOpened": "Customize cookies is open.",
+    "necessary": "Necessary",
+    "necessaryHint": "Sign-in, language, and this consent record.",
+    "necessaryLocked": "Necessary cookies are on and locked.",
+    "preferences": "Preferences",
+    "preferencesHint": "Map Home interests and perk ranking.",
+    "on": "On",
+    "off": "Off",
+    "settingsControl": "Cookie settings",
+    "pageControlsTitle": "Your cookie choice",
+    "statusUndecided": "No choice is stored yet. Necessary storage stays on. Preferences stay off until you save.",
+    "statusPreferencesOn": "Current choice: Preferences are on.",
+    "statusPreferencesOff": "Current choice: Preferences are off."
   },
   "auth": {
     "logInTitle": "Log in",
@@ -101,6 +121,21 @@
     "termsLink": "Terms",
     "privacyLink": "Privacy Policy",
     "cookiesLink": "Cookie Policy",
+    "googleContinue": "Continue with Google",
+    "googleOrEmail": "or use email",
+    "googleWorking": "Please wait",
+    "googleSignupIntro": "Finish creating your account.",
+    "googleLinkIntro": "This email already has an account. Enter its password to add Google.",
+    "googleName": "Name",
+    "googleFinishSignup": "Create account",
+    "googleFinishLink": "Link Google and log in",
+    "googleStatus": {
+      "cancelled": "Google sign-in was cancelled.",
+      "unavailable": "Google sign-in is unavailable right now.",
+      "expired": "Google sign-in expired. Try again.",
+      "account_unavailable": "This account cannot sign in.",
+      "identity_taken": "This Google account already signs in to another user."
+    },
     "forgotPassword": "Forgot password?",
     "forgotTitle": "Reset your password",
     "forgotIntro": "Enter the email for your account. We will send you a link to choose a new password.",
@@ -140,7 +175,14 @@
       "submitTooFast": "Please wait a moment before trying again.",
       "emailNotVerified": "Please verify your email using the link we sent, then try again.",
       "verificationSendFailed": "Could not send verification email. Try again in a moment.",
-      "verifyEmailLinkInvalid": "This verification link is invalid or has expired. Sign in and request a new email."
+      "verifyEmailLinkInvalid": "This verification link is invalid or has expired. Sign in and request a new email.",
+      "googleUnavailable": "Google sign-in is not configured yet.",
+      "googleFailed": "Google sign-in failed. Try again.",
+      "googleExpired": "Google sign-in expired. Try again.",
+      "googleAccountExists": "An account with this email already exists. Log in instead.",
+      "googleNameRequired": "Enter your name.",
+      "googleIdentityTaken": "This Google account already signs in to another user.",
+      "googleAlreadyLinked": "This account already uses another Google account."
     }
   },
   "language": {

@@ -70,9 +70,8 @@
 }
 
 .brandLogo {
-  width: 39px;
+  width: auto;
   height: 39px;
-  filter: invert(0.855);
 }
 
 .navLinks {
@@ -97,6 +96,22 @@
   color: var(--forest);
   font-weight: 800;
   border-bottom-color: var(--orange);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.root .cookiesControl {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .profile {
@@ -854,7 +869,6 @@
   }
 
   .brandLogo {
-    width: 30px;
     height: 30px;
   }
 
@@ -862,6 +876,11 @@
     width: 34px;
     height: 34px;
     font-size: 11px;
+  }
+
+  .root .cookiesControl {
+    font-size: 12px;
+    padding: 8px;
   }
 
   .toolbar {

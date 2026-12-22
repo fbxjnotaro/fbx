@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LegalBody } from "@/components/legal/LegalDocument";
 import type { LegalDocumentContent } from "@/content/legal-types";
@@ -39,6 +40,8 @@ export async function LegalPageShell({
         <Link href="/cookies" className="hover:text-white">
           {tFooter("cookies")}
         </Link>
+        {" · "}
+        <CookieSettingsControl />
         {" · "}
         <Link href="/terms" className="hover:text-white">
           {tFooter("terms")}

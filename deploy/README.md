@@ -7,7 +7,7 @@ Branch policy:
 
 | Script | Git branch | Typical public hostnames (documented) |
 | --- | --- | --- |
-| `deploy/deploy-staging.sh` | `test` | `staging.functionalbox.net`, `api-staging.functionalbox.net` |
+| `deploy/deploy-staging.sh` | `test` | `staging.functionalbox.com`, `api-staging.functionalbox.com` |
 | `deploy/deploy-prod.sh` | `main` | `functionalbox.com`, `api.functionalbox.com` |
 
 Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored).
@@ -22,7 +22,7 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 | Setting | Contabo home | Not here |
 | --- | --- | --- |
-| `RESEND_API_KEY`, `EMAIL_FROM` (deploy fails if empty), Stripe, session lifetimes, rate limits | `apps/core/.env` | `deploy/env.*.local` |
+| `RESEND_API_KEY`, `EMAIL_FROM` (deploy fails if empty), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, Stripe, session lifetimes, rate limits | `apps/core/.env` | `deploy/env.*.local` |
 | Every `FBX_*` knob (SSH target, deploy path, web URL, CORS, health URL) | `deploy/env.*.local` | `apps/core/.env` |
 | `SESSION_COOKIE_SECURE`, `AUTH_ALLOW_TEST_HEADER`, `PUBLIC_WEB_URL`, `CORS_ORIGINS` | `docker-compose.deploy.yml`, which reads `FBX_*` for URL and CORS | `apps/core/.env` |
 | `DATABASE_URL` | `docker-compose.yml` | `apps/core/.env` |

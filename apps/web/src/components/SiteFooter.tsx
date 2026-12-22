@@ -2,6 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 
 export function SiteFooter() {
   const t = useTranslations();
@@ -20,6 +21,8 @@ export function SiteFooter() {
       <Link href="/cookies" className="hover:text-white">
         {t("footer.cookies")}
       </Link>
+      {" · "}
+      <CookieSettingsControl />
       {" · "}
       <Link href="/terms" className="hover:text-white">
         {t("footer.terms")}

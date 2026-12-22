@@ -63,6 +63,13 @@ const ERROR_KEYS: Record<string, string> = {
   invalid_email: "errors.invalidEmail",
   reset_token_invalid: "errors.invalidResetLink",
   verification_invalid: "errors.verifyEmailLinkInvalid",
+  provider_unavailable: "errors.googleUnavailable",
+  google_ticket_invalid: "errors.googleExpired",
+  account_exists: "errors.googleAccountExists",
+  terms_required: "errors.termsRequired",
+  name_required: "errors.googleNameRequired",
+  identity_taken: "errors.googleIdentityTaken",
+  provider_already_linked: "errors.googleAlreadyLinked",
 };
 
 /** Message key under `auth` for a failed auth call; Core puts its error code in `detail`. */
