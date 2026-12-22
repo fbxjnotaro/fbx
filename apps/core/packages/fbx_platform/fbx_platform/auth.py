@@ -171,7 +171,6 @@ def resend_verification(db: Session, email: str) -> None:
     if (
         user is None
         or user.status != UserStatus.active
-        or user.password_hash is None
         or user.email_verified_at is not None
     ):
         return
@@ -297,6 +296,15 @@ def _web_link(page: str, token: str) -> str:
     """The token rides in the fragment, which browsers never send to a server or write to its logs."""
     base = get_settings().public_web_url.rstrip("/")
     return f"{base}/{page}#token={token}"
+
+
+def issue_verification(db: Session, user: User) -> str:
+    """Creates a fresh confirmation token. The caller commits, then sends the mail."""
+    return _new_verification(db, user)
+
+
+def send_verification_email(email: str, token: str) -> None:
+    _send_verification(email, token)
 
 
 def _send_verification(email: str, token: str) -> None:
