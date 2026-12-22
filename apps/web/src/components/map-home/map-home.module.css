@@ -70,9 +70,8 @@
 }
 
 .brandLogo {
-  width: 39px;
+  width: auto;
   height: 39px;
-  filter: invert(0.855);
 }
 
 .navLinks {
@@ -854,7 +853,6 @@
   }
 
   .brandLogo {
-    width: 30px;
     height: 30px;
   }
 
