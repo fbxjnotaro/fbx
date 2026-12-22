@@ -7,7 +7,7 @@ Branch policy:
 
 | Script | Git branch | Typical public hostnames (documented) |
 | --- | --- | --- |
-| `deploy/deploy-staging.sh` | `test` | `staging.functionalbox.net`, `api-staging.functionalbox.net` |
+| `deploy/deploy-staging.sh` | `test` | `staging.functionalbox.com`, `api-staging.functionalbox.com` |
 | `deploy/deploy-prod.sh` | `main` | `functionalbox.com`, `api.functionalbox.com` |
 
 Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored).
