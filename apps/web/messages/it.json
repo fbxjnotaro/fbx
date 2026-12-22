@@ -101,6 +101,21 @@
     "termsLink": "Termini",
     "privacyLink": "Informativa privacy",
     "cookiesLink": "Policy cookie",
+    "googleContinue": "Continua con Google",
+    "googleOrEmail": "oppure con email",
+    "googleWorking": "Attendi",
+    "googleSignupIntro": "Completa la creazione del tuo account.",
+    "googleLinkIntro": "Questa email ha già un account. Inserisci la password per aggiungere Google.",
+    "googleName": "Nome",
+    "googleFinishSignup": "Crea account",
+    "googleFinishLink": "Collega Google e accedi",
+    "googleStatus": {
+      "cancelled": "L'accesso con Google è stato annullato.",
+      "unavailable": "L'accesso con Google non è disponibile in questo momento.",
+      "expired": "L'accesso con Google è scaduto. Riprova.",
+      "account_unavailable": "Questo account non può accedere.",
+      "identity_taken": "Questo account Google accede già a un altro utente."
+    },
     "forgotPassword": "Password dimenticata?",
     "forgotTitle": "Reimposta password",
     "forgotIntro": "Inserisci l'email del tuo account. Ti invieremo un link per scegliere una nuova password.",
@@ -140,7 +155,14 @@
       "submitTooFast": "Attendi un momento prima di riprovare.",
       "emailNotVerified": "Verifica la tua email con il link inviato, poi riprova.",
       "verificationSendFailed": "Impossibile inviare l'email di verifica. Riprova più tardi.",
-      "verifyEmailLinkInvalid": "Questo link non è valido o è scaduto. Accedi e richiedi una nuova email."
+      "verifyEmailLinkInvalid": "Questo link non è valido o è scaduto. Accedi e richiedi una nuova email.",
+      "googleUnavailable": "L'accesso con Google non è ancora configurato.",
+      "googleFailed": "Accesso con Google non riuscito. Riprova.",
+      "googleExpired": "L'accesso con Google è scaduto. Riprova.",
+      "googleAccountExists": "Esiste già un account con questa email. Accedi invece.",
+      "googleNameRequired": "Inserisci il tuo nome.",
+      "googleIdentityTaken": "Questo account Google accede già a un altro utente.",
+      "googleAlreadyLinked": "Questo account usa già un altro account Google."
     }
   },
   "language": {

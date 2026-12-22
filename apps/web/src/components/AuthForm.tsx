@@ -16,6 +16,7 @@ import {
   register,
 } from "@/lib/auth-api";
 import { VerifyEmailPending } from "@/components/VerifyEmailPending";
+import { GoogleAuthPanel } from "@/components/GoogleAuthPanel";
 
 type Mode = "login" | "signup";
 
@@ -136,6 +137,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <h1 className="mb-6 text-2xl font-bold text-white">
         {mode === "login" ? t("logInTitle") : t("signUpTitle")}
       </h1>
+      <GoogleAuthPanel onError={setError} />
       <form onSubmit={onSubmit} className="relative space-y-4" noValidate>
         <AuthHoneypot value={honeypot} onChange={setHoneypot} />
         <label className="block text-sm text-white/80">
