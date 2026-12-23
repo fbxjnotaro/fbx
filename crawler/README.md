@@ -1,15 +1,18 @@
 # fbx crawler
 
-The crawler collects events from an authorized source and writes a CSV batch for the fbx importer. It does not connect to the fbx database. See [issue #44](https://github.com/fbxjnotaro/fbx/issues/44).
+The crawler searches public event pages, keeps events of interest, and writes a CSV batch for the fbx importer. It does not connect to the fbx database. See [issue #44](https://github.com/fbxjnotaro/fbx/issues/44).
 
-## Live collection is blocked
+## What a run does
 
-The CLI collects only when both of these exist:
+The default mode is web search. `--source web`, or no `--source`, searches for candidate event pages about Rapperswil in January and February 2027. `--source authorized` keeps the earlier mode: it collects from the one source URL in `AUTHORIZED_SOURCE_URL`. Both modes keep an event only when the page or record states free food, free drink, sport, or wellness. Neither mode invents events or missing fields.
 
-- An authorized source adapter in `AUTHORIZED_SOURCES` in `fbx_crawler/cli.py`. The repository ships none.
-- `PROXY_URL` set to a reachable `socks5h://`, `http://`, or `https://` proxy. DNS resolves at the proxy. `socks5://` is refused.
+Before it reads a page, the run fetches that host's `robots.txt`. It skips a page whose robots rules or terms forbid collection or republication. Access denial, a CAPTCHA, or `Retry-After` stops that host for the rest of the run. The crawler does not bypass a block.
 
-Without both, a run exits with code 1, prints a `blocked` report, and writes no `.ready`. Every request goes through the proxy. There is no direct fallback.
+## Live collection needs PROXY_URL
+
+`PROXY_URL` is an environment variable. The crawler does not read a `.env` file. Set it to a reachable `socks5h://`, `http://`, or `https://` proxy. DNS resolves at the proxy. `socks5://` is refused.
+
+Without a valid `PROXY_URL`, a run exits with code 1, prints a `blocked` report, and writes no `.ready`. Every request goes through the proxy. There is no direct fallback.
 
 ## Run the tests
 
@@ -19,18 +22,24 @@ uv sync --group dev
 uv run pytest -q
 ```
 
-The tests serve a fixture source on 127.0.0.1 and fetch it through a local proxy. Fixture rows link to `fixture.invalid` and are not real events.
+The tests serve fixture pages on 127.0.0.1 and fetch them through a local proxy. Fixture rows link to local test hosts and are not real events.
 
 ## Run a batch
 
 ```bash
 cd crawler
-PROXY_URL=socks5h://user:password@proxy.example:1080 uv run python -m fbx_crawler --source NAME --out /path/to/batches
+PROXY_URL=socks5h://user:password@proxy.example:1080 uv run python -m fbx_crawler --out /path/to/batches
+```
+
+Authorized-source mode:
+
+```bash
+PROXY_URL=socks5h://user:password@proxy.example:1080 AUTHORIZED_SOURCE_URL=https://source.example/events uv run python -m fbx_crawler --source authorized --out /path/to/batches
 ```
 
 `--timeout` sets the wall-clock limit in seconds. The default is 900.
 
-The run prints a JSON report to stdout. The report has the phase, the batch path, the SHA-256, the accepted count, and each rejected event with its reason. The exit code is 0 only when the phase is `published`.
+The run prints a JSON report to stdout. The report has the phase, the batch path, the SHA-256, the accepted count, and each rejected event or skipped page with its reason. The exit code is 0 only when the phase is `published`.
 
 ## Batch directory
 
@@ -49,6 +58,7 @@ The report lists every event that breaks one of these rules, with a reason:
 - `title`, `from_datetime`, `to_datetime`, `price_cents`, `latitude`, and `longitude` are known. The crawler never fills them in.
 - The event starts in January or February 2027, in its local time.
 - The event location is within 30 km of Rapperswil in a straight line.
+- The page states free food, free drink, sport, or wellness.
 - No earlier event in the run has the same `external_id`.
 
 A run fails without a `.ready` when it accepts no event, or more than 500, the importer limit.
@@ -56,9 +66,3 @@ A run fails without a `.ready` when it accepts no event, or more than 500, the i
 `free_entry`, `free_food`, and `free_drink` are written only when the source states them. Otherwise the cell stays empty. A text cell that starts with `=`, `+`, `-`, or `@`, after any leading whitespace, gets a `'` prefix.
 
 `external_id` is the first 32 hex characters of the SHA-256 of `source_id`. The same source event keeps its `external_id` across runs, so a second import updates it.
-
-## Add a source adapter
-
-An adapter is a function that takes an `httpx.Client` and yields `SourceEvent` values. Send every request through that client, because it is the only one bound to `PROXY_URL`. Stop when the source refuses access or shows a CAPTCHA. Prefix `source_id` with the adapter name, so that two sources cannot share an `external_id`.
-
-Register the adapter in `AUTHORIZED_SOURCES` only after the source confirms that fbx may republish its events.

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from conftest import FIXTURE_EVENTS
+from fbx_crawler.cli import main
 
 COLUMNS = [
     "external_id",
@@ -218,6 +219,24 @@ def test_timed_out_run_leaves_no_ready_and_no_batch(crawl):
     assert files(out) == []
 
 
+def test_event_outside_the_interest_rules_is_rejected(crawl):
+    concert = {
+        **FIXTURE_EVENTS[0],
+        "source_id": "fixture-concert",
+        "source_url": "https://fixture.invalid/concert",
+        "title": "Evening concert",
+        "kind": "community",
+        "free_entry": True,
+        "free_food": None,
+        "free_drink": None,
+    }
+    code, report, _ = crawl(events=[*FIXTURE_EVENTS, concert])
+
+    assert code == 0
+    assert reasons(report)["fixture-concert"] == "outside_interest"
+    assert "https://fixture.invalid/concert" not in rows_by_url(report)
+
+
 def test_shipped_cli_refuses_collection_without_an_authorized_source(tmp_path, proxy, proxy_url):
     out = tmp_path / "out"
     result = subprocess.run(
@@ -233,3 +252,59 @@ def test_shipped_cli_refuses_collection_without_an_authorized_source(tmp_path, p
     assert json.loads(result.stdout)["phase"] == "blocked"
     assert not out.exists()
     assert proxy.forwarded == 0
+
+
+def test_shipped_web_cli_fails_closed_without_proxy_url(tmp_path):
+    out = tmp_path / "out"
+    env = {key: value for key, value in os.environ.items() if key != "PROXY_URL"}
+    result = subprocess.run(
+        [sys.executable, "-m", "fbx_crawler", "--out", str(out)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    report = json.loads(result.stdout)
+    assert result.returncode != 0
+    assert report["phase"] == "blocked"
+    assert "PROXY_URL" in report["error"]
+    assert list(out.rglob("*.ready")) == []
+    assert list(out.rglob("*.csv")) == []
+
+
+def test_authorized_mode_collects_the_chosen_source(origin, proxy_url, tmp_path, capsys, monkeypatch):
+    url = f"http://127.0.0.1:{origin.server_address[1]}/events.json"
+    origin.payload = FIXTURE_EVENTS
+    monkeypatch.setenv("PROXY_URL", proxy_url)
+    monkeypatch.setenv("AUTHORIZED_SOURCE_URL", url)
+
+    code = main(["--source", "authorized", "--out", str(tmp_path / "out"), "--timeout", "30"])
+    report = json.loads(capsys.readouterr().out)
+
+    assert code == 0
+    assert report["phase"] == "published"
+    assert report["accepted"] == 3
+    assert origin.requests
+    assert all(request.get("via") == "1.1 test-proxy" for request in origin.requests)
+
+
+def test_shipped_authorized_cli_fails_closed_without_a_chosen_source(tmp_path, proxy_url):
+    out = tmp_path / "out"
+    env = {key: value for key, value in os.environ.items() if key != "AUTHORIZED_SOURCE_URL"}
+    env["PROXY_URL"] = proxy_url
+    result = subprocess.run(
+        [sys.executable, "-m", "fbx_crawler", "--source", "authorized", "--out", str(out)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    report = json.loads(result.stdout)
+    assert result.returncode != 0
+    assert report["phase"] == "blocked"
+    assert "AUTHORIZED_SOURCE_URL" in report["error"]
+    assert not out.exists()
