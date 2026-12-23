@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 import pytest
+from conftest import FIXTURE_EVENTS
 
 COLUMNS = [
     "external_id",
@@ -184,6 +185,29 @@ def test_external_id_is_stable_across_runs(crawl):
     assert first_ids == second_ids
     assert len(set(first_ids.values())) == len(ACCEPTED_URLS)
     assert all(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value) for value in first_ids.values())
+
+
+def test_repeated_source_event_is_written_once(crawl):
+    yoga = FIXTURE_EVENTS[0]
+    code, report, _ = crawl(events=[yoga, yoga])
+
+    assert code == 0
+    assert report["accepted"] == 1
+    assert reasons(report) == {"fixture-yoga": "duplicate"}
+    assert set(rows_by_url(report)) == {yoga["source_url"]}
+
+
+@pytest.mark.parametrize("accepted", [0, 501])
+def test_run_outside_the_importer_row_range_publishes_nothing(crawl, accepted):
+    events = [
+        {**FIXTURE_EVENTS[0], "source_id": f"fixture-{n}", "source_url": f"https://fixture.invalid/{n}"}
+        for n in range(accepted)
+    ]
+    code, report, out = crawl(events=events + [FIXTURE_EVENTS[-1]])
+
+    assert code != 0
+    assert report["phase"] == "failed"
+    assert files(out) == []
 
 
 def test_timed_out_run_leaves_no_ready_and_no_batch(crawl):

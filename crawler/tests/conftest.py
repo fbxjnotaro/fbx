@@ -130,7 +130,7 @@ def _parse_datetime(value: str | None) -> datetime | None:
 class _Origin(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self.server.requests.append({k.lower(): v for k, v in self.headers.items()})
-        body = json.dumps(FIXTURE_EVENTS).encode()
+        body = json.dumps(self.server.payload).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -166,6 +166,7 @@ def _serve(handler: type[BaseHTTPRequestHandler]) -> Iterator[ThreadingHTTPServe
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     server.requests = []
     server.forwarded = 0
+    server.payload = FIXTURE_EVENTS
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
     yield server
@@ -205,7 +206,9 @@ def crawl(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytes
         out: Path = tmp_path / "out",
         on_event: Callable[[], None] | None = None,
         timeout: str = "30",
+        events: list[dict] = FIXTURE_EVENTS,
     ) -> tuple[int, dict, Path]:
+        origin.payload = events
         if proxy is None:
             monkeypatch.delenv("PROXY_URL", raising=False)
         else:
