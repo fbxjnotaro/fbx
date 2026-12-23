@@ -60,10 +60,11 @@ def files(directory: Path) -> list[str]:
 
 @pytest.mark.parametrize(
     "bad_proxy_url",
-    [None, "", "not a url", "socks5://127.0.0.1:1080", "ftp://127.0.0.1:21", "http://127.0.0.1", "http://:8080"],
+    [None, "", "not a url", "socks5://127.0.0.1:{port}", "ftp://127.0.0.1:{port}", "http://127.0.0.1", "http://:{port}"],
 )
-def test_missing_or_invalid_proxy_url_fails_closed(crawl, origin, bad_proxy_url):
-    code, report, out = crawl(proxy=bad_proxy_url)
+def test_missing_or_invalid_proxy_url_fails_closed(crawl, origin, proxy, bad_proxy_url):
+    listening = bad_proxy_url and bad_proxy_url.format(port=proxy.server_address[1])
+    code, report, out = crawl(proxy=listening)
 
     assert code != 0
     assert report["phase"] == "blocked"
