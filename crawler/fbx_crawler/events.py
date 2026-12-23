@@ -215,5 +215,4 @@ def _flag(value: bool | None) -> str:
 
 
 def _neutralize(text: str) -> str:
-    # The importer strips each cell, so a leading space would not survive; a quote does.
     return "'" + text if text.lstrip().startswith(_FORMULA_PREFIXES) else text
