@@ -166,7 +166,7 @@ def test_overlapping_run_is_refused_by_the_lock(crawl):
         if not overlapping:
             overlapping.append(crawl())
 
-    code, report, out = crawl(on_event=start_second_run)
+    code, _, out = crawl(on_event=start_second_run)
 
     second_code, second_report, _ = overlapping[0]
     assert second_code != 0
@@ -226,6 +226,7 @@ def test_shipped_cli_refuses_collection_without_an_authorized_source(tmp_path, p
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,
     )
 
     assert result.returncode != 0
