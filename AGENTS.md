@@ -11,6 +11,7 @@ Short name **fbx** (Functional Box). Do not confuse with fbox.ai.
 | `apps/api` | Stripe / payments FastAPI |
 | `apps/mobile` | Capacitor shell (stub) |
 | `apps/desktop` | Tauri shell (stub) |
+| `crawler/` | Event spider that writes importer CSV batches (#44) |
 | `concepts/` | Product concept docs |
 | `design/` | Design notes and Map Home artifacts |
 | `packages/` | Shared libraries (empty until needed) |
