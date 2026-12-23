@@ -20,6 +20,7 @@ apps/
   api/       Stripe / payments FastAPI
   mobile/    Capacitor shell (later)
   desktop/   Tauri shell (later)
+crawler/     Event spider that writes importer CSV batches
 packages/    Shared libraries (later: api-client, offline)
 concepts/    Product concepts (migrated from legacy front)
 design/      Design notes and Map Home artifacts
