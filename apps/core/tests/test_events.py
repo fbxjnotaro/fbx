@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from openpyxl import Workbook
 
+from fbx_platform.event_files import EVENT_COLUMNS
 from fbx_platform.models import User, UserRole
 
 OTHER_HEADERS = {"X-Test-Uid": "other-test-uid", "X-Test-Email": "other@example.com"}
@@ -513,3 +514,142 @@ def test_bulk_xlsx_reports_spreadsheet_rows(client, partner_headers):
     assert response.status_code == 200
     assert [row["row"] for row in response.json()["rows"]] == [2]
     assert _errors(response) == {(3, "latitude")}
+
+
+GENEVA_PLACE = "Quai du Mont-Blanc, Genève"
+RESOLVED_GENEVA = (46.2074, 6.1559)
+
+
+def _stub_geocode(monkeypatch, places: dict[str, tuple[float, float] | None]):
+    calls: list[str] = []
+
+    def fake(query: str, locale: str | None = None):
+        calls.append(query)
+        return places.get(query)
+
+    monkeypatch.setattr("apps.fbx_api.routers.events.geocode_place", fake)
+    return calls
+
+
+def _blank_coords(**overrides):
+    row = _template_row(**overrides)
+    row.pop("latitude", None)
+    row.pop("longitude", None)
+    return row
+
+
+def test_bulk_geocodes_blank_coordinates_from_location(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _blank_coords(title="Lakeside talk", location=GENEVA_PLACE, active=1)
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert preview.status_code == 200
+    assert preview.json()["errors"] == []
+    assert [item["title"] for item in preview.json()["rows"]] == ["Lakeside talk"]
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == RESOLVED_GENEVA
+    assert created["location"] == GENEVA_PLACE
+    assert created["on_map"] is True
+    assert calls == [GENEVA_PLACE, GENEVA_PLACE]
+
+
+def test_bulk_csv_geocodes_blank_coordinates_from_location(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    values = {column: "" for column in EVENT_COLUMNS}
+    values.update(
+        {
+            "source_locale": "en",
+            "title": "Imported talk",
+            "location": GENEVA_PLACE,
+            "from_datetime": "2027-06-05T19:00",
+            "to_datetime": "2027-06-05T20:00",
+            "timezone": "Europe/Zurich",
+            "active": "1",
+        }
+    )
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=EVENT_COLUMNS)
+    writer.writeheader()
+    writer.writerow(values)
+    upload = {"file": ("events.csv", buffer.getvalue().encode(), "text/csv")}
+
+    response = client.post("/v1/events/bulk", files=upload, headers=partner_headers)
+    assert response.status_code == 200
+    created = response.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == RESOLVED_GENEVA
+
+
+def test_bulk_unresolved_address_is_a_row_error(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: None})
+    batch = {
+        "events": [
+            _template_row(title="Pinned", active=1),
+            _blank_coords(title="Unknown hall", location="Nowhere Hall 123", active=1),
+        ]
+    }
+
+    preview = client.post("/v1/events/bulk?dry_run=true", json=batch, headers=partner_headers)
+    assert preview.status_code == 200
+    assert _errors(preview) == {(2, "location")}
+    assert preview.json()["errors"][0]["message"] == (
+        "Could not resolve this address to map coordinates"
+    )
+
+    committed = client.post("/v1/events/bulk", json=batch, headers=partner_headers)
+    assert committed.status_code == 422
+    assert committed.json()["created"] == []
+    assert client.get("/v1/events?mine=true", headers=partner_headers).json() == []
+
+
+def test_bulk_keeps_explicit_coordinates(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _template_row(title="Pinned", location=GENEVA_PLACE, active=1)
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == (GENEVA["latitude"], GENEVA["longitude"])
+    assert calls == []
+
+
+def test_bulk_partial_coordinates_are_not_geocoded(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _blank_coords(title="Half pin", location=GENEVA_PLACE, active=1)
+    row["latitude"] = 46.2044
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert preview.status_code == 200
+    assert (1, "longitude") in _errors(preview)
+    assert calls == []
+
+
+def test_bulk_blank_location_still_requires_public_pin(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {})
+    row = _blank_coords(title="No venue", location="", active=1)
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert _errors(preview) == {(1, "latitude"), (1, "longitude")}
+    assert calls == []
+
+
+def test_bulk_draft_blank_coordinates_still_allowed(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: None})
+    row = _blank_coords(title="Draft walk", location=GENEVA_PLACE, active=0)
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert created["status"] == "draft"
+    assert created["latitude"] is None
+    assert created["longitude"] is None
+    assert created["on_map"] is False
+    assert calls == [GENEVA_PLACE]

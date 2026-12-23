@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"
     api_port: int = 8000
+    # Public Nominatim: identify the app, stay near 1 req/s, cache in process.
+    nominatim_url: str = "https://nominatim.openstreetmap.org"
+    nominatim_user_agent: str = "fbx-core/0.1 (https://github.com/fbxjnotaro/fbx)"
+    nominatim_min_interval_seconds: float = 1.0
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None
