@@ -9,8 +9,10 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
-from apps.fbx_api.deps import get_current_user
+from apps.fbx_api.deps import get_current_user, require_admin
 from apps.fbx_api.schemas import (
+    EventBulkDelete,
+    EventBulkDeleteResult,
     EventBulkResult,
     EventBulkRow,
     EventErrorsResponse,
@@ -32,7 +34,7 @@ from fbx_platform.event_input import (
     parse_event,
 )
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
-from fbx_platform.models import Event, EventStatus, User
+from fbx_platform.models import Event, EventSource, EventStatus, User, UserRole
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -122,23 +124,27 @@ def _visible_to(user: User):
     )
 
 
+def _can_manage(event: Event, user: User) -> bool:
+    return event.owner_id == user.id or user.role == UserRole.admin
+
+
 def _owned_event(db: Session, event_id: UUID, user: User) -> Event:
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id:
+    if not _can_manage(event, user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not owner")
     return event
 
 
 def _assert_external_id_free(
-    db: Session, user: User, data: EventInput, event_id: UUID | None = None
+    db: Session, owner_id: str, data: EventInput, event_id: UUID | None = None
 ) -> None:
     if data.external_id is None:
         return
     taken = db.scalar(
         select(Event.id).where(
-            Event.owner_id == user.id, Event.external_id == data.external_id
+            Event.owner_id == owner_id, Event.external_id == data.external_id
         )
     )
     if taken is not None and taken != event_id:
@@ -150,14 +156,25 @@ def _assert_external_id_free(
 @router.get("", response_model=list[EventResponse])
 def list_events(
     mine: bool = Query(False),
+    all_owners: bool = Query(False, alias="all"),
+    source: EventSource | None = Query(None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[EventResponse]:
     stmt = select(Event)
-    if mine:
+    if all_owners:
+        if user.role != UserRole.admin:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
+    elif mine:
         stmt = stmt.where(Event.owner_id == user.id)
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
     else:
         stmt = stmt.where(_visible_to(user))
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
     stmt = stmt.order_by(Event.starts_at.asc())
     events = db.scalars(stmt).all()
     return [_event_to_response(e) for e in events]
@@ -380,6 +397,19 @@ def bulk_upsert_events(
     return result
 
 
+@router.post("/bulk-delete", response_model=EventBulkDeleteResult)
+def bulk_delete_events(
+    body: EventBulkDelete,
+    user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> EventBulkDeleteResult:
+    events = db.scalars(select(Event).where(Event.id.in_(body.ids))).all()
+    for event in events:
+        db.delete(event)
+    db.commit()
+    return EventBulkDeleteResult(deleted=len(events))
+
+
 @router.get("/{event_id}", response_model=EventResponse)
 def get_event(
     event_id: UUID,
@@ -389,7 +419,7 @@ def get_event(
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id and not (
+    if not _can_manage(event, user) and not (
         event.is_public and event.status == EventStatus.published
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
@@ -408,7 +438,7 @@ def create_event(
     db: Session = Depends(get_db),
 ) -> EventResponse:
     data = parse_event(body)
-    _assert_external_id_free(db, user, data)
+    _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
     db.add(event)
@@ -426,7 +456,7 @@ def update_event(
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
     data = parse_event(merge_patch(input_from_event(event), body))
-    _assert_external_id_free(db, user, data, event.id)
+    _assert_external_id_free(db, event.owner_id, data, event.id)
     apply_input(event, data)
     db.commit()
     db.refresh(event)
