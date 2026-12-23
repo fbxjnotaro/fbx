@@ -58,6 +58,15 @@ def require_partner(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != UserRole.admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin role required",
+        )
+    return user
+
+
 def get_owned_business(
     business_id: uuid.UUID,
     user: User = Depends(get_current_user),

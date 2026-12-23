@@ -517,5 +517,117 @@
       }
     },
     "note": "Les plans n'incluent pas de crédits. Les crédits fonctionnent avec ou sans plan."
+  },
+  "admin": {
+    "metaTitle": "Administration · Functional Box",
+    "brand": "fbx",
+    "area": "Admin",
+    "menu": "Menu",
+    "navLabel": "Administration",
+    "language": "Langue",
+    "checking": "Vérification de l’accès admin…",
+    "noAccessTitle": "Pas d’accès à l’administration",
+    "noAccessText": "Vous êtes connecté en tant que {email}. Seul l’admin CEO peut ouvrir cet écran.",
+    "signOut": "Se déconnecter",
+    "backToApp": "Retour à Explore",
+    "roleAdmin": "Admin",
+    "nav": {
+      "overview": "Übersicht",
+      "events": "Events",
+      "team": "Team",
+      "konten": "Konten",
+      "crm": "CRM-Pilot",
+      "produkte": "Produkte"
+    },
+    "overview": {
+      "title": "Hallo!",
+      "intro": "Connecté en tant qu’admin CEO fbx.",
+      "events": "Events",
+      "eventsCount": "{count} événements",
+      "team": "Team",
+      "teamCount": "{count} admin",
+      "konten": "Konten",
+      "kontenCount": "{count} comptes",
+      "open": "Ouvrir",
+      "loading": "Chargement…"
+    },
+    "events": {
+      "title": "Events",
+      "intro": "Tous les événements de la plateforme. Les événements utilisateurs ont source=user. Les événements crawler ont source=imported.",
+      "create": "Nouvel événement",
+      "originLabel": "Origin",
+      "origin": {
+        "all": "Tous",
+        "user": "Créés par les utilisateurs",
+        "imported": "Crawler"
+      },
+      "search": "Recherche",
+      "searchPlaceholder": "Titre ou lieu",
+      "status": "Status",
+      "statusAll": "Tous les statuts",
+      "deleteSelected": "Supprimer la sélection",
+      "loading": "Chargement des événements…",
+      "empty": "Aucun événement pour ces filtres.",
+      "loadError": "Could not load events.",
+      "forbidden": "Admin role required.",
+      "deleteError": "Could not delete.",
+      "confirmDelete": "Delete “{title}”?",
+      "confirmBulk": "Delete {count} selected events?",
+      "selectAll": "Select all events",
+      "selectOne": "Select {title}",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "columns": {
+        "event": "Event",
+        "owner": "Owner",
+        "origin": "Origin",
+        "when": "When",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "team": {
+      "title": "Team",
+      "intro": "fbx has one platform admin: the CEO created by provision-ceo.",
+      "loading": "Loading team…",
+      "loadError": "Could not load the team.",
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "roleAdmin": "Admin"
+    },
+    "konten": {
+      "title": "Konten",
+      "intro": "Comptes fbx.",
+      "search": "Recherche",
+      "searchPlaceholder": "Email or name",
+      "loading": "Loading accounts…",
+      "loadError": "Could not load accounts.",
+      "empty": "Aucun compte.",
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "verified": "E-mail vérifié",
+      "unverified": "E-mail non vérifié"
+    },
+    "crm": {
+      "title": "CRM-Pilot",
+      "intro": "L’accès au pilote CRM apparaîtra ici lorsque fbx aura ce produit.",
+      "empty": "Aucun accès pilote CRM."
+    },
+    "produkte": {
+      "title": "Produkte",
+      "intro": "Entreprises sur fbx.",
+      "loading": "Loading businesses…",
+      "loadError": "Could not load businesses.",
+      "empty": "Aucune entreprise.",
+      "name": "Name",
+      "email": "Email",
+      "owner": "Owner",
+      "verified": "Verified",
+      "yes": "Oui",
+      "no": "Non"
+    }
   }
 }

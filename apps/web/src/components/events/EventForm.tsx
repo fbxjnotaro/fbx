@@ -161,19 +161,19 @@ function toPayload(values: FormValues): EventPayload {
   };
 }
 
-export function NewEventForm() {
+export function NewEventForm({ returnHref = "/events" }: { returnHref?: string }) {
   const t = useTranslations("events");
   const locale = useLocale() as AppLocale;
   if (!useIsClient()) {
     return (
-      <EventFormFrame title={t("form.newTitle")}>
+      <EventFormFrame title={t("form.newTitle")} returnHref={returnHref}>
         <p className={styles.state}>{t("form.loading")}</p>
       </EventFormFrame>
     );
   }
   return (
-    <EventFormFrame title={t("form.newTitle")}>
-      <EventFields initial={newEventValues(locale)} eventId={null} />
+    <EventFormFrame title={t("form.newTitle")} returnHref={returnHref}>
+      <EventFields initial={newEventValues(locale)} eventId={null} returnHref={returnHref} />
     </EventFormFrame>
   );
 }
@@ -183,7 +183,13 @@ type LoadState =
   | { status: "failed"; signIn: boolean }
   | { status: "ready"; event: OrganizerEvent };
 
-export function EditEventForm({ eventId }: { eventId: string }) {
+export function EditEventForm({
+  eventId,
+  returnHref = "/events",
+}: {
+  eventId: string;
+  returnHref?: string;
+}) {
   const t = useTranslations("events");
   const [loaded, setLoaded] = useState<{ id: string; state: LoadState } | null>(null);
   const state: LoadState = loaded?.id === eventId ? loaded.state : { status: "loading" };
@@ -204,7 +210,7 @@ export function EditEventForm({ eventId }: { eventId: string }) {
   }, [eventId]);
 
   return (
-    <EventFormFrame title={t("form.editTitle")}>
+    <EventFormFrame title={t("form.editTitle")} returnHref={returnHref}>
       {state.status === "loading" && <p className={styles.state}>{t("form.loading")}</p>}
       {state.status === "failed" && (
         <p className={styles.banner} role="alert">
@@ -212,17 +218,29 @@ export function EditEventForm({ eventId }: { eventId: string }) {
         </p>
       )}
       {state.status === "ready" && (
-        <EventFields initial={valuesFromEvent(state.event)} eventId={eventId} />
+        <EventFields
+          initial={valuesFromEvent(state.event)}
+          eventId={eventId}
+          returnHref={returnHref}
+        />
       )}
     </EventFormFrame>
   );
 }
 
-function EventFormFrame({ title, children }: { title: string; children: React.ReactNode }) {
+function EventFormFrame({
+  title,
+  returnHref,
+  children,
+}: {
+  title: string;
+  returnHref: string;
+  children: React.ReactNode;
+}) {
   const t = useTranslations("events.form");
   return (
     <main className={styles.page}>
-      <Link href="/events" className={styles.backLink}>
+      <Link href={returnHref} className={styles.backLink}>
         ← {t("back")}
       </Link>
       <h1 className={styles.title}>{title}</h1>
@@ -231,7 +249,15 @@ function EventFormFrame({ title, children }: { title: string; children: React.Re
   );
 }
 
-function EventFields({ initial, eventId }: { initial: FormValues; eventId: string | null }) {
+function EventFields({
+  initial,
+  eventId,
+  returnHref,
+}: {
+  initial: FormValues;
+  eventId: string | null;
+  returnHref: string;
+}) {
   const t = useTranslations("events");
   const tKinds = useTranslations("mapHome.kinds");
   const locale = useLocale();
@@ -301,7 +327,7 @@ function EventFields({ initial, eventId }: { initial: FormValues; eventId: strin
       } else {
         await createEvent(payload);
       }
-      router.push("/events");
+      router.push(returnHref);
     } catch (error) {
       if (error instanceof CoreApiError && error.errors.length > 0) {
         const byField: Record<string, string> = {};
@@ -639,7 +665,7 @@ function EventFields({ initial, eventId }: { initial: FormValues; eventId: strin
         </p>
       )}
       <div className={styles.footer}>
-        <Link href="/events" className={styles.button}>
+        <Link href={returnHref} className={styles.button}>
           {t("form.cancel")}
         </Link>
         <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={saving}>
