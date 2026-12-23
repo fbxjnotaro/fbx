@@ -14,18 +14,21 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useState } from "react";
 
-type Panel = "button" | "signup" | "link";
+export type GoogleAuthPanelKind = "button" | "signup" | "link";
 
 export function GoogleAuthPanel({
   onError,
+  panel,
+  onPanelChange,
 }: {
   onError: (message: string) => void;
+  panel: GoogleAuthPanelKind;
+  onPanelChange: (panel: GoogleAuthPanelKind) => void;
 }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [panel, setPanel] = useState<Panel>("button");
   const [ticket, setTicket] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -47,7 +50,7 @@ export function GoogleAuthPanel({
         .then((data) => {
           setName(data.name ?? "");
           setEmail(data.email ?? "");
-          setPanel(data.outcome === "signup" ? "signup" : "link");
+          onPanelChange(data.outcome === "signup" ? "signup" : "link");
         })
         .catch((err: unknown) => {
           const key = authErrorKey(err);
@@ -57,7 +60,7 @@ export function GoogleAuthPanel({
     }
     const statusKey = `googleStatus.${result.status}` as "googleStatus.cancelled";
     onError(t(statusKey));
-  }, [onError, router, t]);
+  }, [onError, onPanelChange, router, t]);
 
   async function onGoogle() {
     setBusy(true);
