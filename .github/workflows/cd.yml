@@ -1,0 +1,42 @@
+name: CD
+
+on:
+  push:
+    branches: [test, main]
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Contabo stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./deploy/wait-for-ci.sh "$GITHUB_SHA" "$GITHUB_REF_NAME"
+      - name: Deploy staging stack
+        if: github.ref == 'refs/heads/test'
+        env:
+          STAGING_SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          STAGING_SERVER_HOST: ${{ secrets.STAGING_SERVER_HOST }}
+          STAGING_SERVER_USER: ${{ secrets.STAGING_SERVER_USER }}
+          STAGING_SERVER_PORT: ${{ secrets.STAGING_SERVER_PORT }}
+          STAGING_DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
+        run: ./deploy/github-cd.sh staging
+      - name: Deploy production stack
+        if: github.ref == 'refs/heads/main'
+        env:
+          PRODUCTION_SSH_PRIVATE_KEY: ${{ secrets.PRODUCTION_SSH_PRIVATE_KEY }}
+          PRODUCTION_SERVER_HOST: ${{ secrets.PRODUCTION_SERVER_HOST }}
+          PRODUCTION_SERVER_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
+          PRODUCTION_SERVER_PORT: ${{ secrets.PRODUCTION_SERVER_PORT }}
+          PRODUCTION_DEPLOY_PATH: ${{ secrets.PRODUCTION_DEPLOY_PATH }}
+        run: ./deploy/github-cd.sh prod
