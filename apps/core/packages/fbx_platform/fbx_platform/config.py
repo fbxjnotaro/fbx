@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     email_from: str | None = None
     email_reply_to: str | None = None
     auth_allow_test_header: bool = False
+    # Seconds between archive passes for published events whose end is past.
+    # 0 disables the in-process schedule (tests). The CLI still runs once.
+    event_archive_interval_seconds: int = 300
     # Private config for `python -m fbx_platform.cli provision-ceo`. Never commit real values.
     ceo_email: str = Field(default="", validation_alias=AliasChoices("FBX_CEO_EMAIL", "ceo_email"))
     ceo_password: str = Field(
@@ -35,6 +38,10 @@ class Settings(BaseSettings):
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"
     api_port: int = 8000
+    # Public Nominatim: identify the app, stay near 1 req/s, cache in process.
+    nominatim_url: str = "https://nominatim.openstreetmap.org"
+    nominatim_user_agent: str = "fbx-core/0.1 (https://github.com/fbxjnotaro/fbx)"
+    nominatim_min_interval_seconds: float = 1.0
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None

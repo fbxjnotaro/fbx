@@ -197,6 +197,36 @@ class EventBulkResult(BaseModel):
     updated: list[EventResponse] = Field(default_factory=list)
 
 
+class EventBulkDelete(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=500)
+
+
+class EventBulkDeleteResult(BaseModel):
+    deleted: int
+
+
+class AdminEventResponse(EventResponse):
+    owner_email: str | None = None
+
+
+class AdminAccountResponse(BaseModel):
+    id: str
+    email: str | None
+    display_name: str | None
+    role: UserRole
+    status: str
+    email_verified: bool
+
+
+class AdminBusinessResponse(BaseModel):
+    id: UUID
+    title: str
+    email: str
+    owner_id: str
+    owner_email: str | None
+    is_verified: bool
+
+
 class EventGeoSearchResponse(BaseModel):
     id: str
     title: str

@@ -4,7 +4,9 @@ from datetime import datetime, timedelta, timezone
 
 from openpyxl import Workbook
 
-from fbx_platform.models import User, UserRole
+from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended
+from fbx_platform.event_files import EVENT_COLUMNS
+from fbx_platform.models import Event, EventStatus, User, UserRole
 
 OTHER_HEADERS = {"X-Test-Uid": "other-test-uid", "X-Test-Email": "other@example.com"}
 GENEVA = {"latitude": 46.2044, "longitude": 6.1432}
@@ -14,6 +16,17 @@ def _future_range():
     start = datetime.now(timezone.utc) + timedelta(days=1)
     end = start + timedelta(hours=2)
     return start.isoformat(), end.isoformat()
+
+
+def _past_range():
+    end = datetime.now(timezone.utc) - timedelta(hours=1)
+    start = end - timedelta(hours=2)
+    return start.isoformat(), end.isoformat()
+
+
+def _ongoing_range():
+    now = datetime.now(timezone.utc)
+    return (now - timedelta(hours=1)).isoformat(), (now + timedelta(hours=1)).isoformat()
 
 
 def _template_row(**overrides):
@@ -513,3 +526,335 @@ def test_bulk_xlsx_reports_spreadsheet_rows(client, partner_headers):
     assert response.status_code == 200
     assert [row["row"] for row in response.json()["rows"]] == [2]
     assert _errors(response) == {(3, "latitude")}
+
+
+GENEVA_PLACE = "Quai du Mont-Blanc, Genève"
+RESOLVED_GENEVA = (46.2074, 6.1559)
+
+
+def _stub_geocode(monkeypatch, places: dict[str, tuple[float, float] | None]):
+    calls: list[str] = []
+
+    def fake(query: str, locale: str | None = None):
+        calls.append(query)
+        return places.get(query)
+
+    monkeypatch.setattr("apps.fbx_api.routers.events.geocode_place", fake)
+    return calls
+
+
+def _blank_coords(**overrides):
+    row = _template_row(**overrides)
+    row.pop("latitude", None)
+    row.pop("longitude", None)
+    return row
+
+
+def test_bulk_geocodes_blank_coordinates_from_location(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _blank_coords(title="Lakeside talk", location=GENEVA_PLACE, active=1)
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert preview.status_code == 200
+    assert preview.json()["errors"] == []
+    assert [item["title"] for item in preview.json()["rows"]] == ["Lakeside talk"]
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == RESOLVED_GENEVA
+    assert created["location"] == GENEVA_PLACE
+    assert created["on_map"] is True
+    assert calls == [GENEVA_PLACE, GENEVA_PLACE]
+
+
+def test_bulk_csv_geocodes_blank_coordinates_from_location(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    values = {column: "" for column in EVENT_COLUMNS}
+    values.update(
+        {
+            "source_locale": "en",
+            "title": "Imported talk",
+            "location": GENEVA_PLACE,
+            "from_datetime": "2027-06-05T19:00",
+            "to_datetime": "2027-06-05T20:00",
+            "timezone": "Europe/Zurich",
+            "active": "1",
+        }
+    )
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=EVENT_COLUMNS)
+    writer.writeheader()
+    writer.writerow(values)
+    upload = {"file": ("events.csv", buffer.getvalue().encode(), "text/csv")}
+
+    response = client.post("/v1/events/bulk", files=upload, headers=partner_headers)
+    assert response.status_code == 200
+    created = response.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == RESOLVED_GENEVA
+
+
+def test_bulk_unresolved_address_is_a_row_error(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: None})
+    batch = {
+        "events": [
+            _template_row(title="Pinned", active=1),
+            _blank_coords(title="Unknown hall", location="Nowhere Hall 123", active=1),
+        ]
+    }
+
+    preview = client.post("/v1/events/bulk?dry_run=true", json=batch, headers=partner_headers)
+    assert preview.status_code == 200
+    assert _errors(preview) == {(2, "location")}
+    assert preview.json()["errors"][0]["message"] == (
+        "Could not resolve this address to map coordinates"
+    )
+
+    committed = client.post("/v1/events/bulk", json=batch, headers=partner_headers)
+    assert committed.status_code == 422
+    assert committed.json()["created"] == []
+    assert client.get("/v1/events?mine=true", headers=partner_headers).json() == []
+
+
+def test_bulk_keeps_explicit_coordinates(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _template_row(title="Pinned", location=GENEVA_PLACE, active=1)
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert (created["latitude"], created["longitude"]) == (GENEVA["latitude"], GENEVA["longitude"])
+    assert calls == []
+
+
+def test_bulk_partial_coordinates_are_not_geocoded(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    row = _blank_coords(title="Half pin", location=GENEVA_PLACE, active=1)
+    row["latitude"] = 46.2044
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert preview.status_code == 200
+    assert (1, "longitude") in _errors(preview)
+    assert calls == []
+
+
+def test_bulk_blank_location_still_requires_public_pin(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {})
+    row = _blank_coords(title="No venue", location="", active=1)
+
+    preview = client.post(
+        "/v1/events/bulk?dry_run=true", json={"events": [row]}, headers=partner_headers
+    )
+    assert _errors(preview) == {(1, "latitude"), (1, "longitude")}
+    assert calls == []
+
+
+def test_bulk_draft_blank_coordinates_still_allowed(client, partner_headers, monkeypatch):
+    calls = _stub_geocode(monkeypatch, {GENEVA_PLACE: None})
+    row = _blank_coords(title="Draft walk", location=GENEVA_PLACE, active=0)
+
+    committed = client.post("/v1/events/bulk", json={"events": [row]}, headers=partner_headers)
+    assert committed.status_code == 200
+    created = committed.json()["created"][0]
+    assert created["status"] == "draft"
+    assert created["latitude"] is None
+    assert created["longitude"] is None
+    assert created["on_map"] is False
+    assert calls == [GENEVA_PLACE]
+
+
+def _event_body(title: str, starts: str, ends: str, **overrides):
+    return {
+        "name": title,
+        "latitude": GENEVA["latitude"],
+        "longitude": GENEVA["longitude"],
+        "starts_at": starts,
+        "ends_at": ends,
+        "is_public": True,
+        "active": 1,
+        **overrides,
+    }
+
+
+def test_search_hides_ended_events_and_keeps_ongoing(client, partner_headers):
+    past_start, past_end = _past_range()
+    ongoing_start, ongoing_end = _ongoing_range()
+    future_start, future_end = _future_range()
+
+    past = client.post(
+        "/v1/events",
+        json=_event_body("Ended run", past_start, past_end),
+        headers=partner_headers,
+    ).json()
+    ongoing = client.post(
+        "/v1/events",
+        json=_event_body("Ongoing run", ongoing_start, ongoing_end),
+        headers=partner_headers,
+    ).json()
+    future = client.post(
+        "/v1/events",
+        json=_event_body("Future run", future_start, future_end),
+        headers=partner_headers,
+    ).json()
+
+    assert past["status"] == "published"
+    assert past["active"] is True
+    assert past["on_map"] is False
+    assert ongoing["on_map"] is True
+    assert future["on_map"] is True
+    assert client.get(f"/v1/events/{past['id']}", headers=partner_headers).json()["on_map"] is False
+    assert sorted(_search_titles(client)) == ["Future run", "Ongoing run"]
+
+
+def test_search_page_is_not_filled_by_ended_events(client, partner_headers):
+    past_start, past_end = _past_range()
+    past_rows = [
+        _template_row(
+            title=f"Past {index}",
+            external_id=f"past-{index}",
+            from_datetime=past_start,
+            to_datetime=past_end,
+            timezone="UTC",
+            active=1,
+        )
+        for index in range(100)
+    ]
+    created = client.post("/v1/events/bulk", json={"events": past_rows}, headers=partner_headers)
+    assert created.status_code == 200
+    assert len(created.json()["created"]) == 100
+
+    future_start, future_end = _future_range()
+    client.post(
+        "/v1/events",
+        json=_event_body("Still ahead", future_start, future_end),
+        headers=partner_headers,
+    )
+    search = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5&limit=100")
+    assert search.status_code == 200
+    assert [event["title"] for event in search.json()["events"]] == ["Still ahead"]
+    assert search.json()["total"] == 1
+
+
+def test_event_without_end_hides_after_start():
+    start = datetime.now(timezone.utc) - timedelta(minutes=5)
+    event = Event(
+        owner_id="owner",
+        name="Open ended",
+        starts_at=start,
+        ends_at=None,
+        is_public=True,
+        status=EventStatus.published,
+        latitude=GENEVA["latitude"],
+        longitude=GENEVA["longitude"],
+    )
+    assert event_has_ended(event) is True
+    event.starts_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    assert event_has_ended(event) is False
+
+
+def test_archive_ended_published_events_updates_every_match(client, partner_headers, db_session):
+    past_start, past_end = _past_range()
+    ongoing_start, ongoing_end = _ongoing_range()
+    future_start, future_end = _future_range()
+
+    geneva_past = client.post(
+        "/v1/events",
+        json=_event_body("Geneva ended", past_start, past_end),
+        headers=partner_headers,
+    ).json()
+    paris_past = client.post(
+        "/v1/events",
+        json=_event_body(
+            "Paris ended",
+            past_start,
+            past_end,
+            latitude=48.8566,
+            longitude=2.3522,
+        ),
+        headers=partner_headers,
+    ).json()
+    ongoing = client.post(
+        "/v1/events",
+        json=_event_body("Still on", ongoing_start, ongoing_end),
+        headers=partner_headers,
+    ).json()
+    future = client.post(
+        "/v1/events",
+        json=_event_body("Later", future_start, future_end),
+        headers=partner_headers,
+    ).json()
+    draft = client.post(
+        "/v1/events",
+        json=_event_body("Draft ended", past_start, past_end, active=0),
+        headers=partner_headers,
+    ).json()
+
+    archived = archive_ended_published_events(db_session)
+    db_session.expire_all()
+    assert archived == 2
+
+    by_id = {
+        event["id"]: event
+        for event in client.get("/v1/events?mine=true", headers=partner_headers).json()
+    }
+    assert by_id[geneva_past["id"]]["status"] == "archived"
+    assert by_id[geneva_past["id"]]["active"] is False
+    assert by_id[geneva_past["id"]]["on_map"] is False
+    assert by_id[paris_past["id"]]["status"] == "archived"
+    assert by_id[ongoing["id"]]["status"] == "published"
+    assert by_id[ongoing["id"]]["on_map"] is True
+    assert by_id[future["id"]]["status"] == "published"
+    assert by_id[draft["id"]]["status"] == "draft"
+    assert set(_search_titles(client)) == {"Still on", "Later"}
+
+
+def test_republished_ended_event_stays_off_the_map(client, partner_headers, db_session):
+    past_start, past_end = _past_range()
+    created = client.post(
+        "/v1/events/bulk",
+        json={
+            "events": [
+                _template_row(
+                    title="Crawled past",
+                    external_id="crawl-past",
+                    from_datetime=past_start,
+                    to_datetime=past_end,
+                    timezone="UTC",
+                    active=1,
+                )
+            ]
+        },
+        headers=partner_headers,
+    ).json()["created"][0]
+    assert created["on_map"] is False
+    assert _search_titles(client) == []
+
+    archive_ended_published_events(db_session)
+    db_session.expire_all()
+    archived = client.get(f"/v1/events/{created['id']}", headers=partner_headers).json()
+    assert archived["status"] == "archived"
+
+    republished = client.post(
+        "/v1/events/bulk",
+        json={
+            "events": [
+                _template_row(
+                    title="Crawled past",
+                    external_id="crawl-past",
+                    from_datetime=past_start,
+                    to_datetime=past_end,
+                    timezone="UTC",
+                    active=1,
+                )
+            ]
+        },
+        headers=partner_headers,
+    ).json()["updated"][0]
+    assert republished["status"] == "published"
+    assert republished["active"] is True
+    assert republished["on_map"] is False
+    assert _search_titles(client) == []

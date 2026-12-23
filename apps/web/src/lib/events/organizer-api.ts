@@ -9,8 +9,11 @@ export type WallTime = string & { readonly __wallTime: unique symbol };
 
 export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
 
+export type EventSource = "user" | "imported" | "partner_feed";
+
 export type OrganizerEvent = {
   id: string;
+  owner_id?: string;
   name: string;
   description: string;
   location: string;
@@ -31,6 +34,7 @@ export type OrganizerEvent = {
   free_drink: boolean;
   status: EventStatus;
   on_map: boolean;
+  source?: EventSource;
   source_locale: AppLocale;
   external_id: string | null;
 };
@@ -96,6 +100,10 @@ export function updateEvent(id: string, payload: EventPayload): Promise<Organize
 
 export function deleteEvent(id: string): Promise<void> {
   return coreRequest(`/v1/events/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function bulkDeleteEvents(ids: string[]): Promise<{ deleted: number }> {
+  return coreRequest("/v1/events/bulk-delete", { method: "POST", json: { ids } });
 }
 
 export function importEventsFile(file: File, dryRun: boolean): Promise<BulkResult> {

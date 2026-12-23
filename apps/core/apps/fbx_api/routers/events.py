@@ -9,8 +9,10 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
-from apps.fbx_api.deps import get_current_user
+from apps.fbx_api.deps import get_current_user, require_admin
 from apps.fbx_api.schemas import (
+    EventBulkDelete,
+    EventBulkDeleteResult,
     EventBulkResult,
     EventBulkRow,
     EventErrorsResponse,
@@ -20,6 +22,7 @@ from apps.fbx_api.schemas import (
     EventTranslationResponse,
 )
 from fbx_platform.database import get_db
+from fbx_platform.event_expiry import event_has_ended, event_is_on_map, still_on_map_clause, utc_now
 from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
 from fbx_platform.event_input import (
     EventInput,
@@ -30,11 +33,14 @@ from fbx_platform.event_input import (
     merge_patch,
     parse_event,
 )
-from fbx_platform.models import Event, EventStatus, User
+from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
+from fbx_platform.models import Event, EventSource, EventStatus, User, UserRole
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 _INPUT_ERRORS: dict[int | str, dict[str, Any]] = {422: {"model": EventErrorsResponse}}
+_PIN_REQUIRED = "Required to publish a public event on the map"
+_LOOKUP_FAILED = "Could not resolve this address to map coordinates"
 
 
 def _haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -88,7 +94,7 @@ def _event_to_response(event: Event) -> EventResponse:
         organizer_email=event.organizer_email,
         status=event.status,
         active=event.status == EventStatus.published,
-        on_map=_on_map(event),
+        on_map=event_is_on_map(event),
         source_locale=event.source_locale,
         listing_credits_spent=event.listing_credits_spent,
         commission_bps=event.commission_bps,
@@ -105,15 +111,6 @@ def _event_to_response(event: Event) -> EventResponse:
     )
 
 
-def _on_map(event: Event) -> bool:
-    return (
-        event.is_public
-        and event.status == EventStatus.published
-        and event.latitude is not None
-        and event.longitude is not None
-    )
-
-
 def _search_tags(event: Event) -> list[str]:
     kind = [event.kind.value] if event.kind else []
     flags = [flag for flag in ("free_entry", "free_food", "free_drink") if getattr(event, flag)]
@@ -127,23 +124,27 @@ def _visible_to(user: User):
     )
 
 
+def _can_manage(event: Event, user: User) -> bool:
+    return event.owner_id == user.id or user.role == UserRole.admin
+
+
 def _owned_event(db: Session, event_id: UUID, user: User) -> Event:
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id:
+    if not _can_manage(event, user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not owner")
     return event
 
 
 def _assert_external_id_free(
-    db: Session, user: User, data: EventInput, event_id: UUID | None = None
+    db: Session, owner_id: str, data: EventInput, event_id: UUID | None = None
 ) -> None:
     if data.external_id is None:
         return
     taken = db.scalar(
         select(Event.id).where(
-            Event.owner_id == user.id, Event.external_id == data.external_id
+            Event.owner_id == owner_id, Event.external_id == data.external_id
         )
     )
     if taken is not None and taken != event_id:
@@ -155,14 +156,25 @@ def _assert_external_id_free(
 @router.get("", response_model=list[EventResponse])
 def list_events(
     mine: bool = Query(False),
+    all_owners: bool = Query(False, alias="all"),
+    source: EventSource | None = Query(None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[EventResponse]:
     stmt = select(Event)
-    if mine:
+    if all_owners:
+        if user.role != UserRole.admin:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
+    elif mine:
         stmt = stmt.where(Event.owner_id == user.id)
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
     else:
         stmt = stmt.where(_visible_to(user))
+        if source is not None:
+            stmt = stmt.where(Event.source == source)
     stmt = stmt.order_by(Event.starts_at.asc())
     events = db.scalars(stmt).all()
     return [_event_to_response(e) for e in events]
@@ -183,17 +195,21 @@ def search_events_by_location(
     
     This endpoint is public and does not require authentication.
     """
+    now = utc_now()
     stmt = select(Event).where(
         Event.status == EventStatus.published,
         Event.is_public.is_(True),
         Event.latitude.isnot(None),
         Event.longitude.isnot(None),
+        still_on_map_clause(now),
     )
     
     all_events = db.scalars(stmt).all()
     nearby_events = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
+            continue
+        if event_has_ended(event, now):
             continue
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:
@@ -292,11 +308,34 @@ def bulk_upsert_events(
     valid: list[tuple[int, EventInput]] = []
     row_of_external_id: dict[str, int] = {}
     for sheet_row in rows:
+        values = dict(sheet_row.values)
+        lookup_failed = False
+        if both_coordinates_blank(values):
+            query = location_text(values)
+            if query:
+                found = geocode_place(
+                    query, locale=str(values.get("source_locale") or "en")
+                )
+                if found:
+                    values["latitude"], values["longitude"] = found
+                else:
+                    lookup_failed = True
         try:
-            data = parse_event(sheet_row.values, sheet_row.sheet_row)
+            data = parse_event(values, sheet_row.sheet_row)
         except EventInputError as exc:
-            errors.extend(exc.errors)
+            if lookup_failed and any(error.message == _PIN_REQUIRED for error in exc.errors):
+                errors.extend(error for error in exc.errors if error.message != _PIN_REQUIRED)
+                errors.append(
+                    RowError(
+                        row=sheet_row.sheet_row,
+                        field="location",
+                        message=_LOOKUP_FAILED,
+                    )
+                )
+            else:
+                errors.extend(exc.errors)
             continue
+
         if data.external_id in row_of_external_id:
             errors.append(
                 RowError(
@@ -358,6 +397,19 @@ def bulk_upsert_events(
     return result
 
 
+@router.post("/bulk-delete", response_model=EventBulkDeleteResult)
+def bulk_delete_events(
+    body: EventBulkDelete,
+    user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> EventBulkDeleteResult:
+    events = db.scalars(select(Event).where(Event.id.in_(body.ids))).all()
+    for event in events:
+        db.delete(event)
+    db.commit()
+    return EventBulkDeleteResult(deleted=len(events))
+
+
 @router.get("/{event_id}", response_model=EventResponse)
 def get_event(
     event_id: UUID,
@@ -367,7 +419,7 @@ def get_event(
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    if event.owner_id != user.id and not (
+    if not _can_manage(event, user) and not (
         event.is_public and event.status == EventStatus.published
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
@@ -386,7 +438,7 @@ def create_event(
     db: Session = Depends(get_db),
 ) -> EventResponse:
     data = parse_event(body)
-    _assert_external_id_free(db, user, data)
+    _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
     db.add(event)
@@ -404,7 +456,7 @@ def update_event(
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
     data = parse_event(merge_patch(input_from_event(event), body))
-    _assert_external_id_free(db, user, data, event.id)
+    _assert_external_id_free(db, event.owner_id, data, event.id)
     apply_input(event, data)
     db.commit()
     db.refresh(event)

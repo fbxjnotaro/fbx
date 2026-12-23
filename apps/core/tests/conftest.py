@@ -12,10 +12,12 @@ from sqlalchemy.pool import StaticPool
 # Must set before app imports settings
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
+os.environ["EVENT_ARCHIVE_INTERVAL_SECONDS"] = "0"
 os.environ["AUTH_RATE_LIMIT"] = "100000"
 # The test client talks plain http, where a Secure cookie would never be sent back.
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["STRIPE_SECRET_KEY"] = ""
+os.environ["NOMINATIM_MIN_INTERVAL_SECONDS"] = "0"
 # Console/outbox mailer unless a test opts into Resend.
 os.environ.pop("RESEND_API_KEY", None)
 os.environ.pop("EMAIL_FROM", None)
@@ -27,9 +29,23 @@ sys.path.insert(0, str(ROOT / "packages" / "fbx_platform"))
 
 from fbx_platform.config import get_settings  # noqa: E402
 from fbx_platform.database import Base, get_db  # noqa: E402
+from fbx_platform.geocode import reset_geocode_state  # noqa: E402
 from apps.fbx_api.main import app  # noqa: E402
 
 get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_geocoder(monkeypatch):
+    """Keep Core tests off the public Nominatim service."""
+    reset_geocode_state()
+
+    def _blocked(*_args, **_kwargs):
+        raise OSError("Nominatim is disabled in tests")
+
+    monkeypatch.setattr("fbx_platform.geocode._urlopen", _blocked)
+    yield
+    reset_geocode_state()
 
 
 @pytest.fixture()

@@ -94,11 +94,40 @@ The remote clone must already contain the same `./deploy/*.sh` scripts (pull `de
 
 Core still uses **uv** with `--frozen --no-sync` (same convention as local compose).
 
-## GitHub Actions (optional later)
+## GitHub Actions (automatic CD)
 
-Legacy web-only Contabo workflows used secrets such as `STAGING_SSH_*` /
-`STAGING_DEPLOY_PATH`. Those names remain valid references if you wire Actions
-later; these bash scripts are the Contabo ops entrypoint for the monorepo stack.
+CI stays in `.github/workflows/ci.yml`. It does not deploy.
+
+`.github/workflows/cd.yml` runs on push to `test` or `main`. It waits until
+the CI workflow for that commit and branch succeeds, then SSH to Contabo and
+runs the same scripts as a manual deploy:
+
+| Push | CI gate | Remote command | Public site |
+| --- | --- | --- | --- |
+| `test` | Web build, Core tests, and Crawler tests when that job exists on the branch | `./deploy/deploy-staging.sh` | `https://staging.functionalbox.com` |
+| `main` | same CI workflow on `main` | `./deploy/deploy-prod.sh` | `https://functionalbox.com` |
+
+A failed or cancelled CI run skips the deploy. The workflow does not run on
+`dev` or on pull requests.
+
+GitHub Actions secrets (values stay in GitHub, never in git):
+
+| Secret | Staging | Production |
+| --- | --- | --- |
+| SSH private key | `STAGING_SSH_PRIVATE_KEY` | `PRODUCTION_SSH_PRIVATE_KEY` |
+| Host | `STAGING_SERVER_HOST` | `PRODUCTION_SERVER_HOST` |
+| User | `STAGING_SERVER_USER` | `PRODUCTION_SERVER_USER` |
+| Port (optional, default 22) | `STAGING_SERVER_PORT` | `PRODUCTION_SERVER_PORT` |
+| Clone path on Contabo | `STAGING_DEPLOY_PATH` | `PRODUCTION_DEPLOY_PATH` |
+
+The Contabo clone at that path must already hold `apps/core/.env` and
+`deploy/env.staging.local` or `deploy/env.prod.local`. The remote script still
+does `git fetch` / `checkout` / `pull --ff-only` of `test` or `main`.
+
+Manual `./deploy/deploy-staging.sh` and `./deploy/deploy-prod.sh` remain valid.
+
+The older `deploy-web-*.yml` workflows stay `workflow_dispatch` and publish only
+the web app over pm2. They are not the Contabo stack path.
 
 ## Recovery
 
