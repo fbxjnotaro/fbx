@@ -64,6 +64,7 @@ FIXTURE_EVENTS = [
         "location": "  -Seedamm",
         "tags": ["@here"],
         "price_cents": 500,
+        "kind": "sport",
     },
     {**_BASE, "source_id": "fixture-no-title", "source_url": "https://fixture.invalid/no-title", "title": ""},
     {**_BASE, "source_id": "fixture-no-end", "source_url": "https://fixture.invalid/no-end", "title": "No end", "to_datetime": None},
@@ -147,7 +148,10 @@ class _ForwardProxy(BaseHTTPRequestHandler):
         headers = {k: v for k, v in self.headers.items() if k.lower() not in ("connection", "proxy-connection")}
         headers["Via"] = "1.1 test-proxy"
         upstream = http.client.HTTPConnection(target.hostname, target.port, timeout=5)
-        upstream.request("GET", target.path, headers=headers)
+        path = target.path or "/"
+        if target.query:
+            path = f"{path}?{target.query}"
+        upstream.request("GET", path, headers=headers)
         response = upstream.getresponse()
         body = response.read()
         upstream.close()
@@ -155,6 +159,9 @@ class _ForwardProxy(BaseHTTPRequestHandler):
         self.send_response(response.status)
         self.send_header("Content-Type", response.getheader("Content-Type", ""))
         self.send_header("Content-Length", str(len(body)))
+        retry_after = response.getheader("Retry-After")
+        if retry_after:
+            self.send_header("Retry-After", retry_after)
         self.end_headers()
         self.wfile.write(body)
 

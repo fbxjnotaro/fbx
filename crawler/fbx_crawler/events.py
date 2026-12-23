@@ -93,6 +93,7 @@ class Reason(StrEnum):
     INVALID_COORDINATES = "invalid_coordinates"
     OUTSIDE_WINDOW = "outside_window"
     OUTSIDE_RADIUS = "outside_radius"
+    OUTSIDE_INTEREST = "outside_interest"
     DUPLICATE = "duplicate"
 
 
@@ -152,6 +153,10 @@ class Rejected:
 Decision = Accepted | Rejected
 
 
+def of_interest(event: SourceEvent) -> bool:
+    return event.free_food is True or event.free_drink is True or event.kind in {"sport", "wellness"}
+
+
 def external_id(source_id: str) -> str:
     return hashlib.sha256(source_id.encode()).hexdigest()[:32]
 
@@ -185,6 +190,8 @@ def decide(event: SourceEvent) -> Decision:
         return Rejected(Reason.OUTSIDE_WINDOW)
     if _km_from_rapperswil(event.latitude, event.longitude) > RADIUS_KM:
         return Rejected(Reason.OUTSIDE_RADIUS)
+    if not of_interest(event):
+        return Rejected(Reason.OUTSIDE_INTEREST)
     return Accepted(
         EventRow(
             external_id=external_id(event.source_id),
