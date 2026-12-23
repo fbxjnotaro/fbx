@@ -4,8 +4,9 @@ from datetime import datetime, timedelta, timezone
 
 from openpyxl import Workbook
 
+from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended
 from fbx_platform.event_files import EVENT_COLUMNS
-from fbx_platform.models import User, UserRole
+from fbx_platform.models import Event, EventStatus, User, UserRole
 
 OTHER_HEADERS = {"X-Test-Uid": "other-test-uid", "X-Test-Email": "other@example.com"}
 GENEVA = {"latitude": 46.2044, "longitude": 6.1432}
@@ -15,6 +16,17 @@ def _future_range():
     start = datetime.now(timezone.utc) + timedelta(days=1)
     end = start + timedelta(hours=2)
     return start.isoformat(), end.isoformat()
+
+
+def _past_range():
+    end = datetime.now(timezone.utc) - timedelta(hours=1)
+    start = end - timedelta(hours=2)
+    return start.isoformat(), end.isoformat()
+
+
+def _ongoing_range():
+    now = datetime.now(timezone.utc)
+    return (now - timedelta(hours=1)).isoformat(), (now + timedelta(hours=1)).isoformat()
 
 
 def _template_row(**overrides):
@@ -653,3 +665,196 @@ def test_bulk_draft_blank_coordinates_still_allowed(client, partner_headers, mon
     assert created["longitude"] is None
     assert created["on_map"] is False
     assert calls == [GENEVA_PLACE]
+
+
+def _event_body(title: str, starts: str, ends: str, **overrides):
+    return {
+        "name": title,
+        "latitude": GENEVA["latitude"],
+        "longitude": GENEVA["longitude"],
+        "starts_at": starts,
+        "ends_at": ends,
+        "is_public": True,
+        "active": 1,
+        **overrides,
+    }
+
+
+def test_search_hides_ended_events_and_keeps_ongoing(client, partner_headers):
+    past_start, past_end = _past_range()
+    ongoing_start, ongoing_end = _ongoing_range()
+    future_start, future_end = _future_range()
+
+    past = client.post(
+        "/v1/events",
+        json=_event_body("Ended run", past_start, past_end),
+        headers=partner_headers,
+    ).json()
+    ongoing = client.post(
+        "/v1/events",
+        json=_event_body("Ongoing run", ongoing_start, ongoing_end),
+        headers=partner_headers,
+    ).json()
+    future = client.post(
+        "/v1/events",
+        json=_event_body("Future run", future_start, future_end),
+        headers=partner_headers,
+    ).json()
+
+    assert past["status"] == "published"
+    assert past["active"] is True
+    assert past["on_map"] is False
+    assert ongoing["on_map"] is True
+    assert future["on_map"] is True
+    assert client.get(f"/v1/events/{past['id']}", headers=partner_headers).json()["on_map"] is False
+    assert sorted(_search_titles(client)) == ["Future run", "Ongoing run"]
+
+
+def test_search_page_is_not_filled_by_ended_events(client, partner_headers):
+    past_start, past_end = _past_range()
+    past_rows = [
+        _template_row(
+            title=f"Past {index}",
+            external_id=f"past-{index}",
+            from_datetime=past_start,
+            to_datetime=past_end,
+            timezone="UTC",
+            active=1,
+        )
+        for index in range(100)
+    ]
+    created = client.post("/v1/events/bulk", json={"events": past_rows}, headers=partner_headers)
+    assert created.status_code == 200
+    assert len(created.json()["created"]) == 100
+
+    future_start, future_end = _future_range()
+    client.post(
+        "/v1/events",
+        json=_event_body("Still ahead", future_start, future_end),
+        headers=partner_headers,
+    )
+    search = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5&limit=100")
+    assert search.status_code == 200
+    assert [event["title"] for event in search.json()["events"]] == ["Still ahead"]
+    assert search.json()["total"] == 1
+
+
+def test_event_without_end_hides_after_start():
+    start = datetime.now(timezone.utc) - timedelta(minutes=5)
+    event = Event(
+        owner_id="owner",
+        name="Open ended",
+        starts_at=start,
+        ends_at=None,
+        is_public=True,
+        status=EventStatus.published,
+        latitude=GENEVA["latitude"],
+        longitude=GENEVA["longitude"],
+    )
+    assert event_has_ended(event) is True
+    event.starts_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    assert event_has_ended(event) is False
+
+
+def test_archive_ended_published_events_updates_every_match(client, partner_headers, db_session):
+    past_start, past_end = _past_range()
+    ongoing_start, ongoing_end = _ongoing_range()
+    future_start, future_end = _future_range()
+
+    geneva_past = client.post(
+        "/v1/events",
+        json=_event_body("Geneva ended", past_start, past_end),
+        headers=partner_headers,
+    ).json()
+    paris_past = client.post(
+        "/v1/events",
+        json=_event_body(
+            "Paris ended",
+            past_start,
+            past_end,
+            latitude=48.8566,
+            longitude=2.3522,
+        ),
+        headers=partner_headers,
+    ).json()
+    ongoing = client.post(
+        "/v1/events",
+        json=_event_body("Still on", ongoing_start, ongoing_end),
+        headers=partner_headers,
+    ).json()
+    future = client.post(
+        "/v1/events",
+        json=_event_body("Later", future_start, future_end),
+        headers=partner_headers,
+    ).json()
+    draft = client.post(
+        "/v1/events",
+        json=_event_body("Draft ended", past_start, past_end, active=0),
+        headers=partner_headers,
+    ).json()
+
+    archived = archive_ended_published_events(db_session)
+    db_session.expire_all()
+    assert archived == 2
+
+    by_id = {
+        event["id"]: event
+        for event in client.get("/v1/events?mine=true", headers=partner_headers).json()
+    }
+    assert by_id[geneva_past["id"]]["status"] == "archived"
+    assert by_id[geneva_past["id"]]["active"] is False
+    assert by_id[geneva_past["id"]]["on_map"] is False
+    assert by_id[paris_past["id"]]["status"] == "archived"
+    assert by_id[ongoing["id"]]["status"] == "published"
+    assert by_id[ongoing["id"]]["on_map"] is True
+    assert by_id[future["id"]]["status"] == "published"
+    assert by_id[draft["id"]]["status"] == "draft"
+    assert set(_search_titles(client)) == {"Still on", "Later"}
+
+
+def test_republished_ended_event_stays_off_the_map(client, partner_headers, db_session):
+    past_start, past_end = _past_range()
+    created = client.post(
+        "/v1/events/bulk",
+        json={
+            "events": [
+                _template_row(
+                    title="Crawled past",
+                    external_id="crawl-past",
+                    from_datetime=past_start,
+                    to_datetime=past_end,
+                    timezone="UTC",
+                    active=1,
+                )
+            ]
+        },
+        headers=partner_headers,
+    ).json()["created"][0]
+    assert created["on_map"] is False
+    assert _search_titles(client) == []
+
+    archive_ended_published_events(db_session)
+    db_session.expire_all()
+    archived = client.get(f"/v1/events/{created['id']}", headers=partner_headers).json()
+    assert archived["status"] == "archived"
+
+    republished = client.post(
+        "/v1/events/bulk",
+        json={
+            "events": [
+                _template_row(
+                    title="Crawled past",
+                    external_id="crawl-past",
+                    from_datetime=past_start,
+                    to_datetime=past_end,
+                    timezone="UTC",
+                    active=1,
+                )
+            ]
+        },
+        headers=partner_headers,
+    ).json()["updated"][0]
+    assert republished["status"] == "published"
+    assert republished["active"] is True
+    assert republished["on_map"] is False
+    assert _search_titles(client) == []

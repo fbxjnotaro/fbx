@@ -20,6 +20,7 @@ from apps.fbx_api.schemas import (
     EventTranslationResponse,
 )
 from fbx_platform.database import get_db
+from fbx_platform.event_expiry import event_has_ended, event_is_on_map, still_on_map_clause, utc_now
 from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
 from fbx_platform.event_input import (
     EventInput,
@@ -91,7 +92,7 @@ def _event_to_response(event: Event) -> EventResponse:
         organizer_email=event.organizer_email,
         status=event.status,
         active=event.status == EventStatus.published,
-        on_map=_on_map(event),
+        on_map=event_is_on_map(event),
         source_locale=event.source_locale,
         listing_credits_spent=event.listing_credits_spent,
         commission_bps=event.commission_bps,
@@ -105,15 +106,6 @@ def _event_to_response(event: Event) -> EventResponse:
         },
         created_at=event.created_at,
         updated_at=event.updated_at,
-    )
-
-
-def _on_map(event: Event) -> bool:
-    return (
-        event.is_public
-        and event.status == EventStatus.published
-        and event.latitude is not None
-        and event.longitude is not None
     )
 
 
@@ -186,17 +178,21 @@ def search_events_by_location(
     
     This endpoint is public and does not require authentication.
     """
+    now = utc_now()
     stmt = select(Event).where(
         Event.status == EventStatus.published,
         Event.is_public.is_(True),
         Event.latitude.isnot(None),
         Event.longitude.isnot(None),
+        still_on_map_clause(now),
     )
     
     all_events = db.scalars(stmt).all()
     nearby_events = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
+            continue
+        if event_has_ended(event, now):
             continue
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:

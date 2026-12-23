@@ -1,4 +1,7 @@
+import asyncio
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from dataclasses import asdict
 
 import stripe
@@ -26,14 +29,49 @@ from apps.fbx_api.routers import (
     webhooks,
 )
 from fbx_platform.config import get_settings
+from fbx_platform.database import SessionLocal
+from fbx_platform.event_expiry import archive_ended_published_events
 from fbx_platform.event_input import EventInputError
 
 settings = get_settings()
+
+
+def _archive_ended_events_once() -> int:
+    with SessionLocal() as db:
+        return archive_ended_published_events(db)
+
+
+async def _archive_ended_events_loop(interval_seconds: int) -> None:
+    while True:
+        try:
+            archived = await asyncio.to_thread(_archive_ended_events_once)
+            if archived:
+                logger.info("Archived %s published events whose end is past", archived)
+        except Exception:
+            logger.exception("Failed to archive ended published events")
+        await asyncio.sleep(interval_seconds)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    task: asyncio.Task[None] | None = None
+    interval = settings.event_archive_interval_seconds
+    if interval > 0:
+        task = asyncio.create_task(_archive_ended_events_loop(interval))
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
 
 app = FastAPI(
     title="FBX Core API",
     version="0.1.0",
     description="Functional Box Core Platform",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

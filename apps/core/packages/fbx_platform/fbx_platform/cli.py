@@ -7,6 +7,7 @@ import sys
 
 from fbx_platform.config import get_settings
 from fbx_platform.database import SessionLocal
+from fbx_platform.event_expiry import archive_ended_published_events
 from fbx_platform.provision import ProvisionError, provision_ceo
 
 MESSAGES = {
@@ -23,7 +24,17 @@ def main(argv: list[str] | None = None) -> int:
         "provision-ceo",
         help="Create or promote the CEO as the single fbx Admin. Reads FBX_CEO_EMAIL.",
     )
+    commands.add_parser(
+        "archive-ended-events",
+        help="Archive published events whose end is past. Same work as the Core schedule.",
+    )
     args = parser.parse_args(argv)
+
+    if args.command == "archive-ended-events":
+        with SessionLocal() as db:
+            archived = archive_ended_published_events(db)
+        print(f"Archived {archived} published events whose end is past.")
+        return 0
 
     if args.command == "provision-ceo":
         settings = get_settings()
