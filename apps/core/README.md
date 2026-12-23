@@ -50,6 +50,18 @@ uv run python -m fbx_platform.cli provision-ceo
 
 The command creates that user, or promotes an existing account, with `role=admin`, a verified e-mail, and a password. Log in with the session cookie (`POST /v1/auth/login`). If `FBX_CEO_PASSWORD` is empty and the account has no password yet, the command prints a generated password once. Running it again changes nothing once the CEO is an active Admin. The admin panel is not part of this command.
 
+## Ended events
+
+`GET /v1/events/search` and `on_map` hide a published public event once its end is past. An event that has started and not ended stays visible. If `ends_at` is missing, the end is `starts_at`.
+
+While Core is running it archives those published rows on a schedule (`EVENT_ARCHIVE_INTERVAL_SECONDS`, default 300; `0` disables the loop). The same pass is:
+
+```bash
+uv run python -m fbx_platform.cli archive-ended-events
+```
+
+The job updates every matching published row, not only events inside one map search. A later upsert with `active=1` can set `published` again; the date filter still keeps a past event off the map.
+
 ## Docker Compose
 
 ```bash

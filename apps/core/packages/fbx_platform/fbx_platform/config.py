@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     email_from: str | None = None
     email_reply_to: str | None = None
     auth_allow_test_header: bool = False
+    # Seconds between archive passes for published events whose end is past.
+    # 0 disables the in-process schedule (tests). The CLI still runs once.
+    event_archive_interval_seconds: int = 300
     # Private config for `python -m fbx_platform.cli provision-ceo`. Never commit real values.
     ceo_email: str = Field(default="", validation_alias=AliasChoices("FBX_CEO_EMAIL", "ceo_email"))
     ceo_password: str = Field(
