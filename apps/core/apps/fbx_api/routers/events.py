@@ -30,11 +30,14 @@ from fbx_platform.event_input import (
     merge_patch,
     parse_event,
 )
+from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
 from fbx_platform.models import Event, EventStatus, User
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 _INPUT_ERRORS: dict[int | str, dict[str, Any]] = {422: {"model": EventErrorsResponse}}
+_PIN_REQUIRED = "Required to publish a public event on the map"
+_LOOKUP_FAILED = "Could not resolve this address to map coordinates"
 
 
 def _haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -292,11 +295,34 @@ def bulk_upsert_events(
     valid: list[tuple[int, EventInput]] = []
     row_of_external_id: dict[str, int] = {}
     for sheet_row in rows:
+        values = dict(sheet_row.values)
+        lookup_failed = False
+        if both_coordinates_blank(values):
+            query = location_text(values)
+            if query:
+                found = geocode_place(
+                    query, locale=str(values.get("source_locale") or "en")
+                )
+                if found:
+                    values["latitude"], values["longitude"] = found
+                else:
+                    lookup_failed = True
         try:
-            data = parse_event(sheet_row.values, sheet_row.sheet_row)
+            data = parse_event(values, sheet_row.sheet_row)
         except EventInputError as exc:
-            errors.extend(exc.errors)
+            if lookup_failed and any(error.message == _PIN_REQUIRED for error in exc.errors):
+                errors.extend(error for error in exc.errors if error.message != _PIN_REQUIRED)
+                errors.append(
+                    RowError(
+                        row=sheet_row.sheet_row,
+                        field="location",
+                        message=_LOOKUP_FAILED,
+                    )
+                )
+            else:
+                errors.extend(exc.errors)
             continue
+
         if data.external_id in row_of_external_id:
             errors.append(
                 RowError(
