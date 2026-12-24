@@ -1,0 +1,8 @@
+# Prepared live event pages for --sources-file. Parse fixture only: unit tests never fetch these.
+
+https://www.myswitzerland.com/de/erlebnisse/veranstaltungen/neujahrsapero-2027-1/
+https://spoferan.com/events/7-pfaeffikersee-community-ultra-run
+https://www.ajnayoga.ch/de/event-details-registration/back-care-yoga-pilates-workshop-lachen
+https://www.ajnayoga.ch/de/event-details-registration/yoga-beginner-workshop-january-lachen
+https://www.uster.ch/aktuellesinformationen/3092278
+https://sanktgallus.ch/veranstaltung/13445/

@@ -65,6 +65,9 @@ class Report:
             raise RuntimeError(f"cannot move a run from {self.phase} to {phase}")
         self.phase = phase
 
+    def skip(self, url: str, reason: str) -> None:
+        self.rejected.append({"source_id": url, "source_url": url, "reason": reason})
+
 
 def run_batch(name: str, source: Source, out_dir: Path, proxy_url: str | None, timeout: float, report: Report) -> None:
     """Call from the main thread: the timeout uses SIGALRM."""

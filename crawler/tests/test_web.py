@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
-
-import pytest
 
 from fbx_crawler.cli import main
 
@@ -49,71 +45,6 @@ CAPTCHA = """<!doctype html>
 <html><head><title>Captcha</title></head>
 <body><div class="g-recaptcha"></div></body></html>
 """
-
-
-class _Pages(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:
-        self.server.requests.append(self.path)
-        parsed = urlsplit(self.path)
-        routes = self.server.routes
-        if parsed.path == "/robots.txt":
-            self._send(200, routes.get("robots", "User-agent: *\nAllow: /\n"), "text/plain")
-            return
-        if parsed.path == "/search":
-            links = "".join(f'<a class="result__a" href="{href}">{href}</a>' for href in self.server.links)
-            self._send(200, f"<html><body>{links}</body></html>", "text/html")
-            return
-        if parsed.path == "/deny":
-            self._send(403, "denied", "text/plain")
-            return
-        if parsed.path == "/slow":
-            self.send_response(503)
-            self.send_header("Retry-After", "30")
-            self.send_header("Content-Length", "4")
-            self.end_headers()
-            self.wfile.write(b"wait")
-            return
-        body = routes.get(parsed.path)
-        if body is None:
-            self._send(404, "missing", "text/plain")
-            return
-        self._send(200, body, "text/html")
-
-    def _send(self, status: int, body: str, content_type: str) -> None:
-        data = body.encode()
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-    def log_message(self, *args: object) -> None:
-        pass
-
-
-def _serve(links: list[str], routes: dict[str, str]) -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), _Pages)
-    server.requests = []
-    server.links = links
-    server.routes = routes
-    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
-    thread.start()
-    return server
-
-
-@pytest.fixture
-def pages():
-    servers: list[ThreadingHTTPServer] = []
-
-    def start(links: list[str], routes: dict[str, str]) -> ThreadingHTTPServer:
-        server = _serve(links, routes)
-        servers.append(server)
-        return server
-
-    yield start
-    for server in servers:
-        server.shutdown()
-        server.server_close()
 
 
 def crawl_web(tmp_path: Path, capsys, monkeypatch, proxy_url: str, origin: ThreadingHTTPServer):
@@ -193,3 +124,28 @@ def test_retry_after_stops_the_host(pages, tmp_path, capsys, monkeypatch, proxy_
     assert "/slow" in origin.requests
     assert "/yoga" not in origin.requests
     assert any(item["reason"] == "host_stopped" for item in report["rejected"])
+
+
+def test_search_http_202_is_diagnosed_as_search_blocked(pages, tmp_path, capsys, monkeypatch, proxy_url):
+    origin = pages(["/yoga"], {"/yoga": YOGA})
+    origin.search_status = 202
+    code, report, origin = crawl_web(tmp_path, capsys, monkeypatch, proxy_url, origin)
+
+    assert code != 0
+    assert report["phase"] == "failed"
+    assert report["error"].startswith("search_blocked:")
+    assert "search_status_202" in report["error"]
+    assert "no event was accepted" not in report["error"]
+    assert "/yoga" not in origin.requests
+    assert list((tmp_path / "out").rglob("*.csv")) == []
+    assert list((tmp_path / "out").rglob("*.ready")) == []
+
+
+def test_search_http_200_without_results_is_search_empty(pages, tmp_path, capsys, monkeypatch, proxy_url):
+    origin = pages([], {})
+    code, report, origin = crawl_web(tmp_path, capsys, monkeypatch, proxy_url, origin)
+
+    assert code != 0
+    assert report["phase"] == "failed"
+    assert report["error"].startswith("search_empty:")
+    assert list((tmp_path / "out").rglob("*.ready")) == []
