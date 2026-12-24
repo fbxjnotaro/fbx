@@ -54,6 +54,31 @@ _FREE_DRINK = (
     "bevanda gratuita",
 )
 _NEGATIONS = ("kein ", "keine ", "no ", "not ", "ohne ", "sem ", "sans ", "senza ")
+_EVENT_TYPES = frozenset(
+    name.lower()
+    for name in (
+        "Event",
+        "BusinessEvent",
+        "ChildrensEvent",
+        "ComedyEvent",
+        "CourseInstance",
+        "DanceEvent",
+        "EducationEvent",
+        "EventSeries",
+        "ExhibitionEvent",
+        "Festival",
+        "FoodEvent",
+        "Hackathon",
+        "LiteraryEvent",
+        "MusicEvent",
+        "SaleEvent",
+        "ScreeningEvent",
+        "SocialEvent",
+        "SportsEvent",
+        "TheaterEvent",
+        "VisualArtsEvent",
+    )
+)
 
 
 def events_from_page(url: str, html: str) -> list[SourceEvent]:
@@ -127,7 +152,7 @@ def _walk(node: Any) -> list[dict[str, Any]]:
         return []
     types = node.get("@type")
     names = types if isinstance(types, list) else [types]
-    found = [node] if any(str(name).lower() == "event" for name in names if name) else []
+    found = [node] if any(_is_event_type(name) for name in names if isinstance(name, str)) else []
     if "@graph" in node:
         found.extend(_walk(node["@graph"]))
     return found
@@ -162,19 +187,45 @@ def _price(item: dict[str, Any]) -> tuple[int | None, str | None, bool | None]:
         return None, None, free_entry
     currency = _text(offers.get("priceCurrency")) or None
     raw = offers.get("price")
+    nested = offers.get("offers")
+    if (raw is None or raw == "") and nested:
+        raw, nested_currency = _single_nested_price(nested)
+        currency = nested_currency or currency
     if raw is None or raw == "":
         if free_entry is True:
             return 0, currency, True
         return None, currency, free_entry
-    try:
-        cents = int(round(float(str(raw).replace(",", ".")) * 100))
-    except ValueError:
+    cents = _cents(raw)
+    if cents is None:
         return None, currency, free_entry
     if free_entry is None and cents == 0:
         free_entry = True
     if free_entry is None and cents > 0:
         free_entry = False
     return cents, currency, free_entry
+
+
+def _single_nested_price(nested: Any) -> tuple[Any, str | None]:
+    """An AggregateOffer price is known only when every nested offer states the same number."""
+    items = nested if isinstance(nested, list) else [nested]
+    prices = {_cents(item.get("price")) if isinstance(item, dict) else None for item in items}
+    currencies = {_text(item.get("priceCurrency")) for item in items if isinstance(item, dict)} - {""}
+    if len(prices) != 1 or None in prices or len(currencies) > 1:
+        return None, None
+    return prices.pop() / 100, currencies.pop() if currencies else None
+
+
+def _cents(raw: Any) -> int | None:
+    if raw is None or raw == "" or isinstance(raw, bool):
+        return None
+    try:
+        return int(round(float(str(raw).replace(",", ".")) * 100))
+    except (ValueError, OverflowError):
+        return None
+
+
+def _is_event_type(name: str) -> bool:
+    return name.rsplit("/", 1)[-1].rsplit(":", 1)[-1].lower() in _EVENT_TYPES
 
 
 def _kind(text: str) -> Literal["sport", "wellness"] | None:

@@ -225,3 +225,69 @@ def crawl(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytes
         return code, json.loads(capsys.readouterr().out), out
 
     return run
+
+
+class _Pages(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self.server.requests.append(self.path)
+        parsed = urlsplit(self.path)
+        routes = self.server.routes
+        if parsed.path == "/robots.txt":
+            self._send(200, routes.get("robots", "User-agent: *\nAllow: /\n"), "text/plain")
+            return
+        if parsed.path == "/search":
+            links = "".join(f'<a class="result__a" href="{href}">{href}</a>' for href in self.server.links)
+            self._send(self.server.search_status, f"<html><body>{links}</body></html>", "text/html")
+            return
+        if parsed.path == "/deny":
+            self._send(403, "denied", "text/plain")
+            return
+        if parsed.path == "/slow":
+            self.send_response(503)
+            self.send_header("Retry-After", "30")
+            self.send_header("Content-Length", "4")
+            self.end_headers()
+            self.wfile.write(b"wait")
+            return
+        body = routes.get(parsed.path)
+        if body is None:
+            self._send(404, "missing", "text/plain")
+            return
+        self._send(200, body, "text/html")
+
+    def _send(self, status: int, body: str, content_type: str) -> None:
+        data = body.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+def _serve_pages(links: list[str], routes: dict[str, str]) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Pages)
+    server.requests = []
+    server.links = links
+    server.routes = routes
+    server.search_status = 200
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    thread.start()
+    return server
+
+
+@pytest.fixture
+def pages():
+    servers: list[ThreadingHTTPServer] = []
+
+    def start(links: list[str], routes: dict[str, str]) -> ThreadingHTTPServer:
+        server = _serve_pages(links, routes)
+        servers.append(server)
+        return server
+
+    yield start
+    for server in servers:
+        server.shutdown()
+        server.server_close()
