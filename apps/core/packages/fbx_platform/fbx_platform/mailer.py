@@ -14,6 +14,8 @@ from fbx_platform.config import get_settings
 logger = logging.getLogger(__name__)
 
 RESEND_API_URL = "https://api.resend.com/emails"
+# Cloudflare in front of Resend answers 403 (error 1010) to urllib's default Python-urllib agent.
+RESEND_USER_AGENT = "fbx-core/0.1 (https://github.com/fbxjnotaro/fbx)"
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,7 @@ def _send_via_resend(*, to: str, subject: str, body: str) -> None:
         headers={
             "Authorization": f"Bearer {settings.resend_api_key}",
             "Content-Type": "application/json",
+            "User-Agent": RESEND_USER_AGENT,
         },
     )
     try:

@@ -55,6 +55,8 @@ def test_resend_http_when_configured():
     assert request.full_url == mailer.RESEND_API_URL
     assert request.get_method() == "POST"
     assert request.headers["Authorization"] == "Bearer re_test_key"
+    user_agent = request.get_header("User-agent")
+    assert user_agent and not user_agent.startswith("Python-urllib")
     payload = json.loads(request.data.decode("utf-8"))
     assert payload == {
         "from": "Functional Box <noreply@example.com>",
