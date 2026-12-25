@@ -82,7 +82,7 @@
   },
   "cookies": {
     "title": "Consentimiento de cookies",
-    "intro": "Las cookies necesarias siguen activas para iniciar sesión, recordar el idioma y guardar esta elección. Las preferencias son opcionales y recuerdan los intereses de Map Home. Elige Aceptar, Rechazar lo no esencial o Personalizar. Detalles:",
+    "intro": "Las cookies necesarias siguen activas para iniciar sesión, recordar el idioma y guardar esta elección. Las preferencias son opcionales; ahora mismo fbx no guarda nada en ellas. Elige Aceptar, Rechazar lo no esencial o Personalizar. Detalles:",
     "cookiesLink": "política de cookies",
     "privacyLink": "política de privacidad",
     "accept": "Aceptar",
@@ -96,7 +96,7 @@
     "necessaryHint": "Inicio de sesión, idioma y este registro de consentimiento.",
     "necessaryLocked": "Las cookies necesarias están activas y bloqueadas.",
     "preferences": "Preferencias",
-    "preferencesHint": "Intereses de Map Home y orden de ventajas.",
+    "preferencesHint": "Ahora no se usan. Los intereses de Map Home se guardan en tu perfil.",
     "on": "Activadas",
     "off": "Desactivadas",
     "settingsControl": "Ajustes de cookies",
@@ -359,13 +359,15 @@
       "yourArea": "Tu zona",
       "myLocation": "Tu ubicación",
       "mapArea": "Zona del mapa",
+      "yourAddress": "Tu dirección",
       "fallbackArea": "Zona predeterminada",
       "fallbackPrecision": "No se detectó tu zona · elige una ciudad",
       "km": "{km} km",
       "mode": {
-        "approximate": "Ubicación aproximada",
+        "approximate": "Zona aproximada (IP)",
         "precise": "Ubicación precisa",
-        "manual": "Zona elegida"
+        "manual": "Zona elegida",
+        "address": "Dirección del perfil"
       },
       "deniedApproximate": "Ubicación denegada · aproximada por IP"
     },
@@ -389,6 +391,7 @@
     },
     "kinds": {
       "sport": "Deporte",
+      "fitness": "Fitness",
       "wellness": "Bienestar",
       "community": "Comunidad",
       "unclassified": "Evento"
@@ -421,6 +424,10 @@
       "changeArea": "Elegir otra zona",
       "emptyFiltered": "Ningún evento coincide. Prueba otro filtro o un radio mayor.",
       "clearFilters": "Borrar filtros",
+      "emptyInterests": "Ningún evento coincide con tus intereses en {km} km.",
+      "showAll": "Mostrar todos los eventos",
+      "interestsPaused": "Se muestran todos los eventos. Tus intereses están en pausa durante esta visita.",
+      "useInterests": "Usar mis intereses",
       "error": "No pudimos cargar los eventos ahora mismo.",
       "retry": "Reintentar",
       "denied": "La ubicación precisa está desactivada. Explora alrededor de tu ubicación aproximada o elige una zona.",
@@ -444,10 +451,28 @@
     },
     "settings": {
       "title": "Preferencias de descubrimiento",
-      "perks": "Priorizar eventos con comida o bebidas gratis",
       "interests": "Intereses",
-      "hint": "Estas preferencias definen el orden «Para ti». Todos los eventos siguen visibles.",
+      "interest": {
+        "sport": "Deporte",
+        "fitness": "Fitness",
+        "wellness": "Bienestar",
+        "freeFoodDrinks": "Comida y bebida gratis"
+      },
+      "hint": "Activa lo que te interesa y el mapa y la lista mostrarán solo los eventos que coincidan. Si no activas nada, ves todos los eventos. Se guarda en tu perfil.",
+      "unavailable": "No se pudieron cargar tus intereses, así que todos los eventos siguen visibles.",
+      "saveFailed": "No pudimos guardar tus intereses. Inténtalo de nuevo.",
       "close": "Cerrar"
+    },
+    "address": {
+      "title": "Añade tu dirección",
+      "body": "El acceso a la ubicación está desactivado. Añade tu dirección y el mapa mostrará los eventos cercanos. La guardamos en tu perfil.",
+      "label": "Dirección",
+      "placeholder": "Calle, código postal y ciudad",
+      "save": "Guardar dirección",
+      "saving": "Guardando…",
+      "later": "Ahora no",
+      "notFound": "No encontramos esta dirección en el mapa. Revísala o añade el código postal y la ciudad.",
+      "failed": "No pudimos guardar tu dirección ahora. Inténtalo de nuevo."
     },
     "details": {
       "label": "Detalles del evento",

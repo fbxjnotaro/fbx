@@ -1,6 +1,5 @@
 export const CONSENT_STORAGE_KEY = "fbx.cookieConsent.v1";
 export const COOKIES_CONTROL_ID = "fbx-cookie-settings";
-export const MAP_HOME_PREFERENCES_KEY = "fbx.mapHome.preferences.v1";
 export const OPEN_CONSENT_EVENT = "fbx:openCookieConsent";
 
 export type CookieConsent = {
@@ -63,25 +62,8 @@ export function readConsent(): CookieConsent | null {
   return cachedConsent;
 }
 
-export function preferencesAllowed(): boolean {
-  return readConsent()?.preferences === true;
-}
-
 function notify(): void {
   listeners.forEach((listener) => listener());
-}
-
-function deleteMapHomePreferencesIfRejected(record: CookieConsent): void {
-  if (record.preferences) {
-    return;
-  }
-  try {
-    if (window.localStorage.getItem(MAP_HOME_PREFERENCES_KEY) !== null) {
-      window.localStorage.removeItem(MAP_HOME_PREFERENCES_KEY);
-    }
-  } catch {
-    return;
-  }
 }
 
 export function writeConsent(preferences: boolean): CookieConsent {
@@ -99,7 +81,6 @@ export function writeConsent(preferences: boolean): CookieConsent {
     cachedRaw = undefined;
     cachedConsent = record;
   }
-  deleteMapHomePreferencesIfRejected(record);
   notify();
   return record;
 }

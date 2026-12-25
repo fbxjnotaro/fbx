@@ -1,3 +1,4 @@
+import { matchesAnyTag } from "./filters";
 import { demoEventsAround } from "./mock-events";
 import { distanceKm } from "./location";
 import type { Benefit, DiscoveryEvent, EventKind, LatLng, Perk } from "./types";
@@ -24,6 +25,7 @@ type Json = Record<string, unknown>;
 const CORE_TAGS: Record<string, { kind: EventKind } | { benefit: Benefit }> = {
   sport: { kind: "sport" },
   sports: { kind: "sport" },
+  fitness: { kind: "fitness" },
   wellness: { kind: "wellness" },
   community: { kind: "community" },
   free_entry: { benefit: "freeEntry" },
@@ -101,6 +103,7 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
 async function fetchCoreEvents(
   center: LatLng,
   radiusKm: number,
+  tags: readonly string[],
   signal: AbortSignal,
 ): Promise<DiscoveryEvent[]> {
   const params = new URLSearchParams({
@@ -109,6 +112,9 @@ async function fetchCoreEvents(
     radius: String(radiusKm),
     limit: "100",
   });
+  if (tags.length > 0) {
+    params.set("tags", tags.join(","));
+  }
   const response = await fetch(`/v1/events/search?${params}`, { signal });
   if (!response.ok) {
     throw new Error(`Core events search responded ${response.status}`);
@@ -122,15 +128,24 @@ async function fetchCoreEvents(
     .filter((event): event is DiscoveryEvent => event !== null);
 }
 
+function demoEvents(center: LatLng, radiusKm: number, tags: readonly string[]): EventsResult {
+  const events = demoEventsAround(center, radiusKm, new Date()).filter(
+    (event) => tags.length === 0 || matchesAnyTag(event, tags),
+  );
+  return { events, origin: "demo" };
+}
+
+/** `tags` keeps events that have any of them; empty means every event. */
 export async function searchEvents(
   center: LatLng,
   radiusKm: number,
+  tags: readonly string[],
   signal: AbortSignal,
 ): Promise<EventsResult> {
   try {
-    const events = await fetchCoreEvents(center, radiusKm, signal);
+    const events = await fetchCoreEvents(center, radiusKm, tags, signal);
     if (events.length === 0 && demoAllowed()) {
-      return { events: demoEventsAround(center, radiusKm, new Date()), origin: "demo" };
+      return demoEvents(center, radiusKm, tags);
     }
     return { events, origin: "core" };
   } catch (error) {
@@ -138,6 +153,6 @@ export async function searchEvents(
       throw error;
     }
     console.warn("Map Home: Core events unavailable, showing demo events.", error);
-    return { events: demoEventsAround(center, radiusKm, new Date()), origin: "demo" };
+    return demoEvents(center, radiusKm, tags);
   }
 }

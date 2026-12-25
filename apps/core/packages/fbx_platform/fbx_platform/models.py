@@ -78,6 +78,7 @@ class EventStatus(str, enum.Enum):
 
 class EventKind(str, enum.Enum):
     sport = "sport"
+    fitness = "fitness"
     wellness = "wellness"
     community = "community"
 
@@ -170,6 +171,8 @@ class UserProfile(Base):
     )
     interests: Mapped[list | None] = mapped_column(JSON, nullable=True, default=list)
     location: Mapped[str | None] = mapped_column(Text, nullable=True)
+    location_latitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
+    location_longitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
     capabilities: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="profile")

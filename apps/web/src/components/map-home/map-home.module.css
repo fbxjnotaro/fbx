@@ -6,6 +6,7 @@
   --muted: var(--fbx-muted);
   --ink: var(--fbx-ink);
   --sport: #174a3b;
+  --fitness: #1f5a8a;
   --wellness: #704d80;
   --community: #995132;
   --unclassified: #5b6470;
@@ -388,6 +389,10 @@
   transition: transform 120ms ease;
 }
 
+.mapPane :global(.fbx-pin span[data-kind="fitness"]) {
+  background: var(--fitness);
+}
+
 .mapPane :global(.fbx-pin span[data-kind="wellness"]) {
   background: var(--wellness);
 }
@@ -508,6 +513,11 @@
   display: grid;
   place-items: center;
   font-size: 20px;
+}
+
+.kindIcon[data-kind="fitness"] {
+  background: #e2ecf5;
+  color: var(--fitness);
 }
 
 .kindIcon[data-kind="wellness"] {

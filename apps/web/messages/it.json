@@ -82,7 +82,7 @@
   },
   "cookies": {
     "title": "Consenso cookie",
-    "intro": "I cookie necessari restano attivi per accedere, ricordare la lingua e salvare questa scelta. Le preferenze sono facoltative e ricordano gli interessi di Map Home. Scegli Accetta, Rifiuta i non essenziali o Personalizza. Dettagli:",
+    "intro": "I cookie necessari restano attivi per accedere, ricordare la lingua e salvare questa scelta. Le preferenze sono facoltative; al momento fbx non vi salva nulla. Scegli Accetta, Rifiuta i non essenziali o Personalizza. Dettagli:",
     "cookiesLink": "informativa sui cookie",
     "privacyLink": "informativa sulla privacy",
     "accept": "Accetta",
@@ -96,7 +96,7 @@
     "necessaryHint": "Accesso, lingua e questo registro del consenso.",
     "necessaryLocked": "I cookie necessari sono attivi e bloccati.",
     "preferences": "Preferenze",
-    "preferencesHint": "Interessi di Map Home e ordine dei vantaggi.",
+    "preferencesHint": "Al momento non utilizzate. Gli interessi di Map Home sono salvati nel tuo profilo.",
     "on": "Attive",
     "off": "Disattive",
     "settingsControl": "Impostazioni cookie",
@@ -359,13 +359,15 @@
       "yourArea": "La tua zona",
       "myLocation": "La tua posizione",
       "mapArea": "Area della mappa",
+      "yourAddress": "Il tuo indirizzo",
       "fallbackArea": "Area predefinita",
       "fallbackPrecision": "Zona non rilevata · scegli una città",
       "km": "{km} km",
       "mode": {
-        "approximate": "Posizione approssimativa",
+        "approximate": "Area approssimativa (IP)",
         "precise": "Posizione precisa",
-        "manual": "Area scelta"
+        "manual": "Area scelta",
+        "address": "Indirizzo del profilo"
       },
       "deniedApproximate": "Posizione negata · approssimativa tramite IP"
     },
@@ -389,6 +391,7 @@
     },
     "kinds": {
       "sport": "Sport",
+      "fitness": "Fitness",
       "wellness": "Benessere",
       "community": "Comunità",
       "unclassified": "Evento"
@@ -421,6 +424,10 @@
       "changeArea": "Scegli un’altra area",
       "emptyFiltered": "Nessun evento corrisponde. Prova un altro filtro o un raggio più ampio.",
       "clearFilters": "Azzera filtri",
+      "emptyInterests": "Nessun evento corrisponde ai tuoi interessi entro {km} km.",
+      "showAll": "Mostra tutti gli eventi",
+      "interestsPaused": "Vengono mostrati tutti gli eventi. I tuoi interessi sono in pausa per questa visita.",
+      "useInterests": "Usa i miei interessi",
       "error": "Al momento non riusciamo a caricare gli eventi.",
       "retry": "Riprova",
       "denied": "La posizione precisa è disattivata. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
@@ -444,10 +451,28 @@
     },
     "settings": {
       "title": "Preferenze di scoperta",
-      "perks": "Dai priorità agli eventi con cibo o bevande gratuiti",
       "interests": "Interessi",
-      "hint": "Queste preferenze definiscono l’ordine «Per te». Tutti gli eventi restano visibili.",
+      "interest": {
+        "sport": "Sport",
+        "fitness": "Fitness",
+        "wellness": "Benessere",
+        "freeFoodDrinks": "Cibo e bevande gratuiti"
+      },
+      "hint": "Attiva ciò che ti interessa: mappa ed elenco mostrano solo gli eventi corrispondenti. Se non attivi nulla, vedi tutti gli eventi. Salvato nel tuo profilo.",
+      "unavailable": "Non è stato possibile caricare i tuoi interessi, quindi tutti gli eventi restano visibili.",
+      "saveFailed": "Non è stato possibile salvare i tuoi interessi. Riprova.",
       "close": "Chiudi"
+    },
+    "address": {
+      "title": "Aggiungi il tuo indirizzo",
+      "body": "L’accesso alla posizione è disattivato. Aggiungi il tuo indirizzo e la mappa mostrerà gli eventi nei dintorni. Lo salviamo nel tuo profilo.",
+      "label": "Indirizzo",
+      "placeholder": "Via, CAP e città",
+      "save": "Salva indirizzo",
+      "saving": "Salvataggio…",
+      "later": "Non ora",
+      "notFound": "Non abbiamo trovato questo indirizzo sulla mappa. Controllalo o aggiungi CAP e città.",
+      "failed": "Al momento non è stato possibile salvare il tuo indirizzo. Riprova."
     },
     "details": {
       "label": "Dettagli evento",

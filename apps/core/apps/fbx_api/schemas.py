@@ -90,6 +90,8 @@ class GoogleLinkRequest(BaseModel):
 class UserProfileResponse(BaseModel):
     interests: list[str] = Field(default_factory=list)
     location: str | None = None
+    location_latitude: float | None = None
+    location_longitude: float | None = None
     capabilities: dict | None = None
 
 
@@ -113,11 +115,14 @@ class UserMeResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+ProfileInterest = Literal["sport", "fitness", "wellness", "free_food", "free_drink"]
+
+
 class UserMeUpdate(BaseModel):
     display_name: str | None = None
     preferred_locale: str | None = None
-    interests: list[str] | None = None
-    location: str | None = None
+    interests: list[ProfileInterest] | None = None
+    location: str | None = Field(default=None, max_length=200)
     capabilities: dict | None = None
 
 

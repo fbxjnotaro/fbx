@@ -82,7 +82,7 @@
   },
   "cookies": {
     "title": "Cookie-Einwilligung",
-    "intro": "Notwendige Cookies bleiben an, damit fbx dich anmelden, die Sprache merken und diese Wahl speichern kann. Präferenzen sind optional und merken sich Interessen auf der Map Home. Wähle Akzeptieren, Nicht notwendige ablehnen oder Anpassen. Details:",
+    "intro": "Notwendige Cookies bleiben an, damit fbx dich anmelden, die Sprache merken und diese Wahl speichern kann. Präferenzen sind optional; derzeit speichert fbx darunter nichts. Wähle Akzeptieren, Nicht notwendige ablehnen oder Anpassen. Details:",
     "cookiesLink": "Cookie-Richtlinie",
     "privacyLink": "Datenschutzerklärung",
     "accept": "Akzeptieren",
@@ -96,7 +96,7 @@
     "necessaryHint": "Anmeldung, Sprache und dieser Einwilligungsnachweis.",
     "necessaryLocked": "Notwendige Cookies sind an und gesperrt.",
     "preferences": "Präferenzen",
-    "preferencesHint": "Map-Home-Interessen und Vorteil-Rangfolge.",
+    "preferencesHint": "Derzeit nicht genutzt. Map-Home-Interessen werden in deinem Profil gespeichert.",
     "on": "An",
     "off": "Aus",
     "settingsControl": "Cookie-Einstellungen",
@@ -359,13 +359,15 @@
       "yourArea": "Deine Region",
       "myLocation": "Dein Standort",
       "mapArea": "Kartenausschnitt",
+      "yourAddress": "Deine Adresse",
       "fallbackArea": "Standardgebiet",
       "fallbackPrecision": "Region nicht erkannt · Stadt wählen",
       "km": "{km} km",
       "mode": {
-        "approximate": "Ungefährer Standort",
+        "approximate": "Ungefähres Gebiet (IP)",
         "precise": "Genauer Standort",
-        "manual": "Gewähltes Gebiet"
+        "manual": "Gewähltes Gebiet",
+        "address": "Profiladresse"
       },
       "deniedApproximate": "Standort abgelehnt · ungefähr per IP"
     },
@@ -389,6 +391,7 @@
     },
     "kinds": {
       "sport": "Sport",
+      "fitness": "Fitness",
       "wellness": "Wellness",
       "community": "Community",
       "unclassified": "Event"
@@ -421,6 +424,10 @@
       "changeArea": "Anderes Gebiet wählen",
       "emptyFiltered": "Keine passenden Events. Probiere einen anderen Filter oder einen größeren Radius.",
       "clearFilters": "Filter zurücksetzen",
+      "emptyInterests": "Im Umkreis von {km} km passen keine Events zu deinen Interessen.",
+      "showAll": "Alle Events anzeigen",
+      "interestsPaused": "Alle Events werden angezeigt. Deine Interessen sind für diesen Besuch pausiert.",
+      "useInterests": "Meine Interessen verwenden",
       "error": "Events konnten gerade nicht geladen werden.",
       "retry": "Erneut versuchen",
       "denied": "Der genaue Standort ist aus. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
@@ -444,10 +451,28 @@
     },
     "settings": {
       "title": "Entdecken-Einstellungen",
-      "perks": "Events mit Gratis Essen oder Getränken bevorzugen",
       "interests": "Interessen",
-      "hint": "Diese Einstellungen bestimmen die Reihenfolge unter „Für dich“. Alle Events bleiben sichtbar.",
+      "interest": {
+        "sport": "Sport",
+        "fitness": "Fitness",
+        "wellness": "Wellness",
+        "freeFoodDrinks": "Gratis Essen und Getränke"
+      },
+      "hint": "Schalte ein, was dich interessiert, dann zeigen Karte und Liste nur passende Events. Ist nichts eingeschaltet, siehst du alle Events. Wird in deinem Profil gespeichert.",
+      "unavailable": "Deine Interessen konnten nicht geladen werden, daher bleiben alle Events sichtbar.",
+      "saveFailed": "Deine Interessen konnten nicht gespeichert werden. Versuche es erneut.",
       "close": "Schließen"
+    },
+    "address": {
+      "title": "Adresse hinzufügen",
+      "body": "Der Standortzugriff ist aus. Gib deine Adresse ein, dann zeigt die Karte Events in der Umgebung. Wir speichern sie in deinem Profil.",
+      "label": "Adresse",
+      "placeholder": "Straße, PLZ und Ort",
+      "save": "Adresse speichern",
+      "saving": "Wird gespeichert…",
+      "later": "Nicht jetzt",
+      "notFound": "Wir konnten diese Adresse nicht auf der Karte finden. Prüfe sie oder ergänze PLZ und Ort.",
+      "failed": "Deine Adresse konnte gerade nicht gespeichert werden. Versuche es erneut."
     },
     "details": {
       "label": "Eventdetails",
