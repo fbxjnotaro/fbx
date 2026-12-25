@@ -10,11 +10,16 @@ from apps.fbx_api.schemas import (
     UserProfileResponse,
 )
 from fbx_platform.database import get_db
+from fbx_platform.geocode import geocode_place
 from fbx_platform.locales import is_supported_locale, resolve_locale
 from fbx_platform.models import User, UserProfile
 from fbx_platform.subscription_service import count_owned_businesses, get_active_platform_subscription
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+def _coordinate(value) -> float | None:
+    return float(value) if value is not None else None
 
 
 def _user_to_response(user: User, db: Session) -> UserMeResponse:
@@ -35,9 +40,11 @@ def _user_to_response(user: User, db: Session) -> UserMeResponse:
         role=user.role,
         preferred_locale=user.preferred_locale,
         profile=UserProfileResponse(
-            interests=profile.interests or [] if profile else [],
-            location=profile.location if profile else None,
-            capabilities=profile.capabilities if profile else None,
+            interests=profile.interests or [],
+            location=profile.location,
+            location_latitude=_coordinate(profile.location_latitude),
+            location_longitude=_coordinate(profile.location_longitude),
+            capabilities=profile.capabilities,
         )
         if profile
         else UserProfileResponse(),
@@ -61,6 +68,16 @@ def update_me(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserMeResponse:
+    address = body.location.strip() if body.location is not None else None
+    coordinates = None
+    if address:
+        coordinates = geocode_place(address, locale=user.preferred_locale)
+        if coordinates is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Could not resolve this address to map coordinates",
+            )
+
     if body.display_name is not None:
         user.display_name = body.display_name
 
@@ -81,9 +98,10 @@ def update_me(
         db.add(profile)
 
     if body.interests is not None:
-        profile.interests = body.interests
-    if body.location is not None:
-        profile.location = body.location
+        profile.interests = list(dict.fromkeys(body.interests))
+    if address is not None:
+        profile.location = address or None
+        profile.location_latitude, profile.location_longitude = coordinates or (None, None)
     if body.capabilities is not None:
         profile.capabilities = body.capabilities
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
   geocodePlace,
   lookupApproximateArea,
@@ -17,7 +17,7 @@ import {
 } from "./types";
 
 export type SearchAreaControls = {
-  /** Null until the IP lookup settles (or the user picks an area first). */
+  /** Null until the IP lookup settles (or a better center is known first). */
   area: SearchArea | null;
   radiusKm: number;
   precise: PreciseStatus;
@@ -31,31 +31,24 @@ export function clampRadius(km: number): number {
   return Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, Math.round(km)));
 }
 
-export function useSearchArea(locale: string): SearchAreaControls {
-  const [area, setArea] = useState<SearchArea | null>(null);
+/**
+ * Asks for the browser position on entry. Until a position or a chosen area exists the
+ * center is the profile address when the browser refuses, else the IP area.
+ */
+export function useSearchArea(locale: string, home: SearchArea | null): SearchAreaControls {
+  const [chosen, setChosen] = useState<SearchArea | null>(null);
+  const [approximate, setApproximate] = useState<SearchArea | null>(null);
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM);
-  const [precise, setPrecise] = useState<PreciseStatus>("idle");
+  const [precise, setPrecise] = useState<PreciseStatus>("requesting");
 
-  useEffect(() => {
-    let cancelled = false;
-    void lookupApproximateArea().then((approximate) => {
-      if (!cancelled) {
-        setArea((current) => current ?? approximate);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  function moveTo(next: SearchArea) {
-    setArea(next);
+  function moveTo(next: SearchArea, unlessChosen = false) {
+    setChosen((current) => (unlessChosen && current ? current : next));
     if (next.label !== null) {
       return;
     }
     void reverseGeocode(next.center, locale).then((label) => {
       if (label) {
-        setArea((current) =>
+        setChosen((current) =>
           current?.center.lat === next.center.lat &&
           current.center.lng === next.center.lng &&
           current.mode === next.mode
@@ -65,6 +58,30 @@ export function useSearchArea(locale: string): SearchAreaControls {
       }
     });
   }
+
+  const onEntryPosition = useEffectEvent((result: PreciseLocationResult) => {
+    setPrecise(result.status);
+    if (result.status === "granted") {
+      moveTo({ center: result.center, label: null, mode: "precise" }, true);
+    }
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    void lookupApproximateArea().then((area) => {
+      if (!cancelled) {
+        setApproximate(area);
+      }
+    });
+    void requestPreciseLocation().then((result) => {
+      if (!cancelled) {
+        onEntryPosition(result);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function requestPrecise() {
     setPrecise("requesting");
@@ -87,8 +104,9 @@ export function useSearchArea(locale: string): SearchAreaControls {
     return result.status;
   }
 
+  const preciseRefused = precise === "denied" || precise === "unavailable";
   return {
-    area,
+    area: chosen ?? (preciseRefused ? home : null) ?? approximate,
     radiusKm,
     precise,
     setRadius: (km) => setRadiusKm(clampRadius(km)),

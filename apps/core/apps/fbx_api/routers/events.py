@@ -185,7 +185,7 @@ def search_events_by_location(
     lat: float = Query(..., ge=-90, le=90, description="Latitude"),
     lng: float = Query(..., ge=-180, le=180, description="Longitude"),
     radius: float = Query(..., ge=1, le=10, description="Search radius in km"),
-    tags: str | None = Query(None, description="Comma-separated list of tags to filter"),
+    tags: str | None = Query(None, description="Comma-separated tags; an event matches when it has any of them"),
     limit: int = Query(100, ge=1, le=100, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Offset for pagination"),
     db: Session = Depends(get_db),
@@ -204,12 +204,15 @@ def search_events_by_location(
         still_on_map_clause(now),
     )
     
+    wanted = {tag.strip().lower() for tag in (tags or "").split(",") if tag.strip()}
     all_events = db.scalars(stmt).all()
     nearby_events = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
             continue
         if event_has_ended(event, now):
+            continue
+        if wanted and not wanted.intersection(tag.lower() for tag in _search_tags(event)):
             continue
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:

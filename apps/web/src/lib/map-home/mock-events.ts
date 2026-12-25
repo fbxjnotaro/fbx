@@ -97,7 +97,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     id: "demo-open-gym",
-    kind: "sport",
+    kind: "fitness",
     title: "Open Gym Morning",
     description: "Meet the local coaches and try an introductory strength circuit.",
     venue: "Community sports hall",

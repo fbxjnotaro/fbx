@@ -37,13 +37,7 @@ export const cookiesDocument: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Preferences remember Map Home interests and whether to prioritize perks. The site writes them only when you allow Preferences.",
-    },
-    {
-      type: "list",
-      items: [
-        "fbx.mapHome.preferences.v1: localStorage key for Map Home interests and prioritizePerks. If Preferences are off, the map still works with default values and this key is not written. If the key already exists and Preferences become off, the key is deleted.",
-      ],
+      text: "Preferences are optional, and fbx stores nothing under them right now. Map Home interests and the address you add are saved to your fbx profile, not in the browser. Earlier versions kept interests in the localStorage key fbx.mapHome.preferences.v1; Map Home deletes that key when it opens.",
     },
     {
       type: "heading",

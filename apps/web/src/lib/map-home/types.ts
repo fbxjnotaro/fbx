@@ -1,12 +1,13 @@
 export type LatLng = { lat: number; lng: number };
 
-export const EVENT_KINDS = ["sport", "wellness", "community"] as const;
+export const EVENT_KINDS = ["sport", "fitness", "wellness", "community"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 export type KindKey = EventKind | "unclassified";
 
 export const KIND_GLYPHS: Record<KindKey, string> = {
   sport: "↗",
+  fitness: "▲",
   wellness: "◇",
   community: "+",
   unclassified: "•",
@@ -51,7 +52,7 @@ export const MIN_RADIUS_KM = 1;
 export const MAX_RADIUS_KM = 10;
 export const DEFAULT_RADIUS_KM = 10;
 
-export type LocationMode = "approximate" | "precise" | "manual";
+export type LocationMode = "approximate" | "precise" | "manual" | "address";
 
 export type SearchArea = {
   center: LatLng;
@@ -72,7 +73,13 @@ export type Filters = {
   query: string;
 };
 
-export type Preferences = {
-  interests: readonly EventKind[];
-  prioritizePerks: boolean;
+export const INTERESTS = ["sport", "fitness", "wellness", "freeFoodDrinks"] as const;
+export type Interest = (typeof INTERESTS)[number];
+
+/** Profile values Core accepts; they are also search tags. One toggle covers free food and drinks. */
+export const INTEREST_TAGS: Record<Interest, readonly string[]> = {
+  sport: ["sport"],
+  fitness: ["fitness"],
+  wellness: ["wellness"],
+  freeFoodDrinks: ["free_food", "free_drink"],
 };

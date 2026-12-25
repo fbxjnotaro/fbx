@@ -3,20 +3,23 @@
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useSessionUser } from "@/components/RequireAuth";
 import { Link } from "@/i18n/navigation";
 import { filterEvents, NO_FILTERS } from "@/lib/map-home/filters";
 import { outsideAreaProposal } from "@/lib/map-home/location";
-import { savePreferences, usePreferences } from "@/lib/map-home/preferences";
 import { sortEvents } from "@/lib/map-home/sort";
 import {
   EVENT_KINDS,
   MAX_RADIUS_KM,
   type Filters,
   type LatLng,
+  type LocationMode,
   type SortMode,
 } from "@/lib/map-home/types";
 import { useDiscoveryEvents } from "@/lib/map-home/use-discovery-events";
+import { homeArea, useProfile } from "@/lib/map-home/use-profile";
 import { useSearchArea } from "@/lib/map-home/use-search-area";
+import { AddressInvite } from "./AddressInvite";
 import { AppNavigation } from "./AppNavigation";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DiscoverySettings } from "./DiscoverySettings";
@@ -32,25 +35,56 @@ const EventMap = dynamic(() => import("./EventMap"), {
 
 type OpenDialog = "location" | "settings" | null;
 
+const PLACE_FALLBACK_KEYS: Record<LocationMode, string> = {
+  approximate: "location.yourArea",
+  precise: "location.myLocation",
+  manual: "location.mapArea",
+  address: "location.yourAddress",
+};
+
 export function MapHomeShell() {
   const t = useTranslations("mapHome");
   const locale = useLocale();
-  const search = useSearchArea(locale);
+  const profile = useProfile(useSessionUser() !== null);
+  const home = homeArea(profile.state);
+  const search = useSearchArea(locale, home);
   const { area, radiusKm, precise } = search;
-  const discovery = useDiscoveryEvents(area, radiusKm);
-  const preferences = usePreferences();
+
+  const [showAllEvents, setShowAllEvents] = useState(false);
+  const interestTags =
+    profile.state.status === "ready"
+      ? profile.state.profile.interests
+      : profile.state.status === "loading"
+        ? null
+        : [];
+  const interests = !interestTags?.length ? "none" : showAllEvents ? "paused" : "filtering";
+  const discovery = useDiscoveryEvents(
+    area,
+    radiusKm,
+    interestTags && (interests === "filtering" ? interestTags : []),
+  );
 
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<SortMode>("recommended");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [inviteDismissed, setInviteDismissed] = useState(false);
   const [viewCenter, setViewCenter] = useState<LatLng | null>(null);
   const [fitRequest, setFitRequest] = useState(0);
   const sheetRef = useRef<HTMLElement>(null);
 
+  const preciseRefused = precise === "denied" || precise === "unavailable";
+  const inviteOpen =
+    preciseRefused &&
+    profile.state.status === "ready" &&
+    home === null &&
+    (area === null || area.mode === "approximate") &&
+    !inviteDismissed &&
+    dialog === null;
+
   const inArea = discovery.data?.events ?? [];
-  const visible = sortEvents(filterEvents(inArea, filters), sort, preferences);
+  const visible = sortEvents(filterEvents(inArea, filters), sort, interestTags ?? []);
   const selected = visible.find((event) => event.id === selectedId) ?? null;
   const kindChips = EVENT_KINDS.filter(
     (kind) =>
@@ -60,10 +94,7 @@ export function MapHomeShell() {
   );
   const outside =
     area && viewCenter ? outsideAreaProposal(area.center, radiusKm, viewCenter) : null;
-  const showLocationNotice =
-    area?.mode === "approximate" &&
-    !area.isFallback &&
-    (precise === "denied" || precise === "unavailable");
+  const showLocationNotice = area?.mode === "approximate" && !area.isFallback && preciseRefused;
 
   useEffect(() => {
     setViewCenter(null);
@@ -80,17 +111,10 @@ export function MapHomeShell() {
       ? t("location.finding")
       : area.isFallback
         ? t("location.fallbackArea")
-        : (area.label ??
-          t(
-            area.mode === "precise"
-              ? "location.myLocation"
-              : area.mode === "manual"
-                ? "location.mapArea"
-                : "location.yourArea",
-          ));
+        : (area.label ?? t(PLACE_FALLBACK_KEYS[area.mode]));
   const precisionLabel = area?.isFallback
     ? t("location.fallbackPrecision")
-    : area?.mode === "approximate" && (precise === "denied" || precise === "unavailable")
+    : area?.mode === "approximate" && preciseRefused
       ? t("location.deniedApproximate")
       : t(`location.mode.${area?.mode ?? "approximate"}`);
 
@@ -200,12 +224,15 @@ export function MapHomeShell() {
           radiusKm={radiusKm}
           showLocationNotice={showLocationNotice}
           precise={precise}
+          interests={interests}
           expanded={mobileView === "list"}
           onToggleExpanded={() => setMobileView(mobileView === "map" ? "list" : "map")}
           onRetry={discovery.retry}
           onClearFilters={() => setFilters(NO_FILTERS)}
           onWiden={() => search.setRadius(MAX_RADIUS_KM)}
           onChooseArea={() => setDialog("location")}
+          onShowAllEvents={() => setShowAllEvents(true)}
+          onUseInterests={() => setShowAllEvents(false)}
         />
 
         {selected && (
@@ -249,11 +276,17 @@ export function MapHomeShell() {
       <DiscoverySettings
         open={dialog === "settings"}
         onClose={() => setDialog(null)}
-        preferences={preferences}
+        interestTags={profile.state.status === "ready" ? interestTags : null}
+        saveFailed={profile.interestsFailed}
         onChange={(next) => {
-          savePreferences(next);
-          setSort("recommended");
+          setShowAllEvents(false);
+          void profile.saveInterests(next);
         }}
+      />
+      <AddressInvite
+        open={inviteOpen}
+        onClose={() => setInviteDismissed(true)}
+        onSave={profile.saveAddress}
       />
     </div>
   );
