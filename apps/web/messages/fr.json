@@ -82,7 +82,7 @@
   },
   "cookies": {
     "title": "Consentement aux cookies",
-    "intro": "Les cookies nécessaires restent actifs pour vous connecter, mémoriser la langue et enregistrer ce choix. Les préférences sont facultatives et mémorisent les centres d'intérêt de Map Home. Choisissez Accepter, Refuser le non essentiel ou Personnaliser. Détails :",
+    "intro": "Les cookies nécessaires restent actifs pour vous connecter, mémoriser la langue et enregistrer ce choix. Les préférences sont facultatives ; fbx n’y enregistre rien pour le moment. Choisissez Accepter, Refuser le non essentiel ou Personnaliser. Détails :",
     "cookiesLink": "politique relative aux cookies",
     "privacyLink": "politique de confidentialité",
     "accept": "Accepter",
@@ -96,7 +96,7 @@
     "necessaryHint": "Connexion, langue et cet enregistrement de consentement.",
     "necessaryLocked": "Les cookies nécessaires sont actifs et verrouillés.",
     "preferences": "Préférences",
-    "preferencesHint": "Centres d'intérêt Map Home et classement des avantages.",
+    "preferencesHint": "Pas utilisées pour le moment. Les centres d’intérêt de Map Home sont enregistrés dans votre profil.",
     "on": "Activé",
     "off": "Désactivé",
     "settingsControl": "Paramètres des cookies",
@@ -359,13 +359,15 @@
       "yourArea": "Votre région",
       "myLocation": "Votre position",
       "mapArea": "Zone de la carte",
+      "yourAddress": "Votre adresse",
       "fallbackArea": "Zone par défaut",
       "fallbackPrecision": "Région non détectée · choisir une ville",
       "km": "{km} km",
       "mode": {
-        "approximate": "Position approximative",
+        "approximate": "Zone approximative (IP)",
         "precise": "Position précise",
-        "manual": "Zone choisie"
+        "manual": "Zone choisie",
+        "address": "Adresse du profil"
       },
       "deniedApproximate": "Position refusée · approximative par IP"
     },
@@ -389,6 +391,7 @@
     },
     "kinds": {
       "sport": "Sport",
+      "fitness": "Fitness",
       "wellness": "Bien-être",
       "community": "Communauté",
       "unclassified": "Événement"
@@ -421,6 +424,10 @@
       "changeArea": "Choisir une autre zone",
       "emptyFiltered": "Aucun événement ne correspond. Essayez un autre filtre ou un rayon plus large.",
       "clearFilters": "Effacer les filtres",
+      "emptyInterests": "Aucun événement ne correspond à vos centres d’intérêt dans un rayon de {km} km.",
+      "showAll": "Afficher tous les événements",
+      "interestsPaused": "Tous les événements sont affichés. Vos centres d’intérêt sont en pause pour cette visite.",
+      "useInterests": "Utiliser mes centres d’intérêt",
       "error": "Impossible de charger les événements pour le moment.",
       "retry": "Réessayer",
       "denied": "La position précise est désactivée. Explorez autour de votre position approximative ou choisissez une zone.",
@@ -444,10 +451,28 @@
     },
     "settings": {
       "title": "Préférences de découverte",
-      "perks": "Mettre en avant les événements avec repas ou boissons gratuits",
       "interests": "Centres d’intérêt",
-      "hint": "Ces préférences déterminent l’ordre « Pour vous ». Tous les événements restent visibles.",
+      "interest": {
+        "sport": "Sport",
+        "fitness": "Fitness",
+        "wellness": "Bien-être",
+        "freeFoodDrinks": "Repas et boissons gratuits"
+      },
+      "hint": "Activez ce qui vous intéresse : la carte et la liste n’affichent alors que les événements correspondants. Si rien n’est activé, vous voyez tous les événements. Enregistré dans votre profil.",
+      "unavailable": "Vos centres d’intérêt n’ont pas pu être chargés : tous les événements restent visibles.",
+      "saveFailed": "Impossible d’enregistrer vos centres d’intérêt. Réessayez.",
       "close": "Fermer"
+    },
+    "address": {
+      "title": "Ajoutez votre adresse",
+      "body": "L’accès à la position est désactivé. Ajoutez votre adresse et la carte affichera les événements autour. Nous l’enregistrons dans votre profil.",
+      "label": "Adresse",
+      "placeholder": "Rue, code postal et ville",
+      "save": "Enregistrer l’adresse",
+      "saving": "Enregistrement…",
+      "later": "Pas maintenant",
+      "notFound": "Nous n’avons pas trouvé cette adresse sur la carte. Vérifiez-la ou ajoutez le code postal et la ville.",
+      "failed": "Impossible d’enregistrer votre adresse pour le moment. Réessayez."
     },
     "details": {
       "label": "Détails de l’événement",

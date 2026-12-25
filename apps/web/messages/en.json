@@ -82,7 +82,7 @@
   },
   "cookies": {
     "title": "Cookie consent",
-    "intro": "Necessary cookies stay on so fbx can sign you in, remember language, and store this choice. Preferences are optional and remember Map Home interests. Choose Accept, Reject non-essential, or Customize. Details:",
+    "intro": "Necessary cookies stay on so fbx can sign you in, remember language, and store this choice. Preferences are optional; fbx stores nothing under them right now. Choose Accept, Reject non-essential, or Customize. Details:",
     "cookiesLink": "cookie policy",
     "privacyLink": "privacy policy",
     "accept": "Accept",
@@ -96,7 +96,7 @@
     "necessaryHint": "Sign-in, language, and this consent record.",
     "necessaryLocked": "Necessary cookies are on and locked.",
     "preferences": "Preferences",
-    "preferencesHint": "Map Home interests and perk ranking.",
+    "preferencesHint": "Not in use right now. Map Home interests are saved to your profile.",
     "on": "On",
     "off": "Off",
     "settingsControl": "Cookie settings",
@@ -359,13 +359,15 @@
       "yourArea": "Your area",
       "myLocation": "Your location",
       "mapArea": "Map area",
+      "yourAddress": "Your address",
       "fallbackArea": "Default area",
       "fallbackPrecision": "Couldn’t detect your area · choose a city",
       "km": "{km} km",
       "mode": {
-        "approximate": "Approximate location",
+        "approximate": "Approximate area (IP)",
         "precise": "Precise location",
-        "manual": "Chosen area"
+        "manual": "Chosen area",
+        "address": "Profile address"
       },
       "deniedApproximate": "Location denied · approximate by IP"
     },
@@ -389,6 +391,7 @@
     },
     "kinds": {
       "sport": "Sport",
+      "fitness": "Fitness",
       "wellness": "Wellness",
       "community": "Community",
       "unclassified": "Event"
@@ -421,6 +424,10 @@
       "changeArea": "Choose another area",
       "emptyFiltered": "No events match. Try another filter or a wider radius.",
       "clearFilters": "Clear filters",
+      "emptyInterests": "No events match your interests within {km} km.",
+      "showAll": "Show all events",
+      "interestsPaused": "Showing all events. Your interests are paused for this visit.",
+      "useInterests": "Use my interests",
       "error": "We couldn’t load events right now.",
       "retry": "Try again",
       "denied": "Precise location is off. Explore around your approximate location or choose an area.",
@@ -444,10 +451,28 @@
     },
     "settings": {
       "title": "Discovery settings",
-      "perks": "Prioritize events with free food or drinks",
       "interests": "Interests",
-      "hint": "These preferences shape the For you order. Every event stays visible.",
+      "interest": {
+        "sport": "Sport",
+        "fitness": "Fitness",
+        "wellness": "Wellness",
+        "freeFoodDrinks": "Free food and drinks"
+      },
+      "hint": "Turn on what you like and the map and list show only matching events. With none on, you see every event. Saved to your profile.",
+      "unavailable": "Your interests couldn’t be loaded, so every event stays visible.",
+      "saveFailed": "We couldn’t save your interests. Try again.",
       "close": "Close"
+    },
+    "address": {
+      "title": "Add your address",
+      "body": "Location access is off. Add your address and the map will show events around it. We save it to your profile.",
+      "label": "Address",
+      "placeholder": "Street, postcode and city",
+      "save": "Save address",
+      "saving": "Saving…",
+      "later": "Not now",
+      "notFound": "We couldn’t find this address on the map. Check it, or add the postcode and city.",
+      "failed": "We couldn’t save your address right now. Try again."
     },
     "details": {
       "label": "Event details",

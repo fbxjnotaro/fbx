@@ -27,12 +27,15 @@ export function EventList({
   radiusKm,
   showLocationNotice,
   precise,
+  interests,
   expanded,
   onToggleExpanded,
   onRetry,
   onClearFilters,
   onWiden,
   onChooseArea,
+  onShowAllEvents,
+  onUseInterests,
 }: {
   locating: boolean;
   status: EventsStatus;
@@ -46,12 +49,16 @@ export function EventList({
   radiusKm: number;
   showLocationNotice: boolean;
   precise: PreciseStatus;
+  /** Whether saved interests narrow the search, or are paused for this visit. */
+  interests: "none" | "filtering" | "paused";
   expanded: boolean;
   onToggleExpanded: () => void;
   onRetry: () => void;
   onClearFilters: () => void;
   onWiden: () => void;
   onChooseArea: () => void;
+  onShowAllEvents: () => void;
+  onUseInterests: () => void;
 }) {
   const t = useTranslations("mapHome");
 
@@ -116,6 +123,17 @@ export function EventList({
         </div>
       )}
 
+      {interests === "paused" && (
+        <div className={styles.notice} role="status">
+          {t("states.interestsPaused")}
+          <div>
+            <button type="button" className={styles.chip} onClick={onUseInterests}>
+              {t("states.useInterests")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {isDemo && totalInArea > 0 && <p className={styles.demoNote}>{t("results.demoNote")}</p>}
 
       {status === "error" ? (
@@ -130,6 +148,22 @@ export function EventList({
           <div className={styles.skeleton} />
           <div className={styles.skeleton} />
           <div className={styles.skeleton} />
+        </div>
+      ) : totalInArea === 0 && interests === "filtering" ? (
+        <div className={styles.state}>
+          <p>{t("states.emptyInterests", { km: radiusKm })}</p>
+          <div className={styles.promptActions}>
+            <button
+              type="button"
+              className={`${styles.chip} ${styles.primary}`}
+              onClick={onShowAllEvents}
+            >
+              {t("states.showAll")}
+            </button>
+            <button type="button" className={styles.chip} onClick={onChooseArea}>
+              {t("states.changeArea")}
+            </button>
+          </div>
         </div>
       ) : totalInArea === 0 ? (
         <div className={styles.state}>

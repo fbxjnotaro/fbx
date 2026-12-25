@@ -2,6 +2,12 @@ import type { Benefit, DiscoveryEvent, Filters } from "./types";
 
 export const NO_FILTERS: Filters = { kind: null, benefits: new Set(), query: "" };
 
+const BENEFIT_TAGS: Record<Benefit, string> = {
+  freeEntry: "free_entry",
+  freeFood: "free_food",
+  freeDrinks: "free_drink",
+};
+
 export function hasBenefit(event: DiscoveryEvent, benefit: Benefit): boolean {
   return benefit === "freeEntry"
     ? event.price.kind === "free"
@@ -11,6 +17,12 @@ export function hasBenefit(event: DiscoveryEvent, benefit: Benefit): boolean {
 export function benefitsOf(event: DiscoveryEvent): Benefit[] {
   const benefits: Benefit[] = event.price.kind === "free" ? ["freeEntry"] : [];
   return [...benefits, ...event.perks];
+}
+
+/** Same rule as Core's `tags` search: the event has at least one of the tags. */
+export function matchesAnyTag(event: DiscoveryEvent, tags: readonly string[]): boolean {
+  const own = [event.kind, ...benefitsOf(event).map((benefit) => BENEFIT_TAGS[benefit])];
+  return own.some((tag) => tag !== null && tags.includes(tag));
 }
 
 /** Active filters combine by intersection; the map and the list render the same result. */

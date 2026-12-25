@@ -1,11 +1,5 @@
-import type { DiscoveryEvent, Preferences, SortMode } from "./types";
-
-/** Preferences reorder "For you"; they never hide events. */
-function forYouScore(event: DiscoveryEvent, preferences: Preferences): number {
-  const interested = event.kind !== null && preferences.interests.includes(event.kind);
-  const perkMatch = preferences.prioritizePerks && event.perks.length > 0;
-  return Number(interested) + Number(perkMatch);
-}
+import { matchesAnyTag } from "./filters";
+import type { DiscoveryEvent, SortMode } from "./types";
 
 const byDistance = (a: DiscoveryEvent, b: DiscoveryEvent) => a.distanceKm - b.distanceKm;
 const byStart = (a: DiscoveryEvent, b: DiscoveryEvent) =>
@@ -14,11 +8,11 @@ const byStart = (a: DiscoveryEvent, b: DiscoveryEvent) =>
 export function sortEvents(
   events: readonly DiscoveryEvent[],
   mode: SortMode,
-  preferences: Preferences,
+  interestTags: readonly string[],
 ): DiscoveryEvent[] {
+  const forYou = (event: DiscoveryEvent) => Number(matchesAnyTag(event, interestTags));
   const compare: Record<SortMode, (a: DiscoveryEvent, b: DiscoveryEvent) => number> = {
-    recommended: (a, b) =>
-      forYouScore(b, preferences) - forYouScore(a, preferences) || byDistance(a, b),
+    recommended: (a, b) => forYou(b) - forYou(a) || byDistance(a, b),
     distance: (a, b) => byDistance(a, b) || byStart(a, b),
     date: (a, b) => byStart(a, b) || byDistance(a, b),
   };
