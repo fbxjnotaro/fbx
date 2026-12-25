@@ -415,6 +415,29 @@ def test_search_tags_carry_kind_and_perks(client, partner_headers):
     assert tags == ["wellness", "free_entry", "free_drink", "yoga"]
 
 
+def test_search_tags_keep_events_with_any_of_them(client, partner_headers):
+    for title, extra in [
+        ("Crossfit", {"kind": "fitness"}),
+        ("Football", {"kind": "sport"}),
+        ("Soup kitchen", {"kind": "community", "free_food": True}),
+        ("Choir", {"kind": "community"}),
+    ]:
+        created = client.post(
+            "/v1/events", json=_template_row(title=title, active=1, **extra), headers=partner_headers
+        )
+        assert created.status_code == 201, created.json()
+
+    def titles(tags: str) -> tuple[list[str], int]:
+        body = client.get(f"/v1/events/search?lat=46.2044&lng=6.1432&radius=5&tags={tags}").json()
+        return sorted(event["title"] for event in body["events"]), body["total"]
+
+    assert titles("fitness") == (["Crossfit"], 1)
+    assert titles("sport,%20free_food") == (["Football", "Soup kitchen"], 2)
+    assert titles("FITNESS,free_drink") == (["Crossfit"], 1)
+    assert titles("") == (["Choir", "Crossfit", "Football", "Soup kitchen"], 4)
+    assert sorted(_search_titles(client)) == ["Choir", "Crossfit", "Football", "Soup kitchen"]
+
+
 def test_only_owner_can_change_event(client, partner_headers):
     event = client.post("/v1/events", json=_template_row(active=1), headers=partner_headers).json()
     url = f"/v1/events/{event['id']}"
