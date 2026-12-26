@@ -28,7 +28,7 @@ export type Price =
   | { kind: "unknown" };
 
 export type EventSource =
-  | { kind: "functionalbox"; host: string }
+  | { kind: "functionalbox"; host: string; addedByAdmin?: boolean }
   | { kind: "imported"; name: string; organizerUrl: string | null };
 
 export type DiscoveryEvent = {

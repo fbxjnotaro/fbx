@@ -245,6 +245,7 @@ class EventGeoSearchResponse(BaseModel):
     host: dict
     attendees_count: int
     max_capacity: int
+    added_by_admin: bool
 
 
 class EventGeoSearchResult(BaseModel):

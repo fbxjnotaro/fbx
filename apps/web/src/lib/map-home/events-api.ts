@@ -95,6 +95,7 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
     source: {
       kind: "functionalbox",
       host: typeof host.name === "string" && host.name !== "Unknown" ? host.name : "",
+      addedByAdmin: event.added_by_admin === true,
     },
     isDemo: false,
   };

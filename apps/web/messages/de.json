@@ -488,6 +488,7 @@
       "noBenefits": "Keine angegeben",
       "sourceFunctionalBox": "Functional-Box-Veranstalter",
       "hostedBy": "Veranstaltet von {host}",
+      "addedByAdmin": "Von Admin hinzugefügt",
       "sourceImported": "Importiert von {name}",
       "demo": "Demo-Event",
       "join": "Am Event teilnehmen",
@@ -580,6 +581,7 @@
       "title": "Events",
       "intro": "Alle Events der Plattform. Nutzer-Events haben source=user. Crawler-Events haben source=imported.",
       "create": "Neues Event",
+      "import": "Importieren",
       "originLabel": "Herkunft",
       "origin": {
         "all": "Alle",
