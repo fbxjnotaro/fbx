@@ -7,6 +7,8 @@ import io
 import json
 import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -88,6 +90,19 @@ def test_resend_http_when_configured():
     assert base64.b64decode(attachment["content"]) == logo.read_bytes()
     assert f'src="cid:{attachment["content_id"]}"' in html
     assert 'alt="Functional Box"' in html
+
+
+def test_app_imports_under_the_dockerfile_pythonpath():
+    core = REPO_ROOT / "apps/core"
+    env = {**os.environ, "PYTHONPATH": f"{core}:{core / 'packages'}"}
+    result = subprocess.run(
+        [sys.executable, "-c", "import apps.fbx_api.main"],
+        cwd=core,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_body_text_is_escaped_in_html():

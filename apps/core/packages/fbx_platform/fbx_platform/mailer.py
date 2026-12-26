@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from collections import deque
 from dataclasses import dataclass
-from importlib.resources import files
+from pathlib import Path
 
 from fbx_platform.config import get_settings
 
@@ -27,7 +27,7 @@ FBX_PRIMARY = "#ff603e"
 
 LOGO_CONTENT_ID = "fbx-logo"
 LOGO_BASE64 = base64.b64encode(
-    files("fbx_platform").joinpath("email-header-600-on-ink.png").read_bytes()
+    Path(__file__).with_name("email-header-600-on-ink.png").read_bytes()
 ).decode("ascii")
 
 _URL = re.compile(r"https?://\S+")
