@@ -248,7 +248,9 @@
         "when": "Quando",
         "status": "Stato",
         "actions": "Azioni"
-      }
+      },
+      "csvEditor": "Editor CSV: Modern CSV",
+      "newTab": "(si apre in una nuova scheda)"
     },
     "status": {
       "draft": "Bozza",
@@ -335,6 +337,24 @@
       "done": "{created} creati, {updated} aggiornati.",
       "viewEvents": "Vedi i tuoi eventi",
       "another": "Importa un altro file"
+    },
+    "csvGuide": {
+      "open": "Come preparare il CSV",
+      "title": "Come preparare il CSV",
+      "intro": "Parti dal modello CSV nella pagina di importazione. Se una riga contiene un errore, non viene importato nulla e il controllo elenca tutti i problemi.",
+      "header": "Mantieni l’intestazione esattamente come nel modello, con le stesse 26 colonne nello stesso ordine:",
+      "close": "Chiudi",
+      "rules": {
+        "format": "Salva il file in UTF-8 con virgole tra i valori. Al massimo 500 righe per file.",
+        "required": "<code>title</code>, <code>from_datetime</code> e <code>to_datetime</code> sono obbligatori. Scrivi le date come <code>2027-06-05T08:00</code>; la fine deve essere dopo l’inizio.",
+        "timezone": "Gli orari valgono nel fuso della colonna <code>timezone</code>, un nome IANA come <code>Europe/Zurich</code>. Vuoto significa <code>UTC</code>.",
+        "active": "<code>active</code>: <code>1</code> pubblica; <code>0</code> o vuoto salva una bozza che resta fuori dalla mappa. Per comparire sulla mappa, imposta <code>active</code> a <code>1</code> e <code>is_public</code> a <code>1</code> (vuoto vale <code>1</code>).",
+        "coordinates": "<code>latitude</code> e <code>longitude</code> possono restare entrambe vuote: le ricaviamo da <code>location</code>. Compilarne solo una è un errore. Se l’indirizzo non viene trovato, il controllo mostra “Could not resolve this address to map coordinates”.",
+        "location": "Scrivi la <code>location</code> completa: luogo, via e numero, codice postale, città, paese, ad es. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Se non viene trovata, togli il nome del luogo o inserisci tu entrambe le coordinate.",
+        "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> o vuoto.",
+        "commission": "<code>commission_bps</code>: commissione in punti base, da <code>0</code> a <code>10000</code> (<code>100</code> = 1%); vuoto significa 0. Per ora viene solo salvata.",
+        "other": "<code>price_cents</code> in centesimi (<code>0</code> = gratis), <code>currency</code> con 3 lettere come <code>CHF</code>, <code>tags</code> separati da <code>;</code>, campi sì/no come <code>1</code> o <code>0</code>. Una riga con un <code>external_id</code> già usato aggiorna quell’evento."
+      }
     },
     "errors": {
       "signIn": "Accedi per gestire i tuoi eventi.",
