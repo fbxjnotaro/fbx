@@ -51,7 +51,9 @@ export function EventDetailsSheet({
   const sourceText =
     source.kind === "imported"
       ? t("details.sourceImported", { name: source.name })
-      : source.host
+      : source.addedByAdmin
+        ? t("details.addedByAdmin")
+        : source.host
         ? `${t("details.sourceFunctionalBox")} · ${t("details.hostedBy", { host: source.host })}`
         : t("details.sourceFunctionalBox");
 

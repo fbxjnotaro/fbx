@@ -488,6 +488,7 @@
       "noBenefits": "None listed",
       "sourceFunctionalBox": "Functional Box organizer",
       "hostedBy": "Hosted by {host}",
+      "addedByAdmin": "Added by admin",
       "sourceImported": "Imported from {name}",
       "demo": "Demo event",
       "join": "Join event",
@@ -580,6 +581,7 @@
       "title": "Events",
       "intro": "Every event on the platform. User-created rows use source=user. Crawler rows use source=imported.",
       "create": "New event",
+      "import": "Import",
       "originLabel": "Origin",
       "origin": {
         "all": "All",

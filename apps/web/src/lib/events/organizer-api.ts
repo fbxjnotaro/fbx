@@ -106,10 +106,16 @@ export function bulkDeleteEvents(ids: string[]): Promise<{ deleted: number }> {
   return coreRequest("/v1/events/bulk-delete", { method: "POST", json: { ids } });
 }
 
-export function importEventsFile(file: File, dryRun: boolean): Promise<BulkResult> {
+export function importEventsFile(
+  file: File,
+  dryRun: boolean,
+  source: EventSource = "user",
+): Promise<BulkResult> {
   const body = new FormData();
   body.append("file", file);
-  return coreRequest(`/v1/events/bulk${dryRun ? "?dry_run=true" : ""}`, { method: "POST", body });
+  const params = new URLSearchParams({ source });
+  if (dryRun) params.set("dry_run", "true");
+  return coreRequest(`/v1/events/bulk?${params}`, { method: "POST", body });
 }
 
 export function templateUrl(format: "csv" | "xlsx"): string {
