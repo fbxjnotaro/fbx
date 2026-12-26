@@ -188,10 +188,44 @@ def test_geo_search_events(client, partner_headers, db_session):
     assert data["events"][0]["latitude"] == 46.2044
     assert data["events"][0]["longitude"] == 6.1432
 
-    # Search with 100km radius - should find both Geneva and Lausanne
-    search2 = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=10")
-    assert search2.status_code == 200
-    # Note: Lausanne is about 50km away, so won't be in 10km radius
+    nearby_body = {
+        "name": "Event 16km from Geneva",
+        "description": "Inside 50 km, outside 10 km",
+        "location": "Nyon",
+        "latitude": 46.3480,
+        "longitude": 6.1432,
+        "starts_at": starts,
+        "ends_at": ends,
+        "is_all_day": False,
+        "is_public": True,
+        "active": 1,
+        "price": 12.0,
+        "member_limit": 40,
+    }
+    nearby = client.post("/v1/events", json=nearby_body, headers=partner_headers)
+    assert nearby.status_code == 201
+
+    search10 = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=10")
+    assert search10.status_code == 200
+    assert {event["title"] for event in search10.json()["events"]} == {"Event in Geneva"}
+
+    search50 = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=50")
+    assert search50.status_code == 200
+    data50 = search50.json()
+    assert {event["title"] for event in data50["events"]} == {
+        "Event in Geneva",
+        "Event 16km from Geneva",
+    }
+    assert data50["events"][0]["title"] == "Event in Geneva"
+
+    # Lausanne is about 51 km from Geneva, so it needs the 100 km radius.
+    search100 = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=100")
+    assert search100.status_code == 200
+    assert {event["title"] for event in search100.json()["events"]} == {
+        "Event in Geneva",
+        "Event 16km from Geneva",
+        "Event in Lausanne",
+    }
 
     # Test pagination
     search3 = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=10&limit=1&offset=0")
@@ -214,7 +248,7 @@ def test_geo_search_validation(client):
     assert response.status_code == 422
 
     # Test invalid radius (too large)
-    response = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=15")
+    response = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=101")
     assert response.status_code == 422
 
     # Test missing required parameters

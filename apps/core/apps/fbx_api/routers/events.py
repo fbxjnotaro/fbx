@@ -184,7 +184,7 @@ def list_events(
 def search_events_by_location(
     lat: float = Query(..., ge=-90, le=90, description="Latitude"),
     lng: float = Query(..., ge=-180, le=180, description="Longitude"),
-    radius: float = Query(..., ge=1, le=10, description="Search radius in km"),
+    radius: float = Query(..., ge=1, le=100, description="Search radius in km"),
     tags: str | None = Query(None, description="Comma-separated tags; an event matches when it has any of them"),
     limit: int = Query(100, ge=1, le=100, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Offset for pagination"),
@@ -206,7 +206,7 @@ def search_events_by_location(
     
     wanted = {tag.strip().lower() for tag in (tags or "").split(",") if tag.strip()}
     all_events = db.scalars(stmt).all()
-    nearby_events = []
+    nearby_events: list[tuple[float, Event]] = []
     for event in all_events:
         if event.latitude is None or event.longitude is None:
             continue
@@ -216,9 +216,10 @@ def search_events_by_location(
             continue
         distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:
-            nearby_events.append(event)
+            nearby_events.append((distance, event))
+    nearby_events.sort(key=lambda item: (item[0], item[1].starts_at, str(item[1].id)))
     total = len(nearby_events)
-    paginated_events = nearby_events[offset : offset + limit]
+    paginated_events = [event for _, event in nearby_events[offset : offset + limit]]
     events_response = []
     for event in paginated_events:
         owner = db.get(User, event.owner_id)

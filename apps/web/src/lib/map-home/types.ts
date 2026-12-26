@@ -49,8 +49,8 @@ export type DiscoveryEvent = {
 };
 
 export const MIN_RADIUS_KM = 1;
-export const MAX_RADIUS_KM = 10;
-export const DEFAULT_RADIUS_KM = 10;
+export const MAX_RADIUS_KM = 100;
+export const DEFAULT_RADIUS_KM = 50;
 
 export type LocationMode = "approximate" | "precise" | "manual" | "address";
 

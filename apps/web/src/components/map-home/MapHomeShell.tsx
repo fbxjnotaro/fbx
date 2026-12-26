@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSessionUser } from "@/components/RequireAuth";
 import { Link } from "@/i18n/navigation";
 import { filterEvents, NO_FILTERS } from "@/lib/map-home/filters";
@@ -72,7 +72,9 @@ export function MapHomeShell() {
   const [inviteDismissed, setInviteDismissed] = useState(false);
   const [viewCenter, setViewCenter] = useState<LatLng | null>(null);
   const [fitRequest, setFitRequest] = useState(0);
+  const [placeSearch, setPlaceSearch] = useState<"idle" | "searching">("idle");
   const sheetRef = useRef<HTMLElement>(null);
+  const placeAbortRef = useRef<AbortController | null>(null);
 
   const preciseRefused = precise === "denied" || precise === "unavailable";
   const inviteOpen =
@@ -106,6 +108,12 @@ export function MapHomeShell() {
     }
   }, [selectedId, selected]);
 
+  useEffect(() => {
+    return () => {
+      placeAbortRef.current?.abort();
+    };
+  }, []);
+
   const placeLabel =
     area === null
       ? t("location.finding")
@@ -126,6 +134,26 @@ export function MapHomeShell() {
     return status;
   }
 
+  async function onSearchSubmit(event: FormEvent) {
+    event.preventDefault();
+    const query = filters.query.trim();
+    if (!query || placeSearch === "searching") {
+      return;
+    }
+    placeAbortRef.current?.abort();
+    const controller = new AbortController();
+    placeAbortRef.current = controller;
+    setPlaceSearch("searching");
+    const status = await search.searchPlace(query, controller.signal);
+    if (controller.signal.aborted) {
+      return;
+    }
+    setPlaceSearch("idle");
+    if (status === "found") {
+      setFilters({ ...filters, query: "" });
+    }
+  }
+
   return (
     <div className={styles.screen}>
       <AppNavigation onOpenSettings={() => setDialog("settings")} />
@@ -140,11 +168,12 @@ export function MapHomeShell() {
             aria-haspopup="dialog"
             onClick={() => setDialog("location")}
           >
-            ◎ <strong>{placeLabel}</strong> · {t("location.km", { km: radiusKm })} ·{" "}
+            ◎ <strong>{placeLabel}</strong> ·{" "}
+            <span className={styles.radiusCue}>{t("location.km", { km: radiusKm })}</span> ·{" "}
             {precisionLabel} ⌄
           </button>
         </div>
-        <label className={styles.search}>
+        <form className={styles.search} onSubmit={(event) => void onSearchSubmit(event)}>
           <span aria-hidden="true">⌕</span>
           <input
             type="search"
@@ -153,7 +182,7 @@ export function MapHomeShell() {
             value={filters.query}
             onChange={(event) => setFilters({ ...filters, query: event.target.value })}
           />
-        </label>
+        </form>
       </section>
 
       <DiscoveryFilters filters={filters} kinds={kindChips} onChange={setFilters} />
