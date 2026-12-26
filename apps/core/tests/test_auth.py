@@ -186,6 +186,26 @@ def test_password_reset_flow(client):
     assert (reused.status_code, reused.json()["detail"]) == (400, "reset_token_invalid")
 
 
+def test_auth_emails_are_html_with_logo_and_clickable_links(client):
+    web = "http://localhost:3000"
+    client.post("/v1/auth/register", json={"email": "lea@example.ch", "password": PASSWORD})
+    assert client.post("/v1/auth/verify-email", json={"token": last_token("lea@example.ch")}).status_code == 204
+    client.post("/v1/auth/register", json={"email": "lea@example.ch", "password": PASSWORD})
+    client.post("/v1/auth/password-reset", json={"email": "lea@example.ch"})
+
+    verification, guidance, reset = mailer.outbox
+    expected = [
+        (verification, [f"{web}/verify-email#token="]),
+        (guidance, [f"{web}/login", f"{web}/forgot-password"]),
+        (reset, [f"{web}/reset-password#token="]),
+    ]
+    for message, prefixes in expected:
+        assert 'src="cid:fbx-logo"' in message.html
+        for prefix in prefixes:
+            [link] = [word for word in message.body.split() if word.startswith(prefix)]
+            assert f'<a href="{link}"' in message.html
+
+
 def test_expired_password_reset_is_refused(client, db_session: Session):
     sign_up(client, "lea@example.ch")
     client.post("/v1/auth/password-reset", json={"email": "lea@example.ch"})
