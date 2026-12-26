@@ -31,6 +31,21 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 Contabo always runs both files: `docker compose -f docker-compose.yml -f docker-compose.deploy.yml`.
 The deploy scripts pass both. For cookie, test header, URL, and CORS, `docker-compose.deploy.yml` wins over `apps/core/.env`.
+`docker-compose.override.yml` holds the local host ports and is never loaded on Contabo.
+
+## Host ports and nginx
+
+Staging and prod run on the same Contabo host, so each stack publishes its own ports, on `127.0.0.1` only.
+Postgres is not published; core reaches it on the compose network.
+
+| Stack | Web (`FBX_WEB_PORT`) | Core (`FBX_CORE_PORT`) | Payments (`FBX_PAYMENTS_PORT`) |
+| --- | --- | --- | --- |
+| `fbx-staging` | `127.0.0.1:3000` | `127.0.0.1:8000` | `127.0.0.1:8001` |
+| `fbx-prod` | `127.0.0.1:3100` | `127.0.0.1:8100` | `127.0.0.1:8101` |
+
+nginx proxies each hostname to its web port, for example `proxy_pass http://127.0.0.1:3100;` for
+`functionalbox.com` and `www.functionalbox.com`. The web app forwards `/v1` to core inside the compose network.
+Override a port in `deploy/env.*.local` when another service on the host already uses it.
 
 `apps/web/.env.local` is for local dev only. The web image bakes its URLs at build time from `FBX_*`,
 so redeploy after you change `FBX_PUBLIC_WEB_URL`.
@@ -90,7 +105,7 @@ The remote clone must already contain the same `./deploy/*.sh` scripts (pull `de
 2. Checks that `apps/core/.env` sets `RESEND_API_KEY` and `EMAIL_FROM`
 3. `docker compose -f docker-compose.yml -f docker-compose.deploy.yml build --pull`
 4. `docker compose … up -d`
-5. Health check (`FBX_HEALTH_URL` or local `http://127.0.0.1:8000/health`)
+5. Health check (`FBX_HEALTH_URL` or local `http://127.0.0.1:$FBX_CORE_PORT/health`)
 
 Core still uses **uv** with `--frozen --no-sync` (same convention as local compose).
 
