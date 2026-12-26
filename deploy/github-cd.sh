@@ -17,6 +17,7 @@ Required environment (never print values):
   staging: STAGING_SSH_PRIVATE_KEY, STAGING_SERVER_HOST, STAGING_SERVER_USER, STAGING_DEPLOY_PATH
            optional STAGING_SERVER_PORT (default 22)
   prod:    PRODUCTION_SSH_PRIVATE_KEY, PRODUCTION_SERVER_HOST, PRODUCTION_SERVER_USER, PRODUCTION_DEPLOY_PATH
+           STAGING_DEPLOY_PATH (compose stop + down before the prod deploy)
            optional PRODUCTION_SERVER_PORT (default 22)
 EOF
 }
@@ -55,14 +56,22 @@ port="${!port_var:-}"
 [[ -n "$port" ]] || port=22
 path="${!path_var:-}"
 key="${!key_var:-}"
+staging_path="${STAGING_DEPLOY_PATH:-}"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  fbx_log "DRY-RUN: ssh ${user:-<${user_var}>}@${host:-<${host_var}>}:${port} → ${path:-<${path_var}>} && ./deploy/${remote_script}"
+  if [[ "$ENV_NAME" == "prod" ]]; then
+    fbx_log "DRY-RUN: staging stop+down at ${staging_path:-missing}"
+  fi
+  fbx_log "DRY-RUN: ssh ${user:-missing}@${host:-missing}:${port} then ./deploy/${remote_script} in ${path:-missing}"
   exit 0
 fi
 
 missing=0
-for var in "$key_var" "$host_var" "$user_var" "$path_var"; do
+required=("$key_var" "$host_var" "$user_var" "$path_var")
+if [[ "$ENV_NAME" == "prod" ]]; then
+  required+=("STAGING_DEPLOY_PATH")
+fi
+for var in "${required[@]}"; do
   if [[ -z "${!var:-}" ]]; then
     fbx_log "MISSING GitHub Actions secret: $var"
     missing=1
@@ -82,12 +91,19 @@ chmod 600 "$key_file"
 
 mkdir -p "${HOME}/.ssh"
 chmod 700 "${HOME}/.ssh"
-# Record the host key. Contabo already trusts this host for the documented deploy.
 ssh-keyscan -p "$port" -H "$host" >> "${HOME}/.ssh/known_hosts"
 
-fbx_log "Remote ${ENV_NAME} deploy via ${user}@${host}:${port} → ${path}"
-ssh -i "$key_file" -p "$port" -o IdentitiesOnly=yes \
-  "${user}@${host}" \
-  "cd $(printf '%q' "$path") && ./deploy/$(printf '%q' "$remote_script")"
+ssh_remote() {
+  ssh -i "$key_file" -p "$port" -o IdentitiesOnly=yes \
+    "${user}@${host}" "$@"
+}
+
+if [[ "$ENV_NAME" == "prod" ]]; then
+  fbx_log "Remote staging stop/down via ${user}@${host}:${port}"
+  ssh_remote "cd $(printf '%q' "$staging_path") && docker compose -p fbx-staging -f docker-compose.yml -f docker-compose.deploy.yml stop && docker compose -p fbx-staging -f docker-compose.yml -f docker-compose.deploy.yml down"
+fi
+
+fbx_log "Remote ${ENV_NAME} deploy via ${user}@${host}:${port}"
+ssh_remote "cd $(printf '%q' "$path") && ./deploy/$(printf '%q' "$remote_script")"
 
 fbx_log "GitHub CD complete (${ENV_NAME} via ${remote_script})."
