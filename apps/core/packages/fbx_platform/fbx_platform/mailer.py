@@ -21,10 +21,9 @@ RESEND_API_URL = "https://api.resend.com/emails"
 # Cloudflare in front of Resend answers 403 (error 1010) to urllib's default Python-urllib agent.
 RESEND_USER_AGENT = "fbx-core/0.1 (https://github.com/fbxjnotaro/fbx)"
 
-# Mirror --fbx-ink, --fbx-sand and --fbx-primary in apps/web/src/app/globals.css.
-INK = "#202a26"
-SAND = "#f7f6f4"
-PRIMARY = "#ff603e"
+FBX_INK = "#202a26"
+FBX_SAND = "#f7f6f4"
+FBX_PRIMARY = "#ff603e"
 
 LOGO_CONTENT_ID = "fbx-logo"
 LOGO_BASE64 = base64.b64encode(
@@ -55,23 +54,22 @@ def render_html(subject: str, body: str) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="dark">'
         f"<title>{html.escape(subject)}</title></head>"
-        f'<body style="margin:0;padding:0;background-color:{INK};">'
+        f'<body style="margin:0;padding:0;background-color:{FBX_INK};">'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
-        f'bgcolor="{INK}" style="background-color:{INK};"><tr><td align="center">'
+        f'bgcolor="{FBX_INK}" style="background-color:{FBX_INK};"><tr><td align="center">'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         'style="max-width:600px;">'
         f'<tr><td><img src="cid:{LOGO_CONTENT_ID}" width="600" alt="Functional Box" '
         'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
-        f'<tr><td style="padding:0 32px 40px;color:{SAND};'
+        f'<tr><td style="padding:0 32px 40px;color:{FBX_SAND};'
         f'font-family:Roboto,Arial,sans-serif;font-size:16px;line-height:24px;">{paragraphs}</td></tr>'
         "</table></td></tr></table></body></html>"
     )
 
 
 def _linkify(text: str) -> str:
-    return _URL.sub(
-        lambda m: f'<a href="{m[0]}" style="color:{PRIMARY};word-break:break-all;">{m[0]}</a>', text
-    )
+    link_style = f"color:{FBX_PRIMARY};word-break:break-all;"
+    return _URL.sub(lambda m: f'<a href="{m[0]}" style="{link_style}">{m[0]}</a>', text)
 
 
 def send_email(to: str, subject: str, body: str) -> None:
