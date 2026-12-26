@@ -248,7 +248,9 @@
         "when": "Quand",
         "status": "Statut",
         "actions": "Actions"
-      }
+      },
+      "csvEditor": "Éditeur CSV : Modern CSV",
+      "newTab": "(s’ouvre dans un nouvel onglet)"
     },
     "status": {
       "draft": "Brouillon",
@@ -335,6 +337,24 @@
       "done": "{created} créé(s), {updated} mis à jour.",
       "viewEvents": "Voir vos événements",
       "another": "Importer un autre fichier"
+    },
+    "csvGuide": {
+      "open": "Comment préparer le CSV",
+      "title": "Comment préparer le CSV",
+      "intro": "Partez du modèle CSV de la page d’import. Si une ligne contient une erreur, rien n’est importé et la vérification liste tous les problèmes.",
+      "header": "Gardez l’en-tête exactement comme dans le modèle, avec les mêmes 26 colonnes dans le même ordre :",
+      "close": "Fermer",
+      "rules": {
+        "format": "Enregistrez le fichier en UTF-8 avec des virgules entre les valeurs. 500 lignes au maximum par fichier.",
+        "required": "<code>title</code>, <code>from_datetime</code> et <code>to_datetime</code> sont obligatoires. Écrivez les dates comme <code>2027-06-05T08:00</code> ; la fin doit être après le début.",
+        "timezone": "Les heures sont lues dans le fuseau de la colonne <code>timezone</code>, un nom IANA comme <code>Europe/Zurich</code>. Vide signifie <code>UTC</code>.",
+        "active": "<code>active</code> : <code>1</code> publie ; <code>0</code> ou vide enregistre un brouillon, absent de la carte. Pour apparaître sur la carte, mettez <code>active</code> à <code>1</code> et <code>is_public</code> à <code>1</code> (vide compte comme <code>1</code>).",
+        "coordinates": "<code>latitude</code> et <code>longitude</code> peuvent rester vides toutes les deux : nous les complétons à partir de <code>location</code>. En remplir une seule est une erreur. Si l’adresse est introuvable, la vérification affiche “Could not resolve this address to map coordinates”.",
+        "location": "Indiquez la <code>location</code> complète : lieu, rue et numéro, code postal, ville, pays, p. ex. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Si elle est introuvable, retirez le nom du lieu ou saisissez vous-même les deux coordonnées.",
+        "kind": "<code>kind</code> : <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> ou vide.",
+        "commission": "<code>commission_bps</code> : commission en points de base, de <code>0</code> à <code>10000</code> (<code>100</code> = 1 %) ; vide signifie 0. Pour l’instant, elle est seulement enregistrée.",
+        "other": "<code>price_cents</code> en centimes (<code>0</code> = gratuit), <code>currency</code> en 3 lettres comme <code>CHF</code>, <code>tags</code> séparés par <code>;</code>, champs oui/non en <code>1</code> ou <code>0</code>. Une ligne avec un <code>external_id</code> déjà utilisé met à jour cet événement."
+      }
     },
     "errors": {
       "signIn": "Connectez-vous pour gérer vos événements.",

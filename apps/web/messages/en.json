@@ -248,7 +248,9 @@
         "when": "When",
         "status": "Status",
         "actions": "Actions"
-      }
+      },
+      "csvEditor": "CSV editor: Modern CSV",
+      "newTab": "(opens in a new tab)"
     },
     "status": {
       "draft": "Draft",
@@ -335,6 +337,24 @@
       "done": "Created {created}, updated {updated}.",
       "viewEvents": "View your events",
       "another": "Import another file"
+    },
+    "csvGuide": {
+      "open": "How to prepare the CSV",
+      "title": "How to prepare the CSV",
+      "intro": "Start from the CSV template on the import page. If any row has an error, nothing is imported and the check lists every problem.",
+      "header": "Keep the header exactly as in the template, with the same 26 columns in the same order:",
+      "close": "Close",
+      "rules": {
+        "format": "Save the file as UTF-8 with commas between values. At most 500 rows per file.",
+        "required": "<code>title</code>, <code>from_datetime</code> and <code>to_datetime</code> are required. Write dates like <code>2027-06-05T08:00</code>; the end must be after the start.",
+        "timezone": "Times are read in the <code>timezone</code> column, an IANA name such as <code>Europe/Zurich</code>. Empty means <code>UTC</code>.",
+        "active": "<code>active</code>: <code>1</code> publishes; <code>0</code> or empty saves a draft that stays off the map. To appear on the map, set <code>active</code> to <code>1</code> and <code>is_public</code> to <code>1</code> (empty counts as <code>1</code>).",
+        "coordinates": "<code>latitude</code> and <code>longitude</code> can both stay empty: we fill them in from <code>location</code>. Filling in only one is an error. If the address cannot be found, the check shows “Could not resolve this address to map coordinates”.",
+        "location": "Write the full <code>location</code>: venue, street and number, postcode, city, country, e.g. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. If it is not found, leave out the venue name or fill in both coordinates yourself.",
+        "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> or empty.",
+        "commission": "<code>commission_bps</code>: commission in basis points, <code>0</code> to <code>10000</code> (<code>100</code> = 1%); empty means 0. For now it is only stored.",
+        "other": "<code>price_cents</code> in cents (<code>0</code> = free), <code>currency</code> as 3 letters such as <code>CHF</code>, <code>tags</code> separated by <code>;</code>, yes/no fields as <code>1</code> or <code>0</code>. A row with an <code>external_id</code> you already used updates that event."
+      }
     },
     "errors": {
       "signIn": "Sign in to manage your events.",

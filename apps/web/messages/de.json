@@ -248,7 +248,9 @@
         "when": "Wann",
         "status": "Status",
         "actions": "Aktionen"
-      }
+      },
+      "csvEditor": "CSV-Editor: Modern CSV",
+      "newTab": "(öffnet in neuem Tab)"
     },
     "status": {
       "draft": "Entwurf",
@@ -335,6 +337,24 @@
       "done": "{created} erstellt, {updated} aktualisiert.",
       "viewEvents": "Deine Events ansehen",
       "another": "Weitere Datei importieren"
+    },
+    "csvGuide": {
+      "open": "So bereitest du die CSV vor",
+      "title": "So bereitest du die CSV vor",
+      "intro": "Starte mit der CSV-Vorlage auf der Importseite. Hat eine Zeile einen Fehler, wird nichts importiert und die Prüfung listet alle Probleme auf.",
+      "header": "Lass die Kopfzeile genau wie in der Vorlage, mit denselben 26 Spalten in derselben Reihenfolge:",
+      "close": "Schließen",
+      "rules": {
+        "format": "Speichere die Datei als UTF-8 mit Kommas zwischen den Werten. Höchstens 500 Zeilen pro Datei.",
+        "required": "<code>title</code>, <code>from_datetime</code> und <code>to_datetime</code> sind Pflicht. Schreib Daten wie <code>2027-06-05T08:00</code>; das Ende muss nach dem Beginn liegen.",
+        "timezone": "Zeiten gelten in der Zeitzone aus der Spalte <code>timezone</code>, einem IANA-Namen wie <code>Europe/Zurich</code>. Leer bedeutet <code>UTC</code>.",
+        "active": "<code>active</code>: <code>1</code> veröffentlicht; <code>0</code> oder leer speichert einen Entwurf, der nicht auf der Karte erscheint. Für die Karte setze <code>active</code> auf <code>1</code> und <code>is_public</code> auf <code>1</code> (leer zählt als <code>1</code>).",
+        "coordinates": "<code>latitude</code> und <code>longitude</code> können beide leer bleiben: Wir ergänzen sie aus <code>location</code>. Nur eine davon auszufüllen ist ein Fehler. Wird die Adresse nicht gefunden, zeigt die Prüfung “Could not resolve this address to map coordinates”.",
+        "location": "Gib die vollständige <code>location</code> an: Veranstaltungsort, Straße und Hausnummer, Postleitzahl, Stadt, Land, z. B. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Wird sie nicht gefunden, lass den Namen des Veranstaltungsorts weg oder trag beide Koordinaten selbst ein.",
+        "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> oder leer.",
+        "commission": "<code>commission_bps</code>: Provision in Basispunkten, <code>0</code> bis <code>10000</code> (<code>100</code> = 1 %); leer bedeutet 0. Vorerst wird sie nur gespeichert.",
+        "other": "<code>price_cents</code> in Rappen bzw. Cent (<code>0</code> = gratis), <code>currency</code> mit 3 Buchstaben wie <code>CHF</code>, <code>tags</code> getrennt durch <code>;</code>, Ja/Nein-Felder als <code>1</code> oder <code>0</code>. Eine Zeile mit einer bereits verwendeten <code>external_id</code> aktualisiert dieses Event."
+      }
     },
     "errors": {
       "signIn": "Melde dich an, um deine Events zu verwalten.",
