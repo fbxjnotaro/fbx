@@ -262,6 +262,66 @@ textarea.input {
   justify-content: flex-end;
 }
 
+.dialog {
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  width: min(640px, 92vw);
+  max-height: 88vh;
+  color: var(--forest);
+  background: white;
+}
+
+.dialog::backdrop {
+  background: #102d2780;
+}
+
+.dialogBody {
+  padding: 24px;
+}
+
+.dialogHead {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dialogText {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rules {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.rules li + li {
+  margin-top: 6px;
+}
+
+.code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f1f1ec;
+  font-size: 12.5px;
+}
+
+.codeBlock {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f1ec;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 @media (max-width: 720px) {
   .page {
     padding: 20px 14px 48px;
