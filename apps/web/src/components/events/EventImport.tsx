@@ -4,7 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type ChangeEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { CoreApiError } from "@/lib/core-api";
-import { importEventsFile, templateUrl, type BulkResult } from "@/lib/events/organizer-api";
+import {
+  importEventsFile,
+  templateUrl,
+  type BulkResult,
+  type EventSource,
+} from "@/lib/events/organizer-api";
 import styles from "./events.module.css";
 
 type ImportState =
@@ -17,7 +22,13 @@ type ImportState =
 
 const EMPTY_RESULT: BulkResult = { rows: [], errors: [], created: [], updated: [] };
 
-export function EventImport() {
+export function EventImport({
+  returnHref = "/events",
+  source = "user",
+}: {
+  returnHref?: string;
+  source?: EventSource;
+}) {
   const t = useTranslations("events");
   const locale = useLocale();
   const inputId = useId();
@@ -39,7 +50,7 @@ export function EventImport() {
     }
     setState({ step: "checking", file });
     try {
-      setState({ step: "preview", file, result: await importEventsFile(file, true) });
+      setState({ step: "preview", file, result: await importEventsFile(file, true, source) });
     } catch (error) {
       setState(failure(error, file));
     }
@@ -48,7 +59,7 @@ export function EventImport() {
   async function onConfirm(file: File, result: BulkResult) {
     setState({ step: "importing", file, result });
     try {
-      const done = await importEventsFile(file, false);
+      const done = await importEventsFile(file, false, source);
       setState({ step: "done", created: done.created.length, updated: done.updated.length });
     } catch (error) {
       setState(failure(error, file));
@@ -61,7 +72,7 @@ export function EventImport() {
 
   return (
     <main className={styles.page}>
-      <Link href="/events" className={styles.backLink}>
+      <Link href={returnHref} className={styles.backLink}>
         ← {t("form.back")}
       </Link>
       <h1 className={styles.title}>{t("import.title")}</h1>
@@ -109,7 +120,7 @@ export function EventImport() {
         <div className={`${styles.banner} ${styles.bannerOk}`} role="status">
           <p>{t("import.done", { created: state.created, updated: state.updated })}</p>
           <div className={styles.actions}>
-            <Link href="/events" className={`${styles.button} ${styles.primary}`}>
+            <Link href={returnHref} className={`${styles.button} ${styles.primary}`}>
               {t("import.viewEvents")}
             </Link>
             <button type="button" className={styles.button} onClick={() => setState({ step: "pick" })}>

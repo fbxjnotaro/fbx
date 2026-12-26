@@ -85,9 +85,14 @@ export function AdminEvents() {
           <h1 className={styles.pageTitle}>{t("title")}</h1>
           <p className={styles.intro}>{t("intro")}</p>
         </div>
-        <Link href="/adminx7ua/events/new" className={`${styles.button} ${styles.primary}`}>
-          {t("create")}
-        </Link>
+        <div className={styles.rowActions}>
+          <Link href="/adminx7ua/events/import" className={styles.button}>
+            {t("import")}
+          </Link>
+          <Link href="/adminx7ua/events/new" className={`${styles.button} ${styles.primary}`}>
+            {t("create")}
+          </Link>
+        </div>
       </div>
 
       <div className={styles.toolbar}>

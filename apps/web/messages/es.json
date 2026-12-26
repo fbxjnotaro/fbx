@@ -248,7 +248,9 @@
         "when": "Cuándo",
         "status": "Estado",
         "actions": "Acciones"
-      }
+      },
+      "csvEditor": "Editor de CSV: Modern CSV",
+      "newTab": "(se abre en una pestaña nueva)"
     },
     "status": {
       "draft": "Borrador",
@@ -335,6 +337,24 @@
       "done": "{created} creados, {updated} actualizados.",
       "viewEvents": "Ver tus eventos",
       "another": "Importar otro archivo"
+    },
+    "csvGuide": {
+      "open": "Cómo preparar el CSV",
+      "title": "Cómo preparar el CSV",
+      "intro": "Parte de la plantilla CSV de la página de importación. Si una fila tiene un error, no se importa nada y la comprobación muestra todos los problemas.",
+      "header": "Deja la cabecera exactamente como en la plantilla, con las mismas 26 columnas en el mismo orden:",
+      "close": "Cerrar",
+      "rules": {
+        "format": "Guarda el archivo en UTF-8 con comas entre los valores. Como máximo 500 filas por archivo.",
+        "required": "<code>title</code>, <code>from_datetime</code> y <code>to_datetime</code> son obligatorios. Escribe las fechas como <code>2027-06-05T08:00</code>; el final debe ser posterior al inicio.",
+        "timezone": "Las horas se leen en la zona de la columna <code>timezone</code>, un nombre IANA como <code>Europe/Zurich</code>. Vacío significa <code>UTC</code>.",
+        "active": "<code>active</code>: <code>1</code> publica; <code>0</code> o vacío guarda un borrador que queda fuera del mapa. Para aparecer en el mapa, pon <code>active</code> a <code>1</code> e <code>is_public</code> a <code>1</code> (vacío cuenta como <code>1</code>).",
+        "coordinates": "<code>latitude</code> y <code>longitude</code> pueden quedar ambas vacías: las completamos a partir de <code>location</code>. Rellenar solo una es un error. Si no se encuentra la dirección, la comprobación muestra “Could not resolve this address to map coordinates”.",
+        "location": "Escribe la <code>location</code> completa: lugar, calle y número, código postal, ciudad, país, p. ej. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Si no se encuentra, quita el nombre del lugar o rellena tú ambas coordenadas.",
+        "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> o vacío.",
+        "commission": "<code>commission_bps</code>: comisión en puntos básicos, de <code>0</code> a <code>10000</code> (<code>100</code> = 1 %); vacío significa 0. Por ahora solo se guarda.",
+        "other": "<code>price_cents</code> en céntimos (<code>0</code> = gratis), <code>currency</code> con 3 letras como <code>CHF</code>, <code>tags</code> separadas por <code>;</code>, campos sí/no como <code>1</code> o <code>0</code>. Una fila con un <code>external_id</code> ya usado actualiza ese evento."
+      }
     },
     "errors": {
       "signIn": "Inicia sesión para gestionar tus eventos.",
@@ -488,6 +508,7 @@
       "noBenefits": "Ninguno indicado",
       "sourceFunctionalBox": "Organizador de Functional Box",
       "hostedBy": "Organizado por {host}",
+      "addedByAdmin": "Añadido por admin",
       "sourceImported": "Importado de {name}",
       "demo": "Evento de demostración",
       "join": "Unirme al evento",
@@ -580,6 +601,7 @@
       "title": "Events",
       "intro": "Every event on the platform. User-created rows use source=user. Crawler rows use source=imported.",
       "create": "Nuevo evento",
+      "import": "Importar",
       "originLabel": "Origin",
       "origin": {
         "all": "Todos",

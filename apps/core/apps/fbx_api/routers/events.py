@@ -222,6 +222,9 @@ def search_events_by_location(
     events_response = []
     for event in paginated_events:
         owner = db.get(User, event.owner_id)
+        added_by_admin = event.source != EventSource.user or (
+            owner is not None and owner.role == UserRole.admin
+        )
         events_response.append(
             EventGeoSearchResponse(
                 id=f"evt_{str(event.id).replace('-', '')[:10]}",
@@ -240,6 +243,7 @@ def search_events_by_location(
                 },
                 attendees_count=0,
                 max_capacity=event.member_limit,
+                added_by_admin=added_by_admin,
             )
         )
     
@@ -291,6 +295,15 @@ async def _bulk_rows(request: Request) -> list[SheetRow]:
     ]
 
 
+def _bulk_source(
+    source: EventSource = Query(EventSource.user, description="Admin only unless `user`"),
+    user: User = Depends(get_current_user),
+) -> EventSource:
+    if source != EventSource.user and user.role != UserRole.admin:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
+    return source
+
+
 @router.post(
     "/bulk",
     response_model=EventBulkResult,
@@ -299,13 +312,14 @@ async def _bulk_rows(request: Request) -> list[SheetRow]:
 def bulk_upsert_events(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    source: EventSource = Depends(_bulk_source),
     rows: list[SheetRow] = Depends(_bulk_rows),
     dry_run: bool = Query(False, description="Validate and preview without writing"),
 ) -> EventBulkResult | JSONResponse:
     """
     Create events from JSON `{"events": [...]}` or a multipart `file` (.csv / .xlsx with the
     template columns). Rows whose `external_id` you already used update that event.
-    Any row error writes nothing.
+    Every written row gets `source`. Any row error writes nothing.
     """
     errors: list[RowError] = []
     valid: list[tuple[int, EventInput]] = []
@@ -394,6 +408,7 @@ def bulk_upsert_events(
         else:
             updated.append(event)
         apply_input(event, data)
+        event.source = source
     db.commit()
     result.created = [_event_to_response(e) for e in created]
     result.updated = [_event_to_response(e) for e in updated]

@@ -11,6 +11,7 @@ import {
   listMyEvents,
   type OrganizerEvent,
 } from "@/lib/events/organizer-api";
+import { CsvGuide } from "./CsvGuide";
 import styles from "./events.module.css";
 
 type ListState =
@@ -78,6 +79,16 @@ export function EventsList() {
           <Link href="/events/import" className={styles.button}>
             {t("list.import")}
           </Link>
+          <a
+            href="https://www.moderncsv.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.button}
+          >
+            {t("list.csvEditor")}
+            <span className="sr-only"> {t("list.newTab")}</span>
+          </a>
+          <CsvGuide />
           <Link href="/events/new" className={`${styles.button} ${styles.primary}`}>
             {t("list.new")}
           </Link>

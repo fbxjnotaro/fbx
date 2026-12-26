@@ -112,3 +112,78 @@ def test_organizer_still_cannot_edit_another_owners_event(client):
     created = _create(client, OTHER, "Still private", active=0, is_public=False)
     assert client.patch(f"/v1/events/{created['id']}", json={"title": "Nope"}, headers=COMMON).status_code == 403
     assert client.delete(f"/v1/events/{created['id']}", headers=COMMON).status_code == 403
+
+
+def _template_upload(client):
+    template = client.get("/v1/events/template?format=csv")
+    assert template.status_code == 200
+    return {"file": ("events.csv", template.content, "text/csv")}
+
+
+def test_admin_import_writes_imported_rows_and_reimport_updates(client, db_session):
+    _promote_admin(client, db_session, ADMIN)
+    url = "/v1/events/bulk?source=imported"
+
+    preview = client.post(f"{url}&dry_run=true", files=_template_upload(client), headers=ADMIN)
+    assert preview.status_code == 200, preview.text
+    assert [row["action"] for row in preview.json()["rows"]] == ["create"]
+    assert client.get("/v1/admin/events?source=imported", headers=ADMIN).json() == []
+
+    first = client.post(url, files=_template_upload(client), headers=ADMIN)
+    assert first.status_code == 200, first.text
+    assert [event["source"] for event in first.json()["created"]] == ["imported"]
+
+    again = client.post(url, files=_template_upload(client), headers=ADMIN)
+    assert again.status_code == 200, again.text
+    assert (len(again.json()["created"]), len(again.json()["updated"])) == (0, 1)
+    crawler = client.get("/v1/admin/events?source=imported", headers=ADMIN).json()
+    assert [row["id"] for row in crawler] == [first.json()["created"][0]["id"]]
+
+
+def test_non_admin_cannot_import_as_crawler(client):
+    for query in ("source=imported", "source=imported&dry_run=true"):
+        response = client.post(f"/v1/events/bulk?{query}", files=_template_upload(client), headers=COMMON)
+        assert response.status_code == 403
+    assert client.get("/v1/events?mine=true", headers=COMMON).json() == []
+
+    own = client.post("/v1/events/bulk", files=_template_upload(client), headers=COMMON)
+    assert own.status_code == 200, own.text
+    assert [event["source"] for event in own.json()["created"]] == ["user"]
+
+
+def test_search_flags_events_added_by_admin(client, db_session):
+    _create(client, OTHER, "Organizer run")
+    feed = _create(client, OTHER, "Partner feed run")
+    db_session.get(Event, UUID(feed["id"])).source = EventSource.partner_feed
+    db_session.commit()
+    _promote_admin(client, db_session, ADMIN)
+    _create(client, ADMIN, "Admin created run")
+    starts, ends = _range()
+    imported = client.post(
+        "/v1/events/bulk?source=imported",
+        json={
+            "events": [
+                {
+                    "external_id": "crawler-run",
+                    "title": "Admin imported run",
+                    "from_datetime": starts,
+                    "to_datetime": ends,
+                    "latitude": 46.2,
+                    "longitude": 6.1,
+                    "active": 1,
+                }
+            ]
+        },
+        headers=ADMIN,
+    )
+    assert imported.status_code == 200, imported.text
+
+    search = client.get("/v1/events/search?lat=46.2&lng=6.1&radius=5")
+    assert search.status_code == 200
+    flags = {event["title"]: event["added_by_admin"] for event in search.json()["events"]}
+    assert flags == {
+        "Organizer run": False,
+        "Partner feed run": True,
+        "Admin created run": True,
+        "Admin imported run": True,
+    }
