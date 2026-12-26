@@ -101,32 +101,45 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   };
 }
 
+const SEARCH_PAGE_SIZE = 100;
+
 async function fetchCoreEvents(
   center: LatLng,
   radiusKm: number,
   tags: readonly string[],
   signal: AbortSignal,
 ): Promise<DiscoveryEvent[]> {
-  const params = new URLSearchParams({
-    lat: center.lat.toFixed(5),
-    lng: center.lng.toFixed(5),
-    radius: String(radiusKm),
-    limit: "100",
-  });
-  if (tags.length > 0) {
-    params.set("tags", tags.join(","));
+  const events: DiscoveryEvent[] = [];
+  let offset = 0;
+  for (;;) {
+    const params = new URLSearchParams({
+      lat: center.lat.toFixed(5),
+      lng: center.lng.toFixed(5),
+      radius: String(radiusKm),
+      limit: String(SEARCH_PAGE_SIZE),
+      offset: String(offset),
+    });
+    if (tags.length > 0) {
+      params.set("tags", tags.join(","));
+    }
+    const response = await fetch(`/v1/events/search?${params}`, { signal });
+    if (!response.ok) {
+      throw new Error(`Core events search responded ${response.status}`);
+    }
+    const body = (await response.json()) as Json;
+    if (!Array.isArray(body.events)) {
+      throw new Error("Core events search returned an unexpected shape");
+    }
+    events.push(
+      ...body.events
+        .map((raw) => parseCoreEvent(raw, center))
+        .filter((event): event is DiscoveryEvent => event !== null),
+    );
+    if (body.has_more !== true || body.events.length === 0) {
+      return events;
+    }
+    offset += SEARCH_PAGE_SIZE;
   }
-  const response = await fetch(`/v1/events/search?${params}`, { signal });
-  if (!response.ok) {
-    throw new Error(`Core events search responded ${response.status}`);
-  }
-  const body = (await response.json()) as Json;
-  if (!Array.isArray(body.events)) {
-    throw new Error("Core events search returned an unexpected shape");
-  }
-  return body.events
-    .map((raw) => parseCoreEvent(raw, center))
-    .filter((event): event is DiscoveryEvent => event !== null);
 }
 
 function demoEvents(center: LatLng, radiusKm: number, tags: readonly string[]): EventsResult {
