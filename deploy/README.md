@@ -120,7 +120,7 @@ runs the same scripts as a manual deploy:
 | Push | CI gate | Remote command | Public site |
 | --- | --- | --- | --- |
 | `test` | Web build, Core tests, and Crawler tests when that job exists on the branch | `./deploy/deploy-staging.sh` | `https://staging.functionalbox.com` |
-| `main` | same CI workflow on `main` | `./deploy/deploy-prod.sh` | `https://functionalbox.com` |
+| `main` | same CI workflow on `main` | compose stop + down on `STAGING_DEPLOY_PATH`, then `./deploy/deploy-prod.sh` | `https://functionalbox.com` |
 
 A failed or cancelled CI run skips the deploy. The workflow does not run on
 `dev` or on pull requests.
@@ -134,6 +134,10 @@ GitHub Actions secrets (values stay in GitHub, never in git):
 | User | `STAGING_SERVER_USER` | `PRODUCTION_SERVER_USER` |
 | Port (optional, default 22) | `STAGING_SERVER_PORT` | `PRODUCTION_SERVER_PORT` |
 | Clone path on Contabo | `STAGING_DEPLOY_PATH` | `PRODUCTION_DEPLOY_PATH` |
+
+The `main` CD job also reads `STAGING_DEPLOY_PATH`. Before `deploy-prod.sh`,
+it runs `docker compose stop` and `docker compose down` on the staging project
+`fbx-staging`. Staging stays down until the next `test` CD.
 
 The Contabo clone at that path must already hold `apps/core/.env` and
 `deploy/env.staging.local` or `deploy/env.prod.local`. The remote script still

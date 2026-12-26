@@ -39,4 +39,5 @@ jobs:
           PRODUCTION_SERVER_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
           PRODUCTION_SERVER_PORT: ${{ secrets.PRODUCTION_SERVER_PORT }}
           PRODUCTION_DEPLOY_PATH: ${{ secrets.PRODUCTION_DEPLOY_PATH }}
+          STAGING_DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
         run: ./deploy/github-cd.sh prod
