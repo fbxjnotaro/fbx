@@ -1,0 +1,19 @@
+# Host ports for local `docker compose up`. Compose loads this file only when no -f is given,
+# so the Contabo deploy (docker-compose.yml + docker-compose.deploy.yml) never publishes them.
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  core:
+    ports:
+      - "8000:8000"
+
+  payments:
+    ports:
+      - "8001:8000"
+
+  web:
+    ports:
+      - "3000:3000"

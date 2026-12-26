@@ -1,5 +1,6 @@
 # Full local stack: Postgres + core API + payments + web.
 # Per-app compose remains available under apps/*/docker-compose.yml.
+# Host ports live in docker-compose.override.yml (local) and docker-compose.deploy.yml (Contabo).
 
 services:
   postgres:
@@ -8,8 +9,6 @@ services:
       POSTGRES_USER: fbx
       POSTGRES_PASSWORD: fbx
       POSTGRES_DB: fbx
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -20,8 +19,6 @@ services:
 
   core:
     build: ./apps/core
-    ports:
-      - "8000:8000"
     env_file:
       - path: ./apps/core/.env
         required: false
@@ -46,8 +43,6 @@ services:
 
   payments:
     build: ./apps/api
-    ports:
-      - "8001:8000"
     env_file:
       - path: ./apps/api/.env
         required: false
@@ -65,8 +60,6 @@ services:
         NEXT_PUBLIC_SITE_URL: http://localhost:3000
         # Guest Map Home for local compose demos (not for Contabo).
         NEXT_PUBLIC_ALLOW_DEV_PREVIEW: "1"
-    ports:
-      - "3000:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
