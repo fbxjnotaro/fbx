@@ -146,21 +146,22 @@ fbx_stack_up() {
 
 fbx_healthcheck() {
   local url="${FBX_HEALTH_URL:-}"
+  local core_health="http://127.0.0.1:${FBX_CORE_PORT:-8000}/health"
   if [[ -z "$url" ]]; then
     fbx_log "No FBX_HEALTH_URL set — skipping remote HTTPS check (core /health on localhost follows)."
     if [[ "$FBX_DRY_RUN" -eq 1 ]]; then
-      fbx_log "DRY-RUN: curl -sf http://127.0.0.1:8000/health"
+      fbx_log "DRY-RUN: curl -sf $core_health"
       return 0
     fi
     local _
     for _ in $(seq 1 30); do
-      if curl -sf "http://127.0.0.1:8000/health" >/dev/null; then
+      if curl -sf "$core_health" >/dev/null; then
         fbx_log "Local core health: ok"
         return 0
       fi
       sleep 2
     done
-    fbx_die "core /health did not become ready on :8000"
+    fbx_die "core /health did not become ready on $core_health"
   fi
 
   fbx_log "Checking $url …"

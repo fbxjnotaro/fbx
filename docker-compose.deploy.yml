@@ -1,8 +1,12 @@
 # Production/staging overrides for Contabo (used by deploy/*.sh).
 # Keeps root docker-compose.yml for local reload-friendly development.
+# Staging and prod share one host: each publishes its own FBX_*_PORT on loopback for nginx,
+# and Postgres stays on the compose network.
 
 services:
   core:
+    ports:
+      - "127.0.0.1:${FBX_CORE_PORT:-8000}:8000"
     # Compose merges environment with docker-compose.yml, and these win over apps/core/.env.
     environment:
       AUTH_ALLOW_TEST_HEADER: "false"
@@ -16,12 +20,16 @@ services:
     restart: unless-stopped
 
   payments:
+    ports:
+      - "127.0.0.1:${FBX_PAYMENTS_PORT:-8001}:8000"
     restart: unless-stopped
 
   postgres:
     restart: unless-stopped
 
   web:
+    ports:
+      - "127.0.0.1:${FBX_WEB_PORT:-3000}:3000"
     build:
       context: ./apps/web
       args:
