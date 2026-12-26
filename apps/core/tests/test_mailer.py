@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import os
+import re
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from fbx_platform import mailer
 from fbx_platform.config import get_settings
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def web_color(name: str) -> str:
+    css = (REPO_ROOT / "apps/web/src/app/globals.css").read_text()
+    return re.search(rf"--fbx-{name}:\s*(#[0-9a-fA-F]+);", css)[1]
 
 
 @pytest.fixture(autouse=True)
@@ -47,8 +57,10 @@ def test_resend_http_when_configured():
     response.__enter__.return_value = response
     response.__exit__.return_value = False
 
+    url = "https://fbx.example/verify-email#token=abc"
+    body = f"Confirm: {url}"
     with patch("urllib.request.urlopen", return_value=response) as urlopen:
-        mailer.send_email("user@example.com", "Confirm", "Click here")
+        mailer.send_email("user@example.com", "Confirm", body)
 
     assert len(mailer.outbox) == 1
     request = urlopen.call_args.args[0]
@@ -58,13 +70,32 @@ def test_resend_http_when_configured():
     user_agent = request.get_header("User-agent")
     assert user_agent and not user_agent.startswith("Python-urllib")
     payload = json.loads(request.data.decode("utf-8"))
-    assert payload == {
+    assert {k: payload[k] for k in ("from", "to", "subject", "text", "reply_to")} == {
         "from": "Functional Box <noreply@example.com>",
         "to": ["user@example.com"],
         "subject": "Confirm",
-        "text": "Click here",
+        "text": body,
         "reply_to": "support@example.com",
     }
+
+    html = payload["html"]
+    assert f"background-color:{web_color('ink')}" in html
+    assert f"color:{web_color('sand')}" in html
+    assert f'<a href="{url}" style="color:{web_color("primary")};' in html
+
+    [attachment] = payload["attachments"]
+    logo = REPO_ROOT / "design/brand/lockup/png/email/email-header-600-on-ink.png"
+    assert base64.b64decode(attachment["content"]) == logo.read_bytes()
+    assert f'src="cid:{attachment["content_id"]}"' in html
+    assert 'alt="Functional Box"' in html
+
+
+def test_body_text_is_escaped_in_html():
+    mailer.send_email("a@example.com", "Hello", "<b>x</b>")
+
+    html = mailer.outbox[0].html
+    assert "&lt;b&gt;x&lt;/b&gt;" in html
+    assert "<b>" not in html
 
 
 def test_resend_http_error_raises():
