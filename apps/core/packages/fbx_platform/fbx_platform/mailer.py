@@ -69,7 +69,9 @@ def render_html(subject: str, body: str) -> str:
 
 
 def _linkify(text: str) -> str:
-    return _URL.sub(lambda m: f'<a href="{m[0]}" style="color:{PRIMARY};">{m[0]}</a>', text)
+    return _URL.sub(
+        lambda m: f'<a href="{m[0]}" style="color:{PRIMARY};word-break:break-all;">{m[0]}</a>', text
+    )
 
 
 def send_email(to: str, subject: str, body: str) -> None:

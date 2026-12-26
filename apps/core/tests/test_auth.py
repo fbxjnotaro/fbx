@@ -186,7 +186,7 @@ def test_password_reset_flow(client):
     assert (reused.status_code, reused.json()["detail"]) == (400, "reset_token_invalid")
 
 
-def test_auth_emails_are_html_with_logo_and_live_links(client):
+def test_auth_emails_are_html_with_logo_and_clickable_links(client):
     web = "http://localhost:3000"
     client.post("/v1/auth/register", json={"email": "lea@example.ch", "password": PASSWORD})
     assert client.post("/v1/auth/verify-email", json={"token": last_token("lea@example.ch")}).status_code == 204

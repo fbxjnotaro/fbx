@@ -81,7 +81,7 @@ def test_resend_http_when_configured():
     html = payload["html"]
     assert f"background-color:{web_color('ink')}" in html
     assert f"color:{web_color('sand')}" in html
-    assert f'<a href="{url}" style="color:{web_color("primary")};">' in html
+    assert f'<a href="{url}" style="color:{web_color("primary")};' in html
 
     [attachment] = payload["attachments"]
     logo = REPO_ROOT / "design/brand/lockup/png/email/email-header-600-on-ink.png"
