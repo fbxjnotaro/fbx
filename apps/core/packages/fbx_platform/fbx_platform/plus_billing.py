@@ -205,6 +205,9 @@ def create_test_prices() -> dict[Interval, str]:
 
 def _ensure_customer(db: Session, stripe: Any, user: User) -> str:
     if user.plus_customer_id is None:
+        # Two first checkouts at once must end up on the same customer.
+        _lock_user(db, user.id)
+    if user.plus_customer_id is None:
         # No e-mail address on purpose: fbx writes to the member, Stripe must not.
         customer = stripe.Customer.create(
             metadata={"fbx_uid": user.id, "fbx_checkout_kind": CHECKOUT_KIND},

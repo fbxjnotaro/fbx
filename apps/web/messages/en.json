@@ -654,6 +654,7 @@
       "emailsAround": "We email you when a new event with free food or drinks appears within 50 km of {address}.",
       "emailsNoAddress": "Add your address and we email you when a new event with free food or drinks appears within 50 km.",
       "changeAddress": "Change address",
+      "removeAddress": "Remove address",
       "addAddress": "Add address",
       "addressBody": "We use it for the new event emails and for the map. We save it to your profile."
     }

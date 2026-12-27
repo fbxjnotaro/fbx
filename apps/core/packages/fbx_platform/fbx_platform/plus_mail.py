@@ -127,7 +127,8 @@ def _new_offers_email(events: list[Event]) -> tuple[str, str]:
         f"Functional Box: {count} {noun} with free food or drinks near you",
         f"{listed}{more}\n\n"
         f"Open the map: {_web('explore')}\n\n"
-        "You get this e-mail because you have fbx Plus. To stop it, remove the address in your map settings.",
+        "You get this e-mail because you have fbx Plus. "
+        f"To stop it, remove your address: {_web('plus')}",
     )
 
 

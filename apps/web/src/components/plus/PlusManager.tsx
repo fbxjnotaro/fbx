@@ -323,7 +323,13 @@ function NewEventEmails() {
   const titleId = useId();
   const profile = useProfile(true);
   const [editing, setEditing] = useState(false);
+  const [removal, setRemoval] = useState<"idle" | "saving" | "failed">("idle");
   const address = homeArea(profile.state)?.label;
+
+  async function removeAddress() {
+    setRemoval("saving");
+    setRemoval((await profile.saveAddress("")) === "saved" ? "idle" : "failed");
+  }
 
   if (profile.state.status === "loading") {
     return null;
@@ -333,11 +339,26 @@ function NewEventEmails() {
       <h2 id={titleId} className={styles.panelTitle}>
         {t("emailsTitle")}
       </h2>
-      <p>{address ? t("emailsAround", { address }) : t("emailsNoAddress")}</p>
+      <p role="status">{address ? t("emailsAround", { address }) : t("emailsNoAddress")}</p>
+      {removal === "failed" && (
+        <p className={styles.problem} role="alert">
+          {t("saveFailed")}
+        </p>
+      )}
       <div className={styles.actions}>
         <button type="button" className={styles.button} onClick={() => setEditing(true)}>
           {address ? t("changeAddress") : t("addAddress")}
         </button>
+        {address && (
+          <button
+            type="button"
+            className={styles.button}
+            disabled={removal === "saving"}
+            onClick={() => void removeAddress()}
+          >
+            {t("removeAddress")}
+          </button>
+        )}
       </div>
       <AddressInvite
         open={editing}

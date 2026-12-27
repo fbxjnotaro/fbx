@@ -546,8 +546,8 @@
       "loading": "Chargement des tarifs…",
       "manage": "Gérer l’abonnement",
       "choose": {
-        "month": "Choisir le mois",
-        "year": "Choisir l’année"
+        "month": "Choisir mensuel",
+        "year": "Choisir annuel"
       },
       "checkingArea": "Vérification de votre zone…",
       "closed": "Ouvre dans cette zone à partir de {minimum} événements",
@@ -654,6 +654,7 @@
       "emailsAround": "Nous vous écrivons quand un nouvel événement avec à manger ou à boire offert apparaît à moins de 50 km de {address}.",
       "emailsNoAddress": "Ajoutez votre adresse et nous vous écrivons quand un nouvel événement avec à manger ou à boire offert apparaît à moins de 50 km.",
       "changeAddress": "Changer l’adresse",
+      "removeAddress": "Supprimer l’adresse",
       "addAddress": "Ajouter une adresse",
       "addressBody": "Nous l’utilisons pour les e-mails sur les nouveaux événements et pour la carte. Nous l’enregistrons dans votre profil."
     }
