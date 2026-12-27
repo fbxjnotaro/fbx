@@ -29,6 +29,7 @@ EVENT_COLUMNS: tuple[str, ...] = (
     "free_entry",
     "free_food",
     "free_drink",
+    "free_offer",
     "source_name",
     "source_url",
     "organizer_email",
@@ -45,7 +46,17 @@ _EARTH_RADIUS_KM = 6371.0088
 _MAX_TITLE = 255
 
 _TEXT_COLUMNS = frozenset(
-    {"title", "description", "location", "tags", "source_name", "source_url", "organizer_email", "recurrence_rule"}
+    {
+        "title",
+        "description",
+        "location",
+        "tags",
+        "free_offer",
+        "source_name",
+        "source_url",
+        "organizer_email",
+        "recurrence_rule",
+    }
 )
 _FORMULA_PREFIXES = ("=", "+", "-", "@")
 
@@ -73,6 +84,7 @@ class SourceEvent:
     free_entry: bool | None = None
     free_food: bool | None = None
     free_drink: bool | None = None
+    free_offer: str = ""
     is_all_day: bool = False
     member_limit: int | None = None
     organizer_email: str | None = None
@@ -130,6 +142,7 @@ class EventRow:
             "free_entry": _flag(event.free_entry),
             "free_food": _flag(event.free_food),
             "free_drink": _flag(event.free_drink),
+            "free_offer": event.free_offer,
             "source_name": event.source_name,
             "source_url": event.source_url,
             "organizer_email": event.organizer_email or "",
