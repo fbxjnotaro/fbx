@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import AliasChoices, BaseModel, Field, ValidationError, ValidationInfo, field_validator
 
+from fbx_platform.free_offer import mentioned_kinds, split_offer, stated_kinds
 from fbx_platform.locales import SUPPORTED_LOCALES
 from fbx_platform.models import Event, EventKind, EventStatus, EventTranslation, TranslationStatus
 
@@ -33,6 +34,7 @@ EVENT_COLUMNS: tuple[str, ...] = (
     "free_entry",
     "free_food",
     "free_drink",
+    "free_offer",
     "source_name",
     "source_url",
     "organizer_email",
@@ -54,6 +56,8 @@ _COLUMN_OF: dict[str, str] = {
     "from_datetime": "starts_at",
     "to_datetime": "ends_at",
 }
+
+_NO_OFFER_PHRASE = "Put the sentence that says it is free or offered in free_offer"
 
 _EXTERNAL_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -94,6 +98,7 @@ class EventInput(BaseModel):
     free_entry: bool = Field(default=None, validate_default=True)
     free_food: bool = False
     free_drink: bool = False
+    free_offer: str = ""
     source_name: str | None = Field(default=None, max_length=255)
     source_url: str | None = Field(default=None, max_length=2048)
     organizer_email: str | None = Field(default=None, max_length=320)
@@ -177,6 +182,14 @@ class EventInput(BaseModel):
             raise ValueError("Free entry needs price_cents 0")
         return value
 
+    @field_validator("free_offer")
+    @classmethod
+    def _offer_names_what_is_free(cls, value: str, info: ValidationInfo) -> str:
+        value = value.strip()
+        if value and not (info.data.get("free_food") or info.data.get("free_drink")):
+            raise ValueError("Set free_food or free_drink too")
+        return value
+
     @field_validator("source_url")
     @classmethod
     def _http_url(cls, value: str | None) -> str | None:
@@ -237,6 +250,34 @@ def parse_event(raw: Any, row: int | None = None) -> EventInput:
                 for err in exc.errors()
             ]
         ) from None
+
+
+def settle_imported_offer(data: EventInput, row: int | None = None) -> EventInput:
+    """The source page must say the food or drink is free. That phrase leaves the public description."""
+    split = split_offer(data.description)
+    claimed = {kind for kind in ("food", "drink") if getattr(data, f"free_{kind}")}
+    stated = (
+        split.kinds
+        | stated_kinds(data.title)
+        | stated_kinds(data.free_offer)
+        | (mentioned_kinds(data.free_offer) & claimed)
+    )
+    if unproven := claimed - stated:
+        raise EventInputError(
+            [RowError(row=row, field=f"free_{kind}", message=_NO_OFFER_PHRASE) for kind in sorted(unproven)]
+        )
+    phrases = [data.free_offer]
+    if split.offer and split.offer not in data.free_offer:
+        phrases.append(split.offer)
+    offer = " ".join(phrase for phrase in phrases if phrase)
+    return data.model_copy(
+        update={
+            "description": split.public,
+            "free_offer": offer or (data.title if stated else ""),
+            "free_food": "food" in stated,
+            "free_drink": "drink" in stated,
+        }
+    )
 
 
 def input_from_event(event: Event) -> dict[str, Any]:

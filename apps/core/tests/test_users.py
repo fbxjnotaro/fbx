@@ -78,13 +78,13 @@ def test_empty_address_clears_address_and_coordinates(client, monkeypatch):
 def test_interests_are_stored_once_each(client):
     response = client.patch(
         "/v1/users/me",
-        json={"interests": ["fitness", "free_food", "free_drink", "fitness"]},
+        json={"interests": ["fitness", "wellness", "fitness"]},
         headers=HEADERS,
     )
 
     assert response.status_code == 200
-    assert response.json()["profile"]["interests"] == ["fitness", "free_food", "free_drink"]
-    assert _profile(client)["interests"] == ["fitness", "free_food", "free_drink"]
+    assert response.json()["profile"]["interests"] == ["fitness", "wellness"]
+    assert _profile(client)["interests"] == ["fitness", "wellness"]
 
     cleared = client.patch("/v1/users/me", json={"interests": []}, headers=HEADERS)
     assert cleared.json()["profile"]["interests"] == []

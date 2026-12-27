@@ -31,11 +31,11 @@ def require_session(auth: Authenticated | None = Depends(optional_session)) -> A
     return auth
 
 
-def get_current_user(
+def get_optional_user(
     request: Request,
     db: Session = Depends(get_db),
     auth: Authenticated | None = Depends(optional_session),
-) -> User:
+) -> User | None:
     if auth is not None:
         return auth.user
     test_uid = request.headers.get("X-Test-Uid")
@@ -46,7 +46,13 @@ def get_current_user(
             email=request.headers.get("X-Test-Email"),
             display_name=request.headers.get("X-Test-Name", "Test User"),
         )
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    return None
+
+
+def get_current_user(user: User | None = Depends(get_optional_user)) -> User:
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    return user
 
 
 def require_partner(user: User = Depends(get_current_user)) -> User:

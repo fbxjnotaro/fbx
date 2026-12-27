@@ -62,6 +62,22 @@ uv run python -m fbx_platform.cli archive-ended-events
 
 The job updates every matching published row, not only events inside one map search. A later upsert with `active=1` can set `published` again; the date filter still keeps a past event off the map.
 
+## fbx Plus
+
+CHF 4.90 per month or CHF 39 per year, on the web, in Stripe test mode. Checkout, card and cancellation stay on our pages; Stripe is only the payment API. Rules, endpoints and webhook events: [concepts/subscriptions.md](../../concepts/subscriptions.md#fbx-plus).
+
+With a test `STRIPE_SECRET_KEY` in `.env`, create or reuse the product and its two prices, then copy the printed ids into `.env`:
+
+```bash
+uv run python -m fbx_platform.cli setup-plus-stripe
+```
+
+The command refuses a live key. Test paid flows without a Stripe account:
+
+```bash
+uv run pytest tests/test_plus.py   # real Stripe SDK against tests/fake_stripe.py
+```
+
 ## Docker Compose
 
 ```bash

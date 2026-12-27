@@ -13,6 +13,7 @@ from fbx_platform.database import get_db
 from fbx_platform.geocode import geocode_place
 from fbx_platform.locales import is_supported_locale, resolve_locale
 from fbx_platform.models import User, UserProfile
+from fbx_platform.plus import OFFER_FLAGS, sees_offers
 from fbx_platform.subscription_service import count_owned_businesses, get_active_platform_subscription
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -24,6 +25,9 @@ def _coordinate(value) -> float | None:
 
 def _user_to_response(user: User, db: Session) -> UserMeResponse:
     profile = user.profile
+    interests = (profile.interests or []) if profile else []
+    if not sees_offers(db, user):
+        interests = [interest for interest in interests if interest not in OFFER_FLAGS]
     platform_sub = get_active_platform_subscription(db, user.id)
     platform_summary = None
     if platform_sub:
@@ -40,7 +44,7 @@ def _user_to_response(user: User, db: Session) -> UserMeResponse:
         role=user.role,
         preferred_locale=user.preferred_locale,
         profile=UserProfileResponse(
-            interests=profile.interests or [],
+            interests=interests,
             location=profile.location,
             location_latitude=_coordinate(profile.location_latitude),
             location_longitude=_coordinate(profile.location_longitude),
@@ -68,6 +72,9 @@ def update_me(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserMeResponse:
+    if set(OFFER_FLAGS).intersection(body.interests or []) and not sees_offers(db, user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="plus_required")
+
     address = body.location.strip() if body.location is not None else None
     coordinates = None
     if address:

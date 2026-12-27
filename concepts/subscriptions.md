@@ -22,6 +22,32 @@ End users and Partners see **FBX Payments** / **Payout setup** in the app — no
 
 Legacy Flutter pricing ($20 Business / $100 Partner) and single `myBusinessId` are **deprecated**.
 
+## fbx Plus
+
+Plus shows which events have free food or drink. It is separate from Partner and Business ([issue 73](https://github.com/fbxjnotaro/fbx/issues/73)).
+
+| | Rule |
+|---|---|
+| Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
+| Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
+| Sale | Opens in a zone with 8 or more events with free food or drink: 50 km around a rounded point, next 30 days |
+| Plus only | Which events have the offer, what it is (`free_offer`), its map filter, its interests, and the new-event email |
+| Cut | Made in Core. `free_food`, `free_drink` and `free_offer` are `null` for a viewer without Plus. The owner and the Admin see them |
+| State | Only a signed webhook changes it. A cancelled plan works until the paid period ends |
+| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt |
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/plus/offers?lat&lng`: prices for everyone; the count and `open` with a session |
+| GET | `/v1/plus/me` |
+| POST | `/v1/plus/checkout` `{ interval, lat, lng }` → `{ client_secret }` for the Payment Element |
+| POST | `/v1/plus/cancel`, `/v1/plus/resume` |
+| GET, POST, PUT | `/v1/plus/payment-method`: read the card, start a change, save the new card |
+
+Tables: `plus_subscriptions` (one per Stripe subscription), `plus_notices` (emails already sent), `users.plus_customer_id`. Plus has its own Stripe customer because one customer cannot have active subscriptions in USD and CHF.
+
+Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
+
 ## Entity diagram
 
 ```mermaid
@@ -189,6 +215,7 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 7. Events:
    - `checkout.session.completed`
    - `customer.subscription.updated`, `customer.subscription.deleted`
+   - for [fbx Plus](#fbx-plus): `customer.subscription.created`, `invoice.paid`, `invoice.payment_failed`
    - `v2.core.account.created`, `v2.core.account.updated`
    - (optional during v1→v2 transition) `account.updated`
 
@@ -196,7 +223,7 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 
 ```bash
 stripe listen --forward-to localhost:8000/v1/webhooks/stripe \
-  --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,v2.core.account.updated,v2.core.account.created
+  --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed,v2.core.account.updated,v2.core.account.created
 ```
 
 When `STRIPE_SECRET_KEY` is unset, Core returns stub checkout URLs (local dev / pytest).
