@@ -118,7 +118,9 @@ export function isMapHomePath(pathname: string): boolean {
     pathname === "/explore" ||
     pathname === "/dashboard" ||
     pathname === "/events" ||
-    pathname.startsWith("/events/")
+    pathname.startsWith("/events/") ||
+    pathname === "/plus" ||
+    pathname.startsWith("/plus/")
   );
 }
 
@@ -126,6 +128,7 @@ export function hasPublicFooter(pathname: string): boolean {
   return (
     pathname === "/" ||
     pathname === "/about" ||
+    pathname === "/pricing" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
     pathname === "/cookies"

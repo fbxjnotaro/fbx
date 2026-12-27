@@ -126,6 +126,16 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               {t("settings")}
             </button>
           )}
+          {user && (
+            <Link
+              href="/plus"
+              role="menuitem"
+              className={styles.menuItem}
+              onClick={() => setOpen(false)}
+            >
+              fbx Plus
+            </Link>
+          )}
           <CookieSettingsControl
             id="fbx-cookie-settings-menu"
             role="menuitem"

@@ -14,6 +14,10 @@ export function SiteFooter() {
         {t("footer.about")}
       </Link>
       {" · "}
+      <Link href="/pricing" className="hover:text-white">
+        {t("header.pricing")}
+      </Link>
+      {" · "}
       <Link href="/privacy" className="hover:text-white">
         {t("footer.privacy")}
       </Link>

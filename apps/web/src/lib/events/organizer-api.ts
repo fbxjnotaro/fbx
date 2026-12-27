@@ -30,8 +30,10 @@ export type OrganizerEvent = {
   kind: EventKind | null;
   tags: string[];
   free_entry: boolean;
-  free_food: boolean;
-  free_drink: boolean;
+  /** Null without fbx Plus on somebody else's event. */
+  free_food: boolean | null;
+  free_drink: boolean | null;
+  free_offer: string | null;
   status: EventStatus;
   on_map: boolean;
   source?: EventSource;
@@ -58,6 +60,7 @@ export type EventPayload = {
   free_entry: boolean;
   free_food: boolean;
   free_drink: boolean;
+  free_offer: string;
   is_public: boolean;
   status: EventStatus;
 };

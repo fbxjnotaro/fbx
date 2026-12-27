@@ -10,7 +10,8 @@
   },
   "header": {
     "logoAlt": "Functional Box",
-    "about": "Über uns"
+    "about": "Über uns",
+    "pricing": "Preise"
   },
   "home": {
     "getStarted": "Kostenlos starten",
@@ -72,7 +73,7 @@
       },
       "fair": {
         "title": "Fair",
-        "body": "Kostenlos für Mitglieder, und Veranstalter veröffentlichen gratis. Du wählst, wobei du dabei bist."
+        "body": "Kostenlos für Mitglieder, und Veranstalter veröffentlichen gratis. fbx Plus ist ein freiwilliges Abo, das zeigt, welche Events gratis Essen oder Getränke haben."
       }
     },
     "cta": {
@@ -301,6 +302,8 @@
       "freeEntry": "Freier Eintritt",
       "freeFood": "Gratis Essen",
       "freeDrink": "Gratis Getränke",
+      "freeOffer": "Was gratis ist und für wen",
+      "freeOfferHint": "Das sehen nur Mitglieder mit fbx Plus. Was du in Titel oder Beschreibung schreibst, ist öffentlich.",
       "statusLabel": "Status",
       "isPublic": "Für alle sichtbar",
       "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen."
@@ -342,7 +345,7 @@
       "open": "So bereitest du die CSV vor",
       "title": "So bereitest du die CSV vor",
       "intro": "Starte mit der CSV-Vorlage auf der Importseite. Hat eine Zeile einen Fehler, wird nichts importiert und die Prüfung listet alle Probleme auf.",
-      "header": "Lass die Kopfzeile genau wie in der Vorlage, mit denselben 26 Spalten in derselben Reihenfolge:",
+      "header": "Lass die Kopfzeile genau wie in der Vorlage, mit denselben 27 Spalten in derselben Reihenfolge:",
       "close": "Schließen",
       "rules": {
         "format": "Speichere die Datei als UTF-8 mit Kommas zwischen den Werten. Höchstens 500 Zeilen pro Datei.",
@@ -352,6 +355,7 @@
         "coordinates": "<code>latitude</code> und <code>longitude</code> können beide leer bleiben: Wir ergänzen sie aus <code>location</code>. Nur eine davon auszufüllen ist ein Fehler. Wird die Adresse nicht gefunden, zeigt die Prüfung “Could not resolve this address to map coordinates”.",
         "location": "Gib die vollständige <code>location</code> an: Veranstaltungsort, Straße und Hausnummer, Postleitzahl, Stadt, Land, z. B. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Wird sie nicht gefunden, lass den Namen des Veranstaltungsorts weg oder trag beide Koordinaten selbst ein.",
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> oder leer.",
+        "offer": "<code>free_offer</code>: was gratis ist und unter welchen Bedingungen, z. B. <code>Gratis Tee nach der Stunde</code>. Das sehen nur Mitglieder mit fbx Plus. Setze auch <code>free_food</code> oder <code>free_drink</code> auf <code>1</code>.",
         "commission": "<code>commission_bps</code>: Provision in Basispunkten, <code>0</code> bis <code>10000</code> (<code>100</code> = 1 %); leer bedeutet 0. Vorerst wird sie nur gespeichert.",
         "other": "<code>price_cents</code> in Rappen bzw. Cent (<code>0</code> = gratis), <code>currency</code> mit 3 Buchstaben wie <code>CHF</code>, <code>tags</code> getrennt durch <code>;</code>, Ja/Nein-Felder als <code>1</code> oder <code>0</code>. Eine Zeile mit einer bereits verwendeten <code>external_id</code> aktualisiert dieses Event."
       }
@@ -454,6 +458,7 @@
       "unavailable": "Dein genauer Standort ist nicht verfügbar. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
       "chooseArea": "Gebiet wählen"
     },
+    "plusNotice": "{count, plural, one {# Event} other {# Events}} mit gratis Essen oder Getränken im Umkreis von 50 km in den nächsten 30 Tagen.",
     "picker": {
       "title": "Suchgebiet",
       "placeLabel": "Ort oder Postleitzahl",
@@ -501,7 +506,7 @@
       "place": "Ort",
       "price": "Preis",
       "benefits": "Vorteile",
-      "conditions": "Bedingungen",
+      "offer": "Was gratis ist",
       "source": "Quelle",
       "free": "Gratis",
       "priceUnknown": "Noch nicht angegeben",
@@ -523,6 +528,134 @@
       "list": "Liste",
       "dashboard": "Dashboard",
       "profile": "Profil"
+    }
+  },
+  "plus": {
+    "sentence": "fbx Plus zeigt, welche Events gratis Essen oder Getränke haben",
+    "loadFailed": "fbx Plus konnte gerade nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "notOnSale": "fbx Plus ist noch nicht erhältlich.",
+    "per": {
+      "month": "pro Monat",
+      "year": "pro Jahr"
+    },
+    "pricing": {
+      "metadataTitle": "Preise · Functional Box",
+      "title": "fbx ist gratis. Plus findet gratis Essen und Getränke.",
+      "subtitle": "fbx Plus zeigt, welche Events in deiner Nähe gratis Essen oder Getränke haben.",
+      "loading": "Preise werden geladen…",
+      "manage": "Abo verwalten",
+      "choose": {
+        "month": "Monatlich wählen",
+        "year": "Jährlich wählen"
+      },
+      "checkingArea": "Dein Gebiet wird geprüft…",
+      "closed": "Öffnet in diesem Gebiet ab {minimum} Events",
+      "active": "fbx Plus ist in deinem Konto aktiv.",
+      "unpaid": "Deine letzte Zahlung für fbx Plus ist fehlgeschlagen. Öffne dein Abo und ändere die Karte.",
+      "cancelled": "Zahlung abgebrochen. Es wurde nichts abgebucht.",
+      "small": "Zahlung mit Karte. Das Abo verlängert sich automatisch. Du kannst hier jederzeit kündigen und behältst Plus bis zum Ende der bezahlten Zeit.",
+      "points": {
+        "which": "Welche Events gratis Essen oder Getränke haben",
+        "what": "Was gratis ist und unter welchen Bedingungen",
+        "alerts": "Ein Filter auf der Karte und eine E-Mail, wenn in deiner Nähe ein neues dazukommt"
+      },
+      "free": {
+        "title": "Kostenloses Konto",
+        "note": "Ohne Karte",
+        "start": "Kostenloses Konto erstellen",
+        "openMap": "Karte öffnen",
+        "points": {
+          "map": "Karte und Eventdetails",
+          "count": "Wie viele Events in deiner Nähe gratis Essen oder Getränke haben",
+          "publish": "Eigene Events veröffentlichen"
+        }
+      },
+      "month": {
+        "title": "fbx Plus monatlich",
+        "note": "Jeden Monat kündbar"
+      },
+      "year": {
+        "title": "fbx Plus jährlich",
+        "note": "{monthly} pro Monat, {saving} weniger"
+      }
+    },
+    "zone": {
+      "label": "Dein Gebiet",
+      "count": "<strong>{count, plural, one {# Event} other {# Events}}</strong> mit gratis Essen oder Getränken im Umkreis von 50 km in den nächsten 30 Tagen.",
+      "countIn": "<strong>{count, plural, one {# Event} other {# Events}}</strong> mit gratis Essen oder Getränken im Umkreis von 50 km um {place} in den nächsten 30 Tagen.",
+      "counting": "Events in deinem Gebiet werden gezählt…",
+      "change": "Anderes Gebiet:",
+      "apply": "Zählen"
+    },
+    "checkout": {
+      "metadataTitle": "fbx Plus bezahlen · Functional Box",
+      "title": "fbx Plus bezahlen",
+      "loading": "Zahlung wird vorbereitet…",
+      "closed": "fbx Plus ist in diesem Gebiet noch nicht erhältlich. Es gibt {count, plural, one {# Event} other {# Events}} mit gratis Essen oder Getränken, der Verkauf öffnet ab {minimum}.",
+      "backToPrices": "Zurück zu den Preisen",
+      "plan": {
+        "month": "fbx Plus monatlich",
+        "year": "fbx Plus jährlich"
+      },
+      "renews": {
+        "month": "Verlängert sich jeden Monat für {amount}, bis du kündigst.",
+        "year": "Verlängert sich jedes Jahr für {amount}, bis du kündigst."
+      },
+      "cardTitle": "Karte",
+      "pay": "Zahlungspflichtig abonnieren · {amount}",
+      "cancel": "Abbrechen",
+      "startFailed": "Die Zahlung konnte nicht gestartet werden. Es wurde nichts abgebucht. Versuche es erneut.",
+      "terms": "Mit der Zahlung akzeptierst du die <link>AGB</link>. Stripe verarbeitet die Zahlung, fbx erhält deine Kartendaten nie."
+    },
+    "card": {
+      "loading": "Kartenformular wird geladen…",
+      "blocked": "Das Kartenformular wurde nicht geladen. Prüfe deine Verbindung oder deinen Inhaltsblocker.",
+      "retry": "Erneut versuchen",
+      "sending": "Bitte warten…",
+      "failed": "Das hat nicht geklappt. Versuche es erneut."
+    },
+    "confirming": {
+      "title": "Zahlung wird bestätigt…",
+      "body": "Das dauert meist nur wenige Sekunden. Du kannst auf dieser Seite bleiben.",
+      "slow": "Es dauert länger als sonst. Zahle nicht noch einmal: Wir schreiben dir eine E-Mail, sobald die Zahlung bestätigt ist."
+    },
+    "manage": {
+      "metadataTitle": "fbx Plus · Functional Box",
+      "title": "fbx Plus",
+      "loading": "Dein Abo wird geladen…",
+      "ended": "fbx Plus ist beendet. Dein Konto ist jetzt kostenlos.",
+      "seePrices": "Preise ansehen",
+      "welcome": "Zahlung erhalten. fbx Plus ist aktiv.",
+      "openMap": "Karte öffnen",
+      "renewsOn": "Verlängert sich am {day} für {amount}.",
+      "endsOn": "Gekündigt. fbx Plus bleibt bis {day} aktiv, danach ist dein Konto kostenlos.",
+      "unpaid": "Deine Karte hat die Verlängerung nicht akzeptiert. Bis sie bezahlt ist, funktioniert dein Konto wie ein kostenloses Konto.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+      "cancel": "Abo kündigen",
+      "resume": "fbx Plus behalten",
+      "cancelTitle": "fbx Plus kündigen?",
+      "cancelBody": "Du behältst fbx Plus bis {day}. Danach zahlst du nichts mehr.",
+      "cancelUnpaid": "Die offene Verlängerung entfällt und fbx Plus endet jetzt. Du zahlst nichts mehr.",
+      "keep": "Zurück",
+      "confirmCancel": "fbx Plus kündigen",
+      "cardTitle": "Karte",
+      "cardLoading": "Deine Karte wird geladen…",
+      "cardUnknown": "Deine Karte kann gerade nicht angezeigt werden.",
+      "card": "{brand} mit Endziffern {last4}, gültig bis {month}/{year}",
+      "cardSaved": "Neue Karte gespeichert",
+      "cardFailed": "Die Karte konnte nicht geändert werden. Versuche es erneut.",
+      "payNow": "Jetzt bezahlen",
+      "saveCard": "Karte speichern",
+      "closeCard": "Schließen",
+      "payUnpaid": "Mit einer anderen Karte bezahlen",
+      "changeCard": "Karte ändern",
+      "emailsTitle": "E-Mails zu neuen Events",
+      "emailsAround": "Wir schreiben dir, wenn im Umkreis von 50 km um {address} ein neues Event mit gratis Essen oder Getränken dazukommt.",
+      "emailsNoAddress": "Gib deine Adresse ein, dann schreiben wir dir, wenn im Umkreis von 50 km ein neues Event mit gratis Essen oder Getränken dazukommt.",
+      "changeAddress": "Adresse ändern",
+      "addAddress": "Adresse hinzufügen",
+      "addressBody": "Wir verwenden sie für die E-Mails zu neuen Events und für die Karte. Wir speichern sie in deinem Profil."
     }
   },
   "offer": {

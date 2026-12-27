@@ -10,10 +10,13 @@ type Saving = "idle" | "saving" | Exclude<AddressSaveResult, "saved">;
 
 export function AddressInvite({
   open,
+  body,
   onClose,
   onSave,
 }: {
   open: boolean;
+  /** Why the address is asked for. Defaults to the map without location access. */
+  body?: string;
   onClose: () => void;
   onSave: (address: string) => Promise<AddressSaveResult>;
 }) {
@@ -46,7 +49,7 @@ export function AddressInvite({
       <h2 id={titleId} className={styles.dialogTitle}>
         {t("title")}
       </h2>
-      <p className={styles.hint}>{t("body")}</p>
+      <p className={styles.hint}>{body ?? t("body")}</p>
       <form className={styles.dialogSection} onSubmit={onSubmit}>
         <label htmlFor={inputId} className={styles.dialogLabel}>
           {t("label")}

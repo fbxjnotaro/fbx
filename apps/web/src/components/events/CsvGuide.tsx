@@ -6,7 +6,7 @@ import styles from "./events.module.css";
 
 /** Must match `EVENT_COLUMNS` in Core's `event_input.py`. */
 const CSV_HEADER =
-  "external_id,source_locale,title,description,location,latitude,longitude,from_datetime,to_datetime,timezone,is_all_day,price_cents,currency,member_limit,is_public,kind,tags,free_entry,free_food,free_drink,source_name,source_url,organizer_email,commission_bps,recurrence_rule,active";
+  "external_id,source_locale,title,description,location,latitude,longitude,from_datetime,to_datetime,timezone,is_all_day,price_cents,currency,member_limit,is_public,kind,tags,free_entry,free_food,free_drink,free_offer,source_name,source_url,organizer_email,commission_bps,recurrence_rule,active";
 
 const RULES = [
   "format",
@@ -16,6 +16,7 @@ const RULES = [
   "coordinates",
   "location",
   "kind",
+  "offer",
   "commission",
   "other",
 ] as const;

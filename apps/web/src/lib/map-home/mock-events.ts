@@ -1,7 +1,10 @@
 import { distanceKm, offsetByKm } from "./location";
 import type { DiscoveryEvent, LatLng } from "./types";
 
-type DemoSeed = Omit<DiscoveryEvent, "position" | "distanceKm" | "startsAt" | "endsAt" | "isDemo"> & {
+type DemoSeed = Omit<
+  DiscoveryEvent,
+  "position" | "distanceKm" | "startsAt" | "endsAt" | "offerHidden" | "isDemo"
+> & {
   northKm: number;
   eastKm: number;
   dayOffset: number;
@@ -24,7 +27,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 60,
     price: { kind: "free" },
     perks: ["freeDrinks"],
-    conditions: "Water is included for every runner.",
+    offer: "Water is included for every runner.",
     source: { kind: "functionalbox", host: "Lakeside Runners" },
   },
   {
@@ -40,7 +43,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 75,
     price: { kind: "paid", amount: 18, currency: "CHF" },
     perks: [],
-    conditions: null,
+    offer: null,
     source: { kind: "functionalbox", host: "Studio Flow" },
   },
   {
@@ -56,7 +59,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 240,
     price: { kind: "free" },
     perks: ["freeFood"],
-    conditions: "Tastings are included while supplies last.",
+    offer: "Tastings are included while supplies last.",
     source: {
       kind: "imported",
       name: "Community listing",
@@ -76,7 +79,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 90,
     price: { kind: "free" },
     perks: [],
-    conditions: null,
+    offer: null,
     source: { kind: "functionalbox", host: "Trail Crew" },
   },
   {
@@ -92,7 +95,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 60,
     price: { kind: "paid", amount: 22, currency: "CHF" },
     perks: ["freeDrinks"],
-    conditions: "Tea is served after the session.",
+    offer: "Tea is served after the session.",
     source: { kind: "functionalbox", host: "Breathe Collective" },
   },
   {
@@ -108,7 +111,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     durationMinutes: 90,
     price: { kind: "free" },
     perks: ["freeFood"],
-    conditions: "A snack is included after the circuit.",
+    offer: "A snack is included after the circuit.",
     source: { kind: "functionalbox", host: "Open Gym" },
   },
 ];
@@ -130,6 +133,7 @@ export function demoEventsAround(center: LatLng, radiusKm: number, now: Date): D
       distanceKm: distanceKm(center, position),
       startsAt,
       endsAt: new Date(startsAt.getTime() + durationMinutes * 60_000),
+      offerHidden: false,
       isDemo: true,
     };
   }).filter((event) => event.distanceKm <= radiusKm);
