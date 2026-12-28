@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from typing import NamedTuple
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
@@ -70,15 +71,38 @@ def visible_tags(event: Event, sees_offer: bool) -> list[str]:
     return event.tags if sees_offer else [tag for tag in event.tags if not stated_kinds(tag)]
 
 
-def offers_on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
+class MapTotals(NamedTuple):
+    free_entry: int
+    free_offer: int
+
+
+def _on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
     return (
         Event.status == EventStatus.published,
         Event.is_public.is_(True),
         Event.latitude.isnot(None),
         Event.longitude.isnot(None),
         still_on_map_clause(now),
-        or_(Event.free_food.is_(True), Event.free_drink.is_(True)),
     )
+
+
+def _has_offer() -> ColumnElement[bool]:
+    return or_(Event.free_food.is_(True), Event.free_drink.is_(True))
+
+
+def offers_on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
+    return (*_on_map(now), _has_offer())
+
+
+def count_totals(db: Session, now: datetime | None = None) -> MapTotals:
+    """Everywhere and with no end date. Each date of an event counts, as on the map and in `count_offers`."""
+    row = db.execute(
+        select(
+            func.count().filter(Event.free_entry.is_(True)),
+            func.count().filter(_has_offer()),
+        ).where(*_on_map(now or utc_now()))
+    ).one()
+    return MapTotals(*row)
 
 
 def in_zone(event_lat: float, event_lng: float, lat: float, lng: float) -> bool:

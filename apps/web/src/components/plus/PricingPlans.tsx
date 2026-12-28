@@ -82,6 +82,7 @@ export function PricingPlans() {
 
   return (
     <>
+      <MapTotals totals={offers.totals} locale={locale} />
       {hasPlan ? (
         <p className={styles.notice} role="status">
           {mine?.active ? t("active") : t("unpaid")}
@@ -127,6 +128,24 @@ export function PricingPlans() {
       </ul>
       <p className={styles.small}>{t("small")}</p>
     </>
+  );
+}
+
+function MapTotals({ totals, locale }: { totals: PlusOffers["totals"]; locale: string }) {
+  const t = useTranslations("plus.totals");
+  const number = new Intl.NumberFormat(locale);
+  return (
+    <section className={styles.totals} aria-label={t("label")}>
+      <dl>
+        {(["free_entry", "free_offer"] as const).map((kind) => (
+          <div key={kind}>
+            <dt>{t(kind, { count: totals[kind] })}</dt>
+            <dd>{number.format(totals[kind])}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{t("note")}</p>
+    </section>
   );
 }
 

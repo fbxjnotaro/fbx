@@ -11,6 +11,8 @@ export type PlusOffers = {
   /** Null while payments are not configured, so there is nothing to buy. */
   publishable_key: string | null;
   minimum_events: number;
+  /** Every upcoming date on the map, wherever it is. */
+  totals: { free_entry: number; free_offer: number };
   /** Only for a signed-in account that sent a point. */
   zone: { count: number; open: boolean } | null;
 };
