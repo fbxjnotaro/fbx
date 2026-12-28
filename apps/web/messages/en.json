@@ -460,6 +460,12 @@
       "chooseArea": "Choose an area"
     },
     "plusNotice": "{count, plural, one {# event} other {# events}} with free food or drinks within 50 km in the next 90 days.",
+    "plusInvite": {
+      "title": "Free food and drinks with fbx Plus",
+      "body": "This filter is part of fbx Plus. Subscribe to see which events have free food or drinks, and what is free.",
+      "prices": "See prices",
+      "later": "Not now"
+    },
     "picker": {
       "title": "Search area",
       "placeLabel": "City or postcode",
