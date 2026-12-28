@@ -459,7 +459,7 @@
       "unavailable": "No pudimos obtener tu ubicación precisa. Explora alrededor de tu ubicación aproximada o elige una zona.",
       "chooseArea": "Elegir una zona"
     },
-    "plusNotice": "{count, plural, one {# evento} other {# eventos}} con comida o bebida gratis a menos de 50 km en los próximos 30 días.",
+    "plusNotice": "{count, plural, one {# evento} other {# eventos}} con comida o bebida gratis a menos de 50 km en los próximos 90 días.",
     "picker": {
       "title": "Zona de búsqueda",
       "placeLabel": "Ciudad o código postal",
@@ -550,7 +550,7 @@
         "month": "Elegir mensual",
         "year": "Elegir anual"
       },
-      "closed": "Se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días. Ahora: {count} de {minimum}.",
+      "closed": "Se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 90 días. Ahora: {count} de {minimum}.",
       "active": "fbx Plus está activo en tu cuenta.",
       "unpaid": "Tu último pago de fbx Plus falló. Abre tu plan para cambiar la tarjeta.",
       "cancelled": "Pago cancelado. No se te ha cobrado nada.",
@@ -588,8 +588,8 @@
     },
     "zone": {
       "label": "Tu zona",
-      "count": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de tu zona en los próximos 30 días.",
-      "countIn": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de {place} en los próximos 30 días.",
+      "count": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de tu zona en los próximos 90 días.",
+      "countIn": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de {place} en los próximos 90 días.",
       "counting": "Contando los eventos de tu zona…",
       "change": "Otra zona:",
       "apply": "Contar"
@@ -598,7 +598,7 @@
       "metadataTitle": "Pagar fbx Plus · Functional Box",
       "title": "Pagar fbx Plus",
       "loading": "Preparando tu pago…",
-      "closed": "fbx Plus aún no está a la venta. La venta se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días. Ahora: {count} de {minimum}.",
+      "closed": "fbx Plus aún no está a la venta. La venta se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 90 días. Ahora: {count} de {minimum}.",
       "everywhere": "fbx Plus cubre todo fbx, no solo tu zona.",
       "backToPrices": "Volver a los precios",
       "plan": {

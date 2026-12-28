@@ -282,7 +282,7 @@ def test_count_is_one_number_for_the_zone(client, db_session):
     _event(client, free_food=True, free_drink=True)
     _event(client, free_drink=True, latitude=47.6)
     _event(client, title="No offer")
-    _event(client, free_food=True, days=31)
+    _event(client, free_food=True, days=91)
     _event(client, free_food=True, active=0)
     _event(client, free_food=True, is_public=False)
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
@@ -328,7 +328,7 @@ def test_offers_are_public_and_the_count_is_not(client):
 def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
     _offers(client, 6)
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
-    _event(client, free_food=True, days=31)
+    _event(client, free_food=True, days=91)
     closed = client.get("/v1/plus/offers").json()
     assert (closed["sale_open"], closed["sale_count"]) == (False, 7)
     assert closed["totals"]["free_offer"] == 8
@@ -336,7 +336,7 @@ def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
     assert (refused.status_code, refused.json()["detail"]) == (409, "sale_closed")
     assert fake_stripe.requests == []
 
-    _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_food=True, days=89, latitude=46.2044, longitude=6.1432)
     far = {"lat": 46.0, "lng": 9.0}
     offers = client.get("/v1/plus/offers", params=far, headers=FREE).json()
     assert (offers["sale_open"], offers["sale_count"], offers["zone"]) == (True, 8, {"count": 0})
