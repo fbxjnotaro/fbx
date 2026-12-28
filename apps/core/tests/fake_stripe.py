@@ -136,7 +136,8 @@ class FakeStripe:
             return 500, {"error": {"type": "api_error", "message": "Try again"}}
         if path == "/v1/balance_settings":
             self.accounts[headers["Stripe-Account"]]["payouts"] = params["payments"]["payouts"]
-            return 200, {"object": "balance_settings"}
+            payouts = {**params["payments"]["payouts"], "automatic_transfer_rules_by_currency": None}
+            return 200, {"object": "balance_settings", "payments": {"payouts": payouts}}
         if path == "/v1/account_sessions":
             return 200, {"object": "account_session", "client_secret": f"{params['account']}_secret_x"}
         if method == "GET":

@@ -137,9 +137,12 @@ def _open_account(db: Session, client: StripeClient, business_id: uuid.UUID) -> 
         },
         {"idempotency_key": f"fbx-seller-{business_id}"},
     )
-    client.v1.balance_settings.update(
-        {"payments": {"payouts": {"schedule": {"interval": "manual"}}}},
-        {"stripe_account": account.id},
+    # Not client.v1.balance_settings: its typed reply crashes on the null map Stripe really sends.
+    client.raw_request(
+        "post",
+        "/v1/balance_settings",
+        payments={"payouts": {"schedule": {"interval": "manual"}}},
+        stripe_account=account.id,
     )
     seller = ConnectSeller(business_id=business_id, stripe_account_id=account.id)
     _read_state(client, seller)
