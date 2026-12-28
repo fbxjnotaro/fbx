@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fbx_platform import plus_billing
+from fbx_platform import connect_sellers, plus_billing
 from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
 from fbx_platform.models import (
@@ -158,4 +158,13 @@ async def _receive(
 async def stripe_webhook(request: Request, db: Session = Depends(get_db)) -> dict[str, str]:
     return await _receive(
         request, db, get_settings().stripe_webhook_secret, _handle_platform_event
+    )
+
+
+@router.post("/stripe/connect")
+async def stripe_connect_webhook(
+    request: Request, db: Session = Depends(get_db)
+) -> dict[str, str]:
+    return await _receive(
+        request, db, get_settings().stripe_connect_webhook_secret, connect_sellers.handle_webhook
     )

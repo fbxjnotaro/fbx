@@ -327,6 +327,37 @@ class PlatformCheckoutRequest(BaseModel):
     kind: PlatformSubscriptionKind = PlatformSubscriptionKind.partner
 
 
+class SellerStartRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    entity_type: Literal["individual", "company"]
+
+
+class SellerBusiness(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: UUID
+    title: str
+    entity_type: str | None
+
+
+class SellerAccount(BaseModel):
+    model_config = {"from_attributes": True}
+
+    card_payments_status: str
+    transfers_status: str
+    requirements_status: str | None
+
+
+class SellerMeResponse(BaseModel):
+    publishable_key: str
+    business: SellerBusiness | None
+    account: SellerAccount | None
+
+
+class SellerSessionResponse(BaseModel):
+    client_secret: str
+
+
 class BusinessSubscriptionSummary(BaseModel):
     status: SubscriptionStatus
     current_period_end: datetime | None = None

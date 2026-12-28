@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None
+    stripe_connect_webhook_secret: str | None = None
     stripe_partner_price_id: str | None = None
     stripe_business_price_id: str | None = None
     stripe_plus_month_price_id: str | None = None
