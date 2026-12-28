@@ -205,18 +205,32 @@ def create_test_prices() -> dict[Interval, str]:
 
 
 def _ensure_customer(db: Session, stripe: Any, user: User) -> str:
-    if user.plus_customer_id is None:
-        # Two first checkouts at once must end up on the same customer.
-        _lock_user(db, user.id)
-    if user.plus_customer_id is None:
+    known = user.plus_customer_id
+    if known and _customer_exists(stripe, known):
+        return known
+    # Two first checkouts at once must end up on the same customer.
+    _lock_user(db, user.id)
+    if user.plus_customer_id == known:
+        # Stripe repeats the answer of a used key, so a replacement needs its own.
+        replaces = f"-after-{known}" if known else ""
         # No e-mail address on purpose: fbx writes to the member, Stripe must not.
         customer = stripe.Customer.create(
             metadata={"fbx_uid": user.id, "fbx_checkout_kind": CHECKOUT_KIND},
-            idempotency_key=f"fbx-plus-customer-{user.id}",
+            idempotency_key=f"fbx-plus-customer-{user.id}{replaces}",
         )
         user.plus_customer_id = customer.id
         db.commit()
     return user.plus_customer_id
+
+
+def _customer_exists(stripe: Any, customer_id: str) -> bool:
+    """False when it was deleted in Stripe or belongs to other keys, such as test before live."""
+    try:
+        return not _account_to_dict(stripe.Customer.retrieve(customer_id)).get("deleted")
+    except stripe.InvalidRequestError as error:
+        if error.code == "resource_missing":
+            return False
+        raise
 
 
 def _lock_user(db: Session, user_id: str | None) -> User | None:

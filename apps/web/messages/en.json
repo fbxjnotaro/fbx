@@ -748,6 +748,40 @@
       "invalidUid": "This UID is not valid.",
       "addressIncomplete": "Enter street, postcode and town together.",
       "taxDetailsIncomplete": "MWST needs the legal name, address and UID."
+    },
+    "secondFactor": {
+      "setupTitle": "Protect your seller account",
+      "setupIntro": "Your seller account holds your bank details. To open it you need a code from an app on your phone, such as Google Authenticator. First we send a code to your e-mail address.",
+      "sendEmail": "Send code by e-mail",
+      "emailSent": "We sent a code to your e-mail address. It works for 15 minutes.",
+      "emailCode": "Code from the e-mail",
+      "sendAgain": "Send a new code",
+      "continue": "Continue",
+      "scan": "Scan this image with the authenticator app on your phone.",
+      "qrAlt": "QR code for the authenticator app",
+      "typeKey": "Can’t scan it? Type this key into the app:",
+      "appCode": "6-digit code from the app",
+      "turnOn": "Turn on",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryIntro": "If you lose your phone, each of these codes opens your seller account once. Keep them in a safe place. You won’t see them again.",
+      "recoverySaved": "I have saved them",
+      "askTitle": "Enter your code",
+      "askIntro": "Your bank details are behind this step. The code opens the seller area on this device for 30 minutes.",
+      "askCode": "Code from the app, or a recovery code",
+      "lostBoth": "No phone and no recovery codes? Contact fbx. We check who you are and reset the access.",
+      "manageTitle": "Two-step verification",
+      "codesLeft": "{count, plural, one {You have # recovery code left.} other {You have # recovery codes left.}}",
+      "newPhone": "Use another phone",
+      "newCodes": "Create new recovery codes",
+      "errors": {
+        "codeInvalid": "This code is wrong, has expired or was already used.",
+        "locked": "Too many wrong codes. Try again in 15 minutes.",
+        "expired": "This step has expired. Reload the page and start again.",
+        "tooMany": "Too many attempts. Please wait and try again later.",
+        "emailNotVerified": "Confirm your e-mail address first, then come back to this page.",
+        "unavailable": "Selling tickets isn’t available yet.",
+        "failed": "That didn’t work. Try again."
+      }
     }
   },
   "offer": {

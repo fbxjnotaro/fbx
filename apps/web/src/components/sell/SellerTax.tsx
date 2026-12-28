@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import plusStyles from "@/components/plus/plus.module.css";
 import { CoreApiError } from "@/lib/core-api";
+import { isSecondFactorRequired } from "@/lib/sell/second-factor-api";
 import { fetchMySeller, saveTaxDetails, type SellerTax as Tax } from "@/lib/sell/seller-api";
+import { SecondFactorPrompt } from "./SecondFactor";
+import { useSeller } from "./SellerArea";
 import styles from "./sell.module.css";
 
 const RATES = [810, 260, 380, 0] as const;
@@ -19,6 +22,17 @@ const EMPTY: Tax = {
 };
 
 export function SellerTax() {
+  const { secondFactor, reloadSecondFactor } = useSeller();
+  return secondFactor.verified ? (
+    <TaxForm onLocked={reloadSecondFactor} />
+  ) : (
+    <section className={plusStyles.panel}>
+      <SecondFactorPrompt enabled={secondFactor.enabled} onChange={reloadSecondFactor} />
+    </section>
+  );
+}
+
+function TaxForm({ onLocked }: { onLocked: () => void }) {
   const t = useTranslations("sell.tax");
   const ids = {
     legalName: useId(),
@@ -72,6 +86,10 @@ export function SellerTax() {
       }
       setSaved(true);
     } catch (problem) {
+      if (isSecondFactorRequired(problem)) {
+        onLocked();
+        return;
+      }
       const detail = problem instanceof CoreApiError ? problem.message : "";
       setError(
         detail === "invalid_uid"

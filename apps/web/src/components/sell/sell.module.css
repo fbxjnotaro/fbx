@@ -75,3 +75,43 @@
   font-weight: 700;
   text-align: right;
 }
+
+.qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 16px 0 0;
+}
+
+.secret,
+.codes {
+  font-family: ui-monospace, monospace;
+  font-size: 15px;
+}
+
+.secret {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 16px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f7f6f4;
+  list-style: none;
+}
+
+.linkButton {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--forest);
+  font-size: 14px;
+  text-decoration: underline;
+}

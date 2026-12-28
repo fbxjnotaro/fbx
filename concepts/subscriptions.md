@@ -47,7 +47,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 Tables: `plus_subscriptions` (one per Stripe subscription), `plus_notices` (emails already sent), `users.plus_customer_id`. Plus has its own Stripe customer because one customer cannot have active subscriptions in USD and CHF.
 
-Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
+Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Exact steps for the Stripe test and the launch, in Portuguese: [docs/plus-lancamento.md](../docs/plus-lancamento.md).
 
 ## Entity diagram
 
@@ -213,7 +213,27 @@ An event is on sale when it is published, public, linked to the seller's busines
 - Every route answers 503 `sellers_unavailable` unless Core has an `sk_test_` key, a `pk_test_` key and `STRIPE_CONNECT_WEBHOOK_SECRET`.
 - fbx shows the state stored from webhooks. An event is only a signal: Core reads the account again from Stripe.
 
-**Before any live use, 2FA is required.** Seller accounts have no 2FA on the fbx side, and Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`). Today an fbx password alone gives access to a seller's bank details.
+#### Second factor
+
+Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`), so fbx asks for a second factor itself. Signing in does not change, with a password or with Google. `POST /v1/sellers`, `POST /v1/sellers/{business_id}/account-session` and `PUT /v1/sellers/{business_id}/tax-details` answer 403 `second_factor_required` unless the session gave a code in the last 30 minutes (`SECOND_FACTOR_VALID_MINUTES`). `GET /v1/sellers/me` shows the state of the account and the tax details, which are printed on every invoice, and does not need it.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/auth/second-factor` | Set up or not, given in this session or not, recovery codes left |
+| `POST /v1/auth/second-factor/setup` | E-mails a 6-digit code. Also starts the change to another phone |
+| `POST /v1/auth/second-factor/setup/email` | `{ code }` from the e-mail → secret and QR code for the authenticator app |
+| `POST /v1/auth/second-factor/setup/app` | `{ code }` from the app → turned on, 10 recovery codes shown once |
+| `POST /v1/auth/second-factor/verify` | `{ code }` from the app, or a recovery code |
+| `POST /v1/auth/second-factor/recovery-codes` | 10 new recovery codes, the old ones stop working |
+
+- Once it is set up, changing the phone or the recovery codes needs a fresh second factor.
+- Each code works once. After 5 wrong codes nothing is accepted for 15 minutes, and then each further wrong code locks again until a right one is given.
+- A password reset does not remove the second factor.
+- Secrets are encrypted with `SECOND_FACTOR_KEY`. Without that key nobody can set up or open a seller account.
+- **Lost phone and lost recovery codes:** check who is asking, then run `docker compose exec core python -m fbx_platform.cli reset-second-factor <e-mail>`. It removes the second factor, signs the user out everywhere and tells them by e-mail.
+- A Stripe session that is already open in the browser lives until Stripe ends it, also when the 30 minutes run out first.
+
+**Not covered:** the older Connect flow above (`/v1/businesses/{id}/connect/...`) still needs only a login, and it is not limited to test keys.
 
 ### Webhooks
 

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import plusStyles from "@/components/plus/plus.module.css";
 import { Link } from "@/i18n/navigation";
 import { isActive, needsDetails } from "@/lib/sell/seller-api";
+import { SecondFactorPrompt, SecondFactorSettings } from "./SecondFactor";
 import { useSeller } from "./SellerArea";
 import { SellerEmbed } from "./SellerEmbed";
 import styles from "./sell.module.css";
@@ -13,7 +14,7 @@ const POLL_MS = 5000;
 
 export function SellerStatus() {
   const t = useTranslations("sell.status");
-  const { account, reload } = useSeller();
+  const { account, connect, reload, secondFactor, reloadSecondFactor } = useSeller();
   const active = isActive(account);
   const missing = needsDetails(account);
 
@@ -49,13 +50,22 @@ export function SellerStatus() {
           </div>
         )}
       </section>
-      <section className={plusStyles.panel} aria-labelledby="seller-account">
-        <h2 id="seller-account" className={plusStyles.panelTitle}>
-          {t("accountTitle")}
-        </h2>
-        <SellerEmbed component="notification-banner" />
-        <SellerEmbed component="account-management" />
-      </section>
+      {connect ? (
+        <>
+          <section className={plusStyles.panel} aria-labelledby="seller-account">
+            <h2 id="seller-account" className={plusStyles.panelTitle}>
+              {t("accountTitle")}
+            </h2>
+            <SellerEmbed component="notification-banner" />
+            <SellerEmbed component="account-management" />
+          </section>
+          <SecondFactorSettings factor={secondFactor} onChange={reloadSecondFactor} />
+        </>
+      ) : (
+        <section className={plusStyles.panel}>
+          <SecondFactorPrompt enabled={secondFactor.enabled} onChange={reloadSecondFactor} />
+        </section>
+      )}
     </>
   );
 }

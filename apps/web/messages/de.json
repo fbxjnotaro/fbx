@@ -748,6 +748,40 @@
       "invalidUid": "Diese UID ist ungültig.",
       "addressIncomplete": "Strasse, PLZ und Ort gehören zusammen.",
       "taxDetailsIncomplete": "Für die MWST brauchst du rechtlichen Namen, Adresse und UID."
+    },
+    "secondFactor": {
+      "setupTitle": "Schütze dein Verkäuferkonto",
+      "setupIntro": "In deinem Verkäuferkonto stehen deine Bankdaten. Du öffnest es mit einem Code aus einer App auf deinem Handy, zum Beispiel Google Authenticator. Zuerst senden wir dir einen Code per E-Mail.",
+      "sendEmail": "Code per E-Mail senden",
+      "emailSent": "Wir haben dir einen Code per E-Mail gesendet. Er gilt 15 Minuten.",
+      "emailCode": "Code aus der E-Mail",
+      "sendAgain": "Neuen Code senden",
+      "continue": "Weiter",
+      "scan": "Scanne dieses Bild mit der Authenticator-App auf deinem Handy.",
+      "qrAlt": "QR-Code für die Authenticator-App",
+      "typeKey": "Scannen geht nicht? Gib diesen Schlüssel in der App ein:",
+      "appCode": "6-stelliger Code aus der App",
+      "turnOn": "Aktivieren",
+      "recoveryTitle": "Speichere deine Wiederherstellungscodes",
+      "recoveryIntro": "Wenn du dein Handy verlierst, öffnet jeder dieser Codes dein Verkäuferkonto einmal. Bewahre sie sicher auf. Du siehst sie nicht noch einmal.",
+      "recoverySaved": "Ich habe sie gespeichert",
+      "askTitle": "Gib deinen Code ein",
+      "askIntro": "Dieser Schritt schützt deine Bankdaten. Der Code öffnet den Verkäuferbereich auf diesem Gerät für 30 Minuten.",
+      "askCode": "Code aus der App oder ein Wiederherstellungscode",
+      "lostBoth": "Kein Handy und keine Wiederherstellungscodes? Kontaktiere fbx. Wir prüfen, wer du bist, und setzen den Zugang zurück.",
+      "manageTitle": "Bestätigung in zwei Schritten",
+      "codesLeft": "{count, plural, one {Du hast noch # Wiederherstellungscode.} other {Du hast noch # Wiederherstellungscodes.}}",
+      "newPhone": "Anderes Handy verwenden",
+      "newCodes": "Neue Wiederherstellungscodes erstellen",
+      "errors": {
+        "codeInvalid": "Dieser Code ist falsch, abgelaufen oder wurde schon verwendet.",
+        "locked": "Zu viele falsche Codes. Versuche es in 15 Minuten erneut.",
+        "expired": "Dieser Schritt ist abgelaufen. Lade die Seite neu und beginne von vorn.",
+        "tooMany": "Zu viele Versuche. Warte bitte und versuche es später erneut.",
+        "emailNotVerified": "Bestätige zuerst deine E-Mail-Adresse und komm dann auf diese Seite zurück.",
+        "unavailable": "Der Ticketverkauf ist noch nicht verfügbar.",
+        "failed": "Das hat nicht geklappt. Versuche es erneut."
+      }
     }
   },
   "offer": {

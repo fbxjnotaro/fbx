@@ -24,7 +24,8 @@ Modes:
   --skip-build Skip docker compose build (only up -d).
 
 Required on the server (secrets stay off git):
-  apps/core/.env with non-empty RESEND_API_KEY and EMAIL_FROM
+  apps/core/.env with non-empty RESEND_API_KEY and EMAIL_FROM,
+  and STRIPE_WEBHOOK_SECRET when STRIPE_SECRET_KEY is set
 
 Remote mode also needs:
   FBX_SSH_HOST, FBX_SSH_USER
@@ -78,17 +79,37 @@ fbx_load_env_file() {
   fi
 }
 
+# Last value of a key in an env file, without spaces and quotes. Never print it.
+fbx_env_value() {
+  { grep -E "^[[:space:]]*$2=" "$1" || true; } | tail -n1 | cut -d= -f2- | tr -d "[:space:]\"'"
+}
+
 fbx_check_secrets() {
   local root="$1"
   local env_file="$root/apps/core/.env"
   local missing=0
   [[ -f "$env_file" ]] || fbx_die "MISSING (required on Contabo): $env_file (see deploy/README.md)"
   for key in RESEND_API_KEY EMAIL_FROM; do
-    if ! grep -E "^[[:space:]]*${key}=" "$env_file" | tail -n1 | grep -q "=.*[^[:space:]\"']"; then
+    if [[ -z "$(fbx_env_value "$env_file" "$key")" ]]; then
       fbx_log "MISSING (required on Contabo): $key in $env_file"
       missing=1
     fi
   done
+
+  # Without it every Stripe webhook is refused, so a paid fbx Plus never becomes active.
+  local webhook_secret
+  webhook_secret="$(fbx_env_value "$env_file" STRIPE_WEBHOOK_SECRET)"
+  if [[ -z "$webhook_secret" ]]; then
+    if [[ -n "$(fbx_env_value "$env_file" STRIPE_SECRET_KEY)" ]]; then
+      fbx_log "MISSING (required with STRIPE_SECRET_KEY): STRIPE_WEBHOOK_SECRET in $env_file"
+      missing=1
+    fi
+  elif [[ "$webhook_secret" != whsec_* || "$webhook_secret" == "whsec_your_webhook_secret" ]]; then
+    # The example value is public: anyone could sign events with it.
+    fbx_log "INVALID: STRIPE_WEBHOOK_SECRET in $env_file is not a signing secret from Stripe (whsec_...)"
+    missing=1
+  fi
+
   if [[ "$missing" -eq 1 ]]; then
     fbx_die "place secrets on the server before deploy (see deploy/README.md)"
   fi

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 from stripe import StripeClient
 
-from apps.fbx_api.deps import get_current_user, get_owned_business
+from apps.fbx_api.deps import get_current_user, get_owned_business, require_second_factor
 from apps.fbx_api.schemas import (
     SellerAccount,
     SellerBusiness,
@@ -56,7 +56,9 @@ def get_my_seller(
     return _me(db, user)
 
 
-@router.post("", response_model=SellerMeResponse)
+@router.post(
+    "", response_model=SellerMeResponse, dependencies=[Depends(require_second_factor)]
+)
 def start_selling(
     body: SellerStartRequest,
     user: User = Depends(get_current_user),
@@ -67,7 +69,11 @@ def start_selling(
     return _me(db, user)
 
 
-@router.put("/{business_id}/tax-details", response_model=SellerMeResponse)
+@router.put(
+    "/{business_id}/tax-details",
+    response_model=SellerMeResponse,
+    dependencies=[Depends(require_second_factor)],
+)
 def save_tax_details(
     body: SellerTaxRequest,
     business: Business = Depends(get_owned_business),
@@ -87,7 +93,11 @@ def save_tax_details(
     return _me(db, user)
 
 
-@router.post("/{business_id}/account-session", response_model=SellerSessionResponse)
+@router.post(
+    "/{business_id}/account-session",
+    response_model=SellerSessionResponse,
+    dependencies=[Depends(require_second_factor)],
+)
 def create_account_session(
     response: Response,
     business: Business = Depends(get_owned_business),

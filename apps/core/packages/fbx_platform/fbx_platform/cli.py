@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import sys
 
+from fbx_platform import second_factor
+from fbx_platform.auth import get_user_by_email
 from fbx_platform.config import get_settings
 from fbx_platform.database import SessionLocal
 from fbx_platform.event_expiry import archive_ended_published_events
@@ -33,7 +35,22 @@ def main(argv: list[str] | None = None) -> int:
         "setup-plus-stripe",
         help="Create or reuse the fbx Plus product and prices in Stripe test mode, and print their ids.",
     )
+    reset = commands.add_parser(
+        "reset-second-factor",
+        help="Remove the second factor of a user who lost the phone and the recovery codes. "
+        "Check who is asking first.",
+    )
+    reset.add_argument("email")
     args = parser.parse_args(argv)
+
+    if args.command == "reset-second-factor":
+        with SessionLocal() as db:
+            user = get_user_by_email(db, args.email)
+            if user is None or not second_factor.reset(db, user):
+                print("Error: no account with a second factor has this e-mail.", file=sys.stderr)
+                return 1
+        print(f"Removed the second factor of {_mask_email(args.email.strip().lower())}.")
+        return 0
 
     if args.command == "archive-ended-events":
         with SessionLocal() as db:

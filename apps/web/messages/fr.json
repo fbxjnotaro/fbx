@@ -748,6 +748,40 @@
       "invalidUid": "Cet IDE n’est pas valide.",
       "addressIncomplete": "Indiquez la rue, le NPA et la localité ensemble.",
       "taxDetailsIncomplete": "La TVA exige le nom légal, l’adresse et l’IDE."
+    },
+    "secondFactor": {
+      "setupTitle": "Protégez votre compte vendeur",
+      "setupIntro": "Votre compte vendeur contient vos coordonnées bancaires. Pour l’ouvrir, il vous faut un code d’une application sur votre téléphone, par exemple Google Authenticator. Nous vous envoyons d’abord un code par e-mail.",
+      "sendEmail": "Envoyer le code par e-mail",
+      "emailSent": "Nous vous avons envoyé un code par e-mail. Il est valable 15 minutes.",
+      "emailCode": "Code reçu par e-mail",
+      "sendAgain": "Envoyer un nouveau code",
+      "continue": "Continuer",
+      "scan": "Scannez cette image avec l’application d’authentification de votre téléphone.",
+      "qrAlt": "Code QR pour l’application d’authentification",
+      "typeKey": "Impossible de scanner ? Saisissez cette clé dans l’application :",
+      "appCode": "Code à 6 chiffres de l’application",
+      "turnOn": "Activer",
+      "recoveryTitle": "Enregistrez vos codes de récupération",
+      "recoveryIntro": "Si vous perdez votre téléphone, chacun de ces codes ouvre votre compte vendeur une fois. Gardez-les en lieu sûr. Vous ne les reverrez plus.",
+      "recoverySaved": "Je les ai enregistrés",
+      "askTitle": "Saisissez votre code",
+      "askIntro": "Cette étape protège vos coordonnées bancaires. Le code ouvre l’espace vendeur sur cet appareil pendant 30 minutes.",
+      "askCode": "Code de l’application ou code de récupération",
+      "lostBoth": "Ni téléphone ni codes de récupération ? Contactez fbx. Nous vérifions votre identité et rétablissons l’accès.",
+      "manageTitle": "Vérification en deux étapes",
+      "codesLeft": "{count, plural, one {Il vous reste # code de récupération.} other {Il vous reste # codes de récupération.}}",
+      "newPhone": "Utiliser un autre téléphone",
+      "newCodes": "Créer de nouveaux codes de récupération",
+      "errors": {
+        "codeInvalid": "Ce code est incorrect, a expiré ou a déjà été utilisé.",
+        "locked": "Trop de codes incorrects. Réessayez dans 15 minutes.",
+        "expired": "Cette étape a expiré. Rechargez la page et recommencez.",
+        "tooMany": "Trop de tentatives. Patientez et réessayez plus tard.",
+        "emailNotVerified": "Confirmez d’abord votre adresse e-mail, puis revenez sur cette page.",
+        "unavailable": "La vente de billets n’est pas encore disponible.",
+        "failed": "Cela n’a pas fonctionné. Réessayez."
+      }
     }
   },
   "offer": {
