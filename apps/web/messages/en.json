@@ -299,6 +299,8 @@
       "memberLimitHint": "0 means unlimited.",
       "price": "Price",
       "priceHint": "0 means free entry. Listing is always free.",
+      "sellTickets": "Sell tickets on fbx",
+      "sellTicketsHint": "CHF only, from CHF 0.50, including MWST. Tickets go on sale once Stripe has verified you and the event ends within 80 days.",
       "currency": "Currency",
       "freeEntry": "Free entry",
       "freeFood": "Free food",

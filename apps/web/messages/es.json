@@ -299,6 +299,8 @@
       "memberLimitHint": "0 significa ilimitado.",
       "price": "Precio",
       "priceHint": "0 significa entrada gratuita. Publicar siempre es gratis.",
+      "sellTickets": "Vender entradas en fbx",
+      "sellTicketsHint": "Solo CHF, desde CHF 0.50, IVA incluido. Las entradas salen a la venta cuando Stripe te ha verificado y el evento termina en un plazo de 80 días.",
       "currency": "Moneda",
       "freeEntry": "Entrada gratuita",
       "freeFood": "Comida gratis",

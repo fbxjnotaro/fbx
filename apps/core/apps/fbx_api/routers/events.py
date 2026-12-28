@@ -35,7 +35,7 @@ from fbx_platform.event_input import (
     settle_imported_offer,
 )
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
-from fbx_platform.models import Event, EventSource, EventStatus, User, UserRole
+from fbx_platform.models import Business, ConnectSeller, Event, EventSource, EventStatus, User, UserRole
 from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -43,6 +43,50 @@ router = APIRouter(prefix="/events", tags=["events"])
 _INPUT_ERRORS: dict[int | str, dict[str, Any]] = {422: {"model": EventErrorsResponse}}
 _PIN_REQUIRED = "Required to publish a public event on the map"
 _LOOKUP_FAILED = "Could not resolve this address to map coordinates"
+_MIN_TICKET_CENTS = 50
+
+
+def _pop_business_id(body: dict[str, Any]) -> tuple[dict[str, Any], bool, UUID | None]:
+    payload = dict(body)
+    if "business_id" not in payload:
+        return payload, False, None
+    raw = payload.pop("business_id")
+    if raw is None or raw == "":
+        return payload, True, None
+    try:
+        return payload, True, UUID(str(raw))
+    except ValueError:
+        raise EventInputError(
+            [RowError(row=None, field="business_id", message="Invalid business")]
+        ) from None
+
+
+def _assert_ticket_sale(db: Session, event: Event) -> None:
+    if event.business_id is None:
+        return
+    errors: list[RowError] = []
+    business = db.get(Business, event.business_id)
+    seller = db.get(ConnectSeller, event.business_id)
+    if business is None or business.owner_id != event.owner_id or seller is None:
+        errors.append(
+            RowError(row=None, field="business_id", message="This business cannot sell tickets")
+        )
+    if event.currency != "CHF":
+        errors.append(RowError(row=None, field="currency", message="Tickets are sold in CHF"))
+    if event.price_cents < _MIN_TICKET_CENTS:
+        errors.append(
+            RowError(row=None, field="price_cents", message="Tickets start at CHF 0.50")
+        )
+    if event.recurrence_rule:
+        errors.append(
+            RowError(row=None, field="recurrence_rule", message="Recurring events cannot sell tickets")
+        )
+    if event.source not in (None, EventSource.user):
+        errors.append(
+            RowError(row=None, field="business_id", message="Only events created on fbx can sell tickets")
+        )
+    if errors:
+        raise EventInputError(errors)
 
 
 def _event_to_response(event: Event, sees_offer: bool) -> EventResponse:
@@ -451,10 +495,14 @@ def create_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EventResponse:
-    data = parse_event(body)
+    payload, set_business, business_id = _pop_business_id(body)
+    data = parse_event(payload)
     _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
+    if set_business:
+        event.business_id = business_id
+    _assert_ticket_sale(db, event)
     db.add(event)
     db.commit()
     db.refresh(event)
@@ -469,11 +517,15 @@ def update_event(
     db: Session = Depends(get_db),
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
-    data = parse_event(merge_patch(input_from_event(event), body))
+    payload, set_business, business_id = _pop_business_id(body)
+    data = parse_event(merge_patch(input_from_event(event), payload))
     if event.source != EventSource.user:
         data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)
     apply_input(event, data)
+    if set_business:
+        event.business_id = business_id
+    _assert_ticket_sale(db, event)
     db.commit()
     db.refresh(event)
     return _event_to_response(event, sees_offer=True)

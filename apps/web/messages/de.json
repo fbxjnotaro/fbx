@@ -299,6 +299,8 @@
       "memberLimitHint": "0 bedeutet unbegrenzt.",
       "price": "Preis",
       "priceHint": "0 bedeutet freier Eintritt. Das Einstellen ist immer kostenlos.",
+      "sellTickets": "Tickets auf fbx verkaufen",
+      "sellTicketsHint": "Nur CHF, ab CHF 0.50, inklusive MWST. Tickets gehen in den Verkauf, sobald Stripe dich geprüft hat und der Event innerhalb von 80 Tagen endet.",
       "currency": "Währung",
       "freeEntry": "Freier Eintritt",
       "freeFood": "Gratis Essen",

@@ -917,3 +917,84 @@ def test_republished_ended_event_stays_off_the_map(client, partner_headers, db_s
     assert republished["active"] is True
     assert republished["on_map"] is False
     assert _search_titles(client) == []
+
+
+def _seller_business(db_session, uid: str):
+    from uuid import uuid4
+
+    from fbx_platform.models import Business, ConnectSeller
+
+    business = Business(id=uuid4(), owner_id=uid, title="Tickets", email=f"{uid}@example.com")
+    db_session.add(business)
+    db_session.flush()
+    db_session.add(
+        ConnectSeller(
+            business_id=business.id,
+            stripe_account_id=f"acct_{uid}",
+            card_payments_status="active",
+            transfers_status="active",
+        )
+    )
+    db_session.commit()
+    return business
+
+
+def test_an_event_can_opt_in_to_ticket_sales(client, partner_headers, db_session):
+    me = client.get("/v1/users/me", headers=partner_headers).json()
+    business = _seller_business(db_session, me["id"])
+    starts, ends = _future_range()
+    created = client.post(
+        "/v1/events",
+        json={
+            "title": "Paid class",
+            "from_datetime": starts,
+            "to_datetime": ends,
+            "price_cents": 2500,
+            "currency": "CHF",
+            "business_id": str(business.id),
+            **GENEVA,
+        },
+        headers=partner_headers,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["business_id"] == str(business.id)
+
+
+def test_ticket_sale_needs_a_seller_chf_and_fifty_cents(client, partner_headers, db_session):
+    me = client.get("/v1/users/me", headers=partner_headers).json()
+    business = _seller_business(db_session, me["id"])
+    starts, ends = _future_range()
+    base = {
+        "title": "Paid class",
+        "from_datetime": starts,
+        "to_datetime": ends,
+        "price_cents": 2500,
+        "currency": "CHF",
+        "business_id": str(business.id),
+        **GENEVA,
+    }
+    euro = client.post("/v1/events", json={**base, "currency": "EUR"}, headers=partner_headers)
+    cheap = client.post("/v1/events", json={**base, "price_cents": 49}, headers=partner_headers)
+    recurring = client.post(
+        "/v1/events", json={**base, "recurrence_rule": "FREQ=WEEKLY"}, headers=partner_headers
+    )
+    stranger = client.post(
+        "/v1/events",
+        json={**base, "business_id": "00000000-0000-0000-0000-000000000001"},
+        headers=partner_headers,
+    )
+    assert euro.status_code == 422
+    assert cheap.status_code == 422
+    assert recurring.status_code == 422
+    assert stranger.status_code == 422
+    assert "currency" in {e["field"] for e in euro.json()["errors"]}
+    cleared = client.post("/v1/events", json={**base, "business_id": None}, headers=partner_headers)
+    assert cleared.status_code == 201
+    assert cleared.json()["business_id"] is None
+    patched = client.patch(
+        f"/v1/events/{cleared.json()['id']}",
+        json={"business_id": str(business.id)},
+        headers=partner_headers,
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["business_id"] == str(business.id)

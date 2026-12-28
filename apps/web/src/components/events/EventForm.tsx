@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_OPTIONS, type AppLocale } from "@/i18n/routing";
-import { CoreApiError } from "@/lib/core-api";
+import { CoreApiError, coreRequest } from "@/lib/core-api";
 import {
   ORGANIZER_STATUSES,
   createEvent,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/events/organizer-api";
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
+import { fetchMySeller } from "@/lib/sell/seller-api";
 import styles from "./events.module.css";
 
 type FormValues = {
@@ -42,6 +43,7 @@ type FormValues = {
   free_offer: string;
   is_public: boolean;
   status: EventStatus;
+  sell_tickets: boolean;
 };
 
 const INLINE_ERROR_FIELDS = new Set([
@@ -62,6 +64,7 @@ const INLINE_ERROR_FIELDS = new Set([
   "free_entry",
   "free_offer",
   "status",
+  "business_id",
 ]);
 
 type Geocode =
@@ -109,6 +112,7 @@ function newEventValues(locale: AppLocale): FormValues {
     free_offer: "",
     is_public: true,
     status: "published",
+    sell_tickets: false,
   };
 }
 
@@ -135,10 +139,11 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     free_offer: event.free_offer ?? "",
     is_public: event.is_public,
     status: event.status,
+    sell_tickets: event.business_id !== null,
   };
 }
 
-function toPayload(values: FormValues): EventPayload {
+function toPayload(values: FormValues, businessId: string | null | undefined): EventPayload {
   const priceCents = Math.round(Number(values.price || 0) * 100);
   const coordinate = (value: string) => (value.trim() === "" ? null : Number(value));
   return {
@@ -163,6 +168,9 @@ function toPayload(values: FormValues): EventPayload {
     free_offer: values.free_food || values.free_drink ? values.free_offer.trim() : "",
     is_public: values.is_public,
     status: values.status,
+    ...(businessId === undefined
+      ? {}
+      : { business_id: values.sell_tickets ? businessId : null }),
   };
 }
 
@@ -178,7 +186,12 @@ export function NewEventForm({ returnHref = "/events" }: { returnHref?: string }
   }
   return (
     <EventFormFrame title={t("form.newTitle")} returnHref={returnHref}>
-      <EventFields initial={newEventValues(locale)} eventId={null} returnHref={returnHref} />
+      <EventFields
+        initial={newEventValues(locale)}
+        eventId={null}
+        ownerId={null}
+        returnHref={returnHref}
+      />
     </EventFormFrame>
   );
 }
@@ -226,6 +239,7 @@ export function EditEventForm({
         <EventFields
           initial={valuesFromEvent(state.event)}
           eventId={eventId}
+          ownerId={state.event.owner_id ?? null}
           returnHref={returnHref}
         />
       )}
@@ -257,10 +271,12 @@ function EventFormFrame({
 function EventFields({
   initial,
   eventId,
+  ownerId,
   returnHref,
 }: {
   initial: FormValues;
   eventId: string | null;
+  ownerId: string | null;
   returnHref: string;
 }) {
   const t = useTranslations("events");
@@ -274,6 +290,24 @@ function EventFields({
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [geocode, setGeocode] = useState<Geocode>({ status: "idle" });
+  const [sellerBusinessId, setSellerBusinessId] = useState<string | null>(null);
+  const [myId, setMyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchMySeller()
+      .then((mine) => {
+        if (mine.account && mine.business) {
+          setSellerBusinessId(mine.business.id);
+        }
+      })
+      .catch(() => undefined);
+    coreRequest<{ id: string }>("/v1/users/me")
+      .then((me) => setMyId(me.id))
+      .catch(() => undefined);
+  }, []);
+
+  const canSell =
+    sellerBusinessId !== null && (eventId === null || (ownerId !== null && ownerId === myId));
 
   const priced = Number(values.price || 0) > 0;
   const statuses: readonly EventStatus[] = ORGANIZER_STATUSES.some((s) => s === initial.status)
@@ -326,7 +360,7 @@ function EventFields({
     setErrors({});
     setFormError(null);
     try {
-      const payload = toPayload(values);
+      const payload = toPayload(values, canSell ? sellerBusinessId : undefined);
       if (eventId) {
         await updateEvent(eventId, payload);
       } else {
@@ -598,6 +632,18 @@ function EventFields({
             )}
           </div>
         </div>
+        {canSell && (
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={values.sell_tickets}
+              onChange={(e) => set("sell_tickets", e.target.checked)}
+            />
+            {t("form.sellTickets")}
+          </label>
+        )}
+        {canSell && <p className={styles.hint}>{t("form.sellTicketsHint")}</p>}
+        {fieldError("business_id")}
       </section>
 
       <section className={styles.section} aria-labelledby={`${formId}-perks`}>
