@@ -146,16 +146,14 @@ Subscription facilities are listed in [`lib/views/internal/editProfile/subscript
 
 ## Payments
 
-- **Paid events (one-time):** Connect embedded Checkout via Core [`/v1/payments/event-checkout`](../core/apps/fbx_api/routers/payments.py) — web + mobile ([`FbxEmbeddedCheckoutSheet`](../lib/widgets/billing/fbx_embedded_checkout_sheet.dart), [`joinEvent`](../lib/utils/event_utils.dart)). Platform fee by tier; included/on-top display per business in Settings → Payments.
+- **Paid events (one-time):** the Firestore Checkout path is gone. Ticket sales on fbx events come in a later Connect stage.
 - **Business subscription:** payment upgrades `UserStatus` via [`businessPaymentAndVerification`](../lib/utils/business_utils.dart).
-- **Transactions:** legacy Firestore ledger in [`transaction_utils.dart`](../lib/utils/transaction_utils.dart) — deprecated for new paid events; use `event_payments` in Postgres.
+- **Transactions:** legacy Firestore ledger in [`transaction_utils.dart`](../lib/utils/transaction_utils.dart). The old `event_payments` table may still hold rows.
 
 ### Known gaps (document before production)
 
 | Gap | Risk |
 |-----|------|
-| Legacy PaymentIntent path | Deprecated — do not use for new paid events |
-| Firestore events not in Postgres | Quote/checkout reads Firestore event docs |
 | Withdrawal / payout UI | Connect balance API exists; full cash-out UX TBD |
 
 ---

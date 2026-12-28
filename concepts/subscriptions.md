@@ -177,22 +177,13 @@ Connected businesses use **Stripe Accounts v2** with `configuration.merchant`. P
 
 **Charge model:** Direct charges — business plan Checkout Sessions are created on the connected account with `subscription_data.application_fee_percent` (default 10%, env `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`). Platform Partner ($39) and business entity ($49) checkouts remain on the platform account with v1 Customers.
 
-### One-time event tickets (Connect)
+### Fee summary for Partner settings
 
-Paid Firestore events use embedded Checkout `mode=payment` on the business Connect account (not legacy platform PaymentIntent).
-
-| API | Purpose |
-|-----|---------|
-| `GET /v1/payments/event-quote?event_id=` | Server-side price breakdown |
-| `POST /v1/payments/event-checkout` | `{ event_id, business_id? }` → `{ session_id, client_secret }` |
-| `POST /v1/payments/event-checkout/confirm` | RSVP + `event_payments` row after pay |
-| `GET /v1/payments/fee-summary/{business_id}` | Partner settings preview |
+The Firestore ticket checkout (`/v1/payments/intent`, `/event-quote`, `/event-checkout`) is gone. `GET /v1/payments/fee-summary/{business_id}` still returns the Partner settings preview.
 
 **Platform fee (tier-controlled, not self-service):** `STRIPE_PARTNER_EVENT_FEE_PERCENT` (default 8%) for Partner-owned tickets; `STRIPE_CONNECT_APPLICATION_FEE_PERCENT` (default 10%) for other roles.
 
 **Display mode (per business, Partner-toggle):** `businesses.event_fee_display_mode` = `included` (fee deducted from list price) or `on_top` (fee added at checkout). Configured in Settings → Payments.
-
-**Gating:** Paid events require `connect_onboarding_complete` and `businessId` on the Firestore event doc when the owner has multiple businesses.
 
 **Gating:** `POST /plans` and `POST /plans/{id}/checkout` require `connect_onboarding_complete` (merchant `card_payments` active).
 

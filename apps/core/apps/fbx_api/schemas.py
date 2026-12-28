@@ -499,32 +499,6 @@ class BusinessResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class EventTicketQuoteResponse(BaseModel):
-    event_id: str | None = None
-    business_id: UUID | None = None
-    list_price_cents: int
-    fee_cents: int
-    customer_total_cents: int
-    partner_net_cents: int
-    fee_percent: float
-    display_mode: str
-
-
-class EventCheckoutRequest(BaseModel):
-    event_id: str = Field(min_length=1)
-    business_id: UUID | None = None
-
-
-class EventCheckoutConfirmRequest(BaseModel):
-    session_id: str = Field(min_length=1)
-    event_id: str = Field(min_length=1)
-
-
-class EventCheckoutConfirmResponse(BaseModel):
-    joined: bool
-    payment_id: UUID | None = None
-
-
 class FeeSummaryResponse(BaseModel):
     business_id: UUID
     platform_fee_percent: float

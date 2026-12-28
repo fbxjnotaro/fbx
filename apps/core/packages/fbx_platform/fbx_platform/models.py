@@ -65,11 +65,6 @@ class EventFeeDisplayMode(str, enum.Enum):
     on_top = "on_top"
 
 
-class EventPaymentStatus(str, enum.Enum):
-    paid = "paid"
-    refunded = "refunded"
-
-
 class EventStatus(str, enum.Enum):
     draft = "draft"
     published = "published"
@@ -715,29 +710,3 @@ class BusinessJoinRequest(Base):
 
     business: Mapped["Business"] = relationship(back_populates="join_requests")
     user: Mapped["User"] = relationship(back_populates="join_requests")
-
-
-class EventPayment(Base):
-    __tablename__ = "event_payments"
-
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
-    event_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
-    business_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
-    )
-    buyer_id: Mapped[str] = mapped_column(String(128), nullable=False)
-    owner_id: Mapped[str] = mapped_column(String(128), nullable=False)
-    list_price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    fee_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    customer_total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    stripe_session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
-    status: Mapped[str] = mapped_column(
-        String(32), default=EventPaymentStatus.paid.value, nullable=False
-    )
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-
-    business: Mapped["Business"] = relationship()
