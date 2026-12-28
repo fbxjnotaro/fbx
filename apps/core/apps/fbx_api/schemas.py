@@ -294,7 +294,6 @@ class PlusPrice(BaseModel):
 
 class PlusZone(BaseModel):
     count: int
-    open: bool
 
 
 class PlusTotals(BaseModel):
@@ -311,6 +310,8 @@ class PlusOffersResponse(BaseModel):
     # Null while payments are not configured.
     publishable_key: str | None
     minimum_events: int
+    # Decided by all of fbx, never by the zone.
+    sale_open: bool
     # Everything on the map, for everyone. It does not decide the sale.
     totals: PlusTotals
     # Only with a session and a point.
@@ -319,8 +320,6 @@ class PlusOffersResponse(BaseModel):
 
 class PlusCheckoutRequest(BaseModel):
     interval: PlusInterval
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
 
 
 class PlusCheckoutResponse(BaseModel):

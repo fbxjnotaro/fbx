@@ -56,6 +56,9 @@ export function PricingPlans() {
     if (!offers.publishable_key) {
       return { closed: tPlus("notOnSale") };
     }
+    if (!offers.sale_open) {
+      return { closed: t("closed", { minimum: offers.minimum_events }) };
+    }
     const checkout = `/plus/checkout?plan=${plan}`;
     if (!signedIn) {
       return {
@@ -64,12 +67,10 @@ export function PricingPlans() {
         onStart: () => rememberReturn(checkout),
       };
     }
-    if (!zone || !counted) {
-      return { closed: t("checkingArea") };
-    }
-    return counted.open
-      ? { href: `${checkout}&${zoneQuery(zone.center)}`, label: t(`choose.${plan}`) }
-      : { closed: t("closed", { minimum: offers.minimum_events }) };
+    return {
+      href: zone ? `${checkout}&${zoneQuery(zone.center)}` : checkout,
+      label: t(`choose.${plan}`),
+    };
   }
 
   const amounts = Object.fromEntries(

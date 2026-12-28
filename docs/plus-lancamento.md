@@ -58,7 +58,7 @@ A primeira resposta tem de trazer `"publishable_key":"pk_test_..."`. A segunda t
 
 ## 2. Testar em staging
 
-A venda só abre com 8 eventos com comida ou bebida grátis num raio de 50 km, nos próximos 30 dias. `/pricing` mostra a contagem. Se faltar, importe eventos em `/events` com outra conta.
+A venda só abre com 8 eventos com comida ou bebida grátis em todo o fbx, nos próximos 30 dias. O total em `/pricing` inclui também datas mais distantes. Se faltar, importe eventos em `/events` com outra conta.
 
 Use uma conta normal, porque o Admin vê sempre tudo. Em todos os cartões: data futura e CVC qualquer.
 

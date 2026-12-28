@@ -550,8 +550,7 @@
         "month": "Choose monthly",
         "year": "Choose yearly"
       },
-      "checkingArea": "Checking your area…",
-      "closed": "Opens in this area with {minimum} events",
+      "closed": "Opens when all of fbx has {minimum} events with free food or drinks in the next 30 days",
       "active": "fbx Plus is active on your account.",
       "unpaid": "Your last fbx Plus payment failed. Open your plan to update the card.",
       "cancelled": "Payment cancelled. You were not charged.",
@@ -585,7 +584,7 @@
       "label": "On the map now",
       "free_entry": "{count, plural, one {event} other {events}} with free entry",
       "free_offer": "{count, plural, one {event} other {events}} with free food or drinks",
-      "note": "All upcoming events on fbx. An event with several dates counts once per date."
+      "note": "All upcoming events on fbx, not only near you. An event with several dates counts once per date."
     },
     "zone": {
       "label": "Your area",
@@ -599,7 +598,8 @@
       "metadataTitle": "Pay for fbx Plus · Functional Box",
       "title": "Pay for fbx Plus",
       "loading": "Preparing your payment…",
-      "closed": "fbx Plus is not on sale in this area yet. It has {count, plural, one {# event} other {# events}} with free food or drinks; the sale opens at {minimum}.",
+      "closed": "fbx Plus is not on sale yet. It opens when all of fbx has {minimum} events with free food or drinks in the next 30 days.",
+      "everywhere": "fbx Plus covers all of fbx, not only your area.",
       "backToPrices": "Back to prices",
       "plan": {
         "month": "fbx Plus monthly",
