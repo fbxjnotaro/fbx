@@ -196,11 +196,33 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 
 **Gating:** `POST /plans` and `POST /plans/{id}/checkout` require `connect_onboarding_complete` (merchant `card_payments` active).
 
+### Selling tickets in CHF (sandbox only)
+
+A signed-in person with a verified e-mail becomes a seller at `/sell` on the web. No Partner or Business subscription is needed. This is separate from the Connect flow above: it has its own table, `connect_sellers`, and does not use `businesses.stripe_connect_account_id`.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/sellers/me` | The caller's business and the state of its seller account |
+| `POST /v1/sellers` | `{ title, entity_type }`: creates the business if needed and its Stripe account. Safe to repeat |
+| `POST /v1/sellers/{business_id}/account-session` | Client secret for the embedded components. Only the business owner; everyone else gets 403, admins too |
+
+- Onboarding, status, payments and payouts are embedded Stripe components on the fbx site. There is no hosted Stripe page and no Express dashboard.
+- Payouts are manual. The seller cannot withdraw, use instant payouts or change the schedule.
+- Every route answers 503 `sellers_unavailable` unless Core has an `sk_test_` key, a `pk_test_` key and `STRIPE_CONNECT_WEBHOOK_SECRET`.
+- fbx shows the state stored from webhooks. An event is only a signal: Core reads the account again from Stripe.
+
+**Before any live use, 2FA is required.** Seller accounts have no 2FA on the fbx side, and Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`). Today an fbx password alone gives access to a seller's bank details.
+
 ### Webhooks
 
-| Method | Path |
-|--------|------|
-| POST | `/v1/webhooks/stripe` |
+| Method | Path | Secret |
+|--------|------|--------|
+| POST | `/v1/webhooks/stripe` | `STRIPE_WEBHOOK_SECRET` |
+| POST | `/v1/webhooks/stripe/connect` | `STRIPE_CONNECT_WEBHOOK_SECRET` |
+
+Both refuse an event without a valid signature, also when the secret is not set. A processed event id is kept in `stripe_events`, so a repeat does nothing. A failed event is not kept, so Stripe's retry runs it again.
+
+`/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
 
 ## Stripe setup (test mode)
 
