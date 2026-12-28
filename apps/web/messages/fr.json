@@ -523,7 +523,9 @@
       "joinUnavailable": "L’inscription depuis le web n’est pas encore disponible.",
       "joinDemo": "Action de démonstration. Aucune inscription n’a été effectuée.",
       "organizerPage": "Voir la page de l’organisateur",
-      "openInMaps": "Ouvrir dans Google Maps"
+      "openInMaps": "Ouvrir dans Google Maps",
+      "soldBy": "Vendu par",
+      "buyTicket": "Acheter un billet"
     },
     "mobileNav": {
       "label": "Navigation mobile",
@@ -898,6 +900,50 @@
       "verified": "Verified",
       "yes": "Oui",
       "no": "Non"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Acheter un billet · Functional Box",
+      "title": "Acheter un billet",
+      "loading": "Chargement du billet…",
+      "loadFailed": "Impossible de charger ce billet pour le moment.",
+      "retry": "Réessayer",
+      "soldBy": "Vendu par {seller}",
+      "vatIncluded": "TVA {rate} % incluse",
+      "cardTitle": "Payer par carte",
+      "pay": "Payer {amount}",
+      "startFailed": "Le paiement n’a pas pu démarrer. Réessayez.",
+      "priceChanged": "Le prix a changé. Vérifiez-le et payez à nouveau.",
+      "notOnSale": "Ce billet n’est pas en vente.",
+      "soldOut": "Cet événement est complet.",
+      "ownEvent": "Vous ne pouvez pas acheter un billet pour votre propre événement.",
+      "unavailable": "Ce billet n’est pas disponible.",
+      "paymentFailed": "Le paiement n’a pas abouti. Réessayez.",
+      "back": "Retour à la carte"
+    },
+    "order": {
+      "metadataTitle": "Votre commande · Functional Box",
+      "title": "Votre commande",
+      "loading": "Chargement de votre commande…",
+      "loadFailed": "Impossible de charger cette commande pour le moment.",
+      "retry": "Réessayer",
+      "notFound": "Cette commande est introuvable.",
+      "confirming": "Confirmation du paiement…",
+      "confirmingBody": "Cela prend en général quelques secondes. Vous pouvez rester sur cette page.",
+      "slow": "Cela prend plus de temps que d’habitude. Ne payez pas une seconde fois : nous vous écrivons dès que le paiement est confirmé.",
+      "backToCheckout": "Retour au paiement",
+      "paid": "Payé",
+      "canceled": "Cette commande a été annulée.",
+      "buyAgain": "Acheter à nouveau",
+      "event": "Événement",
+      "date": "Date",
+      "place": "Lieu",
+      "soldBy": "Vendu par",
+      "amount": "Montant",
+      "vat": "dont TVA",
+      "invoiceNumber": "Numéro de facture",
+      "invoice": "Télécharger la facture (PDF)"
     }
   }
 }

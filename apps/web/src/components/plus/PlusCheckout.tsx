@@ -105,6 +105,7 @@ export function PlusCheckout() {
           source={{
             amountCents: price.amount_cents,
             currency: offers.currency,
+            mode: "subscription",
             start: () => startCheckout(price.interval, zone.center),
           }}
           submitLabel={t("pay", { amount })}

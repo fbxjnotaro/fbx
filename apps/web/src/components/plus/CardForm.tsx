@@ -13,7 +13,13 @@ import styles from "./plus.module.css";
  * subscription. A card change already has its intent.
  */
 type CardFormSource =
-  | { amountCents: number; currency: string; start: () => Promise<string> }
+  | {
+      amountCents: number;
+      currency: string;
+      start: () => Promise<string>;
+      mode?: "subscription" | "payment";
+      onBehalfOf?: string;
+    }
   | CardIntent;
 
 const APPEARANCE = {
@@ -58,6 +64,8 @@ export function CardForm({
   const secret = existing?.client_secret;
   const amount = "amountCents" in source ? source.amountCents : 0;
   const currency = "currency" in source ? source.currency.toLowerCase() : "";
+  const mode = "amountCents" in source ? (source.mode ?? "subscription") : "subscription";
+  const onBehalfOf = "amountCents" in source ? source.onBehalfOf : undefined;
 
   useEffect(() => {
     let live = true;
@@ -72,10 +80,11 @@ export function CardForm({
           ? stripe.elements({ ...common, clientSecret: secret })
           : stripe.elements({
               ...common,
-              mode: "subscription",
+              mode,
               amount,
               currency,
               paymentMethodTypes: ["card"],
+              ...(onBehalfOf ? { onBehalfOf } : {}),
             });
         element = elements.create("payment", {
           wallets: { applePay: "never", googlePay: "never", link: "never" },
@@ -92,7 +101,7 @@ export function CardForm({
       form.current = null;
       element?.destroy();
     };
-  }, [publishableKey, secret, amount, currency, locale, attempt]);
+  }, [publishableKey, secret, amount, currency, locale, attempt, mode, onBehalfOf]);
 
   async function confirm({ stripe, elements }: { stripe: Stripe; elements: StripeElements }) {
     const checked = await elements.submit();

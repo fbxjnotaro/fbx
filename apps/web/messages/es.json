@@ -523,7 +523,9 @@
       "joinUnavailable": "La inscripción desde la web aún no está disponible.",
       "joinDemo": "Acción de demostración. No se realizó ninguna inscripción.",
       "organizerPage": "Ver la página del organizador",
-      "openInMaps": "Abrir en Google Maps"
+      "openInMaps": "Abrir en Google Maps",
+      "soldBy": "Vendido por",
+      "buyTicket": "Comprar entrada"
     },
     "mobileNav": {
       "label": "Navegación móvil",
@@ -898,6 +900,50 @@
       "verified": "Verified",
       "yes": "Sí",
       "no": "No"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Comprar entrada · Functional Box",
+      "title": "Comprar entrada",
+      "loading": "Cargando la entrada…",
+      "loadFailed": "No se pudo cargar esta entrada ahora.",
+      "retry": "Intentar de nuevo",
+      "soldBy": "Vendido por {seller}",
+      "vatIncluded": "IVA {rate} % incluido",
+      "cardTitle": "Pagar con tarjeta",
+      "pay": "Pagar {amount}",
+      "startFailed": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+      "priceChanged": "El precio ha cambiado. Revísalo y paga de nuevo.",
+      "notOnSale": "Esta entrada no está a la venta.",
+      "soldOut": "Este evento está agotado.",
+      "ownEvent": "No puedes comprar una entrada para tu propio evento.",
+      "unavailable": "Esta entrada no está disponible.",
+      "paymentFailed": "El pago no se completó. Inténtalo de nuevo.",
+      "back": "Volver al mapa"
+    },
+    "order": {
+      "metadataTitle": "Tu pedido · Functional Box",
+      "title": "Tu pedido",
+      "loading": "Cargando tu pedido…",
+      "loadFailed": "No se pudo cargar este pedido ahora.",
+      "retry": "Intentar de nuevo",
+      "notFound": "No encontramos este pedido.",
+      "confirming": "Confirmando el pago…",
+      "confirmingBody": "Suele tardar unos segundos. Puedes quedarte en esta página.",
+      "slow": "Está tardando más de lo habitual. No pagues otra vez: te escribimos en cuanto se confirme el pago.",
+      "backToCheckout": "Volver al pago",
+      "paid": "Pagado",
+      "canceled": "Este pedido se canceló.",
+      "buyAgain": "Comprar de nuevo",
+      "event": "Evento",
+      "date": "Fecha",
+      "place": "Lugar",
+      "soldBy": "Vendido por",
+      "amount": "Importe",
+      "vat": "de los cuales IVA",
+      "invoiceNumber": "Número de factura",
+      "invoice": "Descargar factura (PDF)"
     }
   }
 }

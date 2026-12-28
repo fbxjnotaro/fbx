@@ -114,11 +114,22 @@ export function EventDetailsSheet({
             <dd>{event.offer}</dd>
           </>
         )}
+        {event.ticket && (
+          <>
+            <dt>{t("details.soldBy")}</dt>
+            <dd>{event.ticket.sellerName}</dd>
+          </>
+        )}
         <dt>{t("details.source")}</dt>
         <dd>{sourceText}</dd>
       </dl>
       <div className={styles.sheetActions}>
-        {source.kind === "functionalbox" && (
+        {event.ticket && (
+          <Link href={`/tickets/${event.ticket.eventId}`} className={styles.primary}>
+            {t("details.buyTicket")}
+          </Link>
+        )}
+        {source.kind === "functionalbox" && !event.ticket && (
           <button
             type="button"
             className={styles.primary}

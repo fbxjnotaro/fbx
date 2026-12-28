@@ -523,7 +523,9 @@
       "joinUnavailable": "L’iscrizione dal web non è ancora disponibile.",
       "joinDemo": "Azione demo. Nessuna iscrizione effettuata.",
       "organizerPage": "Vedi la pagina dell’organizzatore",
-      "openInMaps": "Apri in Google Maps"
+      "openInMaps": "Apri in Google Maps",
+      "soldBy": "Venduto da",
+      "buyTicket": "Acquista il biglietto"
     },
     "mobileNav": {
       "label": "Navigazione mobile",
@@ -898,6 +900,50 @@
       "verified": "Verified",
       "yes": "Sì",
       "no": "No"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Acquista il biglietto · Functional Box",
+      "title": "Acquista il biglietto",
+      "loading": "Caricamento del biglietto…",
+      "loadFailed": "Non è stato possibile caricare questo biglietto.",
+      "retry": "Riprova",
+      "soldBy": "Venduto da {seller}",
+      "vatIncluded": "IVA {rate} % inclusa",
+      "cardTitle": "Paga con carta",
+      "pay": "Paga {amount}",
+      "startFailed": "Non è stato possibile avviare il pagamento. Riprova.",
+      "priceChanged": "Il prezzo è cambiato. Controllalo e paga di nuovo.",
+      "notOnSale": "Questo biglietto non è in vendita.",
+      "soldOut": "Questo evento è esaurito.",
+      "ownEvent": "Non puoi acquistare un biglietto per il tuo evento.",
+      "unavailable": "Questo biglietto non è disponibile.",
+      "paymentFailed": "Il pagamento non è andato a buon fine. Riprova.",
+      "back": "Torna alla mappa"
+    },
+    "order": {
+      "metadataTitle": "Il tuo ordine · Functional Box",
+      "title": "Il tuo ordine",
+      "loading": "Caricamento dell’ordine…",
+      "loadFailed": "Non è stato possibile caricare questo ordine.",
+      "retry": "Riprova",
+      "notFound": "Questo ordine non è stato trovato.",
+      "confirming": "Conferma del pagamento…",
+      "confirmingBody": "Di solito richiede pochi secondi. Puoi restare su questa pagina.",
+      "slow": "Ci sta volendo più del solito. Non pagare di nuovo: ti scriviamo appena il pagamento è confermato.",
+      "backToCheckout": "Torna al pagamento",
+      "paid": "Pagato",
+      "canceled": "Questo ordine è stato annullato.",
+      "buyAgain": "Acquista di nuovo",
+      "event": "Evento",
+      "date": "Data",
+      "place": "Luogo",
+      "soldBy": "Venduto da",
+      "amount": "Importo",
+      "vat": "di cui IVA",
+      "invoiceNumber": "Numero fattura",
+      "invoice": "Scarica la fattura (PDF)"
     }
   }
 }

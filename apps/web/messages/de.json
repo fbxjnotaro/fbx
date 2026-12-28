@@ -523,7 +523,9 @@
       "joinUnavailable": "Die Anmeldung im Web ist noch nicht verfügbar.",
       "joinDemo": "Demo-Aktion. Es wurde keine Anmeldung vorgenommen.",
       "organizerPage": "Seite des Veranstalters ansehen",
-      "openInMaps": "In Google Maps öffnen"
+      "openInMaps": "In Google Maps öffnen",
+      "soldBy": "Verkauft von",
+      "buyTicket": "Ticket kaufen"
     },
     "mobileNav": {
       "label": "Mobile Navigation",
@@ -898,6 +900,50 @@
       "verified": "Verifiziert",
       "yes": "Ja",
       "no": "Nein"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Ticket kaufen · Functional Box",
+      "title": "Ticket kaufen",
+      "loading": "Ticket wird geladen…",
+      "loadFailed": "Das Ticket konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "soldBy": "Verkauft von {seller}",
+      "vatIncluded": "inkl. {rate} % MWST",
+      "cardTitle": "Mit Karte zahlen",
+      "pay": "{amount} zahlen",
+      "startFailed": "Die Zahlung konnte nicht gestartet werden. Versuche es erneut.",
+      "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und zahle erneut.",
+      "notOnSale": "Dieses Ticket ist nicht im Verkauf.",
+      "soldOut": "Dieses Event ist ausverkauft.",
+      "ownEvent": "Du kannst kein Ticket für dein eigenes Event kaufen.",
+      "unavailable": "Dieses Ticket ist nicht verfügbar.",
+      "paymentFailed": "Die Zahlung hat nicht geklappt. Versuche es erneut.",
+      "back": "Zurück zur Karte"
+    },
+    "order": {
+      "metadataTitle": "Deine Bestellung · Functional Box",
+      "title": "Deine Bestellung",
+      "loading": "Bestellung wird geladen…",
+      "loadFailed": "Die Bestellung konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "notFound": "Diese Bestellung wurde nicht gefunden.",
+      "confirming": "Zahlung wird bestätigt…",
+      "confirmingBody": "Das dauert meist ein paar Sekunden. Du kannst auf dieser Seite bleiben.",
+      "slow": "Das dauert länger als üblich. Zahle nicht noch einmal: wir mailen dir, sobald die Zahlung bestätigt ist.",
+      "backToCheckout": "Zurück zur Kasse",
+      "paid": "Bezahlt",
+      "canceled": "Diese Bestellung wurde storniert.",
+      "buyAgain": "Erneut kaufen",
+      "event": "Event",
+      "date": "Datum",
+      "place": "Ort",
+      "soldBy": "Verkauft von",
+      "amount": "Betrag",
+      "vat": "davon MWST",
+      "invoiceNumber": "Rechnungsnummer",
+      "invoice": "Rechnung herunterladen (PDF)"
     }
   }
 }

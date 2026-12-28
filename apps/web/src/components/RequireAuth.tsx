@@ -32,7 +32,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   // fbx Plus and selling belong to an account, so their pages have no guest preview.
   const previewable =
-    allowDevPreview && !pathname.startsWith("/plus") && !pathname.startsWith("/sell");
+    allowDevPreview &&
+    !pathname.startsWith("/plus") &&
+    !pathname.startsWith("/sell") &&
+    !pathname.startsWith("/tickets") &&
+    !pathname.startsWith("/orders");
   const allowed = auth.status === "signedIn" || (previewable && auth.status === "signedOut");
   const mustLeave = !previewable && auth.status === "signedOut";
 
@@ -40,7 +44,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     if (mustLeave) {
       rememberReturn(pathname + (pathname === "/plus" ? "" : window.location.search));
       router.replace("/login");
-    } else if (allowed && pathname.startsWith("/plus")) {
+    } else if (
+      allowed &&
+      (pathname.startsWith("/plus") || pathname.startsWith("/tickets") || pathname.startsWith("/orders"))
+    ) {
       forgetReturn();
     }
   }, [mustLeave, allowed, pathname, router]);

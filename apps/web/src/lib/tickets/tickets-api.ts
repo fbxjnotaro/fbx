@@ -1,0 +1,52 @@
+import { coreRequest } from "@/lib/core-api";
+
+export type TicketPage = {
+  event: {
+    id: string;
+    name: string;
+    starts_at: string;
+    ends_at: string;
+    timezone: string;
+    location: string;
+  };
+  price_cents: number;
+  currency: string;
+  seller_name: string;
+  vat_rate_bps: number | null;
+  unavailable: null | "not_on_sale" | "sold_out" | "own_event";
+  publishable_key: string;
+  seller_account_id: string | null;
+  order: { id: string; status: string } | null;
+};
+
+export type TicketOrder = {
+  id: string;
+  status: "pending" | "paid" | "canceled";
+  amount_cents: number;
+  currency: string;
+  vat_cents: number;
+  vat_rate_bps: number | null;
+  seller_name: string;
+  invoice_number: string | null;
+  paid_at: string | null;
+  event: TicketPage["event"] | null;
+};
+
+export function fetchTicket(eventId: string): Promise<TicketPage> {
+  return coreRequest(`/v1/events/${encodeURIComponent(eventId)}/ticket`);
+}
+
+export function startOrder(
+  eventId: string,
+  amountCents: number,
+  locale: string,
+): Promise<{ order_id: string; client_secret: string }> {
+  return coreRequest(`/v1/events/${encodeURIComponent(eventId)}/orders`, {
+    method: "POST",
+    json: { amount_cents: amountCents, locale },
+  });
+}
+
+export function fetchOrder(orderId: string): Promise<TicketOrder> {
+  return coreRequest(`/v1/orders/${encodeURIComponent(orderId)}`);
+}

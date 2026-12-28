@@ -28,8 +28,8 @@ export const cookiesDocument: LegalDocumentContent = {
         "fbx_google: HttpOnly cookie used during Google sign-in on /v1/auth/google. It lasts 10 minutes.",
         "NEXT_LOCALE: language cookie written by the site and the language switcher. It lasts 1 year.",
         "fbx.cookieConsent.v1: localStorage record of your consent choice, including whether Preferences are allowed.",
-        "fbx.returnTo.v1: localStorage record of the fbx Plus plan you chose before signing in, so you return to it. It is ignored after 1 hour and removed when you open the plan.",
-        "__stripe_mid and __stripe_sid: cookies that Stripe sets on this site to prevent card fraud, only after you open the fbx Plus card form. They last 1 year and 30 minutes.",
+        "fbx.returnTo.v1: localStorage record of the fbx Plus plan or ticket page you chose before signing in, so you return to it. It is ignored after 1 hour and removed when you open that page.",
+        "__stripe_mid and __stripe_sid: cookies that Stripe sets on this site to prevent card fraud, only after you open the fbx Plus or ticket card form. They last 1 year and 30 minutes.",
       ],
     },
     {
@@ -55,7 +55,7 @@ export const cookiesDocument: LegalDocumentContent = {
       items: [
         "Cloudflare Turnstile: the sign-in, sign-up, password recovery, and password reset forms load the Turnstile script so the site can check the submission.",
         "OpenStreetMap tiles: the map loads tiles from tile.openstreetmap.org so the map can be drawn.",
-        "Stripe: the fbx Plus card form loads its script and card fields from js.stripe.com. Card details go straight to Stripe and never reach fbx.",
+        "Stripe: the fbx Plus and ticket card forms load their script and card fields from js.stripe.com. Card details go straight to Stripe and never reach fbx.",
       ],
     },
     {

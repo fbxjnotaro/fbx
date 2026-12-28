@@ -523,7 +523,9 @@
       "joinUnavailable": "Joining from the web isn’t available yet.",
       "joinDemo": "Demo action. No registration was made.",
       "organizerPage": "View organizer’s page",
-      "openInMaps": "Open in Google Maps"
+      "openInMaps": "Open in Google Maps",
+      "soldBy": "Sold by",
+      "buyTicket": "Buy ticket"
     },
     "mobileNav": {
       "label": "Mobile navigation",
@@ -898,6 +900,50 @@
       "verified": "Verified",
       "yes": "Yes",
       "no": "No"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Buy ticket · Functional Box",
+      "title": "Buy ticket",
+      "loading": "Loading the ticket…",
+      "loadFailed": "We couldn’t load this ticket right now.",
+      "retry": "Try again",
+      "soldBy": "Sold by {seller}",
+      "vatIncluded": "incl. {rate} % MWST",
+      "cardTitle": "Pay by card",
+      "pay": "Pay {amount}",
+      "startFailed": "We couldn’t start the payment. Try again.",
+      "priceChanged": "The price has changed. Check it and pay again.",
+      "notOnSale": "This ticket is not on sale.",
+      "soldOut": "This event is sold out.",
+      "ownEvent": "You cannot buy a ticket for your own event.",
+      "unavailable": "This ticket is not available.",
+      "paymentFailed": "The payment didn’t go through. Try again.",
+      "back": "Back to the map"
+    },
+    "order": {
+      "metadataTitle": "Your order · Functional Box",
+      "title": "Your order",
+      "loading": "Loading your order…",
+      "loadFailed": "We couldn’t load this order right now.",
+      "retry": "Try again",
+      "notFound": "We couldn’t find this order.",
+      "confirming": "Confirming your payment…",
+      "confirmingBody": "This usually takes a few seconds. You can stay on this page.",
+      "slow": "This is taking longer than usual. Don't pay again: we email you as soon as the payment is confirmed.",
+      "backToCheckout": "Back to checkout",
+      "paid": "Paid",
+      "canceled": "This order was canceled.",
+      "buyAgain": "Buy again",
+      "event": "Event",
+      "date": "Date",
+      "place": "Place",
+      "soldBy": "Sold by",
+      "amount": "Amount",
+      "vat": "of which MWST",
+      "invoiceNumber": "Invoice number",
+      "invoice": "Download invoice (PDF)"
     }
   }
 }

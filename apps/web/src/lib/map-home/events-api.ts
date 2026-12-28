@@ -79,6 +79,7 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   const { kind, benefits } = readTags(event.tags);
   const host = (event.host ?? {}) as Json;
   const perks = [...benefits].filter((b): b is Perk => b !== "freeEntry");
+  const ticket = parseTicket(event.ticket);
   return {
     id: event.id,
     kind,
@@ -89,7 +90,11 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
     distanceKm: distanceKm(center, position),
     startsAt,
     endsAt: parseDate(event.end_time) ?? startsAt,
-    price: benefits.has("freeEntry") ? { kind: "free" } : { kind: "unknown" },
+    price: ticket
+      ? { kind: "paid", amount: ticket.priceCents / 100, currency: ticket.currency }
+      : benefits.has("freeEntry")
+        ? { kind: "free" }
+        : { kind: "unknown" },
     perks,
     offer: typeof event.free_offer === "string" && event.free_offer ? event.free_offer : null,
     offerHidden: event.free_offer === null,
@@ -99,6 +104,30 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
       addedByAdmin: event.added_by_admin === true,
     },
     isDemo: false,
+    ticket: ticket ? { eventId: ticket.eventId, sellerName: ticket.sellerName } : null,
+  };
+}
+
+function parseTicket(
+  raw: unknown,
+): { eventId: string; sellerName: string; priceCents: number; currency: string } | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const ticket = raw as Json;
+  if (
+    typeof ticket.event_id !== "string" ||
+    typeof ticket.seller_name !== "string" ||
+    typeof ticket.price_cents !== "number" ||
+    typeof ticket.currency !== "string"
+  ) {
+    return null;
+  }
+  return {
+    eventId: ticket.event_id,
+    sellerName: ticket.seller_name,
+    priceCents: ticket.price_cents,
+    currency: ticket.currency,
   };
 }
 
