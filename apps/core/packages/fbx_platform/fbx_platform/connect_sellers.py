@@ -94,12 +94,13 @@ def create_account_session(client: StripeClient, seller: ConnectSeller) -> str:
 
 
 def handle_webhook(db: Session, event: dict[str, Any]) -> None:
-    if event["type"] != "account.updated":
+    # Not the v1 account.updated: it arrives seconds before the v2 account read below has changed.
+    if not event["type"].startswith("v2.core.account"):
         return
     # Locked before the read, so of two events at once the later read is the one that stays.
     seller = db.scalar(
         select(ConnectSeller)
-        .where(ConnectSeller.stripe_account_id == event["account"])
+        .where(ConnectSeller.stripe_account_id == event["related_object"]["id"])
         .with_for_update()
     )
     if seller is None:

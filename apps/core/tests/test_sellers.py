@@ -44,13 +44,14 @@ def _me(client, headers=SELLER):
     return client.get("/v1/sellers/me", headers=headers).json()
 
 
-def _updated(fake, event_id="evt_1"):
-    [account_id] = fake.accounts
+def _updated(fake, event_id="evt_1", account_id=None):
+    account_id = account_id or next(iter(fake.accounts))
     return {
         "id": event_id,
-        "type": "account.updated",
-        "account": account_id,
-        "data": {"object": {"id": account_id}},
+        "object": "v2.core.event",
+        "type": "v2.core.account[configuration.merchant].capability_status_updated",
+        "related_object": {"id": account_id, "type": "v2.core.account"},
+        "data": {},
     }
 
 
@@ -164,9 +165,18 @@ def test_a_webhook_stores_the_current_state_of_the_account(client, fake):
     assert _me(client)["account"] == active
 
     late = _updated(fake, "evt_0")
-    late["data"]["object"]["charges_enabled"] = False
+    late["data"] = {"updated_capability": "card_payments", "status": "pending"}
     assert _deliver(client, late).status_code == 200
     assert _me(client)["account"] == active
+
+
+def test_a_v1_event_is_accepted_but_reads_nothing(client, fake):
+    """Stripe sends it before the v2 account has changed."""
+    _start(client)
+    fake.requests.clear()
+    event = {"id": "evt_v1", "type": "account.updated", "account": next(iter(fake.accounts))}
+    assert _deliver(client, event).status_code == 200
+    assert fake.requests == []
 
 
 def test_a_repeated_event_does_not_call_stripe_again(client, fake):
@@ -190,7 +200,7 @@ def test_a_failed_event_works_when_stripe_retries_it(client, fake):
 
 
 def test_an_event_of_an_unknown_account_is_accepted(client, fake):
-    event = {"id": "evt_x", "type": "account.updated", "account": "acct_x", "data": {"object": {}}}
+    event = _updated(fake, "evt_x", "acct_x")
     assert _deliver(client, event).status_code == 200
 
 
