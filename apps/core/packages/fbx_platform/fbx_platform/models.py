@@ -449,6 +449,17 @@ class PlusNotice(Base):
     )
 
 
+class StripeEvent(Base):
+    """One row per webhook event already handled, so a repeat does nothing."""
+
+    __tablename__ = "stripe_events"
+
+    id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class Business(Base):
     __tablename__ = "businesses"
 
@@ -509,6 +520,31 @@ class Business(Base):
         back_populates="business",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+
+
+class ConnectSeller(Base):
+    """The Stripe account a business sells with, and the last state Stripe reported for it."""
+
+    __tablename__ = "connect_sellers"
+
+    # RESTRICT: the Stripe account can hold money, so the business may not vanish under it.
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="RESTRICT"), primary_key=True
+    )
+    stripe_account_id: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    card_payments_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    transfers_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    # Strictest deadline of what Stripe still asks for. None when it asks for nothing.
+    requirements_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 

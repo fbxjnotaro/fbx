@@ -35,6 +35,7 @@ from fbx_platform.models import (
     BusinessMembership,
     BusinessSubscription,
     BusinessSubscriptionPlan,
+    ConnectSeller,
     JoinRequestStatus,
     MembershipStatus,
     User,
@@ -336,6 +337,11 @@ def delete_business(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Cannot delete business with active memberships",
+        )
+    if db.get(ConnectSeller, business.id) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete a business with a seller account",
         )
     db.delete(business)
     db.commit()

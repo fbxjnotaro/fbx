@@ -212,6 +212,7 @@
     "profile": {
       "label": "Profile",
       "settings": "Discovery settings",
+      "sell": "Sell tickets",
       "signOut": "Sign out",
       "devPreview": "Dev preview · not signed in"
     }
@@ -657,6 +658,63 @@
       "removeAddress": "Remove address",
       "addAddress": "Add address",
       "addressBody": "We use it for the new event emails and for the map. We save it to your profile."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Sell tickets",
+    "title": "Sell tickets",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadFailed": "We couldn’t load your seller account right now.",
+    "unavailable": "Selling tickets isn’t available yet.",
+    "embedFailed": "This part didn’t load. Check your connection or your content blocker.",
+    "tabs": {
+      "details": "Your details",
+      "status": "Status",
+      "payments": "Payments",
+      "payouts": "Payouts"
+    },
+    "start": {
+      "intro": "Sell tickets for your events in CHF. First tell us who is selling, then our payment partner Stripe checks your details here on this page.",
+      "name": "Name of the seller",
+      "entity": {
+        "label": "Who is selling?",
+        "individual": "A private person or sole proprietor",
+        "company": "A company"
+      },
+      "taxNotice": "You are responsible for declaring your own earnings. fbx does not withhold or declare taxes for you.",
+      "submit": "Create seller account",
+      "sending": "Please wait…",
+      "failed": "That didn’t work. Try again.",
+      "emailNotVerified": "Confirm your e-mail address first, then come back to this page."
+    },
+    "status": {
+      "title": "Verification",
+      "ready": "You are verified and ready to sell.",
+      "incomplete": "Some details are still missing.",
+      "checking": "Stripe is checking your details. This page updates by itself.",
+      "cardPayments": "Card payments",
+      "transfers": "Receiving ticket income",
+      "requirements": "Open items",
+      "complete": "Add missing details",
+      "accountTitle": "Your account details",
+      "state": {
+        "active": "Active",
+        "pending": "Being checked",
+        "restricted": "Not active yet",
+        "unsupported": "Not available"
+      },
+      "due": {
+        "none": "Nothing open",
+        "eventually_due": "Nothing urgent, more details later",
+        "currently_due": "Details needed",
+        "past_due": "Overdue"
+      }
+    },
+    "payouts": {
+      "title": "When you get your money",
+      "rule": "fbx releases payouts 3 days after an admin confirms that the event took place.",
+      "noEarly": "You cannot withdraw money earlier."
     }
   },
   "offer": {

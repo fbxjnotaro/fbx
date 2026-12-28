@@ -1,6 +1,6 @@
 """A small stand-in for the Stripe API, so tests drive the real Stripe SDK without a Stripe account.
 
-It covers only what fbx Plus calls. `python tests/fake_stripe.py --webhook URL` also runs it on its
+It covers only what fbx Plus and the sellers call. `python tests/fake_stripe.py --webhook URL` also runs it on its
 own and posts the signed events, for trying the site by hand.
 """
 
@@ -23,6 +23,13 @@ PERIOD_SECONDS = {"month": 30 * 86_400, "year": 365 * 86_400}
 DECLINED_CARD = "0002"
 
 
+def sign(event: dict[str, Any], secret: str = WEBHOOK_SECRET) -> tuple[bytes, dict[str, str]]:
+    payload = json.dumps(event).encode()
+    at = int(time.time())
+    digest = hmac.new(secret.encode(), f"{at}.".encode() + payload, hashlib.sha256)
+    return payload, {"Stripe-Signature": f"t={at},v1={digest.hexdigest()}"}
+
+
 class FakeStripe:
     def __init__(self, webhook_url: str | None = None) -> None:
         self.webhook_url = webhook_url
@@ -32,6 +39,9 @@ class FakeStripe:
         self.subscriptions: dict[str, dict[str, Any]] = {}
         self.setup_intents: dict[str, dict[str, Any]] = {}
         self.payment_methods: dict[str, dict[str, Any]] = {}
+        self.accounts: dict[str, dict[str, Any]] = {}
+        self.idempotent: dict[str, dict[str, Any]] = {}
+        self.refuse_path: str | None = None
         self.events: list[dict[str, Any]] = []
         self.requests: list[tuple[str, str, dict[str, Any]]] = []
         self._ids = itertools.count(1)
@@ -90,12 +100,6 @@ class FakeStripe:
             return
         self._pay(subscription)
 
-    def sign(self, event: dict[str, Any]) -> tuple[bytes, dict[str, str]]:
-        payload = json.dumps(event).encode()
-        at = int(time.time())
-        digest = hmac.new(WEBHOOK_SECRET.encode(), f"{at}.".encode() + payload, hashlib.sha256)
-        return payload, {"Stripe-Signature": f"t={at},v1={digest.hexdigest()}"}
-
     # The API itself.
 
     def call(self, method: str, path: str, params: dict[str, Any]) -> tuple[int, dict[str, Any]]:
@@ -120,6 +124,48 @@ class FakeStripe:
         created = self._create(resource, params)
         store[created["id"]] = created
         return 200, created
+
+    def call_connect(
+        self, method: str, path: str, params: dict[str, Any], headers: Any
+    ) -> tuple[int, dict[str, Any]] | None:
+        """Connected accounts. None when the path belongs to the platform's own objects."""
+        if not path.startswith(("/v2/core/accounts", "/v1/balance_settings", "/v1/account_sessions")):
+            return None
+        self.requests.append((method, path, params))
+        if path == self.refuse_path:
+            return 500, {"error": {"type": "api_error", "message": "Try again"}}
+        if path == "/v1/balance_settings":
+            self.accounts[headers["Stripe-Account"]]["payouts"] = params["payments"]["payouts"]
+            payouts = {**params["payments"]["payouts"], "automatic_transfer_rules_by_currency": None}
+            return 200, {"object": "balance_settings", "payments": {"payouts": payouts}}
+        if path == "/v1/account_sessions":
+            return 200, {"object": "account_session", "client_secret": f"{params['account']}_secret_x"}
+        if method == "GET":
+            return 200, self.accounts[path.rsplit("/", 1)[1]]
+        key = headers["Idempotency-Key"]
+        if key not in self.idempotent:
+            account = {
+                "id": f"acct_{next(self._ids)}",
+                "object": "v2.core.account",
+                "configuration": {
+                    "merchant": {"capabilities": {"card_payments": {"status": "restricted"}}},
+                    "recipient": {
+                        "capabilities": {"stripe_balance": {"stripe_transfers": {"status": "restricted"}}}
+                    },
+                },
+                "requirements": {"summary": {"minimum_deadline": {"status": "currently_due"}}},
+            }
+            self.accounts[account["id"]] = self.idempotent[key] = account
+        return 200, self.idempotent[key]
+
+    def verify(self, account_id: str) -> None:
+        """The seller finished onboarding and Stripe accepted it."""
+        account = self.accounts[account_id]
+        configuration = account["configuration"]
+        configuration["merchant"]["capabilities"]["card_payments"]["status"] = "active"
+        recipient = configuration["recipient"]["capabilities"]
+        recipient["stripe_balance"]["stripe_transfers"]["status"] = "active"
+        account["requirements"] = {"entries": []}
 
     def _create(self, resource: str, params: dict[str, Any]) -> dict[str, Any]:
         prefix = {"customers": "cus", "products": "prod", "prices": "price", "setup_intents": "seti"}[resource]
@@ -239,7 +285,7 @@ class FakeStripe:
             threading.Thread(target=self._deliver, args=(event,), daemon=True).start()
 
     def _deliver(self, event: dict[str, Any]) -> None:
-        payload, headers = self.sign(event)
+        payload, headers = sign(event)
         request = urllib.request.Request(self.webhook_url, data=payload, headers=headers, method="POST")
         with urllib.request.urlopen(request, timeout=30) as response:
             print(f"webhook {event['type']} -> {response.status}", flush=True)
@@ -251,12 +297,17 @@ class FakeStripe:
             def _handle(self) -> None:
                 url = urlsplit(self.path)
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
-                params = _nested(parse_qsl(url.query) + parse_qsl(body))
+                if self.headers.get("Content-Type") == "application/json" and body:
+                    params = json.loads(body)
+                else:
+                    params = _nested(parse_qsl(url.query) + parse_qsl(body))
                 if url.path == "/test/confirm":
                     code, answer = 200, fake.confirm(params["client_secret"], params["last4"])
                 elif url.path == "/test/renew":
                     fake.renew(params["subscription"], declined=params.get("declined") == "1")
                     code, answer = 200, {}
+                elif connect := fake.call_connect(self.command, url.path, params, self.headers):
+                    code, answer = connect
                 else:
                     code, answer = fake.call(self.command, url.path, params)
                 content = json.dumps(answer).encode()

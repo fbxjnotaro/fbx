@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None
+    stripe_connect_webhook_secret: str | None = None
     stripe_partner_price_id: str | None = None
     stripe_business_price_id: str | None = None
     stripe_plus_month_price_id: str | None = None
@@ -63,7 +64,6 @@ class Settings(BaseSettings):
     stripe_plan_return_url: str = "http://localhost:8080/memberships?checkout=complete"
     stripe_connect_return_url: str = "http://localhost:8080/profile/subscriptions?connect=return"
     stripe_connect_refresh_url: str = "http://localhost:8080/profile/subscriptions?connect=refresh"
-    stripe_api_version: str = "2025-12-15.clover"
     stripe_connect_application_fee_percent: float = 10.0
     stripe_partner_event_fee_percent: float = 8.0
     stripe_event_checkout_return_url: str = (

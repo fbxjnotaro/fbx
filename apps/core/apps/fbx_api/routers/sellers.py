@@ -1,0 +1,64 @@
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy.orm import Session
+from stripe import StripeClient
+
+from apps.fbx_api.deps import get_current_user, get_owned_business
+from apps.fbx_api.schemas import (
+    SellerAccount,
+    SellerBusiness,
+    SellerMeResponse,
+    SellerSessionResponse,
+    SellerStartRequest,
+)
+from fbx_platform import connect_sellers
+from fbx_platform.config import get_settings
+from fbx_platform.database import get_db
+from fbx_platform.models import Business, ConnectSeller, User
+
+router = APIRouter(
+    prefix="/sellers", tags=["sellers"], dependencies=[Depends(connect_sellers.connect_client)]
+)
+
+
+def _me(db: Session, user: User) -> SellerMeResponse:
+    business = connect_sellers.selling_business(db, user.id)
+    seller = db.get(ConnectSeller, business.id) if business else None
+    return SellerMeResponse(
+        publishable_key=get_settings().stripe_publishable_key,
+        business=SellerBusiness.model_validate(business) if business else None,
+        account=SellerAccount.model_validate(seller) if seller else None,
+    )
+
+
+@router.get("/me", response_model=SellerMeResponse)
+def get_my_seller(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> SellerMeResponse:
+    return _me(db, user)
+
+
+@router.post("", response_model=SellerMeResponse)
+def start_selling(
+    body: SellerStartRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    client: StripeClient = Depends(connect_sellers.connect_client),
+) -> SellerMeResponse:
+    connect_sellers.start_selling(db, client, user, body.title, body.entity_type)
+    return _me(db, user)
+
+
+@router.post("/{business_id}/account-session", response_model=SellerSessionResponse)
+def create_account_session(
+    response: Response,
+    business: Business = Depends(get_owned_business),
+    db: Session = Depends(get_db),
+    client: StripeClient = Depends(connect_sellers.connect_client),
+) -> SellerSessionResponse:
+    seller = db.get(ConnectSeller, business.id)
+    if seller is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no_seller")
+    response.headers["Cache-Control"] = "no-store"
+    return SellerSessionResponse(
+        client_secret=connect_sellers.create_account_session(client, seller)
+    )

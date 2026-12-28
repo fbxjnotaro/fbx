@@ -27,6 +27,7 @@ from apps.fbx_api.routers import (
     payments,
     platform,
     plus,
+    sellers,
     users,
     webhooks,
 )
@@ -154,5 +155,6 @@ app.include_router(payments.router, prefix="/v1")
 app.include_router(platform.router, prefix="/v1")
 app.include_router(billing.router, prefix="/v1")
 app.include_router(plus.router, prefix="/v1")
+app.include_router(sellers.router, prefix="/v1")
 app.include_router(memberships.router, prefix="/v1")
 app.include_router(webhooks.router, prefix="/v1")

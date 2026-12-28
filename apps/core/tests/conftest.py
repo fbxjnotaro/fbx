@@ -2,6 +2,7 @@ import os
 import sys
 from collections.abc import Generator
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -28,10 +29,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages" / "fbx_platform"))
 
-from fbx_platform.config import get_settings  # noqa: E402
+from fbx_platform.config import Settings, get_settings  # noqa: E402
+
+# A developer's .env holds real keys. Reading it here would send real e-mail from the tests.
+Settings.model_config["env_file"] = None
+
 from fbx_platform.database import Base, get_db  # noqa: E402
 from fbx_platform.geocode import reset_geocode_state  # noqa: E402
 from apps.fbx_api.main import app  # noqa: E402
+from fake_stripe import WEBHOOK_SECRET, sign  # noqa: E402
 
 get_settings.cache_clear()
 
@@ -83,6 +89,17 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def post_webhook(client: TestClient, monkeypatch):
+    monkeypatch.setattr(get_settings(), "stripe_webhook_secret", WEBHOOK_SECRET)
+
+    def post(event: dict):
+        payload, headers = sign({"id": f"evt_{uuid4().hex}", **event})
+        return client.post("/v1/webhooks/stripe", content=payload, headers=headers)
+
+    return post
 
 
 @pytest.fixture()

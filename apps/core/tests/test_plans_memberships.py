@@ -1,4 +1,3 @@
-import json
 import uuid
 
 from fbx_platform.models import (
@@ -117,7 +116,7 @@ def test_join_request_flow(client, partner_headers, db_session):
     assert mine.json()["total"] == 1
 
 
-def test_webhook_business_entity_verified(client, partner_headers, db_session):
+def test_webhook_business_entity_verified(client, partner_headers, db_session, post_webhook):
     _setup_verified_business(db_session, "partner-test-uid")
     listed = client.get("/v1/businesses?mine=true", headers=partner_headers)
     business_id = listed.json()["items"][0]["id"]
@@ -134,7 +133,7 @@ def test_webhook_business_entity_verified(client, partner_headers, db_session):
             }
         },
     }
-    resp = client.post("/v1/webhooks/stripe", content=json.dumps(payload))
+    resp = post_webhook(payload)
     assert resp.status_code == 200
 
     detail = client.get(f"/v1/businesses/{business_id}", headers=partner_headers)

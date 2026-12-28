@@ -1,5 +1,3 @@
-import json
-
 from fbx_platform.models import (
     Business,
     BusinessSubscription,
@@ -79,7 +77,7 @@ def test_connect_status_stub_not_ready(client, partner_headers, db_session):
     assert body["charges_enabled"] is False
 
 
-def test_webhook_v2_account_updated_marks_connect_complete(client, partner_headers, db_session):
+def test_webhook_v2_account_updated_marks_connect_complete(client, partner_headers, db_session, post_webhook):
     business = _setup_verified_business(db_session, "partner-test-uid")
     account_id = f"acct_stub_{business.id}"
     business.stripe_connect_account_id = account_id
@@ -106,7 +104,7 @@ def test_webhook_v2_account_updated_marks_connect_complete(client, partner_heade
             }
         },
     }
-    resp = client.post("/v1/webhooks/stripe", content=json.dumps(payload))
+    resp = post_webhook(payload)
     assert resp.status_code == 200
 
     status = client.get(

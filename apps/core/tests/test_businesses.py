@@ -1,5 +1,3 @@
-import json
-
 from fbx_platform.models import (
     PlatformSubscription,
     PlatformSubscriptionKind,
@@ -91,7 +89,7 @@ def test_business_checkout_stub(client, partner_headers, db_session):
     assert "checkout_url" in checkout.json()
 
 
-def test_webhook_activates_partner(client, partner_headers, db_session):
+def test_webhook_activates_partner(client, partner_headers, db_session, post_webhook):
     me = client.get("/v1/users/me", headers=partner_headers)
     uid = me.json()["id"]
     payload = {
@@ -104,7 +102,7 @@ def test_webhook_activates_partner(client, partner_headers, db_session):
             }
         },
     }
-    resp = client.post("/v1/webhooks/stripe", content=json.dumps(payload))
+    resp = post_webhook(payload)
     assert resp.status_code == 200
 
     me2 = client.get("/v1/users/me", headers=partner_headers)
@@ -143,7 +141,7 @@ def test_checkout_sync_from_stripe_customer(client, partner_headers, db_session,
     assert body["platform_subscription"]["status"] == "active"
 
 
-def test_webhook_activates_partner_without_customer_id(client, partner_headers, db_session):
+def test_webhook_activates_partner_without_customer_id(client, partner_headers, db_session, post_webhook):
     me = client.get("/v1/users/me", headers=partner_headers)
     uid = me.json()["id"]
     payload = {
@@ -155,7 +153,7 @@ def test_webhook_activates_partner_without_customer_id(client, partner_headers, 
             }
         },
     }
-    resp = client.post("/v1/webhooks/stripe", content=json.dumps(payload))
+    resp = post_webhook(payload)
     assert resp.status_code == 200
 
     me2 = client.get("/v1/users/me", headers=partner_headers)

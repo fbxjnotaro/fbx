@@ -1,0 +1,77 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--forest);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.textInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #dddcd2;
+  border-radius: 10px;
+  background: white;
+}
+
+.textInput:read-only {
+  background: #f7f6f4;
+}
+
+.choices {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.notice {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f7f6f4;
+  font-size: 14px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+}
+
+.states dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
