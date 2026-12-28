@@ -17,6 +17,8 @@ dependencies = [
   "tzdata>=2026.2",
   "argon2-cffi>=23.1.0",
   "PyJWT[crypto]>=2.10.0",
+  "cryptography>=44.0.0",
+  "segno>=1.6.1",
 ]
 
 [dependency-groups]

@@ -1,17 +1,15 @@
 "use client";
 
+import type { StripeConnectInstance } from "@stripe/connect-js/pure";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import plusStyles from "@/components/plus/plus.module.css";
+import { SecondFactorPrompt } from "./SecondFactor";
 import { useSeller } from "./SellerArea";
 
 const SLOW_MS = 20_000;
 
-/** One Stripe component inside our page. */
-export function SellerEmbed({
-  component,
-  onExit,
-}: {
+type Props = {
   component:
     | "account-onboarding"
     | "account-management"
@@ -19,9 +17,24 @@ export function SellerEmbed({
     | "payments"
     | "payouts";
   onExit?: () => void;
-}) {
+};
+
+/** One Stripe component inside our page, or the question for a second factor in its place. */
+export function SellerEmbed(props: Props) {
+  const { connect, secondFactor, reloadSecondFactor } = useSeller();
+  return connect ? (
+    <StripeEmbed connect={connect} {...props} />
+  ) : (
+    <SecondFactorPrompt enabled={secondFactor.enabled} onChange={reloadSecondFactor} />
+  );
+}
+
+function StripeEmbed({
+  connect,
+  component,
+  onExit,
+}: Props & { connect: StripeConnectInstance }) {
   const t = useTranslations("sell");
-  const { connect } = useSeller();
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 

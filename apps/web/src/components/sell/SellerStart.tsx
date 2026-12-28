@@ -4,15 +4,19 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import plusStyles from "@/components/plus/plus.module.css";
 import { CoreApiError } from "@/lib/core-api";
+import { isSecondFactorRequired } from "@/lib/sell/second-factor-api";
 import { ENTITY_TYPES, startSelling, type EntityType, type MySeller } from "@/lib/sell/seller-api";
 import styles from "./sell.module.css";
 
 export function SellerStart({
   business,
   onStarted,
+  onLocked,
 }: {
   business: MySeller["business"];
   onStarted: (mine: MySeller) => void;
+  /** The second factor has run out while the form was open. */
+  onLocked: () => void;
 }) {
   const t = useTranslations("sell.start");
   const titleId = useId();
@@ -31,6 +35,10 @@ export function SellerStart({
     try {
       onStarted(await startSelling(title.trim(), entityType));
     } catch (problem) {
+      if (isSecondFactorRequired(problem)) {
+        onLocked();
+        return;
+      }
       setError(
         problem instanceof CoreApiError && problem.message === "email_not_verified"
           ? "emailNotVerified"

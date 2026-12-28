@@ -55,6 +55,26 @@ class SessionUserResponse(BaseModel):
     role: UserRole
 
 
+class SecondFactorStatus(BaseModel):
+    enabled: bool
+    # Whether this session gave a code recently enough for the seller area.
+    verified: bool
+    recovery_codes_left: int
+
+
+class SecondFactorCode(BaseModel):
+    code: str = Field(min_length=1, max_length=40)
+
+
+class SecondFactorSecret(BaseModel):
+    secret: str
+    qr_image: str
+
+
+class RecoveryCodesResponse(BaseModel):
+    recovery_codes: list[str]
+
+
 class GoogleStartRequest(BaseModel):
     locale: str = Field(default="en", max_length=16)
 
