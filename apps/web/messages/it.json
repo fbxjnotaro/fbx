@@ -212,6 +212,7 @@
     "profile": {
       "label": "Profilo",
       "settings": "Preferenze di scoperta",
+      "sell": "Vendi biglietti",
       "signOut": "Esci",
       "devPreview": "Anteprima sviluppatore · non connesso"
     }
@@ -657,6 +658,63 @@
       "removeAddress": "Rimuovi indirizzo",
       "addAddress": "Aggiungi indirizzo",
       "addressBody": "Lo usiamo per le e-mail sui nuovi eventi e per la mappa. Lo salviamo nel tuo profilo."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Vendi biglietti",
+    "title": "Vendi biglietti",
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "loadFailed": "Al momento non è possibile caricare il tuo conto venditore.",
+    "unavailable": "La vendita di biglietti non è ancora disponibile.",
+    "embedFailed": "Questa parte non si è caricata. Controlla la connessione o il blocco dei contenuti.",
+    "tabs": {
+      "details": "I tuoi dati",
+      "status": "Stato",
+      "payments": "Pagamenti",
+      "payouts": "Versamenti"
+    },
+    "start": {
+      "intro": "Vendi biglietti per i tuoi eventi in CHF. Prima dicci chi vende, poi il nostro partner di pagamento Stripe verifica i tuoi dati qui, su questa pagina.",
+      "name": "Nome del venditore",
+      "entity": {
+        "label": "Chi vende?",
+        "individual": "Una persona privata o una ditta individuale",
+        "company": "Una società"
+      },
+      "taxNotice": "Sei responsabile della dichiarazione dei tuoi guadagni. fbx non trattiene e non dichiara imposte per te.",
+      "submit": "Crea il conto venditore",
+      "sending": "Attendere…",
+      "failed": "Non ha funzionato. Riprova.",
+      "emailNotVerified": "Conferma prima il tuo indirizzo e-mail, poi torna su questa pagina."
+    },
+    "status": {
+      "title": "Verifica",
+      "ready": "La verifica è completa e puoi vendere.",
+      "incomplete": "Mancano ancora alcuni dati.",
+      "checking": "Stripe sta verificando i tuoi dati. Questa pagina si aggiorna da sola.",
+      "cardPayments": "Pagamenti con carta",
+      "transfers": "Ricezione degli incassi dei biglietti",
+      "requirements": "Punti aperti",
+      "complete": "Aggiungi i dati mancanti",
+      "accountTitle": "I dati del tuo conto",
+      "state": {
+        "active": "Attivo",
+        "pending": "In verifica",
+        "restricted": "Non ancora attivo",
+        "unsupported": "Non disponibile"
+      },
+      "due": {
+        "none": "Niente in sospeso",
+        "eventually_due": "Niente di urgente, altri dati più avanti",
+        "currently_due": "Dati necessari",
+        "past_due": "In ritardo"
+      }
+    },
+    "payouts": {
+      "title": "Quando ricevi il tuo denaro",
+      "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
+      "noEarly": "Non puoi prelevare denaro prima."
     }
   },
   "offer": {

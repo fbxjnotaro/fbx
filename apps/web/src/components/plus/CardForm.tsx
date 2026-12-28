@@ -5,6 +5,7 @@ import { loadStripe } from "@stripe/stripe-js/pure";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { CardIntent } from "@/lib/plus/plus-api";
+import { STRIPE_BORDER_RADIUS, STRIPE_COLORS } from "@/lib/stripe-appearance";
 import styles from "./plus.module.css";
 
 /**
@@ -17,11 +18,11 @@ type CardFormSource =
 
 const APPEARANCE = {
   variables: {
-    colorPrimary: "#a53921",
-    colorText: "#202a26",
-    colorTextSecondary: "#59665d",
-    colorDanger: "#a53921",
-    borderRadius: "8px",
+    colorPrimary: STRIPE_COLORS.primary,
+    colorText: STRIPE_COLORS.text,
+    colorTextSecondary: STRIPE_COLORS.secondaryText,
+    colorDanger: STRIPE_COLORS.danger,
+    borderRadius: STRIPE_BORDER_RADIUS,
   },
 };
 

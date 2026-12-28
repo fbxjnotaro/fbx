@@ -212,6 +212,7 @@
     "profile": {
       "label": "Perfil",
       "settings": "Preferencias de descubrimiento",
+      "sell": "Vender entradas",
       "signOut": "Cerrar sesión",
       "devPreview": "Vista previa de desarrollo · sin sesión"
     }
@@ -657,6 +658,63 @@
       "removeAddress": "Quitar dirección",
       "addAddress": "Añadir dirección",
       "addressBody": "La usamos para los correos de eventos nuevos y para el mapa. La guardamos en tu perfil."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Vender entradas",
+    "title": "Vender entradas",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "loadFailed": "No pudimos cargar tu cuenta de vendedor ahora.",
+    "unavailable": "La venta de entradas todavía no está disponible.",
+    "embedFailed": "Esta parte no se cargó. Revisa tu conexión o tu bloqueador de contenido.",
+    "tabs": {
+      "details": "Tus datos",
+      "status": "Estado",
+      "payments": "Pagos",
+      "payouts": "Transferencias"
+    },
+    "start": {
+      "intro": "Vende entradas para tus eventos en CHF. Primero dinos quién vende. Después, nuestro socio de pagos Stripe comprueba tus datos aquí, en esta página.",
+      "name": "Nombre del vendedor",
+      "entity": {
+        "label": "¿Quién vende?",
+        "individual": "Una persona particular o autónoma",
+        "company": "Una empresa"
+      },
+      "taxNotice": "Tú eres responsable de declarar tus propios ingresos. fbx no retiene ni declara impuestos por ti.",
+      "submit": "Crear cuenta de vendedor",
+      "sending": "Espera…",
+      "failed": "No funcionó. Inténtalo de nuevo.",
+      "emailNotVerified": "Confirma primero tu correo electrónico y vuelve después a esta página."
+    },
+    "status": {
+      "title": "Verificación",
+      "ready": "Tu cuenta está verificada y ya puedes vender.",
+      "incomplete": "Todavía faltan algunos datos.",
+      "checking": "Stripe está comprobando tus datos. Esta página se actualiza sola.",
+      "cardPayments": "Pagos con tarjeta",
+      "transfers": "Recepción de los ingresos por entradas",
+      "requirements": "Puntos pendientes",
+      "complete": "Añadir los datos que faltan",
+      "accountTitle": "Los datos de tu cuenta",
+      "state": {
+        "active": "Activo",
+        "pending": "En revisión",
+        "restricted": "Aún no activo",
+        "unsupported": "No disponible"
+      },
+      "due": {
+        "none": "Nada pendiente",
+        "eventually_due": "Nada urgente, más datos más adelante",
+        "currently_due": "Faltan datos",
+        "past_due": "Vencido"
+      }
+    },
+    "payouts": {
+      "title": "Cuándo recibes tu dinero",
+      "rule": "fbx libera las transferencias 3 días después de que un admin confirme que el evento se celebró.",
+      "noEarly": "No puedes retirar dinero antes."
     }
   },
   "offer": {

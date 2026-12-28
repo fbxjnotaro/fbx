@@ -212,6 +212,7 @@
     "profile": {
       "label": "Profil",
       "settings": "Préférences de découverte",
+      "sell": "Vendre des billets",
       "signOut": "Se déconnecter",
       "devPreview": "Aperçu développeur · non connecté"
     }
@@ -657,6 +658,63 @@
       "removeAddress": "Supprimer l’adresse",
       "addAddress": "Ajouter une adresse",
       "addressBody": "Nous l’utilisons pour les e-mails sur les nouveaux événements et pour la carte. Nous l’enregistrons dans votre profil."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Vendre des billets",
+    "title": "Vendre des billets",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "loadFailed": "Impossible de charger votre compte vendeur pour le moment.",
+    "unavailable": "La vente de billets n’est pas encore disponible.",
+    "embedFailed": "Cette partie ne s’est pas chargée. Vérifiez votre connexion ou votre bloqueur de contenu.",
+    "tabs": {
+      "details": "Vos informations",
+      "status": "Statut",
+      "payments": "Paiements",
+      "payouts": "Versements"
+    },
+    "start": {
+      "intro": "Vendez des billets pour vos événements en CHF. Indiquez d’abord qui vend. Notre partenaire de paiement Stripe vérifie ensuite vos informations ici, sur cette page.",
+      "name": "Nom du vendeur",
+      "entity": {
+        "label": "Qui vend ?",
+        "individual": "Un particulier ou une entreprise individuelle",
+        "company": "Une société"
+      },
+      "taxNotice": "Vous êtes responsable de la déclaration de vos propres revenus. fbx ne retient et ne déclare aucun impôt pour vous.",
+      "submit": "Créer le compte vendeur",
+      "sending": "Veuillez patienter…",
+      "failed": "Cela n’a pas fonctionné. Réessayez.",
+      "emailNotVerified": "Confirmez d’abord votre adresse e-mail, puis revenez sur cette page."
+    },
+    "status": {
+      "title": "Vérification",
+      "ready": "Vous êtes vérifié et pouvez vendre.",
+      "incomplete": "Il manque encore des informations.",
+      "checking": "Stripe vérifie vos informations. Cette page se met à jour toute seule.",
+      "cardPayments": "Paiements par carte",
+      "transfers": "Réception des recettes de billets",
+      "requirements": "Points ouverts",
+      "complete": "Ajouter les informations manquantes",
+      "accountTitle": "Les informations de votre compte",
+      "state": {
+        "active": "Actif",
+        "pending": "En cours de vérification",
+        "restricted": "Pas encore actif",
+        "unsupported": "Non disponible"
+      },
+      "due": {
+        "none": "Rien en attente",
+        "eventually_due": "Rien d’urgent, d’autres informations plus tard",
+        "currently_due": "Informations requises",
+        "past_due": "En retard"
+      }
+    },
+    "payouts": {
+      "title": "Quand vous recevez votre argent",
+      "rule": "fbx libère les versements 3 jours après qu’un admin a confirmé que l’événement a eu lieu.",
+      "noEarly": "Vous ne pouvez pas retirer d’argent plus tôt."
     }
   },
   "offer": {
