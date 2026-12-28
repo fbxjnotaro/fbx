@@ -72,6 +72,8 @@ With a test `STRIPE_SECRET_KEY` in `.env`, create or reuse the product and its t
 uv run python -m fbx_platform.cli setup-plus-stripe
 ```
 
+Set `PLUS_ENABLED=true` in `.env` to switch Plus on. It is off by default: nobody can buy it, the site does not link to it, and everyone sees which events have free food or drink.
+
 The command refuses a live key. Test paid flows without a Stripe account:
 
 ```bash

@@ -4,6 +4,8 @@ import type { LatLng } from "@/lib/map-home/types";
 export type Plan = "month" | "year";
 
 export type PlusOffers = {
+  /** False while fbx Plus is switched off in Core. */
+  enabled: boolean;
   currency: string;
   prices: { interval: Plan; amount_cents: number }[];
   /** Null while payments are not configured, so there is nothing to buy. */

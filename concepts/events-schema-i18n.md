@@ -32,7 +32,7 @@ Core row (non-localized):
 | `timezone` | IANA string | Source timezone |
 | `is_all_day` | bool | |
 | `is_public` | bool | |
-| `price_cents` | int | `0` = free entry |
+| `price_cents` | int? | `0` = free entry. Null = price unknown, never shown as free |
 | `currency` | char(3) | Default from market |
 | `member_limit` | int | `0` = unlimited |
 | `recurrence_rule` | text | Empty = none |

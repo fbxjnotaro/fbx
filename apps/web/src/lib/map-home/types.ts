@@ -29,7 +29,7 @@ export type Price =
 
 export type EventSource =
   | { kind: "functionalbox"; host: string; addedByAdmin?: boolean }
-  | { kind: "imported"; name: string; organizerUrl: string | null };
+  | { kind: "imported"; name: string; organizerUrl: string | null; addedByAdmin?: boolean };
 
 export type DiscoveryEvent = {
   id: string;

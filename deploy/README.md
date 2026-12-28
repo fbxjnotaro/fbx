@@ -22,7 +22,7 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 
 | Setting | Contabo home | Not here |
 | --- | --- | --- |
-| `RESEND_API_KEY`, `EMAIL_FROM` (deploy fails if empty), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, Stripe, `SECOND_FACTOR_KEY` (empty: seller area closed; keep a backup), session lifetimes, rate limits | `apps/core/.env` | `deploy/env.*.local` |
+| `RESEND_API_KEY`, `EMAIL_FROM` (deploy fails if empty), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, Stripe (deploy fails with `STRIPE_SECRET_KEY` but no `STRIPE_WEBHOOK_SECRET`), `SECOND_FACTOR_KEY` (empty: seller area closed; keep a backup), session lifetimes, rate limits | `apps/core/.env` | `deploy/env.*.local` |
 | Every `FBX_*` knob (SSH target, deploy path, web URL, CORS, health URL) | `deploy/env.*.local` | `apps/core/.env` |
 | `SESSION_COOKIE_SECURE`, `AUTH_ALLOW_TEST_HEADER`, `PUBLIC_WEB_URL`, `CORS_ORIGINS` | `docker-compose.deploy.yml`, which reads `FBX_*` for URL and CORS | `apps/core/.env` |
 | `DATABASE_URL` | `docker-compose.yml` | `apps/core/.env` |
@@ -102,7 +102,7 @@ The remote clone must already contain the same `./deploy/*.sh` scripts (pull `de
 ## What the script does
 
 1. Optionally `git fetch` + checkout the environment branch + `pull --ff-only`
-2. Checks that `apps/core/.env` sets `RESEND_API_KEY` and `EMAIL_FROM`
+2. Checks that `apps/core/.env` sets `RESEND_API_KEY` and `EMAIL_FROM`. With `STRIPE_SECRET_KEY` set, it also needs `STRIPE_WEBHOOK_SECRET`; the example value is always refused
 3. `docker compose -f docker-compose.yml -f docker-compose.deploy.yml build --pull`
 4. `docker compose … up -d`
 5. Health check (`FBX_HEALTH_URL` or local `http://127.0.0.1:$FBX_CORE_PORT/health`)

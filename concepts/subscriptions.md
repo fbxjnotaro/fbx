@@ -28,6 +28,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 | | Rule |
 |---|---|
+| Switch | `PLUS_ENABLED`, off by default. Off: no sale, no links to Plus, and everyone sees the offers. The rules below apply when it is on |
 | Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
 | Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
 | Sale | Opens in a zone with 8 or more events with free food or drink: 50 km around a rounded point, next 30 days |
@@ -46,7 +47,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 Tables: `plus_subscriptions` (one per Stripe subscription), `plus_notices` (emails already sent), `users.plus_customer_id`. Plus has its own Stripe customer because one customer cannot have active subscriptions in USD and CHF.
 
-Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
+Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Exact steps for the Stripe test and the launch, in Portuguese: [docs/plus-lancamento.md](../docs/plus-lancamento.md).
 
 ## Entity diagram
 

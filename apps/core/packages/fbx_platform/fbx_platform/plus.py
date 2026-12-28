@@ -8,6 +8,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
+from fbx_platform.config import get_settings
 from fbx_platform.distance import distance_km
 from fbx_platform.event_expiry import as_utc, still_on_map_clause, utc_now
 from fbx_platform.free_offer import stated_kinds
@@ -49,7 +50,10 @@ def current_subscription(db: Session, user_id: str) -> PlusSubscription | None:
 
 
 def sees_offers(db: Session, user: User | None) -> bool:
-    """Admin and Plus see every offer. Owners also see their own, which `offer_visible` adds."""
+    """Admin and Plus see every offer. Owners also see their own, which `offer_visible` adds.
+    While fbx Plus is switched off, everyone sees them."""
+    if not get_settings().plus_enabled:
+        return True
     if user is None:
         return False
     if user.role == UserRole.admin:

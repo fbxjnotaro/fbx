@@ -298,7 +298,7 @@
       "memberLimit": "Numero massimo di partecipanti",
       "memberLimitHint": "0 significa illimitato.",
       "price": "Prezzo",
-      "priceHint": "0 significa ingresso libero. Pubblicare è sempre gratuito.",
+      "priceHint": "0 significa ingresso libero. Lascia vuoto se il prezzo non è noto. Pubblicare è sempre gratuito.",
       "currency": "Valuta",
       "freeEntry": "Ingresso libero",
       "freeFood": "Cibo gratuito",
@@ -358,7 +358,7 @@
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> o vuoto.",
         "offer": "<code>free_offer</code>: cosa è gratis e a quali condizioni, ad es. <code>Tè gratis dopo la lezione</code>. Lo vedono solo i membri fbx Plus. Imposta anche <code>free_food</code> o <code>free_drink</code> su <code>1</code>.",
         "commission": "<code>commission_bps</code>: commissione in punti base, da <code>0</code> a <code>10000</code> (<code>100</code> = 1%); vuoto significa 0. Per ora viene solo salvata.",
-        "other": "<code>price_cents</code> in centesimi (<code>0</code> = gratis), <code>currency</code> con 3 lettere come <code>CHF</code>, <code>tags</code> separati da <code>;</code>, campi sì/no come <code>1</code> o <code>0</code>. Una riga con un <code>external_id</code> già usato aggiorna quell’evento."
+        "other": "<code>price_cents</code> in centesimi (<code>0</code> = gratis, vuoto = prezzo sconosciuto), <code>currency</code> con 3 lettere come <code>CHF</code>, <code>tags</code> separati da <code>;</code>, campi sì/no come <code>1</code> o <code>0</code>. Una riga con un <code>external_id</code> già usato aggiorna quell’evento."
       }
     },
     "errors": {
