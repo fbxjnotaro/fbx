@@ -10,7 +10,8 @@
   },
   "header": {
     "logoAlt": "Functional Box",
-    "about": "About"
+    "about": "About",
+    "pricing": "Prices"
   },
   "home": {
     "getStarted": "Get started free",
@@ -72,7 +73,7 @@
       },
       "fair": {
         "title": "Fair",
-        "body": "Free for members, and free for organizers to list. You choose what to join."
+        "body": "Free for members, and free for organizers to list. fbx Plus is an optional paid plan that shows which events have free food or drinks."
       }
     },
     "cta": {
@@ -211,6 +212,7 @@
     "profile": {
       "label": "Profile",
       "settings": "Discovery settings",
+      "sell": "Sell tickets",
       "signOut": "Sign out",
       "devPreview": "Dev preview · not signed in"
     }
@@ -296,11 +298,13 @@
       "memberLimit": "Member limit",
       "memberLimitHint": "0 means unlimited.",
       "price": "Price",
-      "priceHint": "0 means free entry. Listing is always free.",
+      "priceHint": "0 means free entry. Leave it empty if you don’t know the price. Listing is always free.",
       "currency": "Currency",
       "freeEntry": "Free entry",
       "freeFood": "Free food",
       "freeDrink": "Free drinks",
+      "freeOffer": "What is free, and for whom",
+      "freeOfferHint": "Only fbx Plus members see this. What you write in the title or description is public.",
       "statusLabel": "Status",
       "isPublic": "Show to everyone",
       "publishHint": "Published public events need a map location to appear on Explore."
@@ -342,7 +346,7 @@
       "open": "How to prepare the CSV",
       "title": "How to prepare the CSV",
       "intro": "Start from the CSV template on the import page. If any row has an error, nothing is imported and the check lists every problem.",
-      "header": "Keep the header exactly as in the template, with the same 26 columns in the same order:",
+      "header": "Keep the header exactly as in the template, with the same 27 columns in the same order:",
       "close": "Close",
       "rules": {
         "format": "Save the file as UTF-8 with commas between values. At most 500 rows per file.",
@@ -352,8 +356,9 @@
         "coordinates": "<code>latitude</code> and <code>longitude</code> can both stay empty: we fill them in from <code>location</code>. Filling in only one is an error. If the address cannot be found, the check shows “Could not resolve this address to map coordinates”.",
         "location": "Write the full <code>location</code>: venue, street and number, postcode, city, country, e.g. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. If it is not found, leave out the venue name or fill in both coordinates yourself.",
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> or empty.",
+        "offer": "<code>free_offer</code>: what is free and on which conditions, e.g. <code>Free tea after the class</code>. Only fbx Plus members see it. Set <code>free_food</code> or <code>free_drink</code> to <code>1</code> too.",
         "commission": "<code>commission_bps</code>: commission in basis points, <code>0</code> to <code>10000</code> (<code>100</code> = 1%); empty means 0. For now it is only stored.",
-        "other": "<code>price_cents</code> in cents (<code>0</code> = free), <code>currency</code> as 3 letters such as <code>CHF</code>, <code>tags</code> separated by <code>;</code>, yes/no fields as <code>1</code> or <code>0</code>. A row with an <code>external_id</code> you already used updates that event."
+        "other": "<code>price_cents</code> in cents (<code>0</code> = free, empty = price unknown), <code>currency</code> as 3 letters such as <code>CHF</code>, <code>tags</code> separated by <code>;</code>, yes/no fields as <code>1</code> or <code>0</code>. A row with an <code>external_id</code> you already used updates that event."
       }
     },
     "errors": {
@@ -454,6 +459,7 @@
       "unavailable": "We couldn’t get your precise location. Explore around your approximate location or choose an area.",
       "chooseArea": "Choose an area"
     },
+    "plusNotice": "{count, plural, one {# event} other {# events}} with free food or drinks within 50 km in the next 30 days.",
     "picker": {
       "title": "Search area",
       "placeLabel": "City or postcode",
@@ -501,7 +507,7 @@
       "place": "Place",
       "price": "Price",
       "benefits": "Benefits",
-      "conditions": "Conditions",
+      "offer": "What is free",
       "source": "Source",
       "free": "Free",
       "priceUnknown": "Not listed yet",
@@ -523,6 +529,226 @@
       "list": "List",
       "dashboard": "Dashboard",
       "profile": "Profile"
+    }
+  },
+  "plus": {
+    "sentence": "fbx Plus shows which events have free food or drinks",
+    "loadFailed": "We couldn’t load fbx Plus right now.",
+    "retry": "Try again",
+    "notOnSale": "fbx Plus is not on sale yet.",
+    "per": {
+      "month": "per month",
+      "year": "per year"
+    },
+    "pricing": {
+      "metadataTitle": "Prices · Functional Box",
+      "title": "Free to use. Plus finds the free food and drinks.",
+      "subtitle": "fbx Plus shows which events near you have free food or drinks.",
+      "loading": "Loading prices…",
+      "manage": "Manage your plan",
+      "choose": {
+        "month": "Choose monthly",
+        "year": "Choose yearly"
+      },
+      "checkingArea": "Checking your area…",
+      "closed": "Opens in this area with {minimum} events",
+      "active": "fbx Plus is active on your account.",
+      "unpaid": "Your last fbx Plus payment failed. Open your plan to update the card.",
+      "cancelled": "Payment cancelled. You were not charged.",
+      "small": "Pay by card. The plan renews automatically. You can cancel here at any time and keep Plus until the paid period ends.",
+      "points": {
+        "which": "Which events have free food or drinks",
+        "what": "What is free and on which conditions",
+        "alerts": "A map filter, and an email when a new one appears near you"
+      },
+      "free": {
+        "title": "Free account",
+        "note": "No card needed",
+        "start": "Create free account",
+        "openMap": "Open the map",
+        "points": {
+          "map": "Map and event details",
+          "count": "How many events near you have free food or drinks",
+          "publish": "Publish your own events"
+        }
+      },
+      "month": {
+        "title": "fbx Plus monthly",
+        "note": "Cancel any month"
+      },
+      "year": {
+        "title": "fbx Plus yearly",
+        "note": "{monthly} per month, {saving} less"
+      }
+    },
+    "zone": {
+      "label": "Your area",
+      "count": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of your area in the next 30 days.",
+      "countIn": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of {place} in the next 30 days.",
+      "counting": "Counting events in your area…",
+      "change": "Another area:",
+      "apply": "Count"
+    },
+    "checkout": {
+      "metadataTitle": "Pay for fbx Plus · Functional Box",
+      "title": "Pay for fbx Plus",
+      "loading": "Preparing your payment…",
+      "closed": "fbx Plus is not on sale in this area yet. It has {count, plural, one {# event} other {# events}} with free food or drinks; the sale opens at {minimum}.",
+      "backToPrices": "Back to prices",
+      "plan": {
+        "month": "fbx Plus monthly",
+        "year": "fbx Plus yearly"
+      },
+      "renews": {
+        "month": "Renews every month for {amount} until you cancel.",
+        "year": "Renews every year for {amount} until you cancel."
+      },
+      "cardTitle": "Card",
+      "pay": "Pay {amount}",
+      "cancel": "Cancel",
+      "startFailed": "We couldn’t start the payment. You were not charged. Try again.",
+      "terms": "By paying you accept the <link>Terms</link>. Stripe processes the payment; your card details never reach fbx."
+    },
+    "card": {
+      "loading": "Loading the card form…",
+      "blocked": "The card form didn’t load. Check your connection or your content blocker.",
+      "retry": "Try again",
+      "sending": "Please wait…",
+      "failed": "That didn’t work. Try again."
+    },
+    "confirming": {
+      "title": "Confirming your payment…",
+      "body": "This usually takes a few seconds. You can stay on this page.",
+      "slow": "This is taking longer than usual. Don’t pay again: we email you as soon as the payment is confirmed."
+    },
+    "manage": {
+      "metadataTitle": "fbx Plus · Functional Box",
+      "title": "fbx Plus",
+      "loading": "Loading your plan…",
+      "ended": "fbx Plus has ended. Your account is a free account now.",
+      "seePrices": "See prices",
+      "welcome": "Payment received. fbx Plus is active.",
+      "openMap": "Open the map",
+      "renewsOn": "Renews on {day} for {amount}.",
+      "endsOn": "Cancelled. fbx Plus stays active until {day}, then your account is free.",
+      "unpaid": "Your card did not accept the renewal. Until it is paid, your account works as a free account.",
+      "saveFailed": "We couldn’t save this change. Try again.",
+      "cancel": "Cancel plan",
+      "resume": "Keep fbx Plus",
+      "cancelTitle": "Cancel fbx Plus?",
+      "cancelBody": "You keep fbx Plus until {day}. After that you pay nothing.",
+      "cancelUnpaid": "The unpaid renewal is dropped and fbx Plus ends now. You pay nothing more.",
+      "keep": "Go back",
+      "confirmCancel": "Cancel fbx Plus",
+      "cardTitle": "Card",
+      "cardLoading": "Loading your card…",
+      "cardUnknown": "We couldn’t show your card.",
+      "card": "{brand} ending in {last4}, valid until {month}/{year}",
+      "cardSaved": "New card saved",
+      "cardFailed": "We couldn’t change the card. Try again.",
+      "payNow": "Pay now",
+      "saveCard": "Save card",
+      "closeCard": "Close",
+      "payUnpaid": "Pay with another card",
+      "changeCard": "Change card",
+      "emailsTitle": "New event emails",
+      "emailsAround": "We email you when a new event with free food or drinks appears within 50 km of {address}.",
+      "emailsNoAddress": "Add your address and we email you when a new event with free food or drinks appears within 50 km.",
+      "changeAddress": "Change address",
+      "removeAddress": "Remove address",
+      "addAddress": "Add address",
+      "addressBody": "We use it for the new event emails and for the map. We save it to your profile."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Sell tickets",
+    "title": "Sell tickets",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadFailed": "We couldn’t load your seller account right now.",
+    "unavailable": "Selling tickets isn’t available yet.",
+    "embedFailed": "This part didn’t load. Check your connection or your content blocker.",
+    "tabs": {
+      "details": "Your details",
+      "status": "Status",
+      "payments": "Payments",
+      "payouts": "Payouts"
+    },
+    "start": {
+      "intro": "Sell tickets for your events in CHF. First tell us who is selling, then our payment partner Stripe checks your details here on this page.",
+      "name": "Name of the seller",
+      "entity": {
+        "label": "Who is selling?",
+        "individual": "A private person or sole proprietor",
+        "company": "A company"
+      },
+      "taxNotice": "You are responsible for declaring your own earnings. fbx does not withhold or declare taxes for you.",
+      "submit": "Create seller account",
+      "sending": "Please wait…",
+      "failed": "That didn’t work. Try again.",
+      "emailNotVerified": "Confirm your e-mail address first, then come back to this page."
+    },
+    "status": {
+      "title": "Verification",
+      "ready": "You are verified and ready to sell.",
+      "incomplete": "Some details are still missing.",
+      "checking": "Stripe is checking your details. This page updates by itself.",
+      "cardPayments": "Card payments",
+      "transfers": "Receiving ticket income",
+      "requirements": "Open items",
+      "complete": "Add missing details",
+      "accountTitle": "Your account details",
+      "state": {
+        "active": "Active",
+        "pending": "Being checked",
+        "restricted": "Not active yet",
+        "unsupported": "Not available"
+      },
+      "due": {
+        "none": "Nothing open",
+        "eventually_due": "Nothing urgent, more details later",
+        "currently_due": "Details needed",
+        "past_due": "Overdue"
+      }
+    },
+    "payouts": {
+      "title": "When you get your money",
+      "rule": "fbx releases payouts 3 days after an admin confirms that the event took place.",
+      "noEarly": "You cannot withdraw money earlier."
+    },
+    "secondFactor": {
+      "setupTitle": "Protect your seller account",
+      "setupIntro": "Your seller account holds your bank details. To open it you need a code from an app on your phone, such as Google Authenticator. First we send a code to your e-mail address.",
+      "sendEmail": "Send code by e-mail",
+      "emailSent": "We sent a code to your e-mail address. It works for 15 minutes.",
+      "emailCode": "Code from the e-mail",
+      "sendAgain": "Send a new code",
+      "continue": "Continue",
+      "scan": "Scan this image with the authenticator app on your phone.",
+      "qrAlt": "QR code for the authenticator app",
+      "typeKey": "Can’t scan it? Type this key into the app:",
+      "appCode": "6-digit code from the app",
+      "turnOn": "Turn on",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryIntro": "If you lose your phone, each of these codes opens your seller account once. Keep them in a safe place. You won’t see them again.",
+      "recoverySaved": "I have saved them",
+      "askTitle": "Enter your code",
+      "askIntro": "Your bank details are behind this step. The code opens the seller area on this device for 30 minutes.",
+      "askCode": "Code from the app, or a recovery code",
+      "lostBoth": "No phone and no recovery codes? Contact fbx. We check who you are and reset the access.",
+      "manageTitle": "Two-step verification",
+      "codesLeft": "{count, plural, one {You have # recovery code left.} other {You have # recovery codes left.}}",
+      "newPhone": "Use another phone",
+      "newCodes": "Create new recovery codes",
+      "errors": {
+        "codeInvalid": "This code is wrong, has expired or was already used.",
+        "locked": "Too many wrong codes. Try again in 15 minutes.",
+        "expired": "This step has expired. Reload the page and start again.",
+        "tooMany": "Too many attempts. Please wait and try again later.",
+        "emailNotVerified": "Confirm your e-mail address first, then come back to this page.",
+        "unavailable": "Selling tickets isn’t available yet.",
+        "failed": "That didn’t work. Try again."
+      }
     }
   },
   "offer": {

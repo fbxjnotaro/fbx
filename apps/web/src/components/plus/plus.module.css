@@ -1,0 +1,119 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  color: var(--ink);
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  line-height: 1.1;
+  color: var(--forest);
+}
+
+.panel {
+  margin: 0 0 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  line-height: 1.5;
+}
+
+.panelTitle {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.amount {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.amount small {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.muted {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.muted a,
+.success a {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.page .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #dddcd2;
+  border-radius: 10px;
+  background: white;
+  color: var(--forest);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.panel > .button {
+  margin-top: 12px;
+}
+
+.page .primary {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #231b19;
+}
+
+.page .button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.problem,
+.success {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff4ec;
+  color: #6c3a22;
+  font-size: 14px;
+}
+
+.success {
+  margin: 0 0 16px;
+  background: #e7efe3;
+  color: #24503a;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 20px 14px 48px;
+  }
+
+  .title {
+    font-size: 30px;
+  }
+}

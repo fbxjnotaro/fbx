@@ -24,14 +24,17 @@ export type OrganizerEvent = {
   timezone: string;
   is_all_day: boolean;
   is_public: boolean;
-  price_cents: number;
+  /** Null when the price is unknown. */
+  price_cents: number | null;
   currency: string;
   member_limit: number;
   kind: EventKind | null;
   tags: string[];
   free_entry: boolean;
-  free_food: boolean;
-  free_drink: boolean;
+  /** Null without fbx Plus on somebody else's event. */
+  free_food: boolean | null;
+  free_drink: boolean | null;
+  free_offer: string | null;
   status: EventStatus;
   on_map: boolean;
   source?: EventSource;
@@ -53,11 +56,12 @@ export type EventPayload = {
   timezone: string;
   is_all_day: boolean;
   member_limit: number;
-  price_cents: number;
+  price_cents: number | null;
   currency: string;
   free_entry: boolean;
   free_food: boolean;
   free_drink: boolean;
+  free_offer: string;
   is_public: boolean;
   status: EventStatus;
 };

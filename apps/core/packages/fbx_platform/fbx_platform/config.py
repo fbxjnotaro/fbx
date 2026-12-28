@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     # Seconds between archive passes for published events whose end is past.
     # 0 disables the in-process schedule (tests). The CLI still runs once.
     event_archive_interval_seconds: int = 300
+    # Off: nobody can buy fbx Plus and everyone sees the free food and drink.
+    plus_enabled: bool = False
+    # Seconds between e-mails to fbx Plus members about new events with free food or drink.
+    # 0 disables the in-process schedule.
+    plus_digest_interval_seconds: int = 3600
     # Private config for `python -m fbx_platform.cli provision-ceo`. Never commit real values.
     ceo_email: str = Field(default="", validation_alias=AliasChoices("FBX_CEO_EMAIL", "ceo_email"))
     ceo_password: str = Field(
@@ -34,6 +39,9 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_attempt_valid_minutes: int = 10
     google_ticket_valid_minutes: int = 30
+    # Encrypts the authenticator app secrets of sellers. Empty: nobody can use the seller area.
+    second_factor_key: str = ""
+    second_factor_valid_minutes: int = 30
     auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"
@@ -45,8 +53,11 @@ class Settings(BaseSettings):
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None
+    stripe_connect_webhook_secret: str | None = None
     stripe_partner_price_id: str | None = None
     stripe_business_price_id: str | None = None
+    stripe_plus_month_price_id: str | None = None
+    stripe_plus_year_price_id: str | None = None
     stripe_success_url: str = (
         "http://localhost:8080/profile/subscriptions"
         "?checkout=success&session_id={CHECKOUT_SESSION_ID}"
@@ -58,7 +69,6 @@ class Settings(BaseSettings):
     stripe_plan_return_url: str = "http://localhost:8080/memberships?checkout=complete"
     stripe_connect_return_url: str = "http://localhost:8080/profile/subscriptions?connect=return"
     stripe_connect_refresh_url: str = "http://localhost:8080/profile/subscriptions?connect=refresh"
-    stripe_api_version: str = "2025-12-15.clover"
     stripe_connect_application_fee_percent: float = 10.0
     stripe_partner_event_fee_percent: float = 8.0
     stripe_event_checkout_return_url: str = (

@@ -15,6 +15,7 @@ import {
   login,
   register,
 } from "@/lib/auth-api";
+import { pathAfterLogin } from "@/lib/plus/return-to";
 import { VerifyEmailPending } from "@/components/VerifyEmailPending";
 import {
   GoogleAuthPanel,
@@ -51,13 +52,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   useEffect(() => {
     if (authState.status === "signedIn") {
-      router.replace("/explore");
+      router.replace(pathAfterLogin());
     }
   }, [authState.status, router]);
 
   async function logInAndEnter(normalizedEmail: string) {
     await login(normalizedEmail, password);
-    router.replace("/explore");
+    router.replace(pathAfterLogin());
   }
 
   function validateSignupFields(): string | null {

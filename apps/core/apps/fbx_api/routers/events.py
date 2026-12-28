@@ -1,5 +1,4 @@
 import json
-import math
 from typing import Any, Literal
 from uuid import UUID
 
@@ -9,7 +8,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
-from apps.fbx_api.deps import get_current_user, require_admin
+from apps.fbx_api.deps import get_current_user, get_optional_user, require_admin
 from apps.fbx_api.schemas import (
     EventBulkDelete,
     EventBulkDeleteResult,
@@ -22,6 +21,7 @@ from apps.fbx_api.schemas import (
     EventTranslationResponse,
 )
 from fbx_platform.database import get_db
+from fbx_platform.distance import distance_km
 from fbx_platform.event_expiry import event_has_ended, event_is_on_map, still_on_map_clause, utc_now
 from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
 from fbx_platform.event_input import (
@@ -32,9 +32,11 @@ from fbx_platform.event_input import (
     input_from_event,
     merge_patch,
     parse_event,
+    settle_imported_offer,
 )
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
 from fbx_platform.models import Event, EventSource, EventStatus, User, UserRole
+from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -43,25 +45,7 @@ _PIN_REQUIRED = "Required to publish a public event on the map"
 _LOOKUP_FAILED = "Could not resolve this address to map coordinates"
 
 
-def _haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculate distance in kilometers between two points using haversine formula."""
-    R = 6371  # Earth's radius in kilometers
-
-    lat1_rad = math.radians(lat1)
-    lat2_rad = math.radians(lat2)
-    delta_lat = math.radians(lat2 - lat1)
-    delta_lon = math.radians(lon2 - lon1)
-
-    a = (
-        math.sin(delta_lat / 2) ** 2
-        + math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(delta_lon / 2) ** 2
-    )
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-    return R * c
-
-
-def _event_to_response(event: Event) -> EventResponse:
+def _event_to_response(event: Event, sees_offer: bool) -> EventResponse:
     return EventResponse(
         id=event.id,
         owner_id=event.owner_id,
@@ -74,7 +58,7 @@ def _event_to_response(event: Event) -> EventResponse:
         ends_at=event.ends_at,
         is_all_day=event.is_all_day,
         is_public=event.is_public,
-        price=float(event.price),
+        price=float(event.price) if event.price is not None else None,
         member_limit=event.member_limit,
         color=event.color,
         recurrence_rule=event.recurrence_rule,
@@ -83,10 +67,11 @@ def _event_to_response(event: Event) -> EventResponse:
         timezone=event.timezone,
         price_cents=event.price_cents,
         currency=event.currency,
-        tags=event.tags,
+        tags=visible_tags(event, sees_offer),
         free_entry=event.free_entry,
-        free_food=event.free_food,
-        free_drink=event.free_drink,
+        free_food=event.free_food if sees_offer else None,
+        free_drink=event.free_drink if sees_offer else None,
+        free_offer=event.free_offer if sees_offer else None,
         kind=event.kind,
         source=event.source,
         source_name=event.source_name,
@@ -111,10 +96,11 @@ def _event_to_response(event: Event) -> EventResponse:
     )
 
 
-def _search_tags(event: Event) -> list[str]:
+def _search_tags(event: Event, sees_offer: bool) -> list[str]:
     kind = [event.kind.value] if event.kind else []
-    flags = [flag for flag in ("free_entry", "free_food", "free_drink") if getattr(event, flag)]
-    return list(dict.fromkeys([*kind, *flags, *event.tags]))
+    flags = ("free_entry", *OFFER_FLAGS) if sees_offer else ("free_entry",)
+    stated = [flag for flag in flags if getattr(event, flag)]
+    return list(dict.fromkeys([*kind, *stated, *visible_tags(event, sees_offer)]))
 
 
 def _visible_to(user: User):
@@ -177,7 +163,8 @@ def list_events(
             stmt = stmt.where(Event.source == source)
     stmt = stmt.order_by(Event.starts_at.asc())
     events = db.scalars(stmt).all()
-    return [_event_to_response(e) for e in events]
+    sees_all = sees_offers(db, user)
+    return [_event_to_response(e, offer_visible(e, user, sees_all)) for e in events]
 
 
 @router.get("/search", response_model=EventGeoSearchResult)
@@ -188,13 +175,16 @@ def search_events_by_location(
     tags: str | None = Query(None, description="Comma-separated tags; an event matches when it has any of them"),
     limit: int = Query(100, ge=1, le=100, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Offset for pagination"),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> EventGeoSearchResult:
     """
     Search for published public events within a geographic radius.
     
-    This endpoint is public and does not require authentication.
+    This endpoint is public. Which events have free food or drink is only for fbx Plus, the
+    event owner and the Admin: for anyone else `tags` never matches or shows it.
     """
+    sees_all = sees_offers(db, user)
     now = utc_now()
     stmt = select(Event).where(
         Event.status == EventStatus.published,
@@ -212,9 +202,10 @@ def search_events_by_location(
             continue
         if event_has_ended(event, now):
             continue
-        if wanted and not wanted.intersection(tag.lower() for tag in _search_tags(event)):
+        event_tags = _search_tags(event, offer_visible(event, user, sees_all))
+        if wanted and not wanted.intersection(tag.lower() for tag in event_tags):
             continue
-        distance = _haversine_distance(lat, lng, float(event.latitude), float(event.longitude))
+        distance = distance_km(lat, lng, float(event.latitude), float(event.longitude))
         if distance <= radius:
             nearby_events.append((distance, event))
     nearby_events.sort(key=lambda item: (item[0], item[1].starts_at, str(item[1].id)))
@@ -223,6 +214,7 @@ def search_events_by_location(
     events_response = []
     for event in paginated_events:
         owner = db.get(User, event.owner_id)
+        sees_offer = offer_visible(event, user, sees_all)
         added_by_admin = event.source != EventSource.user or (
             owner is not None and owner.role == UserRole.admin
         )
@@ -235,13 +227,18 @@ def search_events_by_location(
                 longitude=float(event.longitude),
                 start_time=event.starts_at.isoformat(),
                 end_time=event.ends_at.isoformat(),
-                tags=_search_tags(event),
+                tags=_search_tags(event, sees_offer),
                 venue=event.location,
+                price_cents=event.price_cents,
+                currency=event.currency,
+                source_name=event.source_name,
+                source_url=event.source_url,
                 host={
                     "id": owner.id if owner else event.owner_id,
                     "name": owner.display_name if owner and owner.display_name else "Unknown",
                     "avatarUrl": owner.photo_url if owner and owner.photo_url else None,
                 },
+                free_offer=event.free_offer if sees_offer else None,
                 attendees_count=0,
                 max_capacity=event.member_limit,
                 added_by_admin=added_by_admin,
@@ -340,6 +337,8 @@ def bulk_upsert_events(
                     lookup_failed = True
         try:
             data = parse_event(values, sheet_row.sheet_row)
+            if source != EventSource.user:
+                data = settle_imported_offer(data, sheet_row.sheet_row)
         except EventInputError as exc:
             if lookup_failed and any(error.message == _PIN_REQUIRED for error in exc.errors):
                 errors.extend(error for error in exc.errors if error.message != _PIN_REQUIRED)
@@ -411,8 +410,8 @@ def bulk_upsert_events(
         apply_input(event, data)
         event.source = source
     db.commit()
-    result.created = [_event_to_response(e) for e in created]
-    result.updated = [_event_to_response(e) for e in updated]
+    result.created = [_event_to_response(e, sees_offer=True) for e in created]
+    result.updated = [_event_to_response(e, sees_offer=True) for e in updated]
     return result
 
 
@@ -442,7 +441,7 @@ def get_event(
         event.is_public and event.status == EventStatus.published
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    return _event_to_response(event)
+    return _event_to_response(event, offer_visible(event, user, sees_offers(db, user)))
 
 
 @router.post(
@@ -463,7 +462,7 @@ def create_event(
     db.add(event)
     db.commit()
     db.refresh(event)
-    return _event_to_response(event)
+    return _event_to_response(event, sees_offer=True)
 
 
 @router.patch("/{event_id}", response_model=EventResponse, responses=_INPUT_ERRORS)
@@ -475,11 +474,13 @@ def update_event(
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
     data = parse_event(merge_patch(input_from_event(event), body))
+    if event.source != EventSource.user:
+        data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)
     apply_input(event, data)
     db.commit()
     db.refresh(event)
-    return _event_to_response(event)
+    return _event_to_response(event, sees_offer=True)
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)

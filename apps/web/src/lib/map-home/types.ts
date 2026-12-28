@@ -29,7 +29,7 @@ export type Price =
 
 export type EventSource =
   | { kind: "functionalbox"; host: string; addedByAdmin?: boolean }
-  | { kind: "imported"; name: string; organizerUrl: string | null };
+  | { kind: "imported"; name: string; organizerUrl: string | null; addedByAdmin?: boolean };
 
 export type DiscoveryEvent = {
   id: string;
@@ -43,7 +43,10 @@ export type DiscoveryEvent = {
   endsAt: Date;
   price: Price;
   perks: readonly Perk[];
-  conditions: string | null;
+  /** What is free and on which conditions. */
+  offer: string | null;
+  /** Core keeps free food and drinks from accounts without fbx Plus, the same way on every event. */
+  offerHidden: boolean;
   source: EventSource;
   isDemo: boolean;
 };

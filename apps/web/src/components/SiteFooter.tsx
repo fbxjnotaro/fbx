@@ -3,9 +3,11 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { CookieSettingsControl } from "@/components/CookieSettingsControl";
+import { usePlusEnabled } from "@/lib/plus/use-plus-enabled";
 
 export function SiteFooter() {
   const t = useTranslations();
+  const plusEnabled = usePlusEnabled();
   const year = new Date().getFullYear();
 
   return (
@@ -14,6 +16,14 @@ export function SiteFooter() {
         {t("footer.about")}
       </Link>
       {" · "}
+      {plusEnabled && (
+        <>
+          <Link href="/pricing" className="hover:text-white">
+            {t("header.pricing")}
+          </Link>
+          {" · "}
+        </>
+      )}
       <Link href="/privacy" className="hover:text-white">
         {t("footer.privacy")}
       </Link>

@@ -10,7 +10,8 @@
   },
   "header": {
     "logoAlt": "Functional Box",
-    "about": "Chi siamo"
+    "about": "Chi siamo",
+    "pricing": "Prezzi"
   },
   "home": {
     "getStarted": "Inizia gratis",
@@ -72,7 +73,7 @@
       },
       "fair": {
         "title": "Equo",
-        "body": "Gratis per i membri, e gratis per gli organizzatori che pubblicano. Tu decidi a cosa partecipare."
+        "body": "Gratis per i membri, e gratis per gli organizzatori che pubblicano. fbx Plus è un abbonamento facoltativo che mostra quali eventi hanno cibo o bevande gratis."
       }
     },
     "cta": {
@@ -211,6 +212,7 @@
     "profile": {
       "label": "Profilo",
       "settings": "Preferenze di scoperta",
+      "sell": "Vendi biglietti",
       "signOut": "Esci",
       "devPreview": "Anteprima sviluppatore · non connesso"
     }
@@ -296,11 +298,13 @@
       "memberLimit": "Numero massimo di partecipanti",
       "memberLimitHint": "0 significa illimitato.",
       "price": "Prezzo",
-      "priceHint": "0 significa ingresso libero. Pubblicare è sempre gratuito.",
+      "priceHint": "0 significa ingresso libero. Lascia vuoto se il prezzo non è noto. Pubblicare è sempre gratuito.",
       "currency": "Valuta",
       "freeEntry": "Ingresso libero",
       "freeFood": "Cibo gratuito",
       "freeDrink": "Bevande gratuite",
+      "freeOffer": "Cosa è gratis e per chi",
+      "freeOfferHint": "Lo vedono solo i membri fbx Plus. Quello che scrivi nel titolo o nella descrizione è pubblico.",
       "statusLabel": "Stato",
       "isPublic": "Visibile a tutti",
       "publishHint": "Un evento pubblico pubblicato deve avere una posizione sulla mappa per comparire in Esplora."
@@ -342,7 +346,7 @@
       "open": "Come preparare il CSV",
       "title": "Come preparare il CSV",
       "intro": "Parti dal modello CSV nella pagina di importazione. Se una riga contiene un errore, non viene importato nulla e il controllo elenca tutti i problemi.",
-      "header": "Mantieni l’intestazione esattamente come nel modello, con le stesse 26 colonne nello stesso ordine:",
+      "header": "Mantieni l’intestazione esattamente come nel modello, con le stesse 27 colonne nello stesso ordine:",
       "close": "Chiudi",
       "rules": {
         "format": "Salva il file in UTF-8 con virgole tra i valori. Al massimo 500 righe per file.",
@@ -352,8 +356,9 @@
         "coordinates": "<code>latitude</code> e <code>longitude</code> possono restare entrambe vuote: le ricaviamo da <code>location</code>. Compilarne solo una è un errore. Se l’indirizzo non viene trovato, il controllo mostra “Could not resolve this address to map coordinates”.",
         "location": "Scrivi la <code>location</code> completa: luogo, via e numero, codice postale, città, paese, ad es. <code>Hallenstadion, Wallisellenstrasse 45, 8050 Zürich, Switzerland</code>. Se non viene trovata, togli il nome del luogo o inserisci tu entrambe le coordinate.",
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> o vuoto.",
+        "offer": "<code>free_offer</code>: cosa è gratis e a quali condizioni, ad es. <code>Tè gratis dopo la lezione</code>. Lo vedono solo i membri fbx Plus. Imposta anche <code>free_food</code> o <code>free_drink</code> su <code>1</code>.",
         "commission": "<code>commission_bps</code>: commissione in punti base, da <code>0</code> a <code>10000</code> (<code>100</code> = 1%); vuoto significa 0. Per ora viene solo salvata.",
-        "other": "<code>price_cents</code> in centesimi (<code>0</code> = gratis), <code>currency</code> con 3 lettere come <code>CHF</code>, <code>tags</code> separati da <code>;</code>, campi sì/no come <code>1</code> o <code>0</code>. Una riga con un <code>external_id</code> già usato aggiorna quell’evento."
+        "other": "<code>price_cents</code> in centesimi (<code>0</code> = gratis, vuoto = prezzo sconosciuto), <code>currency</code> con 3 lettere come <code>CHF</code>, <code>tags</code> separati da <code>;</code>, campi sì/no come <code>1</code> o <code>0</code>. Una riga con un <code>external_id</code> già usato aggiorna quell’evento."
       }
     },
     "errors": {
@@ -454,6 +459,7 @@
       "unavailable": "La tua posizione precisa non è disponibile. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
       "chooseArea": "Scegli un’area"
     },
+    "plusNotice": "{count, plural, one {# evento} other {# eventi}} con cibo o bevande gratis entro 50 km nei prossimi 30 giorni.",
     "picker": {
       "title": "Area di ricerca",
       "placeLabel": "Città o codice postale",
@@ -501,7 +507,7 @@
       "place": "Luogo",
       "price": "Prezzo",
       "benefits": "Vantaggi",
-      "conditions": "Condizioni",
+      "offer": "Cosa è gratis",
       "source": "Fonte",
       "free": "Gratis",
       "priceUnknown": "Non ancora indicato",
@@ -523,6 +529,226 @@
       "list": "Elenco",
       "dashboard": "Dashboard",
       "profile": "Profilo"
+    }
+  },
+  "plus": {
+    "sentence": "fbx Plus mostra quali eventi hanno cibo o bevande gratis",
+    "loadFailed": "Al momento non è possibile caricare fbx Plus.",
+    "retry": "Riprova",
+    "notOnSale": "fbx Plus non è ancora in vendita.",
+    "per": {
+      "month": "al mese",
+      "year": "all’anno"
+    },
+    "pricing": {
+      "metadataTitle": "Prezzi · Functional Box",
+      "title": "fbx è gratis. Plus trova cibo e bevande gratis.",
+      "subtitle": "fbx Plus mostra quali eventi vicino a te hanno cibo o bevande gratis.",
+      "loading": "Caricamento dei prezzi…",
+      "manage": "Gestisci l’abbonamento",
+      "choose": {
+        "month": "Scegli mensile",
+        "year": "Scegli annuale"
+      },
+      "checkingArea": "Controllo della tua zona…",
+      "closed": "Apre in questa zona con {minimum} eventi",
+      "active": "fbx Plus è attivo sul tuo account.",
+      "unpaid": "L’ultimo pagamento di fbx Plus non è riuscito. Apri l’abbonamento per cambiare carta.",
+      "cancelled": "Pagamento annullato. Non è stato addebitato nulla.",
+      "small": "Pagamento con carta. L’abbonamento si rinnova automaticamente. Puoi disdire qui in qualsiasi momento e tenere Plus fino alla fine del periodo pagato.",
+      "points": {
+        "which": "Quali eventi hanno cibo o bevande gratis",
+        "what": "Cosa è gratis e a quali condizioni",
+        "alerts": "Un filtro sulla mappa e un’e-mail quando ne appare uno nuovo vicino a te"
+      },
+      "free": {
+        "title": "Account gratuito",
+        "note": "Senza carta",
+        "start": "Crea un account gratuito",
+        "openMap": "Apri la mappa",
+        "points": {
+          "map": "Mappa e dettagli degli eventi",
+          "count": "Quanti eventi vicino a te hanno cibo o bevande gratis",
+          "publish": "Pubblicare i tuoi eventi"
+        }
+      },
+      "month": {
+        "title": "fbx Plus mensile",
+        "note": "Puoi disdire ogni mese"
+      },
+      "year": {
+        "title": "fbx Plus annuale",
+        "note": "{monthly} al mese, {saving} in meno"
+      }
+    },
+    "zone": {
+      "label": "La tua zona",
+      "count": "<strong>{count, plural, one {# evento} other {# eventi}}</strong> con cibo o bevande gratis entro 50 km dalla tua zona nei prossimi 30 giorni.",
+      "countIn": "<strong>{count, plural, one {# evento} other {# eventi}}</strong> con cibo o bevande gratis entro 50 km da {place} nei prossimi 30 giorni.",
+      "counting": "Conteggio degli eventi nella tua zona…",
+      "change": "Un’altra zona:",
+      "apply": "Conta"
+    },
+    "checkout": {
+      "metadataTitle": "Paga fbx Plus · Functional Box",
+      "title": "Paga fbx Plus",
+      "loading": "Preparazione del pagamento…",
+      "closed": "fbx Plus non è ancora in vendita in questa zona. Ci sono {count, plural, one {# evento} other {# eventi}} con cibo o bevande gratis; la vendita apre con {minimum}.",
+      "backToPrices": "Torna ai prezzi",
+      "plan": {
+        "month": "fbx Plus mensile",
+        "year": "fbx Plus annuale"
+      },
+      "renews": {
+        "month": "Si rinnova ogni mese per {amount} finché non disdici.",
+        "year": "Si rinnova ogni anno per {amount} finché non disdici."
+      },
+      "cardTitle": "Carta",
+      "pay": "Paga {amount}",
+      "cancel": "Annulla",
+      "startFailed": "Non è stato possibile avviare il pagamento. Non è stato addebitato nulla. Riprova.",
+      "terms": "Pagando accetti i <link>Termini</link>. Stripe gestisce il pagamento; fbx non riceve mai i dati della tua carta."
+    },
+    "card": {
+      "loading": "Caricamento del modulo della carta…",
+      "blocked": "Il modulo della carta non si è caricato. Controlla la connessione o il blocco dei contenuti.",
+      "retry": "Riprova",
+      "sending": "Attendere…",
+      "failed": "Non ha funzionato. Riprova."
+    },
+    "confirming": {
+      "title": "Conferma del pagamento…",
+      "body": "Di solito bastano pochi secondi. Puoi restare su questa pagina.",
+      "slow": "Ci vuole più del solito. Non pagare di nuovo: ti scriviamo un’e-mail appena il pagamento è confermato."
+    },
+    "manage": {
+      "metadataTitle": "fbx Plus · Functional Box",
+      "title": "fbx Plus",
+      "loading": "Caricamento dell’abbonamento…",
+      "ended": "fbx Plus è terminato. Ora il tuo account è gratuito.",
+      "seePrices": "Vedi i prezzi",
+      "welcome": "Pagamento ricevuto. fbx Plus è attivo.",
+      "openMap": "Apri la mappa",
+      "renewsOn": "Si rinnova il {day} per {amount}.",
+      "endsOn": "Disdetto. fbx Plus resta attivo fino al {day}, poi il tuo account è gratuito.",
+      "unpaid": "La tua carta non ha accettato il rinnovo. Finché non è pagato, il tuo account funziona come un account gratuito.",
+      "saveFailed": "Non è stato possibile salvare la modifica. Riprova.",
+      "cancel": "Disdici",
+      "resume": "Tieni fbx Plus",
+      "cancelTitle": "Disdire fbx Plus?",
+      "cancelBody": "Tieni fbx Plus fino al {day}. Dopo non paghi più nulla.",
+      "cancelUnpaid": "Il rinnovo non pagato viene annullato e fbx Plus termina ora. Non paghi più nulla.",
+      "keep": "Indietro",
+      "confirmCancel": "Disdici fbx Plus",
+      "cardTitle": "Carta",
+      "cardLoading": "Caricamento della carta…",
+      "cardUnknown": "Non è possibile mostrare la tua carta.",
+      "card": "{brand} che termina con {last4}, valida fino al {month}/{year}",
+      "cardSaved": "Nuova carta salvata",
+      "cardFailed": "Non è stato possibile cambiare la carta. Riprova.",
+      "payNow": "Paga ora",
+      "saveCard": "Salva la carta",
+      "closeCard": "Chiudi",
+      "payUnpaid": "Paga con un’altra carta",
+      "changeCard": "Cambia carta",
+      "emailsTitle": "E-mail sui nuovi eventi",
+      "emailsAround": "Ti scriviamo quando appare un nuovo evento con cibo o bevande gratis entro 50 km da {address}.",
+      "emailsNoAddress": "Aggiungi il tuo indirizzo e ti scriviamo quando appare un nuovo evento con cibo o bevande gratis entro 50 km.",
+      "changeAddress": "Cambia indirizzo",
+      "removeAddress": "Rimuovi indirizzo",
+      "addAddress": "Aggiungi indirizzo",
+      "addressBody": "Lo usiamo per le e-mail sui nuovi eventi e per la mappa. Lo salviamo nel tuo profilo."
+    }
+  },
+  "sell": {
+    "metadataTitle": "Vendi biglietti",
+    "title": "Vendi biglietti",
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "loadFailed": "Al momento non è possibile caricare il tuo conto venditore.",
+    "unavailable": "La vendita di biglietti non è ancora disponibile.",
+    "embedFailed": "Questa parte non si è caricata. Controlla la connessione o il blocco dei contenuti.",
+    "tabs": {
+      "details": "I tuoi dati",
+      "status": "Stato",
+      "payments": "Pagamenti",
+      "payouts": "Versamenti"
+    },
+    "start": {
+      "intro": "Vendi biglietti per i tuoi eventi in CHF. Prima dicci chi vende, poi il nostro partner di pagamento Stripe verifica i tuoi dati qui, su questa pagina.",
+      "name": "Nome del venditore",
+      "entity": {
+        "label": "Chi vende?",
+        "individual": "Una persona privata o una ditta individuale",
+        "company": "Una società"
+      },
+      "taxNotice": "Sei responsabile della dichiarazione dei tuoi guadagni. fbx non trattiene e non dichiara imposte per te.",
+      "submit": "Crea il conto venditore",
+      "sending": "Attendere…",
+      "failed": "Non ha funzionato. Riprova.",
+      "emailNotVerified": "Conferma prima il tuo indirizzo e-mail, poi torna su questa pagina."
+    },
+    "status": {
+      "title": "Verifica",
+      "ready": "La verifica è completa e puoi vendere.",
+      "incomplete": "Mancano ancora alcuni dati.",
+      "checking": "Stripe sta verificando i tuoi dati. Questa pagina si aggiorna da sola.",
+      "cardPayments": "Pagamenti con carta",
+      "transfers": "Ricezione degli incassi dei biglietti",
+      "requirements": "Punti aperti",
+      "complete": "Aggiungi i dati mancanti",
+      "accountTitle": "I dati del tuo conto",
+      "state": {
+        "active": "Attivo",
+        "pending": "In verifica",
+        "restricted": "Non ancora attivo",
+        "unsupported": "Non disponibile"
+      },
+      "due": {
+        "none": "Niente in sospeso",
+        "eventually_due": "Niente di urgente, altri dati più avanti",
+        "currently_due": "Dati necessari",
+        "past_due": "In ritardo"
+      }
+    },
+    "payouts": {
+      "title": "Quando ricevi il tuo denaro",
+      "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
+      "noEarly": "Non puoi prelevare denaro prima."
+    },
+    "secondFactor": {
+      "setupTitle": "Proteggi il tuo conto venditore",
+      "setupIntro": "Il tuo conto venditore contiene i tuoi dati bancari. Per aprirlo ti serve un codice di un’app sul telefono, per esempio Google Authenticator. Prima ti inviamo un codice via e-mail.",
+      "sendEmail": "Invia il codice via e-mail",
+      "emailSent": "Ti abbiamo inviato un codice via e-mail. Vale 15 minuti.",
+      "emailCode": "Codice ricevuto via e-mail",
+      "sendAgain": "Invia un nuovo codice",
+      "continue": "Continua",
+      "scan": "Scansiona questa immagine con l’app di autenticazione sul telefono.",
+      "qrAlt": "Codice QR per l’app di autenticazione",
+      "typeKey": "Non riesci a scansionarla? Scrivi questa chiave nell’app:",
+      "appCode": "Codice di 6 cifre dell’app",
+      "turnOn": "Attiva",
+      "recoveryTitle": "Salva i tuoi codici di recupero",
+      "recoveryIntro": "Se perdi il telefono, ognuno di questi codici apre il tuo conto venditore una volta. Conservali in un posto sicuro. Non li vedrai più.",
+      "recoverySaved": "Li ho salvati",
+      "askTitle": "Inserisci il codice",
+      "askIntro": "Questo passaggio protegge i tuoi dati bancari. Il codice apre l’area venditore su questo dispositivo per 30 minuti.",
+      "askCode": "Codice dell’app o codice di recupero",
+      "lostBoth": "Niente telefono e niente codici di recupero? Contatta fbx. Verifichiamo chi sei e ripristiniamo l’accesso.",
+      "manageTitle": "Verifica in due passaggi",
+      "codesLeft": "{count, plural, one {Ti resta # codice di recupero.} other {Ti restano # codici di recupero.}}",
+      "newPhone": "Usa un altro telefono",
+      "newCodes": "Crea nuovi codici di recupero",
+      "errors": {
+        "codeInvalid": "Questo codice è sbagliato, è scaduto o è già stato usato.",
+        "locked": "Troppi codici sbagliati. Riprova tra 15 minuti.",
+        "expired": "Questo passaggio è scaduto. Ricarica la pagina e ricomincia.",
+        "tooMany": "Troppi tentativi. Attendi e riprova più tardi.",
+        "emailNotVerified": "Conferma prima il tuo indirizzo e-mail, poi torna su questa pagina.",
+        "unavailable": "La vendita di biglietti non è ancora disponibile.",
+        "failed": "Non ha funzionato. Riprova."
+      }
     }
   },
   "offer": {

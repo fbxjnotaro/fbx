@@ -55,6 +55,26 @@ class SessionUserResponse(BaseModel):
     role: UserRole
 
 
+class SecondFactorStatus(BaseModel):
+    enabled: bool
+    # Whether this session gave a code recently enough for the seller area.
+    verified: bool
+    recovery_codes_left: int
+
+
+class SecondFactorCode(BaseModel):
+    code: str = Field(min_length=1, max_length=40)
+
+
+class SecondFactorSecret(BaseModel):
+    secret: str
+    qr_image: str
+
+
+class RecoveryCodesResponse(BaseModel):
+    recovery_codes: list[str]
+
+
 class GoogleStartRequest(BaseModel):
     locale: str = Field(default="en", max_length=16)
 
@@ -151,19 +171,22 @@ class EventResponse(BaseModel):
     ends_at: datetime
     is_all_day: bool
     is_public: bool
-    price: float
+    # Null when the price is unknown.
+    price: float | None
     member_limit: int
     color: int | None
     recurrence_rule: str
     external_id: str | None
     business_id: UUID | None
     timezone: str
-    price_cents: int
+    price_cents: int | None
     currency: str
     tags: list[str]
     free_entry: bool
-    free_food: bool
-    free_drink: bool
+    # Null when the viewer may not know whether the event has free food or drink.
+    free_food: bool | None
+    free_drink: bool | None
+    free_offer: str | None
     kind: EventKind | None
     source: EventSource
     source_name: str | None
@@ -242,7 +265,14 @@ class EventGeoSearchResponse(BaseModel):
     end_time: str
     tags: list[str]
     venue: str
+    # Null when the price is unknown. Free events carry the `free_entry` tag.
+    price_cents: int | None
+    currency: str
+    source_name: str | None
+    source_url: str | None
     host: dict
+    # Null when the viewer may not know whether the event has free food or drink.
+    free_offer: str | None
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
@@ -254,6 +284,66 @@ class EventGeoSearchResult(BaseModel):
     has_more: bool
 
 
+PlusInterval = Literal["month", "year"]
+
+
+class PlusPrice(BaseModel):
+    interval: PlusInterval
+    amount_cents: int
+
+
+class PlusZone(BaseModel):
+    count: int
+    open: bool
+
+
+class PlusOffersResponse(BaseModel):
+    # False while fbx Plus is switched off, so the site does not link to it.
+    enabled: bool
+    currency: str
+    prices: list[PlusPrice]
+    # Null while payments are not configured.
+    publishable_key: str | None
+    minimum_events: int
+    # Only with a session and a point.
+    zone: PlusZone | None
+
+
+class PlusCheckoutRequest(BaseModel):
+    interval: PlusInterval
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class PlusCheckoutResponse(BaseModel):
+    client_secret: str
+
+
+class PlusMeResponse(BaseModel):
+    active: bool
+    sees_offers: bool
+    interval: PlusInterval | None = None
+    current_period_end: datetime | None = None
+    cancel_at_period_end: bool = False
+    payment_failed: bool = False
+
+
+class PlusCardResponse(BaseModel):
+    brand: str | None = None
+    last4: str | None = None
+    exp_month: int | None = None
+    exp_year: int | None = None
+
+
+class PlusCardFormResponse(BaseModel):
+    client_secret: str
+    intent: Literal["payment", "setup"]
+
+
+class PlusCardUpdate(BaseModel):
+    setup_intent_id: str = Field(pattern=r"^seti_\w+$", max_length=255)
+
+
 class PaginatedResponse(BaseModel):
     items: list
     total: int
@@ -263,6 +353,37 @@ class PaginatedResponse(BaseModel):
 
 class PlatformCheckoutRequest(BaseModel):
     kind: PlatformSubscriptionKind = PlatformSubscriptionKind.partner
+
+
+class SellerStartRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    entity_type: Literal["individual", "company"]
+
+
+class SellerBusiness(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: UUID
+    title: str
+    entity_type: str | None
+
+
+class SellerAccount(BaseModel):
+    model_config = {"from_attributes": True}
+
+    card_payments_status: str
+    transfers_status: str
+    requirements_status: str | None
+
+
+class SellerMeResponse(BaseModel):
+    publishable_key: str
+    business: SellerBusiness | None
+    account: SellerAccount | None
+
+
+class SellerSessionResponse(BaseModel):
+    client_secret: str
 
 
 class BusinessSubscriptionSummary(BaseModel):

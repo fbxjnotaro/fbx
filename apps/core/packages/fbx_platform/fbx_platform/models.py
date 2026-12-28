@@ -4,6 +4,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     DateTime,
     Enum,
@@ -138,6 +139,8 @@ class User(Base):
     )
     preferred_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
     stripe_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Apart from stripe_customer_id: Stripe bills one currency per customer, and Partner is in USD.
+    plus_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -192,6 +195,53 @@ class UserSession(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # When this session last gave a second factor. The seller area asks again after a while.
+    second_factor_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class SecondFactor(Base):
+    """The authenticator app of a user. No row: second factor not set up."""
+
+    __tablename__ = "second_factors"
+
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    secret_encrypted: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Time step of the last accepted code, so that no code works twice.
+    last_step: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class SecondFactorSetup(Base):
+    """A set-up in progress. The app in use keeps working until the new one is confirmed."""
+
+    __tablename__ = "second_factor_setups"
+
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    # None once the code from the e-mail was entered; only then is there a secret.
+    email_code_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    secret_encrypted: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class RecoveryCode(Base):
+    __tablename__ = "second_factor_recovery_codes"
+
+    code_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class GoogleIdentity(Base):
@@ -295,7 +345,7 @@ class Event(Base):
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_all_day: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    price: Mapped[float] = mapped_column(Numeric(12, 2), default=0, nullable=False)
+    price: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
     member_limit: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     color: Mapped[int | None] = mapped_column(Integer, nullable=True)
     recurrence_rule: Mapped[str] = mapped_column(Text, default="", nullable=False)
@@ -304,12 +354,18 @@ class Event(Base):
         Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True
     )
     timezone: Mapped[str] = mapped_column(String(64), default="UTC", nullable=False)
-    price_cents: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Null: the price is unknown. 0 with free_entry: free.
+    price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     currency: Mapped[str] = mapped_column(String(3), default="CHF", nullable=False)
     tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     free_entry: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     free_food: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     free_drink: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # What is free and on which conditions. Only fbx Plus, the owner and the Admin see it.
+    free_offer: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    plus_announced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     kind: Mapped[EventKind | None] = mapped_column(
         _string_enum(EventKind, "event_kind"), nullable=True
     )
@@ -405,6 +461,54 @@ class PlatformSubscription(Base):
     user: Mapped["User"] = relationship(back_populates="platform_subscriptions")
 
 
+class PlusSubscription(Base):
+    """Mirror of a Stripe subscription. Only the signed webhook writes it."""
+
+    __tablename__ = "plus_subscriptions"
+
+    stripe_subscription_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    interval: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class PlusNotice(Base):
+    """One row per Plus e-mail already sent, so a repeated webhook or pass sends nothing."""
+
+    __tablename__ = "plus_notices"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    sent_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class StripeEvent(Base):
+    """One row per webhook event already handled, so a repeat does nothing."""
+
+    __tablename__ = "stripe_events"
+
+    id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class Business(Base):
     __tablename__ = "businesses"
 
@@ -465,6 +569,31 @@ class Business(Base):
         back_populates="business",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+
+
+class ConnectSeller(Base):
+    """The Stripe account a business sells with, and the last state Stripe reported for it."""
+
+    __tablename__ = "connect_sellers"
+
+    # RESTRICT: the Stripe account can hold money, so the business may not vanish under it.
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="RESTRICT"), primary_key=True
+    )
+    stripe_account_id: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    card_payments_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    transfers_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    # Strictest deadline of what Stripe still asks for. None when it asks for nothing.
+    requirements_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 

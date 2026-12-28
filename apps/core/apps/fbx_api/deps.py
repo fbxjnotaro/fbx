@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from fbx_platform import second_factor
 from fbx_platform.auth import resolve_session, upsert_test_user
 from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
@@ -31,11 +32,18 @@ def require_session(auth: Authenticated | None = Depends(optional_session)) -> A
     return auth
 
 
-def get_current_user(
+def require_second_factor(current: Authenticated = Depends(require_session)) -> Authenticated:
+    """Only a cookie session can carry a second factor, so X-Test-Uid never passes here."""
+    if not second_factor.is_fresh(current.session):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="second_factor_required")
+    return current
+
+
+def get_optional_user(
     request: Request,
     db: Session = Depends(get_db),
     auth: Authenticated | None = Depends(optional_session),
-) -> User:
+) -> User | None:
     if auth is not None:
         return auth.user
     test_uid = request.headers.get("X-Test-Uid")
@@ -46,7 +54,13 @@ def get_current_user(
             email=request.headers.get("X-Test-Email"),
             display_name=request.headers.get("X-Test-Name", "Test User"),
         )
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    return None
+
+
+def get_current_user(user: User | None = Depends(get_optional_user)) -> User:
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    return user
 
 
 def require_partner(user: User = Depends(get_current_user)) -> User:

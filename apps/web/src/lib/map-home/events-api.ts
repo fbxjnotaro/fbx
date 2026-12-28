@@ -1,7 +1,15 @@
 import { matchesAnyTag } from "./filters";
 import { demoEventsAround } from "./mock-events";
 import { distanceKm } from "./location";
-import type { Benefit, DiscoveryEvent, EventKind, LatLng, Perk } from "./types";
+import type {
+  Benefit,
+  DiscoveryEvent,
+  EventKind,
+  EventSource,
+  LatLng,
+  Perk,
+  Price,
+} from "./types";
 
 export type EventsResult = {
   events: DiscoveryEvent[];
@@ -60,6 +68,41 @@ function parseDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+function parsePrice(event: Json, isFree: boolean): Price {
+  if (isFree) {
+    return { kind: "free" };
+  }
+  if (typeof event.price_cents === "number" && event.price_cents > 0) {
+    return {
+      kind: "paid",
+      amount: event.price_cents / 100,
+      currency: typeof event.currency === "string" ? event.currency : "CHF",
+    };
+  }
+  return { kind: "unknown" };
+}
+
+function parseSource(event: Json): EventSource {
+  const addedByAdmin = event.added_by_admin === true;
+  if (typeof event.source_url === "string" && URL.canParse(event.source_url)) {
+    return {
+      kind: "imported",
+      name:
+        typeof event.source_name === "string" && event.source_name
+          ? event.source_name
+          : new URL(event.source_url).hostname,
+      organizerUrl: event.source_url,
+      addedByAdmin,
+    };
+  }
+  const host = (event.host ?? {}) as Json;
+  return {
+    kind: "functionalbox",
+    host: typeof host.name === "string" && host.name !== "Unknown" ? host.name : "",
+    addedByAdmin,
+  };
+}
+
 function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   if (!raw || typeof raw !== "object") {
     return null;
@@ -77,7 +120,6 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   }
   const position = { lat: event.latitude, lng: event.longitude };
   const { kind, benefits } = readTags(event.tags);
-  const host = (event.host ?? {}) as Json;
   const perks = [...benefits].filter((b): b is Perk => b !== "freeEntry");
   return {
     id: event.id,
@@ -89,14 +131,11 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
     distanceKm: distanceKm(center, position),
     startsAt,
     endsAt: parseDate(event.end_time) ?? startsAt,
-    price: benefits.has("freeEntry") ? { kind: "free" } : { kind: "unknown" },
+    price: parsePrice(event, benefits.has("freeEntry")),
     perks,
-    conditions: null,
-    source: {
-      kind: "functionalbox",
-      host: typeof host.name === "string" && host.name !== "Unknown" ? host.name : "",
-      addedByAdmin: event.added_by_admin === true,
-    },
+    offer: typeof event.free_offer === "string" && event.free_offer ? event.free_offer : null,
+    offerHidden: event.free_offer === null,
+    source: parseSource(event),
     isDemo: false,
   };
 }
