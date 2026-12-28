@@ -296,6 +296,24 @@ def test_count_is_one_number_for_the_zone(client, db_session):
         assert body["zone"] == {"count": 2, "open": False}
 
 
+def test_totals_count_every_date_on_the_whole_map(client, db_session):
+    _event(client)
+    _event(client, days=300)
+    _event(client, free_food=True, free_drink=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_drink=True, price_cents=1500)
+    _event(client, price_cents=1500)
+    _event(client, free_food=True, active=0)
+    _event(client, free_food=True, is_public=False)
+    ended = _event(client, free_food=True)
+    row = db_session.get(Event, UUID(ended["id"]))
+    row.starts_at = row.ends_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db_session.commit()
+
+    for headers in (None, FREE):
+        body = client.get("/v1/plus/offers", headers=headers).json()
+        assert body["totals"] == {"free_entry": 3, "free_offer": 2}
+
+
 def test_offers_are_public_and_the_count_is_not(client):
     body = client.get("/v1/plus/offers", params=RAPPERSWIL).json()
     assert body["currency"] == "CHF"

@@ -11,6 +11,7 @@ from apps.fbx_api.schemas import (
     PlusMeResponse,
     PlusOffersResponse,
     PlusPrice,
+    PlusTotals,
     PlusZone,
 )
 from fbx_platform import plus_billing
@@ -23,6 +24,7 @@ from fbx_platform.plus import (
     MINIMUM_EVENTS,
     PRICE_CENTS,
     count_offers,
+    count_totals,
     current_subscription,
     is_active,
     is_payment_failed,
@@ -54,7 +56,7 @@ def get_offers(
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> PlusOffersResponse:
-    """Public prices. A signed-in account also gets the count for its zone, never which events."""
+    """Public prices and totals. A signed-in account also gets the count for its zone, never which events."""
     zone = None
     if user is not None and lat is not None and lng is not None:
         count = count_offers(db, lat, lng)
@@ -67,6 +69,7 @@ def get_offers(
             get_settings().stripe_publishable_key if plus_billing.checkout_available() else None
         ),
         minimum_events=MINIMUM_EVENTS,
+        totals=PlusTotals(**count_totals(db)._asdict()),
         zone=zone,
     )
 

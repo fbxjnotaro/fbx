@@ -297,6 +297,12 @@ class PlusZone(BaseModel):
     open: bool
 
 
+class PlusTotals(BaseModel):
+    free_entry: int
+    # With free food or drink.
+    free_offer: int
+
+
 class PlusOffersResponse(BaseModel):
     # False while fbx Plus is switched off, so the site does not link to it.
     enabled: bool
@@ -305,6 +311,8 @@ class PlusOffersResponse(BaseModel):
     # Null while payments are not configured.
     publishable_key: str | None
     minimum_events: int
+    # Everything on the map, for everyone. It does not decide the sale.
+    totals: PlusTotals
     # Only with a session and a point.
     zone: PlusZone | None
 

@@ -581,6 +581,12 @@
         "note": "{monthly} al mese, {saving} in meno"
       }
     },
+    "totals": {
+      "label": "Ora sulla mappa",
+      "free_entry": "{count, plural, one {evento} other {eventi}} con ingresso gratuito",
+      "free_offer": "{count, plural, one {evento} other {eventi}} con cibo o bevande gratis",
+      "note": "Tutti i prossimi eventi su fbx. Un evento con più date conta una volta per data."
+    },
     "zone": {
       "label": "La tua zona",
       "count": "<strong>{count, plural, one {# evento} other {# eventi}}</strong> con cibo o bevande gratis entro 50 km dalla tua zona nei prossimi 30 giorni.",

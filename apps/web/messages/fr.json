@@ -581,6 +581,12 @@
         "note": "{monthly} par mois, {saving} de moins"
       }
     },
+    "totals": {
+      "label": "Sur la carte en ce moment",
+      "free_entry": "{count, plural, one {événement} other {événements}} avec entrée gratuite",
+      "free_offer": "{count, plural, one {événement} other {événements}} avec à manger ou à boire offert",
+      "note": "Tous les événements à venir sur fbx. Un événement à plusieurs dates compte une fois par date."
+    },
     "zone": {
       "label": "Votre zone",
       "count": "<strong>{count, plural, one {# événement} other {# événements}}</strong> avec à manger ou à boire offert dans un rayon de 50 km ces 30 prochains jours.",
