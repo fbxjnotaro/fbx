@@ -13,6 +13,8 @@ export type PlusOffers = {
   minimum_events: number;
   /** All of fbx has enough events with an offer. The zone does not matter. */
   sale_open: boolean;
+  /** Events with an offer in the next 30 days, compared with `minimum_events`. */
+  sale_count: number;
   /** Every upcoming date on the map, wherever it is. */
   totals: { free_entry: number; free_offer: number };
   /** Only for a signed-in account that sent a point. */
