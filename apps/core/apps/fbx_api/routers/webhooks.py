@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fbx_platform import connect_sellers, plus_billing
+from fbx_platform import connect_sellers, plus_billing, ticket_orders
 from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
 from fbx_platform.models import (
@@ -114,6 +114,9 @@ def _handle_platform_event(db: Session, event: dict[str, Any]) -> None:
     event_type = event["type"]
     data_obj = event["data"]["object"]
     if plus_billing.handle_webhook(db, event_type, data_obj):
+        return
+    if event_type == "invoice.paid":
+        ticket_orders.handle_invoice_paid(db, data_obj)
         return
     if event_type == "checkout.session.completed":
         apply_checkout_session_completed(db, data_obj)

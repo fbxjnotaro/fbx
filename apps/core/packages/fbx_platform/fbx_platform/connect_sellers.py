@@ -50,14 +50,25 @@ _SESSION_COMPONENTS: dict[str, Any] = {
 }
 
 
-def connect_client() -> StripeClient:
-    """The only way to Stripe for sellers: test keys only, and only if webhooks can report back."""
+def connect_ready() -> bool:
     settings = get_settings()
-    if not (
+    return bool(
         (settings.stripe_secret_key or "").startswith("sk_test_")
         and (settings.stripe_publishable_key or "").startswith("pk_test_")
         and settings.stripe_connect_webhook_secret
-    ):
+    )
+
+
+def connect_client() -> StripeClient:
+    """The only way to Stripe for sellers: test keys only, and only if webhooks can report back."""
+    if not connect_ready():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="sellers_unavailable")
+    return StripeClient(get_settings().stripe_secret_key, stripe_version=STRIPE_API_VERSION)
+
+
+def ticket_client() -> StripeClient:
+    settings = get_settings()
+    if not connect_ready() or not settings.stripe_webhook_secret:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="sellers_unavailable")
     return StripeClient(settings.stripe_secret_key, stripe_version=STRIPE_API_VERSION)
 

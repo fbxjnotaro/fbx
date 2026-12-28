@@ -37,6 +37,7 @@ from fbx_platform.event_input import (
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
 from fbx_platform.models import Business, ConnectSeller, Event, EventSource, EventStatus, User, UserRole
 from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
+from fbx_platform.ticket_orders import event_has_orders, search_ticket
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -282,6 +283,7 @@ def search_events_by_location(
                 attendees_count=0,
                 max_capacity=event.member_limit,
                 added_by_admin=added_by_admin,
+                ticket=search_ticket(db, event),
             )
         )
     
@@ -463,6 +465,8 @@ def bulk_delete_events(
 ) -> EventBulkDeleteResult:
     events = db.scalars(select(Event).where(Event.id.in_(body.ids))).all()
     for event in events:
+        if event_has_orders(db, event.id):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail="event_has_orders")
         db.delete(event)
     db.commit()
     return EventBulkDeleteResult(deleted=len(events))
@@ -537,5 +541,8 @@ def delete_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
-    db.delete(_owned_event(db, event_id, user))
+    event = _owned_event(db, event_id, user)
+    if event_has_orders(db, event.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="event_has_orders")
+    db.delete(event)
     db.commit()

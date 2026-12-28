@@ -15,6 +15,7 @@ os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
 os.environ["EVENT_ARCHIVE_INTERVAL_SECONDS"] = "0"
 os.environ["PLUS_DIGEST_INTERVAL_SECONDS"] = "0"
+os.environ["TICKET_ORDER_SWEEP_INTERVAL_SECONDS"] = "0"
 os.environ["AUTH_RATE_LIMIT"] = "100000"
 # The test client talks plain http, where a Secure cookie would never be sent back.
 os.environ["SESSION_COOKIE_SECURE"] = "false"

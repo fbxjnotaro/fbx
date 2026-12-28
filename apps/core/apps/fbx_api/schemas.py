@@ -250,6 +250,7 @@ class EventGeoSearchResponse(BaseModel):
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
+    ticket: dict | None = None
 
 
 class EventGeoSearchResult(BaseModel):
