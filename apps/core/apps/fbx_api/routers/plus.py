@@ -11,6 +11,7 @@ from apps.fbx_api.schemas import (
     PlusMeResponse,
     PlusOffersResponse,
     PlusPrice,
+    PlusTotals,
     PlusZone,
 )
 from fbx_platform import plus_billing
@@ -23,9 +24,11 @@ from fbx_platform.plus import (
     MINIMUM_EVENTS,
     PRICE_CENTS,
     count_offers,
+    count_totals,
     current_subscription,
     is_active,
     is_payment_failed,
+    sale_open,
 )
 
 router = APIRouter(prefix="/plus", tags=["plus"])
@@ -54,11 +57,10 @@ def get_offers(
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> PlusOffersResponse:
-    """Public prices. A signed-in account also gets the count for its zone, never which events."""
+    """Public prices and totals. A signed-in account also gets the count for its zone, never which events."""
     zone = None
     if user is not None and lat is not None and lng is not None:
-        count = count_offers(db, lat, lng)
-        zone = PlusZone(count=count, open=count >= MINIMUM_EVENTS)
+        zone = PlusZone(count=count_offers(db, lat, lng))
     return PlusOffersResponse(
         enabled=get_settings().plus_enabled,
         currency=CURRENCY,
@@ -67,6 +69,8 @@ def get_offers(
             get_settings().stripe_publishable_key if plus_billing.checkout_available() else None
         ),
         minimum_events=MINIMUM_EVENTS,
+        sale_open=sale_open(db),
+        totals=PlusTotals(**count_totals(db)._asdict()),
         zone=zone,
     )
 
@@ -85,7 +89,7 @@ def start_checkout(
     db: Session = Depends(get_db),
 ) -> PlusCheckoutResponse:
     return PlusCheckoutResponse(
-        client_secret=plus_billing.start_checkout(db, user, body.interval, body.lat, body.lng)
+        client_secret=plus_billing.start_checkout(db, user, body.interval)
     )
 
 

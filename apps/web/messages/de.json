@@ -550,8 +550,7 @@
         "month": "Monatlich wählen",
         "year": "Jährlich wählen"
       },
-      "checkingArea": "Dein Gebiet wird geprüft…",
-      "closed": "Öffnet in diesem Gebiet ab {minimum} Events",
+      "closed": "Öffnet, sobald ganz fbx {minimum} Events mit gratis Essen oder Getränken in den nächsten 30 Tagen hat",
       "active": "fbx Plus ist in deinem Konto aktiv.",
       "unpaid": "Deine letzte Zahlung für fbx Plus ist fehlgeschlagen. Öffne dein Abo und ändere die Karte.",
       "cancelled": "Zahlung abgebrochen. Es wurde nichts abgebucht.",
@@ -581,6 +580,12 @@
         "note": "{monthly} pro Monat, {saving} weniger"
       }
     },
+    "totals": {
+      "label": "Jetzt auf der Karte",
+      "free_entry": "{count, plural, one {Event} other {Events}} mit gratis Eintritt",
+      "free_offer": "{count, plural, one {Event} other {Events}} mit gratis Essen oder Getränken",
+      "note": "Alle kommenden Events auf fbx, nicht nur in deiner Nähe. Ein Event mit mehreren Daten zählt pro Datum einmal."
+    },
     "zone": {
       "label": "Dein Gebiet",
       "count": "<strong>{count, plural, one {# Event} other {# Events}}</strong> mit gratis Essen oder Getränken im Umkreis von 50 km in den nächsten 30 Tagen.",
@@ -593,7 +598,8 @@
       "metadataTitle": "fbx Plus bezahlen · Functional Box",
       "title": "fbx Plus bezahlen",
       "loading": "Zahlung wird vorbereitet…",
-      "closed": "fbx Plus ist in diesem Gebiet noch nicht erhältlich. Es gibt {count, plural, one {# Event} other {# Events}} mit gratis Essen oder Getränken, der Verkauf öffnet ab {minimum}.",
+      "closed": "fbx Plus ist noch nicht erhältlich. Der Verkauf öffnet, sobald ganz fbx {minimum} Events mit gratis Essen oder Getränken in den nächsten 30 Tagen hat.",
+      "everywhere": "fbx Plus gilt für ganz fbx, nicht nur für dein Gebiet.",
       "backToPrices": "Zurück zu den Preisen",
       "plan": {
         "month": "fbx Plus monatlich",

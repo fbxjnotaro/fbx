@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from typing import NamedTuple
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
@@ -18,7 +19,7 @@ CURRENCY = "CHF"
 PRICE_CENTS = {"month": 490, "year": 3900}
 MINIMUM_EVENTS = 8
 ZONE_RADIUS_KM = 50
-ZONE_DAYS = 30
+COUNT_DAYS = 30
 OFFER_FLAGS = ("free_food", "free_drink")
 
 _PAID = {"active", "trialing"}
@@ -70,15 +71,48 @@ def visible_tags(event: Event, sees_offer: bool) -> list[str]:
     return event.tags if sees_offer else [tag for tag in event.tags if not stated_kinds(tag)]
 
 
-def offers_on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
+class MapTotals(NamedTuple):
+    free_entry: int
+    free_offer: int
+
+
+def _on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
     return (
         Event.status == EventStatus.published,
         Event.is_public.is_(True),
         Event.latitude.isnot(None),
         Event.longitude.isnot(None),
         still_on_map_clause(now),
-        or_(Event.free_food.is_(True), Event.free_drink.is_(True)),
     )
+
+
+def _has_offer() -> ColumnElement[bool]:
+    return or_(Event.free_food.is_(True), Event.free_drink.is_(True))
+
+
+def offers_on_map(now: datetime) -> tuple[ColumnElement[bool], ...]:
+    return (*_on_map(now), _has_offer())
+
+
+def count_totals(db: Session, now: datetime | None = None) -> MapTotals:
+    """Everywhere and with no end date. Each date of an event counts, as on the map and in `count_offers`."""
+    row = db.execute(
+        select(
+            func.count().filter(Event.free_entry.is_(True)),
+            func.count().filter(_has_offer()),
+        ).where(*_on_map(now or utc_now()))
+    ).one()
+    return MapTotals(*row)
+
+
+def _soon_offers(now: datetime) -> tuple[ColumnElement[bool], ...]:
+    return (*offers_on_map(now), Event.starts_at <= now + timedelta(days=COUNT_DAYS))
+
+
+def sale_open(db: Session, now: datetime | None = None) -> bool:
+    """fbx Plus is on sale for everyone once fbx as a whole has enough offers coming up."""
+    soon = db.scalar(select(func.count()).select_from(Event).where(*_soon_offers(now or utc_now())))
+    return soon >= MINIMUM_EVENTS
 
 
 def in_zone(event_lat: float, event_lng: float, lat: float, lng: float) -> bool:
@@ -90,8 +124,6 @@ def count_offers(db: Session, lat: float, lng: float, now: datetime | None = Non
     now = now or utc_now()
     lat, lng = round(lat, 1), round(lng, 1)
     points = db.execute(
-        select(Event.latitude, Event.longitude).where(
-            *offers_on_map(now), Event.starts_at <= now + timedelta(days=ZONE_DAYS)
-        )
+        select(Event.latitude, Event.longitude).where(*_soon_offers(now))
     ).all()
     return sum(in_zone(event_lat, event_lng, lat, lng) for event_lat, event_lng in points)

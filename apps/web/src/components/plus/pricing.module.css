@@ -147,6 +147,44 @@
   color: #ffffffcc;
 }
 
+.totals {
+  margin: 28px 0 0;
+  text-align: center;
+  color: #ffffff;
+}
+
+.totals dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 48px;
+  margin: 0;
+}
+
+.totals dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  flex: 0 1 260px;
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.totals dt {
+  font-size: 15px;
+}
+
+.totals p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #ffffffcc;
+}
+
 .notice,
 .zone {
   margin: 28px auto 0;

@@ -31,7 +31,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 | Switch | `PLUS_ENABLED`, off by default. Off: no sale, no links to Plus, and everyone sees the offers. The rules below apply when it is on |
 | Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
 | Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
-| Sale | Opens in a zone with 8 or more events with free food or drink: 50 km around a rounded point, next 30 days |
+| Sale | Opens for everyone when all of fbx has 8 or more events with free food or drink in the next 30 days. The count for 50 km around the customer is shown but decides nothing |
 | Plus only | Which events have the offer, what it is (`free_offer`), its map filter, its interests, and the new-event email |
 | Cut | Made in Core. `free_food`, `free_drink` and `free_offer` are `null` for a viewer without Plus. The owner and the Admin see them |
 | State | Only a signed webhook changes it. A cancelled plan works until the paid period ends |
@@ -39,9 +39,9 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 | Method | Path |
 |--------|------|
-| GET | `/v1/plus/offers?lat&lng`: prices for everyone; the count and `open` with a session |
+| GET | `/v1/plus/offers?lat&lng`: prices and the totals on the whole map for everyone; `sale_open`; the count around the point with a session |
 | GET | `/v1/plus/me` |
-| POST | `/v1/plus/checkout` `{ interval, lat, lng }` → `{ client_secret }` for the Payment Element |
+| POST | `/v1/plus/checkout` `{ interval }` → `{ client_secret }` for the Payment Element |
 | POST | `/v1/plus/cancel`, `/v1/plus/resume` |
 | GET, POST, PUT | `/v1/plus/payment-method`: read the card, start a change, save the new card |
 

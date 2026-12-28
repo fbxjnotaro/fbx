@@ -105,7 +105,7 @@ def _deliver(client, fake, events=None):
 
 
 def _checkout(client, interval="month", headers=MEMBER):
-    return client.post("/v1/plus/checkout", json={"interval": interval, **RAPPERSWIL}, headers=headers)
+    return client.post("/v1/plus/checkout", json={"interval": interval}, headers=headers)
 
 
 def _subscribe(client, fake, interval="month", headers=MEMBER):
@@ -293,7 +293,25 @@ def test_count_is_one_number_for_the_zone(client, db_session):
 
     for point in (RAPPERSWIL, {"lat": 47.2499, "lng": 8.7501}):
         body = client.get("/v1/plus/offers", params=point, headers=FREE).json()
-        assert body["zone"] == {"count": 2, "open": False}
+        assert body["zone"] == {"count": 2}
+
+
+def test_totals_count_every_date_on_the_whole_map(client, db_session):
+    _event(client)
+    _event(client, days=300)
+    _event(client, free_food=True, free_drink=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_drink=True, price_cents=1500)
+    _event(client, price_cents=1500)
+    _event(client, free_food=True, active=0)
+    _event(client, free_food=True, is_public=False)
+    ended = _event(client, free_food=True)
+    row = db_session.get(Event, UUID(ended["id"]))
+    row.starts_at = row.ends_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db_session.commit()
+
+    for headers in (None, FREE):
+        body = client.get("/v1/plus/offers", headers=headers).json()
+        assert body["totals"] == {"free_entry": 3, "free_offer": 2}
 
 
 def test_offers_are_public_and_the_count_is_not(client):
@@ -307,17 +325,19 @@ def test_offers_are_public_and_the_count_is_not(client):
     assert body["publishable_key"] is None
 
 
-def test_sale_opens_at_eight_events(client, fake_stripe):
-    _offers(client, 7)
-    zone = client.get("/v1/plus/offers", params=RAPPERSWIL, headers=FREE).json()["zone"]
-    assert zone == {"count": 7, "open": False}
+def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
+    _offers(client, 6)
+    _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_food=True, days=31)
+    assert client.get("/v1/plus/offers").json()["sale_open"] is False
     refused = _checkout(client)
     assert (refused.status_code, refused.json()["detail"]) == (409, "sale_closed")
     assert fake_stripe.requests == []
 
-    _offers(client, 1)
-    zone = client.get("/v1/plus/offers", params=RAPPERSWIL, headers=FREE).json()["zone"]
-    assert zone == {"count": 8, "open": True}
+    _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
+    far = {"lat": 46.0, "lng": 9.0}
+    offers = client.get("/v1/plus/offers", params=far, headers=FREE).json()
+    assert (offers["sale_open"], offers["zone"]) == (True, {"count": 0})
     assert _checkout(client).status_code == 200
 
 
