@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Seconds between archive passes for published events whose end is past.
     # 0 disables the in-process schedule (tests). The CLI still runs once.
     event_archive_interval_seconds: int = 300
+    # Off: nobody can buy fbx Plus and everyone sees the free food and drink.
+    plus_enabled: bool = False
     # Seconds between e-mails to fbx Plus members about new events with free food or drink.
     # 0 disables the in-process schedule.
     plus_digest_interval_seconds: int = 3600

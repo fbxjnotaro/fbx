@@ -131,7 +131,7 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     timezone: event.timezone,
     is_all_day: event.is_all_day,
     member_limit: String(event.member_limit),
-    price: (event.price_cents / 100).toFixed(2),
+    price: event.price_cents === null ? "" : (event.price_cents / 100).toFixed(2),
     currency: event.currency,
     free_entry: event.free_entry,
     free_food: event.free_food ?? false,
@@ -144,7 +144,8 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
 }
 
 function toPayload(values: FormValues, businessId: string | null | undefined): EventPayload {
-  const priceCents = Math.round(Number(values.price || 0) * 100);
+  const priceUnknown = values.price.trim() === "" && !values.free_entry;
+  const priceCents = priceUnknown ? null : Math.round(Number(values.price || 0) * 100);
   const coordinate = (value: string) => (value.trim() === "" ? null : Number(value));
   return {
     title: values.title.trim(),
@@ -614,7 +615,7 @@ function EventFields({
                   setValues((current) => ({
                     ...current,
                     price: e.target.value,
-                    free_entry: Number(e.target.value || 0) === 0,
+                    free_entry: e.target.value.trim() !== "" && Number(e.target.value) === 0,
                   }))
                 }
               />

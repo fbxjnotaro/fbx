@@ -295,7 +295,7 @@ class Event(Base):
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_all_day: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    price: Mapped[float] = mapped_column(Numeric(12, 2), default=0, nullable=False)
+    price: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
     member_limit: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     color: Mapped[int | None] = mapped_column(Integer, nullable=True)
     recurrence_rule: Mapped[str] = mapped_column(Text, default="", nullable=False)
@@ -304,7 +304,8 @@ class Event(Base):
         Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="SET NULL"), nullable=True
     )
     timezone: Mapped[str] = mapped_column(String(64), default="UTC", nullable=False)
-    price_cents: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Null: the price is unknown. 0 with free_entry: free.
+    price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     currency: Mapped[str] = mapped_column(String(3), default="CHF", nullable=False)
     tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     free_entry: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

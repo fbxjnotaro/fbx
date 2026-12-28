@@ -33,7 +33,7 @@ router = APIRouter(prefix="/plus", tags=["plus"])
 
 def _me(user: User, subscription: PlusSubscription | None) -> PlusMeResponse:
     active = subscription is not None and is_active(subscription)
-    sees_offers = active or user.role == UserRole.admin
+    sees_offers = active or user.role == UserRole.admin or not get_settings().plus_enabled
     if subscription is None:
         return PlusMeResponse(active=False, sees_offers=sees_offers)
     period_end = subscription.current_period_end
@@ -60,6 +60,7 @@ def get_offers(
         count = count_offers(db, lat, lng)
         zone = PlusZone(count=count, open=count >= MINIMUM_EVENTS)
     return PlusOffersResponse(
+        enabled=get_settings().plus_enabled,
         currency=CURRENCY,
         prices=[PlusPrice(interval=key, amount_cents=cents) for key, cents in PRICE_CENTS.items()],
         publishable_key=(

@@ -24,7 +24,8 @@ export type OrganizerEvent = {
   timezone: string;
   is_all_day: boolean;
   is_public: boolean;
-  price_cents: number;
+  /** Null when the price is unknown. */
+  price_cents: number | null;
   currency: string;
   member_limit: number;
   kind: EventKind | null;
@@ -56,7 +57,7 @@ export type EventPayload = {
   timezone: string;
   is_all_day: boolean;
   member_limit: number;
-  price_cents: number;
+  price_cents: number | null;
   currency: string;
   free_entry: boolean;
   free_food: boolean;

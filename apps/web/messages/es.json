@@ -298,7 +298,7 @@
       "memberLimit": "Límite de participantes",
       "memberLimitHint": "0 significa ilimitado.",
       "price": "Precio",
-      "priceHint": "0 significa entrada gratuita. Publicar siempre es gratis.",
+      "priceHint": "0 significa entrada gratuita. Déjalo vacío si no conoces el precio. Publicar siempre es gratis.",
       "sellTickets": "Vender entradas en fbx",
       "sellTicketsHint": "Solo CHF, desde CHF 0.50, IVA incluido. Las entradas salen a la venta cuando Stripe te ha verificado y el evento termina en un plazo de 80 días.",
       "currency": "Moneda",
@@ -360,7 +360,7 @@
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> o vacío.",
         "offer": "<code>free_offer</code>: qué es gratis y en qué condiciones, p. ej. <code>Té gratis después de la clase</code>. Solo lo ven los miembros de fbx Plus. Pon también <code>free_food</code> o <code>free_drink</code> en <code>1</code>.",
         "commission": "<code>commission_bps</code>: comisión en puntos básicos, de <code>0</code> a <code>10000</code> (<code>100</code> = 1 %); vacío significa 0. Por ahora solo se guarda.",
-        "other": "<code>price_cents</code> en céntimos (<code>0</code> = gratis), <code>currency</code> con 3 letras como <code>CHF</code>, <code>tags</code> separadas por <code>;</code>, campos sí/no como <code>1</code> o <code>0</code>. Una fila con un <code>external_id</code> ya usado actualiza ese evento."
+        "other": "<code>price_cents</code> en céntimos (<code>0</code> = gratis, vacío = precio desconocido), <code>currency</code> con 3 letras como <code>CHF</code>, <code>tags</code> separadas por <code>;</code>, campos sí/no como <code>1</code> o <code>0</code>. Una fila con un <code>external_id</code> ya usado actualiza ese evento."
       }
     },
     "errors": {

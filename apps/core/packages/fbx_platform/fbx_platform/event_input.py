@@ -7,7 +7,15 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AliasChoices, BaseModel, Field, ValidationError, ValidationInfo, field_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    Field,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from fbx_platform.free_offer import mentioned_kinds, split_offer, stated_kinds
 from fbx_platform.locales import SUPPORTED_LOCALES
@@ -89,7 +97,8 @@ class EventInput(BaseModel):
     to_datetime: datetime = Field(validation_alias=AliasChoices("to_datetime", "ends_at"))
     is_all_day: bool = False
     price: float | None = Field(default=None, ge=0)
-    price_cents: int = Field(default=None, ge=0, validate_default=True)
+    # None means the price is unknown. Only a stated 0 is free.
+    price_cents: int | None = Field(default=None, ge=0, validate_default=True)
     currency: str = "CHF"
     member_limit: int = Field(default=0, ge=0)
     is_public: bool = True
@@ -150,7 +159,7 @@ class EventInput(BaseModel):
     def _cents_from_price(cls, value: Any, info: ValidationInfo) -> Any:
         if value is None:
             price = info.data.get("price")
-            return round(price * 100) if price is not None else 0
+            return round(price * 100) if price is not None else None
         return value
 
     @field_validator("currency")
@@ -178,7 +187,7 @@ class EventInput(BaseModel):
     @field_validator("free_entry")
     @classmethod
     def _free_entry_has_no_price(cls, value: bool, info: ValidationInfo) -> bool:
-        if value and info.data.get("price_cents", 0) > 0:
+        if value and (info.data.get("price_cents") or 0) > 0:
             raise ValueError("Free entry needs price_cents 0")
         return value
 
@@ -234,6 +243,12 @@ class EventInput(BaseModel):
         ):
             raise ValueError("Set latitude and longitude together")
         return value
+
+    @model_validator(mode="after")
+    def _stated_free_entry_costs_nothing(self) -> EventInput:
+        if self.free_entry and self.price_cents is None:
+            self.price_cents = 0
+        return self
 
 
 def parse_event(raw: Any, row: int | None = None) -> EventInput:
@@ -298,6 +313,9 @@ def merge_patch(current: Mapping[str, Any], patch: Mapping[str, Any]) -> dict[st
     for alias, field in _FIELD_FOR_ALIAS.items():
         if alias in patch and field not in patch:
             merged.pop(field, None)
+    clears_price = patch.get("price_cents", patch.get("price", 0)) is None
+    if clears_price and "free_entry" not in patch:
+        merged.pop("free_entry", None)
     merged.update(patch)
     return merged
 
@@ -305,7 +323,7 @@ def merge_patch(current: Mapping[str, Any], patch: Mapping[str, Any]) -> dict[st
 def apply_input(event: Event, data: EventInput) -> None:
     for field, value in data.model_dump(exclude={"price", "active"}).items():
         setattr(event, _COLUMN_OF.get(field, field), value)
-    event.price = data.price_cents / 100
+    event.price = None if data.price_cents is None else data.price_cents / 100
     _sync_source_translation(event)
 
 

@@ -74,7 +74,7 @@ def _assert_ticket_sale(db: Session, event: Event) -> None:
         )
     if event.currency != "CHF":
         errors.append(RowError(row=None, field="currency", message="Tickets are sold in CHF"))
-    if event.price_cents < _MIN_TICKET_CENTS:
+    if event.price_cents is None or event.price_cents < _MIN_TICKET_CENTS:
         errors.append(
             RowError(row=None, field="price_cents", message="Tickets start at CHF 0.50")
         )
@@ -103,7 +103,7 @@ def _event_to_response(event: Event, sees_offer: bool) -> EventResponse:
         ends_at=event.ends_at,
         is_all_day=event.is_all_day,
         is_public=event.is_public,
-        price=float(event.price),
+        price=float(event.price) if event.price is not None else None,
         member_limit=event.member_limit,
         color=event.color,
         recurrence_rule=event.recurrence_rule,
@@ -274,6 +274,10 @@ def search_events_by_location(
                 end_time=event.ends_at.isoformat(),
                 tags=_search_tags(event, sees_offer),
                 venue=event.location,
+                price_cents=event.price_cents,
+                currency=event.currency,
+                source_name=event.source_name,
+                source_url=event.source_url,
                 host={
                     "id": owner.id if owner else event.owner_id,
                     "name": owner.display_name if owner and owner.display_name else "Unknown",

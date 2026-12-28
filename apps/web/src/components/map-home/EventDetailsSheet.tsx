@@ -54,7 +54,12 @@ export function EventDetailsSheet({
         : t("details.priceUnknown");
   const sourceText =
     source.kind === "imported"
-      ? t("details.sourceImported", { name: source.name })
+      ? [
+          source.addedByAdmin && t("details.addedByAdmin"),
+          t("details.sourceImported", { name: source.name }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : source.addedByAdmin
         ? t("details.addedByAdmin")
         : source.host

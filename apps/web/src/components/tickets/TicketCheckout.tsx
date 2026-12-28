@@ -22,9 +22,9 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
   const orderId = useRef<string | null>(null);
 
   function load() {
-    setFailed(false);
     fetchTicket(eventId).then(
       (page) => {
+        setFailed(false);
         setTicket(page);
         if (page.order?.status === "paid") {
           router.replace(`/orders/${page.order.id}`);
@@ -62,10 +62,11 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
     );
   }
 
-  const amount = formatPrice(ticket.price_cents, ticket.currency, locale);
+  const price = ticket.price_cents;
+  const amount = price === null ? "" : formatPrice(price, ticket.currency, locale);
   const blocked = ticket.unavailable;
   const canPay =
-    !blocked && ticket.publishable_key && ticket.seller_account_id && ticket.order?.status !== "paid";
+    !blocked && price !== null && ticket.publishable_key && ticket.seller_account_id && ticket.order?.status !== "paid";
 
   function onStartFailed(error: unknown): string | null {
     if (!(error instanceof CoreApiError)) {
@@ -107,7 +108,7 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
         <p>{formatDateRange(new Date(ticket.event.starts_at), new Date(ticket.event.ends_at), locale)}</p>
         {ticket.event.location && <p>{ticket.event.location}</p>}
         <p>{t("soldBy", { seller: ticket.seller_name })}</p>
-        <p className={styles.amount}>{amount}</p>
+        {amount && <p className={styles.amount}>{amount}</p>}
         {ticket.vat_rate_bps ? (
           <p className={styles.muted}>{t("vatIncluded", { rate: ticket.vat_rate_bps / 100 })}</p>
         ) : null}
@@ -130,12 +131,12 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
           <CardForm
             publishableKey={ticket.publishable_key}
             source={{
-              amountCents: ticket.price_cents,
+              amountCents: price,
               currency: ticket.currency,
               mode: "payment",
               onBehalfOf: ticket.seller_account_id ?? undefined,
               start: async () => {
-                const started = await startOrder(eventId, ticket.price_cents, locale);
+                const started = await startOrder(eventId, price, locale);
                 orderId.current = started.order_id;
                 return started.client_secret;
               },

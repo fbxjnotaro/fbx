@@ -69,6 +69,7 @@ def offer(event: Event, business: Business | None, seller: ConnectSeller | None,
         or not event.is_public
         or event.business_id is None
         or event.currency != "CHF"
+        or event.price_cents is None
         or event.price_cents < MIN_CENTS
         or event.source != EventSource.user
         or event.recurrence_rule
@@ -103,8 +104,6 @@ def search_ticket(db: Session, event: Event) -> dict[str, Any] | None:
         return None
     return {
         "event_id": str(event.id),
-        "price_cents": sold["price_cents"],
-        "currency": sold["currency"],
         "seller_name": sold["seller_name"],
     }
 

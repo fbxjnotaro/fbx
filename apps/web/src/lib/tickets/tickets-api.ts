@@ -9,7 +9,8 @@ export type TicketPage = {
     timezone: string;
     location: string;
   };
-  price_cents: number;
+  /** Null when the event has no known price. Such an event is not on sale. */
+  price_cents: number | null;
   currency: string;
   seller_name: string;
   vat_rate_bps: number | null;

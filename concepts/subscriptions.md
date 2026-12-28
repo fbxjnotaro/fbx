@@ -28,6 +28,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 | | Rule |
 |---|---|
+| Switch | `PLUS_ENABLED`, off by default. Off: no sale, no links to Plus, and everyone sees the offers. The rules below apply when it is on |
 | Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
 | Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
 | Sale | Opens in a zone with 8 or more events with free food or drink: 50 km around a rounded point, next 30 days |

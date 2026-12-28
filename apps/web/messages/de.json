@@ -298,7 +298,7 @@
       "memberLimit": "Teilnehmerlimit",
       "memberLimitHint": "0 bedeutet unbegrenzt.",
       "price": "Preis",
-      "priceHint": "0 bedeutet freier Eintritt. Das Einstellen ist immer kostenlos.",
+      "priceHint": "0 bedeutet freier Eintritt. Leer lassen, wenn der Preis nicht bekannt ist. Das Einstellen ist immer kostenlos.",
       "sellTickets": "Tickets auf fbx verkaufen",
       "sellTicketsHint": "Nur CHF, ab CHF 0.50, inklusive MWST. Tickets gehen in den Verkauf, sobald Stripe dich geprüft hat und der Event innerhalb von 80 Tagen endet.",
       "currency": "Währung",
@@ -360,7 +360,7 @@
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> oder leer.",
         "offer": "<code>free_offer</code>: was gratis ist und unter welchen Bedingungen, z. B. <code>Gratis Tee nach der Stunde</code>. Das sehen nur Mitglieder mit fbx Plus. Setze auch <code>free_food</code> oder <code>free_drink</code> auf <code>1</code>.",
         "commission": "<code>commission_bps</code>: Provision in Basispunkten, <code>0</code> bis <code>10000</code> (<code>100</code> = 1 %); leer bedeutet 0. Vorerst wird sie nur gespeichert.",
-        "other": "<code>price_cents</code> in Rappen bzw. Cent (<code>0</code> = gratis), <code>currency</code> mit 3 Buchstaben wie <code>CHF</code>, <code>tags</code> getrennt durch <code>;</code>, Ja/Nein-Felder als <code>1</code> oder <code>0</code>. Eine Zeile mit einer bereits verwendeten <code>external_id</code> aktualisiert dieses Event."
+        "other": "<code>price_cents</code> in Rappen bzw. Cent (<code>0</code> = gratis, leer = Preis unbekannt), <code>currency</code> mit 3 Buchstaben wie <code>CHF</code>, <code>tags</code> getrennt durch <code>;</code>, Ja/Nein-Felder als <code>1</code> oder <code>0</code>. Eine Zeile mit einer bereits verwendeten <code>external_id</code> aktualisiert dieses Event."
       }
     },
     "errors": {

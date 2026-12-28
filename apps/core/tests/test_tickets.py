@@ -246,9 +246,11 @@ def test_each_sale_rule(client, db_session, fake):
     db_session.commit()
     assert _order(client, event["id"]).json()["detail"] == "not_on_sale"
     stored.currency = "CHF"
-    stored.price_cents = 0
-    db_session.commit()
-    assert _order(client, event["id"]).json()["detail"] == "not_on_sale"
+    for price in (0, None):
+        stored.price_cents = price
+        db_session.commit()
+        assert _order(client, event["id"]).json()["detail"] == "not_on_sale"
+    assert client.get(f"/v1/events/{event['id']}/ticket", headers=BUYER).json()["unavailable"] == "not_on_sale"
     stored.price_cents = 10000
     seller = db_session.get(ConnectSeller, business.id)
     seller.card_payments_status = "restricted"
@@ -328,7 +330,7 @@ def test_search_shows_the_ticket(client, db_session, fake):
     event, _ = _sale(client, db_session, fake)
     found = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5").json()["events"][0]
     assert found["ticket"]["event_id"] == event["id"]
-    assert found["ticket"]["price_cents"] == 10000
+    assert found["price_cents"] == 10000
     ticket = client.get(f"/v1/events/{event['id']}/ticket", headers=BUYER).json()
     assert ticket["unavailable"] is None
     assert ticket["seller_account_id"] == "acct_seller"

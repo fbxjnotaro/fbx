@@ -386,8 +386,56 @@ def test_legacy_price_syncs_cents_and_free_entry(client, partner_headers):
     paid = client.post("/v1/events", json=_template_row(price=12.5), headers=partner_headers).json()
     assert (paid["price_cents"], paid["price"], paid["free_entry"]) == (1250, 12.5, False)
 
-    free = client.post("/v1/events", json=_template_row(), headers=partner_headers).json()
+    free = client.post("/v1/events", json=_template_row(price=0), headers=partner_headers).json()
     assert (free["price_cents"], free["free_entry"], free["status"]) == (0, True, "draft")
+
+
+def test_missing_price_is_unknown_not_free(client, partner_headers):
+    unknown = client.post("/v1/events", json=_template_row(), headers=partner_headers).json()
+    assert (unknown["price_cents"], unknown["price"], unknown["free_entry"]) == (None, None, False)
+
+    stated = client.post(
+        "/v1/events", json=_template_row(free_entry=True), headers=partner_headers
+    ).json()
+    assert (stated["price_cents"], stated["free_entry"]) == (0, True)
+
+    url = f"/v1/events/{unknown['id']}"
+    renamed = client.patch(url, json={"title": "Renamed"}, headers=partner_headers).json()
+    assert (renamed["price_cents"], renamed["free_entry"]) == (None, False)
+
+
+def test_patch_can_set_and_clear_the_price(client, partner_headers):
+    event = client.post("/v1/events", json=_template_row(price=0), headers=partner_headers).json()
+    url = f"/v1/events/{event['id']}"
+    for cleared in ({"price_cents": None}, {"price": None}):
+        body = client.patch(url, json=cleared, headers=partner_headers).json()
+        assert (body["price_cents"], body["price"], body["free_entry"]) == (None, None, False)
+        body = client.patch(url, json={"free_entry": True}, headers=partner_headers).json()
+        assert (body["price_cents"], body["free_entry"]) == (0, True)
+
+
+def test_search_returns_price_and_source(client, partner_headers):
+    rows = [
+        _template_row(title="Paid", active=1, price_cents=1550, currency="EUR",
+                      source_name="Club", source_url="https://club.example/run"),
+        _template_row(title="Free", active=1, price_cents=0),
+        _template_row(title="Unknown", active=1),
+    ]
+    created = client.post("/v1/events/bulk", json={"events": rows}, headers=partner_headers)
+    assert created.status_code == 200
+    url = "/v1/events/search?lat=46.2044&lng=6.1432&radius=5"
+    found = {event["title"]: event for event in client.get(url).json()["events"]}
+    assert {
+        title: (event["price_cents"], event["currency"], "free_entry" in event["tags"])
+        for title, event in found.items()
+    } == {"Paid": (1550, "EUR", False), "Free": (0, "CHF", True), "Unknown": (None, "CHF", False)}
+    assert (found["Paid"]["source_name"], found["Paid"]["source_url"]) == (
+        "Club",
+        "https://club.example/run",
+    )
+    assert found["Unknown"]["source_url"] is None
+    only_free = client.get(f"{url}&tags=free_entry").json()["events"]
+    assert [event["title"] for event in only_free] == ["Free"]
 
 
 def test_invalid_event_returns_field_errors(client, partner_headers):
@@ -442,7 +490,7 @@ def test_only_published_public_events_reach_search(client, partner_headers):
 def test_search_tags_carry_kind_and_perks(client, partner_headers):
     client.post(
         "/v1/events",
-        json=_template_row(active=1, kind="wellness", free_drink=True, tags="yoga"),
+        json=_template_row(active=1, price=0, kind="wellness", free_drink=True, tags="yoga"),
         headers=partner_headers,
     )
     url = "/v1/events/search?lat=46.2044&lng=6.1432&radius=5"
@@ -549,6 +597,16 @@ def test_bulk_csv_template_imports(client, partner_headers):
         "lake-yoga-2027-06-05",
         "second",
     ]
+
+    rows[1].update(price_cents="", free_entry="")
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(rows)
+    upload = {"file": ("events.csv", buffer.getvalue().encode(), "text/csv")}
+    response = client.post("/v1/events/bulk", files=upload, headers=partner_headers)
+    prices = [(e["price_cents"], e["free_entry"]) for e in response.json()["updated"]]
+    assert prices == [(0, True), (None, False)]
 
 
 def test_bulk_file_header_must_match_template(client, partner_headers):

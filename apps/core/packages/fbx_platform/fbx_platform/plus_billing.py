@@ -42,7 +42,8 @@ def checkout_available() -> bool:
     """Without the webhook secret a payment would never activate Plus, so it is not on sale."""
     settings = get_settings()
     return bool(
-        settings.stripe_secret_key
+        settings.plus_enabled
+        and settings.stripe_secret_key
         and settings.stripe_publishable_key
         and settings.stripe_webhook_secret
         and price_id("month")
