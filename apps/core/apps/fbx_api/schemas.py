@@ -272,6 +272,8 @@ class PlusZone(BaseModel):
 
 
 class PlusOffersResponse(BaseModel):
+    # False while fbx Plus is switched off, so the site does not link to it.
+    enabled: bool
     currency: str
     prices: list[PlusPrice]
     # Null while payments are not configured.
