@@ -1,15 +1,17 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from fake_stripe import FakeStripe, sign
 from fbx_platform.config import get_settings
-from fbx_platform.models import Business, User, UserRole
+from fbx_platform.models import Business, User, UserRole, UserSession
+from fbx_platform.security import hash_token
 
 CONNECT_SECRET = "whsec_connect"
-SELLER = {"X-Test-Uid": "seller", "X-Test-Email": "seller@example.com"}
-OTHER = {"X-Test-Uid": "other", "X-Test-Email": "other@example.com"}
+# Sessions whose second factor is fresh. X-Test-Uid cannot have one.
+SELLER = {"Cookie": f"{get_settings().session_cookie_name}=seller"}
+OTHER = {"Cookie": f"{get_settings().session_cookie_name}=other"}
 START = {"title": "Lake Events", "entity_type": "individual"}
 WEBHOOK = "/v1/webhooks/stripe/connect"
 
@@ -29,10 +31,19 @@ def fake(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _verified_users(client, db_session):
-    for headers in (SELLER, OTHER):
-        client.get("/v1/users/me", headers=headers)
-        db_session.get(User, headers["X-Test-Uid"]).email_verified_at = datetime.now(timezone.utc)
+def _signed_in_users(db_session):
+    now = datetime.now(timezone.utc)
+    for name in ("seller", "other"):
+        db_session.add(User(id=name, email=f"{name}@example.com", email_verified_at=now))
+        db_session.add(
+            UserSession(
+                token_hash=hash_token(name),
+                user_id=name,
+                last_seen_at=now,
+                expires_at=now + timedelta(hours=1),
+                second_factor_at=now,
+            )
+        )
     db_session.commit()
 
 
@@ -80,6 +91,27 @@ def test_an_unverified_email_cannot_sell(client, fake, db_session):
     db_session.commit()
     refused = _start(client)
     assert (refused.status_code, refused.json()["detail"]) == (403, "email_not_verified")
+    assert fake.requests == []
+
+
+@pytest.mark.parametrize("age", [None, timedelta(minutes=31)])
+def test_only_the_state_is_shown_without_a_fresh_second_factor(client, fake, db_session, age):
+    business_id = _start(client).json()["business"]["id"]
+    session = db_session.query(UserSession).filter_by(user_id="seller").one()
+    session.second_factor_at = age and datetime.now(timezone.utc) - age
+    db_session.commit()
+    fake.requests.clear()
+    for refused in (
+        _start(client),
+        client.post(f"/v1/sellers/{business_id}/account-session", headers=SELLER),
+    ):
+        assert (refused.status_code, refused.json()["detail"]) == (403, "second_factor_required")
+    assert fake.requests == []
+    assert _me(client)["account"]["card_payments_status"] == "restricted"
+
+
+def test_a_test_header_opens_no_seller_account(client, fake):
+    assert _start(client, headers={"X-Test-Uid": "seller"}).status_code == 401
     assert fake.requests == []
 
 

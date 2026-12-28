@@ -715,6 +715,40 @@
       "title": "Quando ricevi il tuo denaro",
       "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
       "noEarly": "Non puoi prelevare denaro prima."
+    },
+    "secondFactor": {
+      "setupTitle": "Proteggi il tuo conto venditore",
+      "setupIntro": "Il tuo conto venditore contiene i tuoi dati bancari. Per aprirlo ti serve un codice di un’app sul telefono, per esempio Google Authenticator. Prima ti inviamo un codice via e-mail.",
+      "sendEmail": "Invia il codice via e-mail",
+      "emailSent": "Ti abbiamo inviato un codice via e-mail. Vale 15 minuti.",
+      "emailCode": "Codice ricevuto via e-mail",
+      "sendAgain": "Invia un nuovo codice",
+      "continue": "Continua",
+      "scan": "Scansiona questa immagine con l’app di autenticazione sul telefono.",
+      "qrAlt": "Codice QR per l’app di autenticazione",
+      "typeKey": "Non riesci a scansionarla? Scrivi questa chiave nell’app:",
+      "appCode": "Codice di 6 cifre dell’app",
+      "turnOn": "Attiva",
+      "recoveryTitle": "Salva i tuoi codici di recupero",
+      "recoveryIntro": "Se perdi il telefono, ognuno di questi codici apre il tuo conto venditore una volta. Conservali in un posto sicuro. Non li vedrai più.",
+      "recoverySaved": "Li ho salvati",
+      "askTitle": "Inserisci il codice",
+      "askIntro": "Questo passaggio protegge i tuoi dati bancari. Il codice apre l’area venditore su questo dispositivo per 30 minuti.",
+      "askCode": "Codice dell’app o codice di recupero",
+      "lostBoth": "Niente telefono e niente codici di recupero? Contatta fbx. Verifichiamo chi sei e ripristiniamo l’accesso.",
+      "manageTitle": "Verifica in due passaggi",
+      "codesLeft": "{count, plural, one {Ti resta # codice di recupero.} other {Ti restano # codici di recupero.}}",
+      "newPhone": "Usa un altro telefono",
+      "newCodes": "Crea nuovi codici di recupero",
+      "errors": {
+        "codeInvalid": "Questo codice è sbagliato, è scaduto o è già stato usato.",
+        "locked": "Troppi codici sbagliati. Riprova tra 15 minuti.",
+        "expired": "Questo passaggio è scaduto. Ricarica la pagina e ricomincia.",
+        "tooMany": "Troppi tentativi. Attendi e riprova più tardi.",
+        "emailNotVerified": "Conferma prima il tuo indirizzo e-mail, poi torna su questa pagina.",
+        "unavailable": "La vendita di biglietti non è ancora disponibile.",
+        "failed": "Non ha funzionato. Riprova."
+      }
     }
   },
   "offer": {

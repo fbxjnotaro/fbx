@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_attempt_valid_minutes: int = 10
     google_ticket_valid_minutes: int = 30
+    # Encrypts the authenticator app secrets of sellers. Empty: nobody can use the seller area.
+    second_factor_key: str = ""
+    second_factor_valid_minutes: int = 30
     auth_rate_limit: int = 30
     auth_rate_limit_window_seconds: int = 60
     api_host: str = "0.0.0.0"
