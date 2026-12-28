@@ -312,7 +312,7 @@ class PlusOffersResponse(BaseModel):
     minimum_events: int
     # Decided by all of fbx, never by the zone.
     sale_open: bool
-    # What `minimum_events` is compared with: offers in the next 30 days.
+    # What `minimum_events` is compared with: offers in the next 90 days.
     sale_count: int
     # Everything on the map, for everyone. It does not decide the sale.
     totals: PlusTotals

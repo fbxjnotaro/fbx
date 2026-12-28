@@ -459,7 +459,7 @@
       "unavailable": "Votre position précise n’est pas disponible. Explorez autour de votre position approximative ou choisissez une zone.",
       "chooseArea": "Choisir une zone"
     },
-    "plusNotice": "{count, plural, one {# événement} other {# événements}} avec à manger ou à boire offert dans un rayon de 50 km ces 30 prochains jours.",
+    "plusNotice": "{count, plural, one {# événement} other {# événements}} avec à manger ou à boire offert dans un rayon de 50 km ces 90 prochains jours.",
     "picker": {
       "title": "Zone de recherche",
       "placeLabel": "Ville ou code postal",
@@ -550,7 +550,7 @@
         "month": "Choisir mensuel",
         "year": "Choisir annuel"
       },
-      "closed": "Ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours. Actuellement : {count} sur {minimum}.",
+      "closed": "Ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 90 prochains jours. Actuellement : {count} sur {minimum}.",
       "active": "fbx Plus est actif sur votre compte.",
       "unpaid": "Votre dernier paiement fbx Plus a échoué. Ouvrez votre abonnement pour changer de carte.",
       "cancelled": "Paiement annulé. Rien n’a été débité.",
@@ -588,8 +588,8 @@
     },
     "zone": {
       "label": "Votre zone",
-      "count": "<strong>{count, plural, one {# événement} other {# événements}}</strong> avec à manger ou à boire offert dans un rayon de 50 km ces 30 prochains jours.",
-      "countIn": "<strong>{count, plural, one {# événement} other {# événements}}</strong> avec à manger ou à boire offert à moins de 50 km de {place} ces 30 prochains jours.",
+      "count": "<strong>{count, plural, one {# événement} other {# événements}}</strong> avec à manger ou à boire offert dans un rayon de 50 km ces 90 prochains jours.",
+      "countIn": "<strong>{count, plural, one {# événement} other {# événements}}</strong> avec à manger ou à boire offert à moins de 50 km de {place} ces 90 prochains jours.",
       "counting": "Comptage des événements dans votre zone…",
       "change": "Autre zone :",
       "apply": "Compter"
@@ -598,7 +598,7 @@
       "metadataTitle": "Payer fbx Plus · Functional Box",
       "title": "Payer fbx Plus",
       "loading": "Préparation du paiement…",
-      "closed": "fbx Plus n’est pas encore en vente. La vente ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours. Actuellement : {count} sur {minimum}.",
+      "closed": "fbx Plus n’est pas encore en vente. La vente ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 90 prochains jours. Actuellement : {count} sur {minimum}.",
       "everywhere": "fbx Plus couvre tout fbx, pas seulement votre zone.",
       "backToPrices": "Retour aux tarifs",
       "plan": {

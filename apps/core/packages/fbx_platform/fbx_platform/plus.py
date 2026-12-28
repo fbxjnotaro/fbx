@@ -19,7 +19,7 @@ CURRENCY = "CHF"
 PRICE_CENTS = {"month": 490, "year": 3900}
 MINIMUM_EVENTS = 8
 ZONE_RADIUS_KM = 50
-COUNT_DAYS = 30
+COUNT_DAYS = 90
 OFFER_FLAGS = ("free_food", "free_drink")
 
 _PAID = {"active", "trialing"}
