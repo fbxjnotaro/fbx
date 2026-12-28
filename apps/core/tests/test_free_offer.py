@@ -59,6 +59,12 @@ CRAWLER_DRINK = [
         ("Alcohol-free drinks and gluten free food", set()),
         ("Kostenlos: Interessen, Komitee, Schwein", set()),
         ("Willkommensdrink gratis", {"drink"}),
+        ("Die Weine bleiben auch während des DJ-Sets kostenlos.", {"drink"}),
+        ("Gratis Schaumweine", {"drink"}),
+        ("Sarà offerto il panettone", {"food"}),
+        ("Rinfresco offerto dalla Città", {"food"}),
+        ("Die Gemeinde offeriert Glühwein, Punsch und Marroni.", {"food", "drink"}),
+        ("Weine zu kaufen, Eintritt frei", set()),
     ],
 )
 def test_what_counts_as_a_stated_offer(text, kinds):
