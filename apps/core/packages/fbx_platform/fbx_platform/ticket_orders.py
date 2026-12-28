@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from stripe import StripeClient, StripeError
+from stripe import StripeClient
 
 from fbx_platform.config import get_settings
 from fbx_platform.connect_sellers import connect_ready, ticket_client
@@ -283,13 +283,15 @@ def _start(
         raise HTTPException(status.HTTP_409_CONFLICT, detail="not_on_sale")
     if order.status == "paid":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_bought")
+    if order.status != "pending":
+        db.commit()
+        if retried:
+            raise HTTPException(status.HTTP_409_CONFLICT, detail="not_on_sale")
+        return _start(db, client, user, event_id, amount_cents, locale, retried=True)
     if order.stripe_invoice_id:
-        try:
-            invoice = client.v1.invoices.retrieve(
-                order.stripe_invoice_id, {"expand": ["confirmation_secret"]}
-            )
-        except StripeError:
-            raise
+        invoice = client.v1.invoices.retrieve(
+            order.stripe_invoice_id, {"expand": ["confirmation_secret"]}
+        )
         if invoice.status == "paid":
             raise HTTPException(status.HTTP_409_CONFLICT, detail="payment_processing")
         sold = _offer_for(db, db.get(Event, order.event_id))

@@ -374,6 +374,53 @@ def test_changed_tax_details_open_a_new_order(client, db_session, fake):
     assert "void" in statuses and "open" in statuses
 
 
+def test_a_canceled_order_is_not_invoiced(client, db_session, fake, monkeypatch):
+    from fbx_platform import ticket_orders
+
+    event, _ = _sale(client, db_session, fake)
+    real = ticket_orders._reserve
+    canceled_id = {}
+
+    def reserve_then_cancel(*args, **kwargs):
+        order = real(*args, **kwargs)
+        if "id" not in canceled_id:
+            canceled_id["id"] = order.id
+            order.status = "canceled"
+            db_session.commit()
+        return order
+
+    monkeypatch.setattr(ticket_orders, "_reserve", reserve_then_cancel)
+    started = _order(client, event["id"])
+    assert started.status_code == 200, started.text
+    assert started.json()["order_id"] != str(canceled_id["id"])
+    canceled = db_session.get(Order, canceled_id["id"])
+    assert canceled.status == "canceled"
+    assert canceled.stripe_invoice_id is None
+    assert len(fake.invoices) == 1
+    pending = db_session.get(Order, UUID(started.json()["order_id"]))
+    assert pending.status == "pending"
+    assert pending.stripe_invoice_id is not None
+
+
+def test_a_second_canceled_order_is_an_error(client, db_session, fake, monkeypatch):
+    from fbx_platform import ticket_orders
+
+    event, _ = _sale(client, db_session, fake)
+    real = ticket_orders._reserve
+
+    def reserve_then_cancel(*args, **kwargs):
+        order = real(*args, **kwargs)
+        order.status = "canceled"
+        db_session.commit()
+        return order
+
+    monkeypatch.setattr(ticket_orders, "_reserve", reserve_then_cancel)
+    refused = _order(client, event["id"])
+    assert (refused.status_code, refused.json()["detail"]) == (409, "not_on_sale")
+    assert fake.invoices == {}
+    assert all(order.stripe_invoice_id is None for order in db_session.query(Order))
+
+
 def test_the_sweeper_leaves_a_paid_invoice_alone(client, db_session, fake):
     event, _ = _sale(client, db_session, fake)
     started = _order(client, event["id"]).json()
