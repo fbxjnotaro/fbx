@@ -550,7 +550,7 @@
         "month": "Choisir mensuel",
         "year": "Choisir annuel"
       },
-      "closed": "Ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours",
+      "closed": "Ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours. Actuellement : {count} sur {minimum}.",
       "active": "fbx Plus est actif sur votre compte.",
       "unpaid": "Votre dernier paiement fbx Plus a échoué. Ouvrez votre abonnement pour changer de carte.",
       "cancelled": "Paiement annulé. Rien n’a été débité.",
@@ -598,7 +598,7 @@
       "metadataTitle": "Payer fbx Plus · Functional Box",
       "title": "Payer fbx Plus",
       "loading": "Préparation du paiement…",
-      "closed": "fbx Plus n’est pas encore en vente. La vente ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours.",
+      "closed": "fbx Plus n’est pas encore en vente. La vente ouvre dès que tout fbx compte {minimum} événements avec à manger ou à boire offert ces 30 prochains jours. Actuellement : {count} sur {minimum}.",
       "everywhere": "fbx Plus couvre tout fbx, pas seulement votre zone.",
       "backToPrices": "Retour aux tarifs",
       "plan": {

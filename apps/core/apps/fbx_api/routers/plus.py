@@ -24,11 +24,11 @@ from fbx_platform.plus import (
     MINIMUM_EVENTS,
     PRICE_CENTS,
     count_offers,
+    count_soon,
     count_totals,
     current_subscription,
     is_active,
     is_payment_failed,
-    sale_open,
 )
 
 router = APIRouter(prefix="/plus", tags=["plus"])
@@ -59,6 +59,7 @@ def get_offers(
 ) -> PlusOffersResponse:
     """Public prices and totals. A signed-in account also gets the count for its zone, never which events."""
     zone = None
+    soon = count_soon(db)
     if user is not None and lat is not None and lng is not None:
         zone = PlusZone(count=count_offers(db, lat, lng))
     return PlusOffersResponse(
@@ -69,7 +70,8 @@ def get_offers(
             get_settings().stripe_publishable_key if plus_billing.checkout_available() else None
         ),
         minimum_events=MINIMUM_EVENTS,
-        sale_open=sale_open(db),
+        sale_count=soon,
+        sale_open=soon >= MINIMUM_EVENTS,
         totals=PlusTotals(**count_totals(db)._asdict()),
         zone=zone,
     )
