@@ -370,6 +370,24 @@ def test_an_account_with_plus_cannot_buy_again(client, fake_stripe):
     assert len(fake_stripe.subscriptions) == 1
 
 
+@pytest.mark.parametrize("gone", ["deleted", "other_keys"])
+def test_checkout_replaces_a_customer_stripe_no_longer_has(client, fake_stripe, db_session, gone):
+    _offers(client, 8)
+    _checkout(client)
+    old = db_session.get(User, "member").plus_customer_id
+    fake_stripe.subscriptions.clear()
+    fake_stripe.events.clear()
+    if gone == "deleted":
+        fake_stripe.customers[old] = {"id": old, "object": "customer", "deleted": True}
+    else:
+        del fake_stripe.customers[old]
+
+    _subscribe(client, fake_stripe)
+    assert _me(client)["active"] is True
+    db_session.expire_all()
+    assert db_session.get(User, "member").plus_customer_id != old
+
+
 @pytest.mark.parametrize("interval", ["month", "year"])
 def test_cancel_keeps_access_until_the_period_ends(client, fake_stripe, db_session, interval):
     _offers(client, 8)

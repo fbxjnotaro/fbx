@@ -110,8 +110,14 @@ class FakeStripe:
         if store is None:
             return 404, {"error": {"type": "invalid_request_error", "message": f"No route {path}"}}
         if object_id and object_id not in store:
-            return 404, {"error": {"type": "invalid_request_error", "message": f"No such {object_id}"}}
+            return 404, {"error": {"type": "invalid_request_error", "code": "resource_missing", "message": f"No such {object_id}"}}
         if method == "GET" and not object_id:
+            customer = params.get("customer")
+            if customer and self.customers.get(customer, {"deleted": True}).get("deleted"):
+                message = f"No such customer: '{customer}'"
+                return 400, {
+                    "error": {"type": "invalid_request_error", "code": "resource_missing", "message": message}
+                }
             found = [item for item in store.values() if self._matches(item, params)]
             shown = [self._shown(item, [path.removeprefix("data.") for path in expand]) for item in found]
             return 200, {"object": "list", "data": shown, "has_more": False}
