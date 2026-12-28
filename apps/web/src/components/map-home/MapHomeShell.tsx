@@ -29,6 +29,7 @@ import { DiscoverySettings } from "./DiscoverySettings";
 import { EventDetailsSheet } from "./EventDetailsSheet";
 import { EventList } from "./EventList";
 import { LocationPicker } from "./LocationPicker";
+import { PlusInvite } from "./PlusInvite";
 import styles from "./map-home.module.css";
 
 const EventMap = dynamic(() => import("./EventMap"), {
@@ -36,7 +37,9 @@ const EventMap = dynamic(() => import("./EventMap"), {
   loading: () => <div className={styles.mapCanvas} />,
 });
 
-type OpenDialog = "location" | "settings" | null;
+type OpenDialog = "location" | "settings" | "plus" | null;
+
+const PLUS_BENEFITS = BENEFITS.filter((benefit) => benefit !== "freeEntry");
 
 const PLACE_FALLBACK_KEYS: Record<LocationMode, string> = {
   approximate: "location.yourArea",
@@ -56,6 +59,8 @@ export function MapHomeShell() {
   const { area, radiusKm, precise } = search;
   const plus = usePlusOffers(signedIn && area !== null, true, area?.center ?? null);
   const seesOffers = plus.data?.mine?.sees_offers === true;
+  // Core answers true for everyone while fbx Plus is switched off, so nothing looks locked then.
+  const lockedOut = plus.data?.mine?.sees_offers === false;
   const offersHere = seesOffers || plus.updating ? null : plus.data?.offers.zone;
   const pricesHref = area ? `/pricing?${zoneQuery(area.center)}` : "/pricing";
 
@@ -198,7 +203,9 @@ export function MapHomeShell() {
         filters={filters}
         kinds={kindChips}
         benefits={seesOffers ? BENEFITS : ["freeEntry"]}
+        locked={lockedOut ? PLUS_BENEFITS : []}
         onChange={setFilters}
+        onLocked={() => setDialog("plus")}
       />
 
       <main className={styles.split}>
@@ -338,6 +345,14 @@ export function MapHomeShell() {
           void profile.saveInterests(next);
         }}
       />
+      {plus.data && lockedOut && (
+        <PlusInvite
+          open={dialog === "plus"}
+          plus={plus.data}
+          pricesHref={pricesHref}
+          onClose={() => setDialog(null)}
+        />
+      )}
       <AddressInvite
         open={inviteOpen}
         onClose={() => setInviteDismissed(true)}
