@@ -45,7 +45,7 @@ export function SellerTax() {
       setBusinessId(mine.business.id);
       setTax(mine.business.tax);
       setRegistered(mine.business.tax.vat_rate_bps !== null);
-    });
+    }).catch(() => setError("failed"));
   }, []);
 
   function field(name: keyof Tax, value: string) {
