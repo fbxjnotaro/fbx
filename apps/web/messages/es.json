@@ -618,6 +618,7 @@
     "card": {
       "loading": "Cargando el formulario de tarjeta…",
       "blocked": "El formulario de tarjeta no se cargó. Revisa tu conexión o tu bloqueador de contenido.",
+      "refused": "El formulario de tarjeta no puede abrirse ahora. El problema es nuestro, no de tu conexión. No se ha cobrado nada.",
       "retry": "Reintentar",
       "sending": "Espera…",
       "failed": "No funcionó. Inténtalo de nuevo."

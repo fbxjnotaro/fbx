@@ -618,6 +618,7 @@
     "card": {
       "loading": "Chargement du formulaire de carte…",
       "blocked": "Le formulaire de carte ne s’est pas chargé. Vérifiez votre connexion ou votre bloqueur de contenu.",
+      "refused": "Le formulaire de carte ne peut pas s’ouvrir pour le moment. Le problème vient de nous, pas de votre connexion. Rien n’a été débité.",
       "retry": "Réessayer",
       "sending": "Veuillez patienter…",
       "failed": "Cela n’a pas fonctionné. Réessayez."
