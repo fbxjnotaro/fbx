@@ -294,15 +294,17 @@ def _start(
         )
         if invoice.status == "paid":
             raise HTTPException(status.HTTP_409_CONFLICT, detail="payment_processing")
-        sold = _offer_for(db, db.get(Event, order.event_id))
+        event = db.get(Event, order.event_id)
+        sold = _offer_for(db, event)
         same = (
             invoice.status == "open"
             and sold is not None
             and order.amount_cents == sold["price_cents"]
             and order.commission_cents == sold["commission_cents"]
-            and order.seller_name == sold["seller_name"]
-            and order.seller_vat_rate_bps == sold["vat_rate_bps"]
-            and order.seller_legal_name == sold["legal_name"]
+            and all(
+                getattr(order, key) == value
+                for key, value in _seller_copy(event, sold).items()
+            )
         )
         if same:
             secret = invoice.confirmation_secret.client_secret
@@ -351,20 +353,13 @@ def _reserve(
     order = Order(
         event_id=event.id,
         buyer_id=user.id,
-        business_id=event.business_id,
         status="pending",
         amount_cents=sold["price_cents"],
         commission_cents=sold["commission_cents"],
         currency="CHF",
         locale=locale,
-        seller_name=sold["seller_name"],
-        seller_legal_name=sold["legal_name"],
-        seller_street=sold["street"],
-        seller_postal_code=sold["postal_code"],
-        seller_city=sold["city"],
-        seller_uid=sold["uid"],
-        seller_vat_rate_bps=sold["vat_rate_bps"],
         expires_at=utc_now() + HOLD,
+        **_seller_copy(event, sold),
     )
     db.add(order)
     db.commit()
@@ -464,6 +459,19 @@ def _cancel_locked(db: Session, client: StripeClient, order: Order) -> str:
             return "pending"
     order.status = "canceled"
     return "canceled"
+
+
+def _seller_copy(event: Event, sold: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "business_id": event.business_id,
+        "seller_name": sold["seller_name"],
+        "seller_legal_name": sold["legal_name"],
+        "seller_street": sold["street"],
+        "seller_postal_code": sold["postal_code"],
+        "seller_city": sold["city"],
+        "seller_uid": sold["uid"],
+        "seller_vat_rate_bps": sold["vat_rate_bps"],
+    }
 
 
 def _offer_for(db: Session, event: Event | None):

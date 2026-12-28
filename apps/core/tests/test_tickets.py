@@ -362,10 +362,47 @@ def test_a_crash_before_the_commit_reuses_the_invoice(client, db_session, fake):
     assert len(fake.invoices) == 1
 
 
-def test_changed_tax_details_open_a_new_order(client, db_session, fake):
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("title", "Lake Events AG"),
+        ("legal_name", "Lake Events AG"),
+        ("street", "Seestrasse 2"),
+        ("postal_code", "8002"),
+        ("city", "Bern"),
+        ("uid", "CHE-987.654.321"),
+        ("vat_rate_bps", 260),
+        ("business_id", "moved"),
+    ],
+)
+def test_a_changed_seller_copy_opens_a_new_order(client, db_session, fake, field, value):
     event, business = _sale(client, db_session, fake)
     first = _order(client, event["id"]).json()
-    business.vat_rate_bps = 260
+    if field == "business_id":
+        other = Business(
+            owner_id="seller",
+            title=business.title,
+            email=business.email,
+            legal_name=business.legal_name,
+            street=business.street,
+            postal_code=business.postal_code,
+            city=business.city,
+            uid=business.uid,
+            vat_rate_bps=business.vat_rate_bps,
+        )
+        db_session.add(other)
+        db_session.flush()
+        db_session.add(
+            ConnectSeller(
+                business_id=other.id,
+                stripe_account_id="acct_other",
+                card_payments_status="active",
+                transfers_status="active",
+            )
+        )
+        db_session.get(Event, UUID(event["id"])).business_id = other.id
+    else:
+        setattr(business, field, value)
     db_session.commit()
     second = _order(client, event["id"])
     assert second.status_code == 200, second.text
