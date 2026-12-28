@@ -325,6 +325,14 @@ def test_offers_are_public_and_the_count_is_not(client):
     assert body["publishable_key"] is None
 
 
+@pytest.mark.parametrize(
+    ("value", "kept"),
+    [("pk_test_a", "pk_test_a"), (" pk_live_a ", "pk_live_a"), ("sk_test_a", None), ("", None)],
+)
+def test_a_secret_key_is_never_published(value, kept):
+    assert Settings(stripe_publishable_key=value).stripe_publishable_key == kept
+
+
 def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
     _offers(client, 6)
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)

@@ -618,6 +618,7 @@
     "card": {
       "loading": "Caricamento del modulo della carta…",
       "blocked": "Il modulo della carta non si è caricato. Controlla la connessione o il blocco dei contenuti.",
+      "refused": "Al momento il modulo della carta non può aprirsi. Il problema è nostro, non della tua connessione. Non è stato addebitato nulla.",
       "retry": "Riprova",
       "sending": "Attendere…",
       "failed": "Non ha funzionato. Riprova."

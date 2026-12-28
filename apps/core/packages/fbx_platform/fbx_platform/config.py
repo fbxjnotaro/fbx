@@ -1,7 +1,10 @@
+import logging
 from functools import lru_cache
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -74,6 +77,15 @@ class Settings(BaseSettings):
     stripe_event_checkout_return_url: str = (
         "http://localhost:8080/dashboard?event_checkout=complete"
     )
+
+    @field_validator("stripe_publishable_key")
+    @classmethod
+    def _only_a_publishable_key(cls, value: str | None) -> str | None:
+        """Every visitor can read this one, so a secret key put here by mistake must not get out."""
+        value = (value or "").strip()
+        if value and not value.startswith("pk_"):
+            logger.error("STRIPE_PUBLISHABLE_KEY does not start with pk_, so it is ignored")
+        return value if value.startswith("pk_") else None
 
     @property
     def stripe_enabled(self) -> bool:

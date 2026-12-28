@@ -618,6 +618,7 @@
     "card": {
       "loading": "Kartenformular wird geladen…",
       "blocked": "Das Kartenformular wurde nicht geladen. Prüfe deine Verbindung oder deinen Inhaltsblocker.",
+      "refused": "Das Kartenformular kann gerade nicht geöffnet werden. Das Problem liegt bei uns, nicht an deiner Verbindung. Es wurde nichts abgebucht.",
       "retry": "Erneut versuchen",
       "sending": "Bitte warten…",
       "failed": "Das hat nicht geklappt. Versuche es erneut."
