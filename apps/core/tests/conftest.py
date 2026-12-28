@@ -28,7 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages" / "fbx_platform"))
 
-from fbx_platform.config import get_settings  # noqa: E402
+from fbx_platform.config import Settings, get_settings  # noqa: E402
+
+# A developer's .env holds real keys. Reading it here would send real e-mail from the tests.
+Settings.model_config["env_file"] = None
+
 from fbx_platform.database import Base, get_db  # noqa: E402
 from fbx_platform.geocode import reset_geocode_state  # noqa: E402
 from apps.fbx_api.main import app  # noqa: E402
