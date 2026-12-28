@@ -19,7 +19,7 @@ CURRENCY = "CHF"
 PRICE_CENTS = {"month": 490, "year": 3900}
 MINIMUM_EVENTS = 8
 ZONE_RADIUS_KM = 50
-ZONE_DAYS = 30
+COUNT_DAYS = 30
 OFFER_FLAGS = ("free_food", "free_drink")
 
 _PAID = {"active", "trialing"}
@@ -105,6 +105,16 @@ def count_totals(db: Session, now: datetime | None = None) -> MapTotals:
     return MapTotals(*row)
 
 
+def _soon_offers(now: datetime) -> tuple[ColumnElement[bool], ...]:
+    return (*offers_on_map(now), Event.starts_at <= now + timedelta(days=COUNT_DAYS))
+
+
+def sale_open(db: Session, now: datetime | None = None) -> bool:
+    """fbx Plus is on sale for everyone once fbx as a whole has enough offers coming up."""
+    soon = db.scalar(select(func.count()).select_from(Event).where(*_soon_offers(now or utc_now())))
+    return soon >= MINIMUM_EVENTS
+
+
 def in_zone(event_lat: float, event_lng: float, lat: float, lng: float) -> bool:
     return distance_km(float(event_lat), float(event_lng), lat, lng) <= ZONE_RADIUS_KM
 
@@ -114,8 +124,6 @@ def count_offers(db: Session, lat: float, lng: float, now: datetime | None = Non
     now = now or utc_now()
     lat, lng = round(lat, 1), round(lng, 1)
     points = db.execute(
-        select(Event.latitude, Event.longitude).where(
-            *offers_on_map(now), Event.starts_at <= now + timedelta(days=ZONE_DAYS)
-        )
+        select(Event.latitude, Event.longitude).where(*_soon_offers(now))
     ).all()
     return sum(in_zone(event_lat, event_lng, lat, lng) for event_lat, event_lng in points)

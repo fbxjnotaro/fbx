@@ -11,11 +11,10 @@ from fbx_platform.config import get_settings
 from fbx_platform.models import PlusSubscription, User
 from fbx_platform.plus import (
     CURRENCY,
-    MINIMUM_EVENTS,
     PRICE_CENTS,
-    count_offers,
     current_subscription,
     is_payment_failed,
+    sale_open,
 )
 from fbx_platform.plus_mail import send_cancelled, send_payment_failed, send_payment_received
 from fbx_platform.stripe_service import _account_to_dict, _stripe_module, parse_period_end
@@ -51,11 +50,11 @@ def checkout_available() -> bool:
     )
 
 
-def start_checkout(db: Session, user: User, interval: Interval, lat: float, lng: float) -> str:
+def start_checkout(db: Session, user: User, interval: Interval) -> str:
     """Client secret of the first payment. Nothing is active until the webhook says it is paid."""
     if current_subscription(db, user.id) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_plus")
-    if count_offers(db, lat, lng) < MINIMUM_EVENTS:
+    if not sale_open(db):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="sale_closed")
     if not checkout_available():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="plus_unavailable")
