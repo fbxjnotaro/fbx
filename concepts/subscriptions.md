@@ -196,6 +196,16 @@ A signed-in person with a verified e-mail becomes a seller at `/sell` on the web
 | `GET /v1/sellers/me` | The caller's business and the state of its seller account |
 | `POST /v1/sellers` | `{ title, entity_type }`: creates the business if needed and its Stripe account. Safe to repeat |
 | `POST /v1/sellers/{business_id}/account-session` | Client secret for the embedded components. Only the business owner; everyone else gets 403, admins too |
+| `PUT /v1/sellers/{business_id}/tax-details` | Optional legal name, address, UID and MWST rate for invoices. The owner only |
+
+An event is on sale when it is published, public, linked to the seller's business (`business_id`), priced in CHF at 50 cents or more, not ended, and ending within 80 days, and the seller is active for card payments and transfers. One person holds one ticket per event. The buyer pays by card on `/tickets/{eventId}`. Core creates a destination-charge invoice with the seller as issuer, `on_behalf_of` the seller, and `TICKET_COMMISSION_BPS` (default 1000) taken from the price including MWST. `invoice.paid` on `/v1/webhooks/stripe` marks the order paid and sends the confirmation in the buyer's language (`de`, `en`, `es`, `fr` or `it`). A pending order holds the seat for 30 minutes.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/events/{event_id}/ticket` | Price, seller, and whether the ticket can be bought |
+| `POST /v1/events/{event_id}/orders` | `{ amount_cents, locale }` → `{ order_id, client_secret }` |
+| `GET /v1/orders/{id}` | The buyer's order |
+| `GET /v1/orders/{id}/invoice.pdf` | The invoice PDF, after payment |
 
 - Onboarding, status, payments and payouts are embedded Stripe components on the fbx site. There is no hosted Stripe page and no Express dashboard.
 - Payouts are manual. The seller cannot withdraw, use instant payouts or change the schedule.
@@ -213,7 +223,7 @@ A signed-in person with a verified e-mail becomes a seller at `/sell` on the web
 
 Both refuse an event without a valid signature, also when the secret is not set. A processed event id is kept in `stripe_events`, so a repeat does nothing. A failed event is not kept, so Stripe's retry runs it again.
 
-`/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
+`/v1/webhooks/stripe` also receives `invoice.paid` for ticket orders. `/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
 
 ## Stripe setup (test mode)
 

@@ -146,7 +146,7 @@ Subscription facilities are listed in [`lib/views/internal/editProfile/subscript
 
 ## Payments
 
-- **Paid events (one-time):** the Firestore Checkout path is gone. Ticket sales on fbx events come in a later Connect stage.
+- **Paid events (one-time):** a signed-in person buys one CHF ticket by card on the fbx site. The invoice names the seller. Refunds, disputes and payouts come later.
 - **Business subscription:** payment upgrades `UserStatus` via [`businessPaymentAndVerification`](../lib/utils/business_utils.dart).
 - **Transactions:** legacy Firestore ledger in [`transaction_utils.dart`](../lib/utils/transaction_utils.dart). The old `event_payments` table may still hold rows.
 
