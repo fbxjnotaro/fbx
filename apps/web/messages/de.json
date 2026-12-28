@@ -672,7 +672,8 @@
       "details": "Deine Angaben",
       "status": "Status",
       "payments": "Zahlungen",
-      "payouts": "Auszahlungen"
+      "payouts": "Auszahlungen",
+      "tax": "Steuerangaben"
     },
     "start": {
       "intro": "Verkaufe Tickets für deine Events in CHF. Sag uns zuerst, wer verkauft. Danach prüft unser Zahlungspartner Stripe deine Angaben direkt auf dieser Seite.",
@@ -715,6 +716,34 @@
       "title": "Wann du dein Geld bekommst",
       "rule": "fbx gibt Auszahlungen 3 Tage nach der Bestätigung durch einen Admin frei, dass der Event stattgefunden hat.",
       "noEarly": "Du kannst Geld nicht früher abheben."
+    },
+    "tax": {
+      "title": "Steuerangaben für deine Rechnungen",
+      "intro": "Optional. Du kannst ohne UID und ohne MWST verkaufen.",
+      "legalName": "Rechtlicher Name",
+      "street": "Strasse und Nummer",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "uid": "UID",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Für die MWST registriert?",
+      "yes": "Ja",
+      "no": "Nein",
+      "rate": "MWST-Satz für deine Tickets",
+      "rates": {
+        "810": "8.1 % Normalsatz",
+        "260": "2.6 % reduziert",
+        "380": "3.8 % Beherbergung",
+        "0": "Ausgenommen"
+      },
+      "responsibility": "Du wählst den Satz und bist dafür verantwortlich.",
+      "save": "Speichern",
+      "saving": "Speichern…",
+      "saved": "Gespeichert.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "invalidUid": "Diese UID ist ungültig.",
+      "addressIncomplete": "Strasse, PLZ und Ort gehören zusammen.",
+      "taxDetailsIncomplete": "Für die MWST brauchst du rechtlichen Namen, Adresse und UID."
     }
   },
   "offer": {

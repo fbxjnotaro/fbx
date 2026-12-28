@@ -672,7 +672,8 @@
       "details": "Tus datos",
       "status": "Estado",
       "payments": "Pagos",
-      "payouts": "Transferencias"
+      "payouts": "Transferencias",
+      "tax": "Datos fiscales"
     },
     "start": {
       "intro": "Vende entradas para tus eventos en CHF. Primero dinos quién vende. Después, nuestro socio de pagos Stripe comprueba tus datos aquí, en esta página.",
@@ -715,6 +716,34 @@
       "title": "Cuándo recibes tu dinero",
       "rule": "fbx libera las transferencias 3 días después de que un admin confirme que el evento se celebró.",
       "noEarly": "No puedes retirar dinero antes."
+    },
+    "tax": {
+      "title": "Datos fiscales para tus facturas",
+      "intro": "Opcional. Puedes vender sin UID y sin IVA.",
+      "legalName": "Nombre legal",
+      "street": "Calle y número",
+      "postalCode": "Código postal",
+      "city": "Localidad",
+      "uid": "UID",
+      "uidHint": "Formato CHE-123.456.788",
+      "registered": "¿Inscrito en el IVA?",
+      "yes": "Sí",
+      "no": "No",
+      "rate": "Tipo de IVA de tus entradas",
+      "rates": {
+        "810": "8.1 % general",
+        "260": "2.6 % reducido",
+        "380": "3.8 % alojamiento",
+        "0": "Exento"
+      },
+      "responsibility": "Tú eliges el tipo y eres responsable de él.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "invalidUid": "Este UID no es válido.",
+      "addressIncomplete": "Indica calle, código postal y localidad juntos.",
+      "taxDetailsIncomplete": "El IVA necesita el nombre legal, la dirección y el UID."
     }
   },
   "offer": {

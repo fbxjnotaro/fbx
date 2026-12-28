@@ -332,12 +332,31 @@ class SellerStartRequest(BaseModel):
     entity_type: Literal["individual", "company"]
 
 
+class SellerTax(BaseModel):
+    legal_name: str | None = None
+    street: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    uid: str | None = None
+    vat_rate_bps: int | None = None
+
+
+class SellerTaxRequest(BaseModel):
+    legal_name: str | None = Field(default=None, max_length=255)
+    street: str | None = Field(default=None, max_length=255)
+    postal_code: str | None = Field(default=None, max_length=4)
+    city: str | None = Field(default=None, max_length=100)
+    uid: str | None = Field(default=None, max_length=32)
+    vat_rate_bps: int | None = None
+
+
 class SellerBusiness(BaseModel):
     model_config = {"from_attributes": True}
 
     id: UUID
     title: str
     entity_type: str | None
+    tax: SellerTax
 
 
 class SellerAccount(BaseModel):

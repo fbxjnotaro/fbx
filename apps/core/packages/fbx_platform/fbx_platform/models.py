@@ -5,6 +5,7 @@ from datetime import datetime
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
@@ -462,6 +463,14 @@ class StripeEvent(Base):
 
 class Business(Base):
     __tablename__ = "businesses"
+    __table_args__ = (
+        CheckConstraint(
+            "vat_rate_bps IS NULL OR (vat_rate_bps BETWEEN 0 AND 10000 AND uid IS NOT NULL"
+            " AND legal_name IS NOT NULL AND street IS NOT NULL AND postal_code IS NOT NULL"
+            " AND city IS NOT NULL)",
+            name="ck_businesses_vat_details",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -489,6 +498,12 @@ class Business(Base):
     event_fee_display_mode: Mapped[str] = mapped_column(
         String(16), default=EventFeeDisplayMode.included.value, nullable=False
     )
+    legal_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    street: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    uid: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    vat_rate_bps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

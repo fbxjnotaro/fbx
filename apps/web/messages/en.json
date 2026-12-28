@@ -672,7 +672,8 @@
       "details": "Your details",
       "status": "Status",
       "payments": "Payments",
-      "payouts": "Payouts"
+      "payouts": "Payouts",
+      "tax": "Tax details"
     },
     "start": {
       "intro": "Sell tickets for your events in CHF. First tell us who is selling, then our payment partner Stripe checks your details here on this page.",
@@ -715,6 +716,34 @@
       "title": "When you get your money",
       "rule": "fbx releases payouts 3 days after an admin confirms that the event took place.",
       "noEarly": "You cannot withdraw money earlier."
+    },
+    "tax": {
+      "title": "Tax details for your invoices",
+      "intro": "Optional. You can sell without a UID and without MWST.",
+      "legalName": "Legal name",
+      "street": "Street and number",
+      "postalCode": "Postcode",
+      "city": "Town",
+      "uid": "UID",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Registered for MWST?",
+      "yes": "Yes",
+      "no": "No",
+      "rate": "MWST rate for your tickets",
+      "rates": {
+        "810": "8.1 % standard",
+        "260": "2.6 % reduced",
+        "380": "3.8 % accommodation",
+        "0": "Exempt"
+      },
+      "responsibility": "You choose the rate and are responsible for it.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "That didn’t work. Try again.",
+      "invalidUid": "This UID is not valid.",
+      "addressIncomplete": "Enter street, postcode and town together.",
+      "taxDetailsIncomplete": "MWST needs the legal name, address and UID."
     }
   },
   "offer": {

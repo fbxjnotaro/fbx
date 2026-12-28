@@ -672,7 +672,8 @@
       "details": "I tuoi dati",
       "status": "Stato",
       "payments": "Pagamenti",
-      "payouts": "Versamenti"
+      "payouts": "Versamenti",
+      "tax": "Dati fiscali"
     },
     "start": {
       "intro": "Vendi biglietti per i tuoi eventi in CHF. Prima dicci chi vende, poi il nostro partner di pagamento Stripe verifica i tuoi dati qui, su questa pagina.",
@@ -715,6 +716,34 @@
       "title": "Quando ricevi il tuo denaro",
       "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
       "noEarly": "Non puoi prelevare denaro prima."
+    },
+    "tax": {
+      "title": "Dati fiscali per le tue fatture",
+      "intro": "Facoltativo. Puoi vendere senza UID e senza IVA.",
+      "legalName": "Nome legale",
+      "street": "Via e numero",
+      "postalCode": "NPA",
+      "city": "Località",
+      "uid": "UID",
+      "uidHint": "Formato CHE-123.456.788",
+      "registered": "Registrato per l’IVA?",
+      "yes": "Sì",
+      "no": "No",
+      "rate": "Aliquota IVA per i tuoi biglietti",
+      "rates": {
+        "810": "8.1 % ordinaria",
+        "260": "2.6 % ridotta",
+        "380": "3.8 % alloggio",
+        "0": "Esente"
+      },
+      "responsibility": "Scegli l’aliquota e ne sei responsabile.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Salvato.",
+      "failed": "Non ha funzionato. Riprova.",
+      "invalidUid": "Questo UID non è valido.",
+      "addressIncomplete": "Indica via, NPA e località insieme.",
+      "taxDetailsIncomplete": "L’IVA richiede nome legale, indirizzo e UID."
     }
   },
   "offer": {

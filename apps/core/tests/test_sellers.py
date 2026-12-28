@@ -225,3 +225,75 @@ def test_without_the_connect_secret_nothing_is_accepted(client, fake, monkeypatc
 def test_a_business_with_a_seller_account_cannot_be_deleted(client, fake):
     business_id = _start(client).json()["business"]["id"]
     assert client.delete(f"/v1/businesses/{business_id}", headers=SELLER).status_code == 409
+
+
+TAX = {
+    "legal_name": "Lake Events GmbH",
+    "street": "Seestrasse 1",
+    "postal_code": "8001",
+    "city": "Zürich",
+    "uid": "CHE-123.456.788",
+    "vat_rate_bps": 810,
+}
+
+
+def _tax(client, business_id, body, headers=SELLER):
+    return client.put(f"/v1/sellers/{business_id}/tax-details", json=body, headers=headers)
+
+
+def test_the_owner_saves_valid_tax_details(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    saved = _tax(client, business_id, TAX)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["business"]["tax"] == TAX
+    assert _me(client)["business"]["tax"]["uid"] == "CHE-123.456.788"
+
+
+def test_a_wrong_uid_digit_or_format_is_refused(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    assert _tax(client, business_id, {**TAX, "uid": "CHE-123.456.789"}).json()["detail"] == "invalid_uid"
+    assert _tax(client, business_id, {**TAX, "uid": "CHE-12"}).json()["detail"] == "invalid_uid"
+
+
+def test_an_incomplete_address_is_refused(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    refused = _tax(client, business_id, {**TAX, "city": None, "vat_rate_bps": None})
+    assert (refused.status_code, refused.json()["detail"]) == (422, "address_incomplete")
+
+
+def test_mwst_without_a_uid_is_refused(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    refused = _tax(client, business_id, {**TAX, "uid": None})
+    assert (refused.status_code, refused.json()["detail"]) == (422, "tax_details_incomplete")
+
+
+def test_only_the_owner_saves_tax_details(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    assert _tax(client, business_id, TAX, headers=OTHER).status_code == 403
+    assert client.put(f"/v1/sellers/{business_id}/tax-details", json=TAX).status_code == 401
+
+
+def test_clearing_tax_details_stores_nulls(client, fake):
+    business_id = _start(client).json()["business"]["id"]
+    assert _tax(client, business_id, TAX).status_code == 200
+    cleared = _tax(
+        client,
+        business_id,
+        {
+            "legal_name": None,
+            "street": None,
+            "postal_code": None,
+            "city": None,
+            "uid": None,
+            "vat_rate_bps": None,
+        },
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["business"]["tax"] == {
+        "legal_name": None,
+        "street": None,
+        "postal_code": None,
+        "city": None,
+        "uid": None,
+        "vat_rate_bps": None,
+    }

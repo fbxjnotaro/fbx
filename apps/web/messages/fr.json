@@ -672,7 +672,8 @@
       "details": "Vos informations",
       "status": "Statut",
       "payments": "Paiements",
-      "payouts": "Versements"
+      "payouts": "Versements",
+      "tax": "Données fiscales"
     },
     "start": {
       "intro": "Vendez des billets pour vos événements en CHF. Indiquez d’abord qui vend. Notre partenaire de paiement Stripe vérifie ensuite vos informations ici, sur cette page.",
@@ -715,6 +716,34 @@
       "title": "Quand vous recevez votre argent",
       "rule": "fbx libère les versements 3 jours après qu’un admin a confirmé que l’événement a eu lieu.",
       "noEarly": "Vous ne pouvez pas retirer d’argent plus tôt."
+    },
+    "tax": {
+      "title": "Données fiscales pour vos factures",
+      "intro": "Facultatif. Vous pouvez vendre sans IDE et sans TVA.",
+      "legalName": "Nom légal",
+      "street": "Rue et numéro",
+      "postalCode": "NPA",
+      "city": "Localité",
+      "uid": "IDE",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Assujetti à la TVA ?",
+      "yes": "Oui",
+      "no": "Non",
+      "rate": "Taux de TVA pour vos billets",
+      "rates": {
+        "810": "8.1 % taux normal",
+        "260": "2.6 % taux réduit",
+        "380": "3.8 % hébergement",
+        "0": "Exonéré"
+      },
+      "responsibility": "Vous choisissez le taux et en êtes responsable.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "failed": "Cela n’a pas marché. Réessayez.",
+      "invalidUid": "Cet IDE n’est pas valide.",
+      "addressIncomplete": "Indiquez la rue, le NPA et la localité ensemble.",
+      "taxDetailsIncomplete": "La TVA exige le nom légal, l’adresse et l’IDE."
     }
   },
   "offer": {

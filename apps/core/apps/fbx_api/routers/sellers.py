@@ -9,6 +9,8 @@ from apps.fbx_api.schemas import (
     SellerMeResponse,
     SellerSessionResponse,
     SellerStartRequest,
+    SellerTax,
+    SellerTaxRequest,
 )
 from fbx_platform import connect_sellers
 from fbx_platform.config import get_settings
@@ -20,12 +22,29 @@ router = APIRouter(
 )
 
 
+def _tax(business: Business) -> SellerTax:
+    return SellerTax(
+        legal_name=business.legal_name,
+        street=business.street,
+        postal_code=business.postal_code,
+        city=business.city,
+        uid=business.uid,
+        vat_rate_bps=business.vat_rate_bps,
+    )
+
+
+def _business(business: Business) -> SellerBusiness:
+    return SellerBusiness(
+        id=business.id, title=business.title, entity_type=business.entity_type, tax=_tax(business)
+    )
+
+
 def _me(db: Session, user: User) -> SellerMeResponse:
     business = connect_sellers.selling_business(db, user.id)
     seller = db.get(ConnectSeller, business.id) if business else None
     return SellerMeResponse(
         publishable_key=get_settings().stripe_publishable_key,
-        business=SellerBusiness.model_validate(business) if business else None,
+        business=_business(business) if business else None,
         account=SellerAccount.model_validate(seller) if seller else None,
     )
 
@@ -45,6 +64,26 @@ def start_selling(
     client: StripeClient = Depends(connect_sellers.connect_client),
 ) -> SellerMeResponse:
     connect_sellers.start_selling(db, client, user, body.title, body.entity_type)
+    return _me(db, user)
+
+
+@router.put("/{business_id}/tax-details", response_model=SellerMeResponse)
+def save_tax_details(
+    body: SellerTaxRequest,
+    business: Business = Depends(get_owned_business),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> SellerMeResponse:
+    connect_sellers.save_tax_details(
+        db,
+        business,
+        legal_name=body.legal_name,
+        street=body.street,
+        postal_code=body.postal_code,
+        city=body.city,
+        uid=body.uid,
+        vat_rate_bps=body.vat_rate_bps,
+    )
     return _me(db, user)
 
 
