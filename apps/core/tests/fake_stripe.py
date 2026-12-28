@@ -254,6 +254,7 @@ class FakeStripe:
                 "transfer_data": params.get("transfer_data"),
                 "application_fee_amount": int(params.get("application_fee_amount") or 0),
                 "payment_settings": params.get("payment_settings"),
+                "rendering": params.get("rendering"),
                 "footer": params.get("footer"),
                 "collection_method": params.get("collection_method"),
                 "auto_advance": params.get("auto_advance"),

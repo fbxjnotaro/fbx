@@ -542,6 +542,7 @@ def test_invoice_is_card_only_and_uses_the_server_amount(client, db_session, fak
     if isinstance(methods, dict):
         methods = list(methods.values())
     assert methods == ["card"]
+    assert invoice["rendering"] == {"pdf": {"page_size": "a4"}}
     item = next(iter(fake.invoiceitems.values()))
     assert item["amount"] == 10000
     refused = _order(client, event["id"], amount=1)

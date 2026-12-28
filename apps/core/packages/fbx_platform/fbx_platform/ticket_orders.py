@@ -395,6 +395,7 @@ def _create_invoice(db: Session, client: StripeClient, order: Order, user: User)
         "application_fee_amount": order.commission_cents,
         "issuer": {"type": "account", "account": seller.stripe_account_id},
         "payment_settings": {"payment_method_types": ["card"]},
+        "rendering": {"pdf": {"page_size": "a4"}},
         "metadata": {"fbx_checkout_kind": "ticket", "fbx_order_id": str(order.id)},
     }
     if footer:
