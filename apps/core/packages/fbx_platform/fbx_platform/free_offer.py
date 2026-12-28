@@ -12,11 +12,12 @@ _FOOD = (
     r"|(?:mittag|abend|nacht)?essen|verpflegung|zvieri|znüni|zmorge|zmittag|znacht|imbiss|häppchen|kuchen"
     r"|wurst|würste|suppe|raclette|fondue|frühstück|guetzli"
     r"|nourriture|repas|collation|goûter|gâteaux?|petit-déjeuner|déjeuner|dîner|soupe"
-    r"|cibo|pranzo|cena|colazione|merenda|spuntino|torta|torte"
+    r"|marroni|salzgebäck|cibo|pranzo|cena|colazione|merenda|spuntino|rinfresco|panettone|castagne|torta|torte"
     r"|comida|almuerzo|desayuno|merienda|tapas|pastel)"
 )
 _DRINK = (
-    r"(?:drinks?|coffee|tea|wine|beer|juice|getränke?n?|getraenke?n?|kaffee|tee|wein|glühwein|gluehwein"
+    r"(?:drinks?|coffee|tea|wine|beer|juice|getränke?n?|getraenke?n?|kaffee|tee|glühwein|gluehwein"
+    r"|(?:bio|rot|schaum|weiss)?wein(?:e|en)?|wein(?:degustation(?:en)?|vielfalt)"
     r"|punsch|bier|sirup|ap[ée]ros?|ap[ée]ritifs?|aperitiv[oi]|boissons?|cafés?|thé|vin|bière"
     r"|bevand[ae]|caffè|tè|vino|birra|bebidas?|té|cerveza)"
 )
