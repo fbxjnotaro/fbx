@@ -460,6 +460,12 @@
       "chooseArea": "Scegli un’area"
     },
     "plusNotice": "{count, plural, one {# evento} other {# eventi}} con cibo o bevande gratis entro 50 km nei prossimi 90 giorni.",
+    "plusInvite": {
+      "title": "Cibo e bevande gratis con fbx Plus",
+      "body": "Questo filtro fa parte di fbx Plus. Con l’abbonamento vedi quali eventi hanno cibo o bevande gratis e cosa è gratis.",
+      "prices": "Vedi i prezzi",
+      "later": "Non ora"
+    },
     "picker": {
       "title": "Area di ricerca",
       "placeLabel": "Città o codice postale",

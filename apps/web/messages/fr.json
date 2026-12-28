@@ -460,6 +460,12 @@
       "chooseArea": "Choisir une zone"
     },
     "plusNotice": "{count, plural, one {# événement} other {# événements}} avec à manger ou à boire offert dans un rayon de 50 km ces 90 prochains jours.",
+    "plusInvite": {
+      "title": "À manger et à boire offerts avec fbx Plus",
+      "body": "Ce filtre fait partie de fbx Plus. Avec l’abonnement, vous voyez quels événements offrent à manger ou à boire, et ce qui est offert.",
+      "prices": "Voir les tarifs",
+      "later": "Pas maintenant"
+    },
     "picker": {
       "title": "Zone de recherche",
       "placeLabel": "Ville ou code postal",
