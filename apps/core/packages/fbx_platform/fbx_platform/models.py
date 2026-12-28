@@ -138,6 +138,8 @@ class User(Base):
     )
     preferred_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
     stripe_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Apart from stripe_customer_id: Stripe bills one currency per customer, and Partner is in USD.
+    plus_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -310,6 +312,11 @@ class Event(Base):
     free_entry: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     free_food: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     free_drink: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # What is free and on which conditions. Only fbx Plus, the owner and the Admin see it.
+    free_offer: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    plus_announced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     kind: Mapped[EventKind | None] = mapped_column(
         _string_enum(EventKind, "event_kind"), nullable=True
     )
@@ -403,6 +410,43 @@ class PlatformSubscription(Base):
     )
 
     user: Mapped["User"] = relationship(back_populates="platform_subscriptions")
+
+
+class PlusSubscription(Base):
+    """Mirror of a Stripe subscription. Only the signed webhook writes it."""
+
+    __tablename__ = "plus_subscriptions"
+
+    stripe_subscription_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    interval: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class PlusNotice(Base):
+    """One row per Plus e-mail already sent, so a repeated webhook or pass sends nothing."""
+
+    __tablename__ = "plus_notices"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    sent_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class Business(Base):

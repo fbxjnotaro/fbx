@@ -9,6 +9,7 @@ import { filterEvents, NO_FILTERS } from "@/lib/map-home/filters";
 import { outsideAreaProposal } from "@/lib/map-home/location";
 import { sortEvents } from "@/lib/map-home/sort";
 import {
+  BENEFITS,
   EVENT_KINDS,
   MAX_RADIUS_KM,
   type Filters,
@@ -19,6 +20,8 @@ import {
 import { useDiscoveryEvents } from "@/lib/map-home/use-discovery-events";
 import { homeArea, useProfile } from "@/lib/map-home/use-profile";
 import { useSearchArea } from "@/lib/map-home/use-search-area";
+import { usePlusOffers } from "@/lib/plus/use-plus-offers";
+import { zoneQuery } from "@/lib/plus/use-plus-zone";
 import { AddressInvite } from "./AddressInvite";
 import { AppNavigation } from "./AppNavigation";
 import { DiscoveryFilters } from "./DiscoveryFilters";
@@ -44,11 +47,17 @@ const PLACE_FALLBACK_KEYS: Record<LocationMode, string> = {
 
 export function MapHomeShell() {
   const t = useTranslations("mapHome");
+  const tPlus = useTranslations("plus");
   const locale = useLocale();
-  const profile = useProfile(useSessionUser() !== null);
+  const signedIn = useSessionUser() !== null;
+  const profile = useProfile(signedIn);
   const home = homeArea(profile.state);
   const search = useSearchArea(locale, home);
   const { area, radiusKm, precise } = search;
+  const plus = usePlusOffers(signedIn && area !== null, true, area?.center ?? null);
+  const seesOffers = plus.data?.mine?.sees_offers === true;
+  const offersHere = seesOffers || plus.updating ? null : plus.data?.offers.zone;
+  const pricesHref = area ? `/pricing?${zoneQuery(area.center)}` : "/pricing";
 
   const [showAllEvents, setShowAllEvents] = useState(false);
   const interestTags =
@@ -185,7 +194,12 @@ export function MapHomeShell() {
         </form>
       </section>
 
-      <DiscoveryFilters filters={filters} kinds={kindChips} onChange={setFilters} />
+      <DiscoveryFilters
+        filters={filters}
+        kinds={kindChips}
+        benefits={seesOffers ? BENEFITS : ["freeEntry"]}
+        onChange={setFilters}
+      />
 
       <main className={styles.split}>
         <section
@@ -254,6 +268,16 @@ export function MapHomeShell() {
           showLocationNotice={showLocationNotice}
           precise={precise}
           interests={interests}
+          plusNotice={
+            offersHere && (
+              <p className={styles.notice}>
+                {t("plusNotice", { count: offersHere.count })}{" "}
+                <Link href={pricesHref} className={styles.plusLink}>
+                  {tPlus("sentence")}
+                </Link>
+              </p>
+            )
+          }
           expanded={mobileView === "list"}
           onToggleExpanded={() => setMobileView(mobileView === "map" ? "list" : "map")}
           onRetry={discovery.retry}
@@ -268,6 +292,7 @@ export function MapHomeShell() {
           <EventDetailsSheet
             key={selected.id}
             event={selected}
+            pricesHref={pricesHref}
             onClose={() => setSelectedId(null)}
             sheetRef={sheetRef}
           />
@@ -306,6 +331,7 @@ export function MapHomeShell() {
         open={dialog === "settings"}
         onClose={() => setDialog(null)}
         interestTags={profile.state.status === "ready" ? interestTags : null}
+        seesOffers={seesOffers}
         saveFailed={profile.interestsFailed}
         onChange={(next) => {
           setShowAllEvents(false);

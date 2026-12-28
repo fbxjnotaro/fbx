@@ -13,6 +13,8 @@ from fbx_platform.event_input import EVENT_COLUMNS, EventInputError, RowError
 MAX_ROWS = 500
 SHEET_NAME = "events"
 _MAGIC = "#FBX_EVENTS"
+# Files made before free_offer existed.
+_COLUMNS_WITHOUT_OFFER = tuple(column for column in EVENT_COLUMNS if column != "free_offer")
 
 
 class SheetRow(NamedTuple):
@@ -40,6 +42,7 @@ TEMPLATE_EXAMPLE: dict[str, str] = {
     "free_entry": "1",
     "free_food": "0",
     "free_drink": "1",
+    "free_offer": "Free tea after the class, while supplies last.",
     "source_name": "",
     "source_url": "",
     "organizer_email": "",
@@ -116,7 +119,7 @@ def _table_rows(lines: list[tuple[int, list[str]]]) -> list[SheetRow]:
     header_row, header = lines.pop(0)
     while header and not header[-1]:
         header.pop()
-    if tuple(header) != EVENT_COLUMNS:
+    if tuple(header) not in (EVENT_COLUMNS, _COLUMNS_WITHOUT_OFFER):
         missing = [column for column in EVENT_COLUMNS if column not in header]
         unexpected = [column for column in header if column not in EVENT_COLUMNS]
         details = "".join(
@@ -132,7 +135,7 @@ def _table_rows(lines: list[tuple[int, list[str]]]) -> list[SheetRow]:
 
     rows: list[SheetRow] = []
     for number, cells in lines:
-        raw = {column: cell for column, cell in zip(EVENT_COLUMNS, cells) if cell}
+        raw = {column: cell for column, cell in zip(header, cells) if cell}
         if file_timezone and "timezone" not in raw:
             raw["timezone"] = file_timezone
         rows.append(SheetRow(sheet_row=number, values=raw))

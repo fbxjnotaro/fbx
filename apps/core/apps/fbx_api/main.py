@@ -26,6 +26,7 @@ from apps.fbx_api.routers import (
     memberships,
     payments,
     platform,
+    plus,
     users,
     webhooks,
 )
@@ -33,6 +34,7 @@ from fbx_platform.config import get_settings
 from fbx_platform.database import SessionLocal
 from fbx_platform.event_expiry import archive_ended_published_events
 from fbx_platform.event_input import EventInputError
+from fbx_platform.plus_mail import send_new_offers
 
 settings = get_settings()
 
@@ -53,16 +55,37 @@ async def _archive_ended_events_loop(interval_seconds: int) -> None:
         await asyncio.sleep(interval_seconds)
 
 
+def _send_new_offers_once() -> int:
+    with SessionLocal() as db:
+        return send_new_offers(db)
+
+
+async def _send_new_offers_loop(interval_seconds: int) -> None:
+    while True:
+        try:
+            sent = await asyncio.to_thread(_send_new_offers_once)
+            if sent:
+                logger.info("Sent %s fbx Plus e-mails about new events", sent)
+        except Exception:
+            logger.exception("Failed to send fbx Plus e-mails about new events")
+        await asyncio.sleep(interval_seconds)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    task: asyncio.Task[None] | None = None
-    interval = settings.event_archive_interval_seconds
-    if interval > 0:
-        task = asyncio.create_task(_archive_ended_events_loop(interval))
+    tasks: list[asyncio.Task[None]] = []
+    if settings.event_archive_interval_seconds > 0:
+        tasks.append(
+            asyncio.create_task(_archive_ended_events_loop(settings.event_archive_interval_seconds))
+        )
+    if settings.plus_digest_interval_seconds > 0:
+        tasks.append(
+            asyncio.create_task(_send_new_offers_loop(settings.plus_digest_interval_seconds))
+        )
     try:
         yield
     finally:
-        if task is not None:
+        for task in tasks:
             task.cancel()
             with suppress(asyncio.CancelledError):
                 await task
@@ -130,5 +153,6 @@ app.include_router(connect_embedded.router, prefix="/v1")
 app.include_router(payments.router, prefix="/v1")
 app.include_router(platform.router, prefix="/v1")
 app.include_router(billing.router, prefix="/v1")
+app.include_router(plus.router, prefix="/v1")
 app.include_router(memberships.router, prefix="/v1")
 app.include_router(webhooks.router, prefix="/v1")

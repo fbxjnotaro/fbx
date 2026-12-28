@@ -102,6 +102,7 @@ def _json_events(text: str, source_url: str) -> Iterator[SourceEvent]:
             free_entry=item.get("free_entry"),
             free_food=item.get("free_food"),
             free_drink=item.get("free_drink"),
+            free_offer=str(item.get("free_offer") or ""),
             is_all_day=bool(item.get("is_all_day", False)),
         )
 

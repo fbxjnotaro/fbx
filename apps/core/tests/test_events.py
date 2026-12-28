@@ -445,7 +445,8 @@ def test_search_tags_carry_kind_and_perks(client, partner_headers):
         json=_template_row(active=1, kind="wellness", free_drink=True, tags="yoga"),
         headers=partner_headers,
     )
-    tags = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5").json()["events"][0]["tags"]
+    url = "/v1/events/search?lat=46.2044&lng=6.1432&radius=5"
+    tags = client.get(url, headers=partner_headers).json()["events"][0]["tags"]
     assert tags == ["wellness", "free_entry", "free_drink", "yoga"]
 
 
@@ -462,7 +463,8 @@ def test_search_tags_keep_events_with_any_of_them(client, partner_headers):
         assert created.status_code == 201, created.json()
 
     def titles(tags: str) -> tuple[list[str], int]:
-        body = client.get(f"/v1/events/search?lat=46.2044&lng=6.1432&radius=5&tags={tags}").json()
+        url = f"/v1/events/search?lat=46.2044&lng=6.1432&radius=5&tags={tags}"
+        body = client.get(url, headers=partner_headers).json()
         return sorted(event["title"] for event in body["events"]), body["total"]
 
     assert titles("fitness") == (["Crossfit"], 1)

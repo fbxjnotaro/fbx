@@ -91,7 +91,8 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
     endsAt: parseDate(event.end_time) ?? startsAt,
     price: benefits.has("freeEntry") ? { kind: "free" } : { kind: "unknown" },
     perks,
-    conditions: null,
+    offer: typeof event.free_offer === "string" && event.free_offer ? event.free_offer : null,
+    offerHidden: event.free_offer === null,
     source: {
       kind: "functionalbox",
       host: typeof host.name === "string" && host.name !== "Unknown" ? host.name : "",

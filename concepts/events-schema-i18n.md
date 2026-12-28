@@ -37,7 +37,8 @@ Core row (non-localized):
 | `member_limit` | int | `0` = unlimited |
 | `recurrence_rule` | text | Empty = none |
 | `tags` | text[] | sport/wellness/skills |
-| `free_entry`, `free_food`, `free_drink` | bool | Map filters |
+| `free_entry`, `free_food`, `free_drink` | bool | Map filters. Food and drink are shown only to [fbx Plus](./subscriptions.md#fbx-plus) |
+| `free_offer` | text | What is free and on which conditions. Required for an imported row with `free_food` or `free_drink` |
 | `kind` | enum | `sport` \| `wellness` \| `community` \| … |
 | `source` | enum | `user` \| `imported` \| `partner_feed` |
 | `source_name`, `source_url` | text? | Attribution |
@@ -82,7 +83,7 @@ Align with [calendar_feature.md](./calendar_feature.md) headers; extend:
 ```text
 external_id,source_locale,title,description,location,latitude,longitude,
 from_datetime,to_datetime,timezone,is_all_day,price_cents,currency,
-member_limit,is_public,kind,tags,free_entry,free_food,free_drink,
+member_limit,is_public,kind,tags,free_entry,free_food,free_drink,free_offer,
 source_name,source_url,organizer_email,commission_bps,recurrence_rule
 ```
 

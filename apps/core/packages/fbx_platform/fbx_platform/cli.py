@@ -8,6 +8,7 @@ import sys
 from fbx_platform.config import get_settings
 from fbx_platform.database import SessionLocal
 from fbx_platform.event_expiry import archive_ended_published_events
+from fbx_platform.plus_billing import create_test_prices
 from fbx_platform.provision import ProvisionError, provision_ceo
 
 MESSAGES = {
@@ -28,12 +29,26 @@ def main(argv: list[str] | None = None) -> int:
         "archive-ended-events",
         help="Archive published events whose end is past. Same work as the Core schedule.",
     )
+    commands.add_parser(
+        "setup-plus-stripe",
+        help="Create or reuse the fbx Plus product and prices in Stripe test mode, and print their ids.",
+    )
     args = parser.parse_args(argv)
 
     if args.command == "archive-ended-events":
         with SessionLocal() as db:
             archived = archive_ended_published_events(db)
         print(f"Archived {archived} published events whose end is past.")
+        return 0
+
+    if args.command == "setup-plus-stripe":
+        try:
+            prices = create_test_prices()
+        except ValueError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 2
+        for interval, price in prices.items():
+            print(f"STRIPE_PLUS_{interval.upper()}_PRICE_ID={price}")
         return 0
 
     if args.command == "provision-ceo":

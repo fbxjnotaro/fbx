@@ -1,9 +1,12 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from fbx_platform import plus_billing
+from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
 from fbx_platform.models import (
     Business,
@@ -110,6 +113,10 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)) -> dic
     sig = request.headers.get("stripe-signature")
     settings_event = construct_webhook_event(payload, sig)
 
+    settings = get_settings()
+    if settings_event is None and settings.stripe_enabled and settings.stripe_webhook_secret:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature")
+
     if settings_event is None:
         # Stub mode for local dev: accept JSON body directly
         if not payload:
@@ -125,6 +132,11 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)) -> dic
 
     event_type = event.get("type")
     data_obj = (event.get("data") or {}).get("object") or {}
+
+    if settings_event is not None and await run_in_threadpool(
+        plus_billing.handle_webhook, db, event_type, data_obj
+    ):
+        return {"status": "ok"}
 
     if event_type == "checkout.session.completed":
         apply_checkout_session_completed(db, data_obj)

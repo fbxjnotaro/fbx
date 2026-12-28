@@ -1,16 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { BENEFITS, type Benefit, type EventKind, type Filters } from "@/lib/map-home/types";
+import type { Benefit, EventKind, Filters } from "@/lib/map-home/types";
 import styles from "./map-home.module.css";
 
 export function DiscoveryFilters({
   filters,
   kinds,
+  benefits: shown,
   onChange,
 }: {
   filters: Filters;
   kinds: readonly EventKind[];
+  benefits: readonly Benefit[];
   onChange: (filters: Filters) => void;
 }) {
   const t = useTranslations("mapHome");
@@ -47,7 +49,7 @@ export function DiscoveryFilters({
           {t(`kinds.${kind}`)}
         </button>
       ))}
-      {BENEFITS.map((benefit) => (
+      {shown.map((benefit) => (
         <button
           key={benefit}
           type="button"

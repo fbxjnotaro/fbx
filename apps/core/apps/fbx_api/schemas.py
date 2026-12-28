@@ -162,8 +162,10 @@ class EventResponse(BaseModel):
     currency: str
     tags: list[str]
     free_entry: bool
-    free_food: bool
-    free_drink: bool
+    # Null when the viewer may not know whether the event has free food or drink.
+    free_food: bool | None
+    free_drink: bool | None
+    free_offer: str | None
     kind: EventKind | None
     source: EventSource
     source_name: str | None
@@ -243,6 +245,8 @@ class EventGeoSearchResponse(BaseModel):
     tags: list[str]
     venue: str
     host: dict
+    # Null when the viewer may not know whether the event has free food or drink.
+    free_offer: str | None
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
@@ -252,6 +256,64 @@ class EventGeoSearchResult(BaseModel):
     events: list[EventGeoSearchResponse]
     total: int
     has_more: bool
+
+
+PlusInterval = Literal["month", "year"]
+
+
+class PlusPrice(BaseModel):
+    interval: PlusInterval
+    amount_cents: int
+
+
+class PlusZone(BaseModel):
+    count: int
+    open: bool
+
+
+class PlusOffersResponse(BaseModel):
+    currency: str
+    prices: list[PlusPrice]
+    # Null while payments are not configured.
+    publishable_key: str | None
+    minimum_events: int
+    # Only with a session and a point.
+    zone: PlusZone | None
+
+
+class PlusCheckoutRequest(BaseModel):
+    interval: PlusInterval
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class PlusCheckoutResponse(BaseModel):
+    client_secret: str
+
+
+class PlusMeResponse(BaseModel):
+    active: bool
+    sees_offers: bool
+    interval: PlusInterval | None = None
+    current_period_end: datetime | None = None
+    cancel_at_period_end: bool = False
+    payment_failed: bool = False
+
+
+class PlusCardResponse(BaseModel):
+    brand: str | None = None
+    last4: str | None = None
+    exp_month: int | None = None
+    exp_year: int | None = None
+
+
+class PlusCardFormResponse(BaseModel):
+    client_secret: str
+    intent: Literal["payment", "setup"]
+
+
+class PlusCardUpdate(BaseModel):
+    setup_intent_id: str = Field(pattern=r"^seti_\w+$", max_length=255)
 
 
 class PaginatedResponse(BaseModel):

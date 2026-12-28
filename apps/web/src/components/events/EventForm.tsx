@@ -39,6 +39,7 @@ type FormValues = {
   free_entry: boolean;
   free_food: boolean;
   free_drink: boolean;
+  free_offer: string;
   is_public: boolean;
   status: EventStatus;
 };
@@ -59,6 +60,7 @@ const INLINE_ERROR_FIELDS = new Set([
   "price_cents",
   "currency",
   "free_entry",
+  "free_offer",
   "status",
 ]);
 
@@ -104,6 +106,7 @@ function newEventValues(locale: AppLocale): FormValues {
     free_entry: true,
     free_food: false,
     free_drink: false,
+    free_offer: "",
     is_public: true,
     status: "published",
   };
@@ -127,8 +130,9 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     price: (event.price_cents / 100).toFixed(2),
     currency: event.currency,
     free_entry: event.free_entry,
-    free_food: event.free_food,
-    free_drink: event.free_drink,
+    free_food: event.free_food ?? false,
+    free_drink: event.free_drink ?? false,
+    free_offer: event.free_offer ?? "",
     is_public: event.is_public,
     status: event.status,
   };
@@ -156,6 +160,7 @@ function toPayload(values: FormValues): EventPayload {
     free_entry: priceCents === 0 && values.free_entry,
     free_food: values.free_food,
     free_drink: values.free_drink,
+    free_offer: values.free_food || values.free_drink ? values.free_offer.trim() : "",
     is_public: values.is_public,
     status: values.status,
   };
@@ -627,6 +632,18 @@ function EventFields({
           </label>
         </div>
         {fieldError("free_entry")}
+        {(values.free_food || values.free_drink) && (
+          <div className={`${styles.field} ${styles.spaced}`}>
+            <label htmlFor={`${formId}-free_offer`}>{t("form.freeOffer")}</label>
+            <input
+              {...field("free_offer")}
+              className={styles.input}
+              value={values.free_offer}
+              onChange={(e) => set("free_offer", e.target.value)}
+            />
+            {fieldError("free_offer") ?? <p className={styles.hint}>{t("form.freeOfferHint")}</p>}
+          </div>
+        )}
       </section>
 
       <section className={styles.section} aria-labelledby={`${formId}-publish`}>

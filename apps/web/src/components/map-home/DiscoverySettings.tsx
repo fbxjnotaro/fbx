@@ -10,6 +10,7 @@ export function DiscoverySettings({
   open,
   onClose,
   interestTags,
+  seesOffers,
   saveFailed,
   onChange,
 }: {
@@ -17,16 +18,18 @@ export function DiscoverySettings({
   onClose: () => void;
   /** Null when the profile could not be loaded, so nothing can be saved. */
   interestTags: readonly string[] | null;
+  seesOffers: boolean;
   saveFailed: boolean;
   onChange: (interestTags: string[]) => void;
 }) {
   const t = useTranslations("mapHome");
   const titleId = useId();
+  const shown = INTERESTS.filter((interest) => seesOffers || interest !== "freeFoodDrinks");
   const isOn = (interest: Interest) =>
     INTEREST_TAGS[interest].some((tag) => interestTags?.includes(tag));
 
   function toggle(interest: Interest, on: boolean) {
-    const next = INTERESTS.filter((other) => (other === interest ? on : isOn(other)));
+    const next = shown.filter((other) => (other === interest ? on : isOn(other)));
     onChange(next.flatMap((other) => INTEREST_TAGS[other]));
   }
 
@@ -37,7 +40,7 @@ export function DiscoverySettings({
       </h2>
       <fieldset className={styles.fieldset} disabled={interestTags === null}>
         <legend>{t("settings.interests")}</legend>
-        {INTERESTS.map((interest) => (
+        {shown.map((interest) => (
           <label key={interest} className={styles.checkRow}>
             <input
               type="checkbox"

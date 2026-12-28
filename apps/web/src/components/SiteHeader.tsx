@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const t = useTranslations();
 
   return (
@@ -26,15 +26,26 @@ export function SiteHeader() {
         <Link href="/about" className="hidden hover:text-white sm:inline">
           {t("header.about")}
         </Link>
-        <Link href="/login" className="hover:text-white">
-          {t("common.logIn")}
+        <Link href="/pricing" className="hidden hover:text-white sm:inline">
+          {t("header.pricing")}
         </Link>
-        <Link
-          href="/signup"
-          className="text-white underline-offset-4 hover:underline"
-        >
-          {t("common.signUp")}
-        </Link>
+        {signedIn ? (
+          <Link href="/explore" className="text-white underline-offset-4 hover:underline">
+            {t("appShell.nav.explore")}
+          </Link>
+        ) : (
+          <>
+            <Link href="/login" className="hover:text-white">
+              {t("common.logIn")}
+            </Link>
+            <Link
+              href="/signup"
+              className="text-white underline-offset-4 hover:underline"
+            >
+              {t("common.signUp")}
+            </Link>
+          </>
+        )}
       </nav>
     </header>
   );

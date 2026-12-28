@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useAuthState } from "@/hooks/use-auth-state";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import type { SessionUser } from "@/lib/auth-api";
+import { forgetReturn, rememberReturn } from "@/lib/plus/return-to";
 
 const SessionUserContext = createContext<SessionUser | null>(null);
 
@@ -27,15 +28,21 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const router = useRouter();
   const t = useTranslations("appShell");
 
-  const allowed =
-    auth.status === "signedIn" || (allowDevPreview && auth.status === "signedOut");
-  const mustLeave = !allowDevPreview && auth.status === "signedOut";
+  const pathname = usePathname();
+
+  // fbx Plus belongs to an account, so its pages have no guest preview.
+  const previewable = allowDevPreview && !pathname.startsWith("/plus");
+  const allowed = auth.status === "signedIn" || (previewable && auth.status === "signedOut");
+  const mustLeave = !previewable && auth.status === "signedOut";
 
   useEffect(() => {
     if (mustLeave) {
+      rememberReturn(pathname + (pathname === "/plus" ? "" : window.location.search));
       router.replace("/login");
+    } else if (allowed && pathname.startsWith("/plus")) {
+      forgetReturn();
     }
-  }, [mustLeave, router]);
+  }, [mustLeave, allowed, pathname, router]);
 
   if (!allowed) {
     return (
