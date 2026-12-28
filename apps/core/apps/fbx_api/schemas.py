@@ -151,14 +151,15 @@ class EventResponse(BaseModel):
     ends_at: datetime
     is_all_day: bool
     is_public: bool
-    price: float
+    # Null when the price is unknown.
+    price: float | None
     member_limit: int
     color: int | None
     recurrence_rule: str
     external_id: str | None
     business_id: UUID | None
     timezone: str
-    price_cents: int
+    price_cents: int | None
     currency: str
     tags: list[str]
     free_entry: bool
@@ -244,6 +245,11 @@ class EventGeoSearchResponse(BaseModel):
     end_time: str
     tags: list[str]
     venue: str
+    # Null when the price is unknown. Free events carry the `free_entry` tag.
+    price_cents: int | None
+    currency: str
+    source_name: str | None
+    source_url: str | None
     host: dict
     # Null when the viewer may not know whether the event has free food or drink.
     free_offer: str | None

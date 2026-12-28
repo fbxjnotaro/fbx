@@ -298,7 +298,7 @@
       "memberLimit": "Member limit",
       "memberLimitHint": "0 means unlimited.",
       "price": "Price",
-      "priceHint": "0 means free entry. Listing is always free.",
+      "priceHint": "0 means free entry. Leave it empty if you don’t know the price. Listing is always free.",
       "currency": "Currency",
       "freeEntry": "Free entry",
       "freeFood": "Free food",
@@ -358,7 +358,7 @@
         "kind": "<code>kind</code>: <code>sport</code>, <code>fitness</code>, <code>wellness</code>, <code>community</code> or empty.",
         "offer": "<code>free_offer</code>: what is free and on which conditions, e.g. <code>Free tea after the class</code>. Only fbx Plus members see it. Set <code>free_food</code> or <code>free_drink</code> to <code>1</code> too.",
         "commission": "<code>commission_bps</code>: commission in basis points, <code>0</code> to <code>10000</code> (<code>100</code> = 1%); empty means 0. For now it is only stored.",
-        "other": "<code>price_cents</code> in cents (<code>0</code> = free), <code>currency</code> as 3 letters such as <code>CHF</code>, <code>tags</code> separated by <code>;</code>, yes/no fields as <code>1</code> or <code>0</code>. A row with an <code>external_id</code> you already used updates that event."
+        "other": "<code>price_cents</code> in cents (<code>0</code> = free, empty = price unknown), <code>currency</code> as 3 letters such as <code>CHF</code>, <code>tags</code> separated by <code>;</code>, yes/no fields as <code>1</code> or <code>0</code>. A row with an <code>external_id</code> you already used updates that event."
       }
     },
     "errors": {

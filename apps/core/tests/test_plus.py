@@ -50,6 +50,7 @@ def _event(client, headers=ORGANIZER, days=3, **overrides):
         "latitude": RAPPERSWIL["lat"],
         "longitude": RAPPERSWIL["lng"],
         "active": 1,
+        "price_cents": 0,
         **overrides,
     }
     response = client.post("/v1/events", json=body, headers=headers)
