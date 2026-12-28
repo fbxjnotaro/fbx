@@ -618,6 +618,7 @@
     "card": {
       "loading": "Loading the card form…",
       "blocked": "The card form didn’t load. Check your connection or your content blocker.",
+      "refused": "The card form can’t open right now. The problem is on our side, not your connection. Nothing was charged.",
       "retry": "Try again",
       "sending": "Please wait…",
       "failed": "That didn’t work. Try again."
