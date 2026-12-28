@@ -9,6 +9,9 @@ from typing import Any
 
 from fbx_platform.config import get_settings
 
+# Newer versions (endive) break the fbx Plus card change. A code constant, so no .env can move it.
+STRIPE_API_VERSION = "2026-05-27.dahlia"
+
 
 class AccountsV2UnavailableError(Exception):
     """Raised when the platform Stripe account does not have Accounts v2 enabled."""
@@ -33,6 +36,7 @@ def _stripe_module():
     import stripe
 
     stripe.api_key = settings.stripe_secret_key
+    stripe.api_version = STRIPE_API_VERSION
     return stripe
 
 
@@ -42,12 +46,7 @@ def _stripe_client_v2():
         return None
     import stripe
 
-    return stripe.StripeClient(settings.stripe_secret_key)
-
-
-def _v2_options() -> dict[str, str]:
-    settings = get_settings()
-    return {"stripe_version": settings.stripe_api_version}
+    return stripe.StripeClient(settings.stripe_secret_key, stripe_version=STRIPE_API_VERSION)
 
 
 def _account_to_dict(account: Any) -> dict[str, Any]:
@@ -343,7 +342,6 @@ def create_connect_account_embedded(
                     },
                 },
             },
-            options=_v2_options(),
         )
         return account.id
     except Exception as exc:
@@ -416,7 +414,6 @@ def create_connect_onboarding_link(
                     },
                 },
             },
-            options=_v2_options(),
         )
         return link.url
     except Exception as exc:
@@ -453,7 +450,6 @@ def retrieve_connect_account(
             params={
                 "include": ["configuration.merchant", "requirements"],
             },
-            options=_v2_options(),
         )
         return _account_to_dict(account)
     except Exception as exc:
@@ -553,7 +549,6 @@ def get_connect_requirements_payload(
                     "identity",
                 ],
             },
-            options=_v2_options(),
         )
     except Exception as exc:
         if not _accounts_v2_unavailable(exc):
@@ -585,7 +580,6 @@ def update_connect_account_identity(account_id: str, params: dict[str, Any]) -> 
     account = client.v2.core.accounts.update(
         account_id,
         params=params,
-        options=_v2_options(),
     )
     return get_connect_requirements_payload(account.id)
 
@@ -598,7 +592,6 @@ def create_connect_person_token(account_id: str, person_params: dict[str, Any]) 
     token = client.v2.core.accounts.person_tokens.create(
         account_id,
         params=person_params,
-        options=_v2_options(),
     )
     return token.id
 
@@ -691,7 +684,6 @@ def attach_connect_person(
         client.v2.core.accounts.persons.create(
             account_id,
             params=params,
-            options=_v2_options(),
         )
     except AttributeError:
         update_connect_account_identity(
@@ -819,7 +811,6 @@ def submit_embedded_connect(account_id: str, account_token: str | None = None) -
     client.v2.core.accounts.update(
         account_id,
         params=params,
-        options=_v2_options(),
     )
     return get_connect_requirements_payload(account_id)
 

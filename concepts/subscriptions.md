@@ -208,7 +208,7 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 2. Create Products/Prices in Stripe Dashboard (or use env price IDs):
    - Partner platform: $39/mo → `STRIPE_PARTNER_PRICE_ID`
    - Per business: $49/mo → `STRIPE_BUSINESS_PRICE_ID`
-3. Core `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_API_VERSION` (preview, e.g. `2025-12-15.clover`), `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`, price IDs, redirect URLs. **Do not** put the secret in `front/`.
+3. Core `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`, price IDs, redirect URLs. **Do not** put the secret in `front/`.
 4. Web `.env.local`: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (optional, for future Stripe.js on marketing).
 5. Flutter (all platforms): `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_...` for PaymentSheet and embedded Connect (Financial Connections, live-mode person tokens).
 6. Webhook endpoint: `https://api.functionalbox.com/v1/webhooks/stripe`
