@@ -7,7 +7,7 @@ import stripe
 
 from fake_stripe import DECLINED_CARD, WEBHOOK_SECRET, FakeStripe, sign
 from fbx_platform import cli, mailer
-from fbx_platform.config import get_settings
+from fbx_platform.config import Settings, get_settings
 from fbx_platform.models import Event, PlusSubscription, User, UserProfile, UserRole
 from fbx_platform.plus import count_offers
 from fbx_platform.plus_mail import send_new_offers
@@ -18,6 +18,11 @@ MEMBER = {"X-Test-Uid": "member", "X-Test-Email": "member@example.com"}
 ADMIN = {"X-Test-Uid": "admin", "X-Test-Email": "admin@example.com"}
 RAPPERSWIL = {"lat": 47.2267, "lng": 8.8184}
 SEARCH = "/v1/events/search?lat=47.2267&lng=8.8184&radius=50"
+
+
+@pytest.fixture(autouse=True)
+def _plus_on(monkeypatch):
+    monkeypatch.setattr(get_settings(), "plus_enabled", True)
 
 
 @pytest.fixture(autouse=True)
@@ -130,6 +135,34 @@ def _grant_plus(client, db_session, headers=MEMBER):
 
 
 # Who sees what
+
+
+def test_switched_off_everyone_sees_the_offers_and_nobody_can_buy(client, fake_stripe, monkeypatch):
+    monkeypatch.setattr(get_settings(), "plus_enabled", False)
+    _offers(client, 8)
+    event = _event(client, title="Tea", free_drink=True, free_offer="Free tea", tags="free drinks")
+
+    for headers in ({}, FREE):
+        found = client.get(f"{SEARCH}&tags=free_drink", headers=headers).json()
+        assert found["total"] == 9
+        tea = next(item for item in found["events"] if item["title"] == "Tea")
+        assert tea["free_offer"] == "Free tea"
+        assert {"free_drink", "free drinks"} <= set(tea["tags"])
+    assert client.get(f"/v1/events/{event['id']}", headers=FREE).json()["free_drink"] is True
+
+    saved = client.patch("/v1/users/me", json={"interests": ["free_food"]}, headers=FREE)
+    assert saved.json()["profile"]["interests"] == ["free_food"]
+
+    offers = client.get("/v1/plus/offers").json()
+    assert (offers["enabled"], offers["publishable_key"]) == (False, None)
+    me = _me(client, FREE)
+    assert (me["active"], me["sees_offers"]) == (False, True)
+    refused = _checkout(client, headers=FREE)
+    assert (refused.status_code, refused.json()["detail"]) == (503, "plus_unavailable")
+
+
+def test_plus_is_off_by_default():
+    assert Settings().plus_enabled is False
 
 
 def test_only_plus_owner_and_admin_learn_which_events_have_the_offer(client, db_session):
