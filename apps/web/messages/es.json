@@ -550,7 +550,7 @@
         "month": "Elegir mensual",
         "year": "Elegir anual"
       },
-      "closed": "Se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días",
+      "closed": "Se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días. Ahora: {count} de {minimum}.",
       "active": "fbx Plus está activo en tu cuenta.",
       "unpaid": "Tu último pago de fbx Plus falló. Abre tu plan para cambiar la tarjeta.",
       "cancelled": "Pago cancelado. No se te ha cobrado nada.",
@@ -598,7 +598,7 @@
       "metadataTitle": "Pagar fbx Plus · Functional Box",
       "title": "Pagar fbx Plus",
       "loading": "Preparando tu pago…",
-      "closed": "fbx Plus aún no está a la venta. La venta se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días.",
+      "closed": "fbx Plus aún no está a la venta. La venta se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 30 días. Ahora: {count} de {minimum}.",
       "everywhere": "fbx Plus cubre todo fbx, no solo tu zona.",
       "backToPrices": "Volver a los precios",
       "plan": {

@@ -57,7 +57,7 @@ export function PricingPlans() {
       return { closed: tPlus("notOnSale") };
     }
     if (!offers.sale_open) {
-      return { closed: t("closed", { minimum: offers.minimum_events }) };
+      return { closed: t("closed", { count: offers.sale_count, minimum: offers.minimum_events }) };
     }
     const checkout = `/plus/checkout?plan=${plan}`;
     if (!signedIn) {

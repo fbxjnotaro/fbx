@@ -39,7 +39,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 
 | Method | Path |
 |--------|------|
-| GET | `/v1/plus/offers?lat&lng`: prices and the totals on the whole map for everyone; `sale_open`; the count around the point with a session |
+| GET | `/v1/plus/offers?lat&lng`: prices and the totals on the whole map for everyone; `sale_open`, and `sale_count`, the events that decide it; the count around the point with a session |
 | GET | `/v1/plus/me` |
 | POST | `/v1/plus/checkout` `{ interval }` → `{ client_secret }` for the Payment Element |
 | POST | `/v1/plus/cancel`, `/v1/plus/resume` |

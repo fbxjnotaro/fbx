@@ -109,10 +109,11 @@ def _soon_offers(now: datetime) -> tuple[ColumnElement[bool], ...]:
     return (*offers_on_map(now), Event.starts_at <= now + timedelta(days=COUNT_DAYS))
 
 
-def sale_open(db: Session, now: datetime | None = None) -> bool:
-    """fbx Plus is on sale for everyone once fbx as a whole has enough offers coming up."""
-    soon = db.scalar(select(func.count()).select_from(Event).where(*_soon_offers(now or utc_now())))
-    return soon >= MINIMUM_EVENTS
+def count_soon(db: Session, now: datetime | None = None) -> int:
+    """Offers coming up on all of fbx. fbx Plus is on sale for everyone from MINIMUM_EVENTS."""
+    return db.scalar(
+        select(func.count()).select_from(Event).where(*_soon_offers(now or utc_now()))
+    )
 
 
 def in_zone(event_lat: float, event_lng: float, lat: float, lng: float) -> bool:

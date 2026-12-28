@@ -329,7 +329,9 @@ def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
     _offers(client, 6)
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
     _event(client, free_food=True, days=31)
-    assert client.get("/v1/plus/offers").json()["sale_open"] is False
+    closed = client.get("/v1/plus/offers").json()
+    assert (closed["sale_open"], closed["sale_count"]) == (False, 7)
+    assert closed["totals"]["free_offer"] == 8
     refused = _checkout(client)
     assert (refused.status_code, refused.json()["detail"]) == (409, "sale_closed")
     assert fake_stripe.requests == []
@@ -337,7 +339,7 @@ def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
     far = {"lat": 46.0, "lng": 9.0}
     offers = client.get("/v1/plus/offers", params=far, headers=FREE).json()
-    assert (offers["sale_open"], offers["zone"]) == (True, {"count": 0})
+    assert (offers["sale_open"], offers["sale_count"], offers["zone"]) == (True, 8, {"count": 0})
     assert _checkout(client).status_code == 200
 
 

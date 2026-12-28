@@ -60,7 +60,7 @@ export function PlusCheckout() {
       <div className={styles.panel} role="status">
         <p>
           {offers.publishable_key
-            ? t("closed", { minimum: offers.minimum_events })
+            ? t("closed", { count: offers.sale_count, minimum: offers.minimum_events })
             : tPlus("notOnSale")}
         </p>
         <Link href={pricesPath} className={styles.button}>
