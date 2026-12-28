@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -843,22 +844,21 @@ def create_product_and_price(
     return product.id, price.id
 
 
-def construct_webhook_event(payload: bytes, sig_header: str | None) -> dict[str, Any] | None:
-    settings = get_settings()
-    stripe = _stripe_module()
-    if stripe is None:
+def verify_webhook_event(
+    payload: bytes, sig_header: str | None, secret: str | None
+) -> dict[str, Any] | None:
+    """The event, or None unless it carries a valid signature made with this secret."""
+    if not secret or not sig_header:
         return None
-    if not settings.stripe_webhook_secret or not sig_header:
-        return None
-    import stripe as stripe_mod
+    import stripe
 
     try:
-        event = stripe_mod.Webhook.construct_event(
-            payload, sig_header, settings.stripe_webhook_secret
+        stripe.WebhookSignature.verify_header(
+            payload.decode(errors="replace"), sig_header, secret, stripe.Webhook.DEFAULT_TOLERANCE
         )
-    except stripe_mod.SignatureVerificationError:
+    except stripe.SignatureVerificationError:
         return None
-    return event
+    return json.loads(payload)
 
 
 def parse_period_end(timestamp: int | None) -> datetime | None:

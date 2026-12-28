@@ -449,6 +449,17 @@ class PlusNotice(Base):
     )
 
 
+class StripeEvent(Base):
+    """One row per webhook event already handled, so a repeat does nothing."""
+
+    __tablename__ = "stripe_events"
+
+    id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class Business(Base):
     __tablename__ = "businesses"
 

@@ -23,6 +23,13 @@ PERIOD_SECONDS = {"month": 30 * 86_400, "year": 365 * 86_400}
 DECLINED_CARD = "0002"
 
 
+def sign(event: dict[str, Any], secret: str = WEBHOOK_SECRET) -> tuple[bytes, dict[str, str]]:
+    payload = json.dumps(event).encode()
+    at = int(time.time())
+    digest = hmac.new(secret.encode(), f"{at}.".encode() + payload, hashlib.sha256)
+    return payload, {"Stripe-Signature": f"t={at},v1={digest.hexdigest()}"}
+
+
 class FakeStripe:
     def __init__(self, webhook_url: str | None = None) -> None:
         self.webhook_url = webhook_url
@@ -89,12 +96,6 @@ class FakeStripe:
             self._emit("invoice.payment_failed", self._invoice_payload(subscription))
             return
         self._pay(subscription)
-
-    def sign(self, event: dict[str, Any]) -> tuple[bytes, dict[str, str]]:
-        payload = json.dumps(event).encode()
-        at = int(time.time())
-        digest = hmac.new(WEBHOOK_SECRET.encode(), f"{at}.".encode() + payload, hashlib.sha256)
-        return payload, {"Stripe-Signature": f"t={at},v1={digest.hexdigest()}"}
 
     # The API itself.
 
@@ -239,7 +240,7 @@ class FakeStripe:
             threading.Thread(target=self._deliver, args=(event,), daemon=True).start()
 
     def _deliver(self, event: dict[str, Any]) -> None:
-        payload, headers = self.sign(event)
+        payload, headers = sign(event)
         request = urllib.request.Request(self.webhook_url, data=payload, headers=headers, method="POST")
         with urllib.request.urlopen(request, timeout=30) as response:
             print(f"webhook {event['type']} -> {response.status}", flush=True)

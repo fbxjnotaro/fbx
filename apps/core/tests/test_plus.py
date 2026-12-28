@@ -5,7 +5,7 @@ from uuid import UUID
 import pytest
 import stripe
 
-from fake_stripe import DECLINED_CARD, WEBHOOK_SECRET, FakeStripe
+from fake_stripe import DECLINED_CARD, WEBHOOK_SECRET, FakeStripe, sign
 from fbx_platform import cli, mailer
 from fbx_platform.config import get_settings
 from fbx_platform.models import Event, PlusSubscription, User, UserProfile, UserRole
@@ -92,7 +92,7 @@ def _deliver(client, fake, events=None):
     if events is None:
         fake.events.clear()
     for event in pending:
-        payload, headers = fake.sign(event)
+        payload, headers = sign(event)
         response = client.post("/v1/webhooks/stripe", content=payload, headers=headers)
         assert response.status_code == 200, response.text
     return pending
@@ -476,13 +476,13 @@ def test_management_needs_plus(client, fake_stripe, path):
 def test_webhook_refuses_a_missing_or_wrong_signature(client, fake_stripe):
     _offers(client, 8)
     fake_stripe.confirm(_checkout(client).json()["client_secret"])
-    payload, headers = fake_stripe.sign(fake_stripe.events[-1])
+    payload, headers = sign(fake_stripe.events[-1])
     for bad in ({}, {"Stripe-Signature": headers["Stripe-Signature"][:-4] + "0000"}):
         assert client.post("/v1/webhooks/stripe", content=payload, headers=bad).status_code == 400
     assert _me(client)["active"] is False
 
 
-def test_unsigned_plus_event_is_ignored_without_stripe(client):
+def test_unsigned_plus_event_is_refused_without_stripe(client):
     client.get("/v1/users/me", headers=MEMBER)
     event = {
         "type": "customer.subscription.updated",
@@ -494,7 +494,7 @@ def test_unsigned_plus_event_is_ignored_without_stripe(client):
             }
         },
     }
-    client.post("/v1/webhooks/stripe", content=json.dumps(event))
+    assert client.post("/v1/webhooks/stripe", content=json.dumps(event)).status_code == 400
     assert _me(client)["active"] is False
 
 
@@ -502,7 +502,7 @@ def test_a_failed_email_is_sent_when_stripe_repeats_the_event(client, fake_strip
     _offers(client, 8)
     fake_stripe.confirm(_checkout(client).json()["client_secret"])
     paid = fake_stripe.events[-1]
-    payload, headers = fake_stripe.sign(paid)
+    payload, headers = sign(paid)
 
     def refuse(*_args):
         raise RuntimeError("Resend unreachable")
