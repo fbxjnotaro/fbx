@@ -13,7 +13,7 @@ export const termsIt: LegalDocumentContent = {
       type: "paragraph",
       text: "fbx (Functional Box) è una mappa di eventi di sport, fitness, benessere e comunità su functionalbox.com. È gestita da:",
     },
-    { type: "list", items: [COMPANY.name, COMPANY.address, COMPANY.email] },
+    { type: "list", items: [COMPANY.name, COMPANY.address, COMPANY.uid, COMPANY.email] },
     {
       type: "paragraph",
       text: "Questi termini valgono quando usi fbx. La sezione 5 vale solo se acquisti fbx Plus.",
