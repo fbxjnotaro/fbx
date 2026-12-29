@@ -32,6 +32,8 @@ curl https://api.stripe.com/v1/webhook_endpoints -u "$SK:" \
   -d "enabled_events[]=invoice.payment_failed"
 ```
 
+Se criar ou editar o webhook na página do Stripe, escolha `customer.subscription.*` e não `subscription_schedule.*`: os nomes são parecidos, mas os segundos são outra coisa. Com os errados a compra funciona, porque basta o `invoice.paid`, mas o fbx não recebe cancelamentos nem o fim da assinatura.
+
 A resposta traz `"secret": "whsec_..."`. Só aparece agora. Crie também o produto e os dois preços:
 
 ```bash
