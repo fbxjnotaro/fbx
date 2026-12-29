@@ -381,20 +381,16 @@
     "location": {
       "button": "Zone de recherche et position",
       "finding": "Recherche de votre région…",
-      "yourArea": "Votre région",
       "myLocation": "Votre position",
       "mapArea": "Zone de la carte",
       "yourAddress": "Votre adresse",
-      "fallbackArea": "Zone par défaut",
-      "fallbackPrecision": "Région non détectée · choisir une ville",
       "km": "{km} km",
       "mode": {
-        "approximate": "Zone approximative (IP)",
+        "default": "Choisir une ville",
         "precise": "Position précise",
         "manual": "Zone choisie",
         "address": "Adresse du profil"
-      },
-      "deniedApproximate": "Position refusée · approximative par IP"
+      }
     },
     "map": {
       "label": "Carte des événements",
@@ -455,8 +451,8 @@
       "useInterests": "Utiliser mes centres d’intérêt",
       "error": "Impossible de charger les événements pour le moment.",
       "retry": "Réessayer",
-      "denied": "La position précise est désactivée. Explorez autour de votre position approximative ou choisissez une zone.",
-      "unavailable": "Votre position précise n’est pas disponible. Explorez autour de votre position approximative ou choisissez une zone.",
+      "denied": "La position précise est désactivée. La carte s’ouvre à Rapperswil. Choisissez une zone ou enregistrez votre adresse.",
+      "unavailable": "Votre position précise n’est pas disponible. La carte s’ouvre à Rapperswil. Choisissez une zone ou enregistrez votre adresse.",
       "chooseArea": "Choisir une zone"
     },
     "plusNotice": "{count, plural, one {# événement} other {# événements}} avec à manger ou à boire offert dans un rayon de 50 km ces 90 prochains jours.",
