@@ -22,6 +22,33 @@ End users and Partners see **FBX Payments** / **Payout setup** in the app — no
 
 Legacy Flutter pricing ($20 Business / $100 Partner) and single `myBusinessId` are **deprecated**.
 
+## fbx Plus
+
+Plus shows which events have free food or drink. It is separate from Partner and Business ([issue 73](https://github.com/fbxjnotaro/fbx/issues/73)).
+
+| | Rule |
+|---|---|
+| Switch | `PLUS_ENABLED`, off by default. Off: no sale, no links to Plus, and everyone sees the offers. The rules below apply when it is on |
+| Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
+| Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
+| Sale | Opens for everyone when all of fbx has 8 or more events with free food or drink in the next 90 days. The count for 50 km around the customer is shown but decides nothing |
+| Plus only | Which events have the offer, what it is (`free_offer`), its map filter, its interests, and the new-event email |
+| Cut | Made in Core. `free_food`, `free_drink` and `free_offer` are `null` for a viewer without Plus. The owner and the Admin see them |
+| State | Only a signed webhook activates it. Cancelling and keeping the plan are also stored from Stripe's answer, so the page is right at once. A cancelled plan works until the paid period ends |
+| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt. The payment email links to the invoice PDF at Stripe |
+
+| Method | Path |
+|--------|------|
+| GET | `/v1/plus/offers?lat&lng`: prices and the totals on the whole map for everyone; `sale_open`, and `sale_count`, the events that decide it; the count around the point with a session |
+| GET | `/v1/plus/me` |
+| POST | `/v1/plus/checkout` `{ interval }` → `{ client_secret }` for the Payment Element |
+| POST | `/v1/plus/cancel`, `/v1/plus/resume` |
+| GET, POST, PUT | `/v1/plus/payment-method`: read the card, start a change, save the new card |
+
+Tables: `plus_subscriptions` (one per Stripe subscription), `plus_notices` (emails already sent), `users.plus_customer_id`. Plus has its own Stripe customer because one customer cannot have active subscriptions in USD and CHF.
+
+Stripe setup: `python -m fbx_platform.cli setup-plus-stripe` prints `STRIPE_PLUS_MONTH_PRICE_ID` and `STRIPE_PLUS_YEAR_PRICE_ID`. The webhook endpoint needs API version `2025-03-31` or later and these events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Exact steps for the Stripe test and the launch, in Portuguese: [docs/plus-lancamento.md](../docs/plus-lancamento.md).
+
 ## Entity diagram
 
 ```mermaid
@@ -170,11 +197,53 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 
 **Gating:** `POST /plans` and `POST /plans/{id}/checkout` require `connect_onboarding_complete` (merchant `card_payments` active).
 
+### Selling tickets in CHF (sandbox only)
+
+A signed-in person with a verified e-mail becomes a seller at `/sell` on the web. No Partner or Business subscription is needed. This is separate from the Connect flow above: it has its own table, `connect_sellers`, and does not use `businesses.stripe_connect_account_id`.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/sellers/me` | The caller's business and the state of its seller account |
+| `POST /v1/sellers` | `{ title, entity_type }`: creates the business if needed and its Stripe account. Safe to repeat |
+| `POST /v1/sellers/{business_id}/account-session` | Client secret for the embedded components. Only the business owner; everyone else gets 403, admins too |
+
+- Onboarding, status, payments and payouts are embedded Stripe components on the fbx site. There is no hosted Stripe page and no Express dashboard.
+- Payouts are manual. The seller cannot withdraw, use instant payouts or change the schedule.
+- Every route answers 503 `sellers_unavailable` unless Core has an `sk_test_` key, a `pk_test_` key and `STRIPE_CONNECT_WEBHOOK_SECRET`.
+- fbx shows the state stored from webhooks. An event is only a signal: Core reads the account again from Stripe.
+
+#### Second factor
+
+Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`), so fbx asks for a second factor itself. Signing in does not change, with a password or with Google. `POST /v1/sellers` and `POST /v1/sellers/{business_id}/account-session` answer 403 `second_factor_required` unless the session gave a code in the last 30 minutes (`SECOND_FACTOR_VALID_MINUTES`). `GET /v1/sellers/me` shows only the state of the account and does not need it.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/auth/second-factor` | Set up or not, given in this session or not, recovery codes left |
+| `POST /v1/auth/second-factor/setup` | E-mails a 6-digit code. Also starts the change to another phone |
+| `POST /v1/auth/second-factor/setup/email` | `{ code }` from the e-mail → secret and QR code for the authenticator app |
+| `POST /v1/auth/second-factor/setup/app` | `{ code }` from the app → turned on, 10 recovery codes shown once |
+| `POST /v1/auth/second-factor/verify` | `{ code }` from the app, or a recovery code |
+| `POST /v1/auth/second-factor/recovery-codes` | 10 new recovery codes, the old ones stop working |
+
+- Once it is set up, changing the phone or the recovery codes needs a fresh second factor.
+- Each code works once. After 5 wrong codes nothing is accepted for 15 minutes, and then each further wrong code locks again until a right one is given.
+- A password reset does not remove the second factor.
+- Secrets are encrypted with `SECOND_FACTOR_KEY`. Without that key nobody can set up or open a seller account.
+- **Lost phone and lost recovery codes:** check who is asking, then run `docker compose exec core python -m fbx_platform.cli reset-second-factor <e-mail>`. It removes the second factor, signs the user out everywhere and tells them by e-mail.
+- A Stripe session that is already open in the browser lives until Stripe ends it, also when the 30 minutes run out first.
+
+**Not covered:** the older Connect flow above (`/v1/businesses/{id}/connect/...`) still needs only a login, and it is not limited to test keys.
+
 ### Webhooks
 
-| Method | Path |
-|--------|------|
-| POST | `/v1/webhooks/stripe` |
+| Method | Path | Secret |
+|--------|------|--------|
+| POST | `/v1/webhooks/stripe` | `STRIPE_WEBHOOK_SECRET` |
+| POST | `/v1/webhooks/stripe/connect` | `STRIPE_CONNECT_WEBHOOK_SECRET` |
+
+Both refuse an event without a valid signature, also when the secret is not set. A processed event id is kept in `stripe_events`, so a repeat does nothing. A failed event is not kept, so Stripe's retry runs it again.
+
+`/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
 
 ## Stripe setup (test mode)
 
@@ -182,13 +251,14 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 2. Create Products/Prices in Stripe Dashboard (or use env price IDs):
    - Partner platform: $39/mo → `STRIPE_PARTNER_PRICE_ID`
    - Per business: $49/mo → `STRIPE_BUSINESS_PRICE_ID`
-3. Core `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_API_VERSION` (preview, e.g. `2025-12-15.clover`), `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`, price IDs, redirect URLs. **Do not** put the secret in `front/`.
+3. Core `.env`: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`, price IDs, redirect URLs. **Do not** put the secret in `front/`.
 4. Web `.env.local`: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (optional, for future Stripe.js on marketing).
 5. Flutter (all platforms): `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_...` for PaymentSheet and embedded Connect (Financial Connections, live-mode person tokens).
 6. Webhook endpoint: `https://api.functionalbox.com/v1/webhooks/stripe`
 7. Events:
    - `checkout.session.completed`
    - `customer.subscription.updated`, `customer.subscription.deleted`
+   - for [fbx Plus](#fbx-plus): `customer.subscription.created`, `invoice.paid`, `invoice.payment_failed`
    - `v2.core.account.created`, `v2.core.account.updated`
    - (optional during v1→v2 transition) `account.updated`
 
@@ -196,7 +266,7 @@ Paid Firestore events use embedded Checkout `mode=payment` on the business Conne
 
 ```bash
 stripe listen --forward-to localhost:8000/v1/webhooks/stripe \
-  --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,v2.core.account.updated,v2.core.account.created
+  --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed,v2.core.account.updated,v2.core.account.created
 ```
 
 When `STRIPE_SECRET_KEY` is unset, Core returns stub checkout URLs (local dev / pytest).

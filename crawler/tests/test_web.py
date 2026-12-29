@@ -4,7 +4,10 @@ import json
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
+import pytest
+
 from fbx_crawler.cli import main
+from fbx_crawler.pages import events_from_page
 
 YOGA = """<!doctype html>
 <html lang="de"><head><title>Seeyoga</title>
@@ -149,3 +152,26 @@ def test_search_http_200_without_results_is_search_empty(pages, tmp_path, capsys
     assert report["phase"] == "failed"
     assert report["error"].startswith("search_empty:")
     assert list((tmp_path / "out").rglob("*.ready")) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "food", "drink", "offer"),
+    [
+        ("Fest. Gratis Getränk für alle! Musik.", None, True, "Gratis Getränk für alle!"),
+        ("Free food and free drinks at noon", True, True, "Free food and free drinks at noon"),
+        ("Kein gratis Getränk.", None, None, ""),
+        ("Neujahrsapéro im Saal.", None, None, ""),
+    ],
+)
+def test_the_offer_is_the_sentence_that_states_it(text, food, drink, offer):
+    [event] = events_from_page("https://example.ch/fest", YOGA.replace("Yoga am See. Gratis Getränk.", text).replace("Gratis Getränk.</p>", "</p>"))
+    assert (event.free_food, event.free_drink, event.free_offer) == (food, drink, offer)
+
+
+def test_an_offer_inside_long_text_without_sentences_is_cut_around_the_phrase():
+    page = YOGA.replace("Wellness. Gratis Getränk.", "Menu Kontakt " * 40 + "gratis essen " + "Impressum " * 40).replace(
+        "Yoga am See. Gratis Getränk.", "Yoga"
+    )
+    [event] = events_from_page("https://example.ch/fest", page)
+    assert "gratis essen" in event.free_offer
+    assert len(event.free_offer) < 180

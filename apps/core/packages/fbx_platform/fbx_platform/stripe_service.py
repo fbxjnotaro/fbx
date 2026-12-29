@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from fastapi import HTTPException, status
+
 from fbx_platform.config import get_settings
+
+# Newer versions (endive) break the fbx Plus card change. A code constant, so no .env can move it.
+STRIPE_API_VERSION = "2026-05-27.dahlia"
 
 
 class AccountsV2UnavailableError(Exception):
@@ -26,28 +32,45 @@ class ConnectAccountStatus:
     payouts_enabled: bool = False
 
 
-def _stripe_module():
+def stripe_api():
+    """Stripe with any key. Only fbx Plus may take real money, so everything else uses `_stripe_module`."""
     settings = get_settings()
     if not settings.stripe_enabled:
         return None
     import stripe
 
     stripe.api_key = settings.stripe_secret_key
+    stripe.api_version = STRIPE_API_VERSION
     return stripe
 
 
+def _refuse_real_or_free_payments() -> None:
+    """Partner, business and ticket payments were never prepared for real money.
+
+    Without a key they are simulated and count as paid, so a server must refuse them too.
+    """
+    settings = get_settings()
+    if settings.stripe_enabled:
+        allowed = settings.stripe_secret_key.startswith(("sk_test_", "rk_test_"))
+    else:
+        allowed = settings.simulate_payments
+    if not allowed:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="payments_unavailable")
+
+
+def _stripe_module():
+    _refuse_real_or_free_payments()
+    return stripe_api()
+
+
 def _stripe_client_v2():
+    _refuse_real_or_free_payments()
     settings = get_settings()
     if not settings.stripe_enabled:
         return None
     import stripe
 
-    return stripe.StripeClient(settings.stripe_secret_key)
-
-
-def _v2_options() -> dict[str, str]:
-    settings = get_settings()
-    return {"stripe_version": settings.stripe_api_version}
+    return stripe.StripeClient(settings.stripe_secret_key, stripe_version=STRIPE_API_VERSION)
 
 
 def _account_to_dict(account: Any) -> dict[str, Any]:
@@ -343,7 +366,6 @@ def create_connect_account_embedded(
                     },
                 },
             },
-            options=_v2_options(),
         )
         return account.id
     except Exception as exc:
@@ -416,7 +438,6 @@ def create_connect_onboarding_link(
                     },
                 },
             },
-            options=_v2_options(),
         )
         return link.url
     except Exception as exc:
@@ -453,7 +474,6 @@ def retrieve_connect_account(
             params={
                 "include": ["configuration.merchant", "requirements"],
             },
-            options=_v2_options(),
         )
         return _account_to_dict(account)
     except Exception as exc:
@@ -553,7 +573,6 @@ def get_connect_requirements_payload(
                     "identity",
                 ],
             },
-            options=_v2_options(),
         )
     except Exception as exc:
         if not _accounts_v2_unavailable(exc):
@@ -585,7 +604,6 @@ def update_connect_account_identity(account_id: str, params: dict[str, Any]) -> 
     account = client.v2.core.accounts.update(
         account_id,
         params=params,
-        options=_v2_options(),
     )
     return get_connect_requirements_payload(account.id)
 
@@ -598,7 +616,6 @@ def create_connect_person_token(account_id: str, person_params: dict[str, Any]) 
     token = client.v2.core.accounts.person_tokens.create(
         account_id,
         params=person_params,
-        options=_v2_options(),
     )
     return token.id
 
@@ -691,7 +708,6 @@ def attach_connect_person(
         client.v2.core.accounts.persons.create(
             account_id,
             params=params,
-            options=_v2_options(),
         )
     except AttributeError:
         update_connect_account_identity(
@@ -819,7 +835,6 @@ def submit_embedded_connect(account_id: str, account_token: str | None = None) -
     client.v2.core.accounts.update(
         account_id,
         params=params,
-        options=_v2_options(),
     )
     return get_connect_requirements_payload(account_id)
 
@@ -852,22 +867,21 @@ def create_product_and_price(
     return product.id, price.id
 
 
-def construct_webhook_event(payload: bytes, sig_header: str | None) -> dict[str, Any] | None:
-    settings = get_settings()
-    stripe = _stripe_module()
-    if stripe is None:
+def verify_webhook_event(
+    payload: bytes, sig_header: str | None, secret: str | None
+) -> dict[str, Any] | None:
+    """The event, or None unless it carries a valid signature made with this secret."""
+    if not secret or not sig_header:
         return None
-    if not settings.stripe_webhook_secret or not sig_header:
-        return None
-    import stripe as stripe_mod
+    import stripe
 
     try:
-        event = stripe_mod.Webhook.construct_event(
-            payload, sig_header, settings.stripe_webhook_secret
+        stripe.WebhookSignature.verify_header(
+            payload.decode(errors="replace"), sig_header, secret, stripe.Webhook.DEFAULT_TOLERANCE
         )
-    except stripe_mod.SignatureVerificationError:
+    except stripe.SignatureVerificationError:
         return None
-    return event
+    return json.loads(payload)
 
 
 def parse_period_end(timestamp: int | None) -> datetime | None:

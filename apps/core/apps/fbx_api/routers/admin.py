@@ -23,7 +23,7 @@ def _account(user: User) -> AdminAccountResponse:
 
 
 def _admin_event(event: Event, owner: User | None) -> AdminEventResponse:
-    payload = _event_to_response(event).model_dump()
+    payload = _event_to_response(event, sees_offer=True).model_dump()
     payload["owner_email"] = owner.email if owner else None
     return AdminEventResponse.model_validate(payload)
 

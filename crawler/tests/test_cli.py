@@ -36,6 +36,7 @@ COLUMNS = [
     "free_entry",
     "free_food",
     "free_drink",
+    "free_offer",
     "source_name",
     "source_url",
     "organizer_email",
@@ -43,7 +44,7 @@ COLUMNS = [
     "recurrence_rule",
     "active",
 ]
-TEXT_COLUMNS = ["title", "description", "location", "tags", "source_name", "source_url", "organizer_email", "recurrence_rule"]
+TEXT_COLUMNS = ["title", "description", "location", "tags", "free_offer", "source_name", "source_url", "organizer_email", "recurrence_rule"]
 ACCEPTED_URLS = {"https://fixture.invalid/yoga", "https://fixture.invalid/run", "https://fixture.invalid/inject"}
 
 

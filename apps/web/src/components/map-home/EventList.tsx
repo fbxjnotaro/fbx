@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { EventsStatus } from "@/lib/map-home/use-discovery-events";
 import {
   MAX_RADIUS_KM,
@@ -28,6 +28,7 @@ export function EventList({
   showLocationNotice,
   precise,
   interests,
+  plusNotice,
   expanded,
   onToggleExpanded,
   onRetry,
@@ -51,6 +52,7 @@ export function EventList({
   precise: PreciseStatus;
   /** Whether saved interests narrow the search, or are paused for this visit. */
   interests: "none" | "filtering" | "paused";
+  plusNotice: ReactNode;
   expanded: boolean;
   onToggleExpanded: () => void;
   onRetry: () => void;
@@ -122,6 +124,8 @@ export function EventList({
           </div>
         </div>
       )}
+
+      {plusNotice}
 
       {interests === "paused" && (
         <div className={styles.notice} role="status">

@@ -249,6 +249,40 @@
   min-height: 40px;
 }
 
+.root .chipLocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  border-style: dashed;
+  border-color: #b9b7aa;
+  background: transparent;
+  color: var(--muted);
+}
+
+.root .chipLocked:hover {
+  border-color: var(--orange);
+  color: var(--ink);
+}
+
+.plusTag {
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: #fff4ec;
+  color: #87341f;
+  font-size: 11px;
+}
+
+.chipLink {
+  display: inline-flex;
+  align-items: center;
+}
+
+.plusPrice {
+  margin: 12px 0 18px;
+  font-weight: 700;
+}
+
 .root .chip[aria-pressed="true"],
 .root .primary {
   background: var(--orange);
@@ -620,6 +654,13 @@
   min-height: 32px;
   padding: 5px 12px;
   font-size: 12px;
+}
+
+.plusLink {
+  display: block;
+  color: #87341f;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .demoNote {

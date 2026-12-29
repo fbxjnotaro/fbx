@@ -27,6 +27,7 @@ from fbx_platform.config import get_settings
 from fbx_platform.database import get_db
 from fbx_platform.models import Business
 from fbx_platform.stripe_service import (
+    STRIPE_API_VERSION,
     AccountsV2UnavailableError,
     accept_connect_tos,
     attach_connect_documents,
@@ -116,7 +117,7 @@ def connect_config() -> ConnectConfigResponse:
     ) else "secret"
     return ConnectConfigResponse(
         publishable_key=settings.stripe_publishable_key,
-        stripe_api_version=settings.stripe_api_version,
+        stripe_api_version=STRIPE_API_VERSION,
         token_mode=token_mode,
     )
 

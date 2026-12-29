@@ -11,6 +11,7 @@ import {
   readGoogleReturn,
   startGoogle,
 } from "@/lib/google-auth";
+import { pathAfterLogin } from "@/lib/plus/return-to";
 import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useState } from "react";
 
@@ -41,7 +42,7 @@ export function GoogleAuthPanel({
       return;
     }
     if (result.status === "signed_in") {
-      router.replace("/explore");
+      router.replace(pathAfterLogin());
       return;
     }
     if ((result.status === "signup" || result.status === "link_required") && result.ticket) {
@@ -90,7 +91,7 @@ export function GoogleAuthPanel({
         email,
         accept_terms: true,
       });
-      router.replace("/explore");
+      router.replace(pathAfterLogin());
     } catch (err) {
       const key = authErrorKey(err);
       onError(key ? t(key as "errors.signUpFailed") : t("errors.signUpFailed"));
@@ -107,7 +108,7 @@ export function GoogleAuthPanel({
     setBusy(true);
     try {
       await linkGoogle({ ticket, email, password });
-      router.replace("/explore");
+      router.replace(pathAfterLogin());
     } catch (err) {
       const key = authErrorKey(err);
       onError(key ? t(key as "errors.invalidCredential") : t("errors.loginFailed"));

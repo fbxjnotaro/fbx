@@ -80,7 +80,7 @@ The run prints a JSON report to stdout. The report has the phase, the batch path
 
 - `OUT/.lock` holds the run lock. A second run exits as `blocked` while the first one runs.
 - `OUT/work/` holds the CSV while the run writes it. The next run deletes anything left there.
-- `OUT/incoming/NAME.csv` is the batch in the importer template format: 26 columns, comma delimiter, UTF-8 without BOM.
+- `OUT/incoming/NAME.csv` is the batch in the importer template format: 27 columns, comma delimiter, UTF-8 without BOM.
 - `OUT/incoming/NAME.sha256` holds the checksum in `sha256sum -c` format.
 - `OUT/incoming/NAME.ready` appears last, after the CSV and the checksum. An interrupted or timed-out run leaves no `.ready`.
 
@@ -98,6 +98,6 @@ The report lists every event that breaks one of these rules, with a reason:
 
 A run fails without a `.ready` when it accepts no event, or more than 500, the importer limit.
 
-`free_entry`, `free_food`, and `free_drink` are written only when the source states them. Otherwise the cell stays empty. A text cell that starts with `=`, `+`, `-`, or `@`, after any leading whitespace, gets a `'` prefix.
+`free_entry`, `free_food`, and `free_drink` are written only when the source states them. Otherwise the cell stays empty. `free_offer` holds the sentence that states the free food or drink. The importer refuses a `free_food` or `free_drink` row without it, so an authorized source must send `free_offer` too. A text cell that starts with `=`, `+`, `-`, or `@`, after any leading whitespace, gets a `'` prefix.
 
 `external_id` is the first 32 hex characters of the SHA-256 of `source_id`. The same source event keeps its `external_id` across runs, so a second import updates it.

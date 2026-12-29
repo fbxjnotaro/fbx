@@ -53,6 +53,8 @@ _FREE_DRINK = (
     "boisson gratuite",
     "bevanda gratuita",
 )
+_SENTENCE_ENDS = ".!?|•"
+_OFFER_CONTEXT = 80
 _NEGATIONS = ("kein ", "keine ", "no ", "not ", "ohne ", "sem ", "sans ", "senza ")
 _EVENT_TYPES = frozenset(
     name.lower()
@@ -99,7 +101,7 @@ def _from_ld(
     if not title:
         return None
     description = _text(item.get("description"))
-    blob = " ".join(part for part in (title, description, _text(item.get("keywords")), page_text) if part)
+    blob = " | ".join(part for part in (title, description, _text(item.get("keywords")), page_text) if part)
     location = item.get("location")
     place, latitude, longitude = _place(location)
     start = _datetime(item.get("startDate"))
@@ -107,6 +109,7 @@ def _from_ld(
     price, currency, free_entry = _price(item)
     source_id = _text(item.get("@id")) or _text(item.get("url")) or f"{page_url}#{index}"
     kind = _kind(blob)
+    food, drink = _statement(blob, _FREE_FOOD), _statement(blob, _FREE_DRINK)
     return SourceEvent(
         source_id=f"web:{source_id}",
         source_url=page_url if page_url.startswith(("http://", "https://")) else "",
@@ -123,8 +126,9 @@ def _from_ld(
         currency=currency or "CHF",
         kind=kind,
         free_entry=free_entry,
-        free_food=_stated(blob, _FREE_FOOD),
-        free_drink=_stated(blob, _FREE_DRINK),
+        free_food=True if food else None,
+        free_drink=True if drink else None,
+        free_offer=" ".join(dict.fromkeys(phrase for phrase in (food, drink) if phrase)),
         is_all_day=start is not None and start.hour == 0 and start.minute == 0 and "T" not in str(item.get("startDate")),
     )
 
@@ -237,8 +241,10 @@ def _kind(text: str) -> Literal["sport", "wellness"] | None:
     return None
 
 
-def _stated(text: str, phrases: tuple[str, ...]) -> bool | None:
-    folded = " ".join(text.lower().split())
+def _statement(text: str, phrases: tuple[str, ...]) -> str | None:
+    """The sentence that states the offer. The importer asks for it as evidence."""
+    flat = " ".join(text.split())
+    folded = flat.lower()
     for phrase in phrases:
         index = folded.find(phrase)
         if index < 0:
@@ -246,8 +252,22 @@ def _stated(text: str, phrases: tuple[str, ...]) -> bool | None:
         prefix = folded[max(0, index - 12) : index]
         if any(prefix.endswith(negation) for negation in _NEGATIONS):
             continue
-        return True
+        return _sentence_around(flat if len(flat) == len(folded) else folded, index, index + len(phrase))
     return None
+
+
+def _sentence_around(text: str, start: int, end: int) -> str:
+    before = text[max(0, start - _OFFER_CONTEXT) : start]
+    after = text[end : end + _OFFER_CONTEXT]
+    cut = max(before.rfind(mark) for mark in _SENTENCE_ENDS)
+    if cut < 0 and start > _OFFER_CONTEXT:
+        cut = before.find(" ")
+    stops = [at for mark in _SENTENCE_ENDS if (at := after.find(mark)) >= 0]
+    if stops:
+        after = after[: min(stops) + 1]
+    elif end + _OFFER_CONTEXT < len(text):
+        after = after[: max(after.rfind(" "), 0)]
+    return (before[cut + 1 :] + text[start:end] + after).strip(" |•")
 
 
 def _datetime(value: Any) -> datetime | None:

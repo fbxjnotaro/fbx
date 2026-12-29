@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Link } from "@/i18n/navigation";
 import { benefitsOf } from "@/lib/map-home/filters";
 import { formatDateRange, formatDistance, formatPaidPrice } from "@/lib/map-home/format";
 import { googleMapsDirectionsUrl } from "@/lib/map-home/google-maps";
@@ -12,14 +13,17 @@ import styles from "./map-home.module.css";
 /** Non-modal so the map stays visible and interactive: drawer on desktop, bottom sheet on mobile. */
 export function EventDetailsSheet({
   event,
+  pricesHref,
   onClose,
   sheetRef,
 }: {
   event: DiscoveryEvent;
+  pricesHref: string;
   onClose: () => void;
   sheetRef: RefObject<HTMLElement | null>;
 }) {
   const t = useTranslations("mapHome");
+  const tPlus = useTranslations("plus");
   const locale = useLocale();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -50,7 +54,12 @@ export function EventDetailsSheet({
         : t("details.priceUnknown");
   const sourceText =
     source.kind === "imported"
-      ? t("details.sourceImported", { name: source.name })
+      ? [
+          source.addedByAdmin && t("details.addedByAdmin"),
+          t("details.sourceImported", { name: source.name }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : source.addedByAdmin
         ? t("details.addedByAdmin")
         : source.host
@@ -95,14 +104,19 @@ export function EventDetailsSheet({
         <dd>{priceText}</dd>
         <dt>{t("details.benefits")}</dt>
         <dd>
-          {benefits.length > 0
-            ? benefits.map((benefit) => t(`benefits.${benefit}`)).join(", ")
-            : t("details.noBenefits")}
+          {benefits.map((benefit) => t(`benefits.${benefit}`)).join(", ")}
+          {event.offerHidden ? (
+            <Link href={pricesHref} className={styles.plusLink}>
+              {tPlus("sentence")}
+            </Link>
+          ) : (
+            benefits.length === 0 && t("details.noBenefits")
+          )}
         </dd>
-        {event.conditions && (
+        {event.offer && (
           <>
-            <dt>{t("details.conditions")}</dt>
-            <dd>{event.conditions}</dd>
+            <dt>{t("details.offer")}</dt>
+            <dd>{event.offer}</dd>
           </>
         )}
         <dt>{t("details.source")}</dt>

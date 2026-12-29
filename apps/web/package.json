@@ -9,6 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource-variable/roboto": "^6.0.1",
+    "@stripe/connect-js": "^3.5.1",
+    "@stripe/stripe-js": "^9.17.0",
     "country-flag-icons": "^1.6.17",
     "leaflet": "^1.9.4",
     "next": "16.2.7",
