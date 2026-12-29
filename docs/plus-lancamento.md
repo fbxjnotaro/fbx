@@ -32,6 +32,8 @@ curl https://api.stripe.com/v1/webhook_endpoints -u "$SK:" \
   -d "enabled_events[]=invoice.payment_failed"
 ```
 
+Se criar ou editar o webhook na página do Stripe, escolha `customer.subscription.*` e não `subscription_schedule.*`: os nomes são parecidos, mas os segundos são outra coisa. Com os errados a compra funciona, porque basta o `invoice.paid`, mas o fbx não recebe cancelamentos nem o fim da assinatura.
+
 A resposta traz `"secret": "whsec_..."`. Só aparece agora. Crie também o produto e os dois preços:
 
 ```bash
@@ -116,7 +118,7 @@ O sandbox e a conta real são separados. Chaves, produto, preços e webhook do s
 5. **Pagamentos falhados:** em [Billing → Revenue recovery → Retries](https://dashboard.stripe.com/revenue_recovery/retries), cancelar a assinatura quando todas as tentativas falharem.
 6. **Chaves:** em [API keys](https://dashboard.stripe.com/apikeys), copie `pk_live_...` e crie uma chave secreta com "Full access (except sensitive permissions)". Essa não pode enviar dinheiro para fora nem criar contas de vendedor. O Stripe mostra-a uma só vez: guarde-a num gestor de palavras-passe.
 
-O cliente ainda não recebe a fatura do Stripe. O e-mail do fbx traz só o número dela.
+O e-mail de pagamento do fbx traz o número da fatura e um link para o PDF. O Stripe não envia nada ao cliente. O link deixa de funcionar 30 a 60 dias depois.
 
 ### No servidor
 
@@ -126,7 +128,7 @@ Na pasta de produção:
 
 1. Ponha as duas chaves em `STRIPE_SECRET_KEY` e `STRIPE_PUBLISHABLE_KEY`, em `apps/core/.env`. Não as ponha em `apps/api/.env`: esse serviço antigo cria pagamentos sem login. Com chaves reais, no Core só o Plus aceita pagamentos. Vendedores, Partner, Business e bilhetes ficam indisponíveis.
 2. Crie o webhook com o comando da secção 1 e o URL `https://functionalbox.com/v1/webhooks/stripe`. Se já existir um para este URL na conta real, apague-o primeiro.
-3. Crie o produto e os preços. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
+3. Crie o produto e os preços, se a conta real ainda não os tiver. "Copy to live mode", no sandbox, já os cria, e cada clique cria outro produto. Nesse caso copie só os IDs `price_...`. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
 
    ```bash
    SK=$(grep '^STRIPE_SECRET_KEY=' apps/core/.env | tail -n1 | cut -d= -f2-)

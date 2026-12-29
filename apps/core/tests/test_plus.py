@@ -386,6 +386,7 @@ def test_only_the_paid_webhook_activates_plus(client, fake_stripe, interval, amo
     [email] = mailer.outbox
     assert (email.to, email.subject) == ("member@example.com", "Functional Box: fbx Plus payment received")
     assert amount in email.body
+    assert "within 30 days: https://pay.stripe.com/invoice/in_" in email.body
     assert email.html == mailer.render_html(email.subject, email.body)
     assert f'src="cid:{mailer.LOGO_CONTENT_ID}"' in email.html
 
@@ -476,7 +477,8 @@ def test_cancel_keeps_access_until_the_period_ends(client, fake_stripe, db_sessi
 
     answer = client.post("/v1/plus/cancel", headers=MEMBER).json()
     assert (answer["active"], answer["cancel_at_period_end"]) == (True, True)
-    assert db_session.get(PlusSubscription, subscription).cancel_at_period_end is False
+    assert _me(client) == answer, "the page must not wait for the webhook"
+    assert not mailer.outbox
     events = _deliver(client, fake_stripe)
     _deliver(client, fake_stripe, events)
     assert _me(client) == answer
@@ -506,8 +508,9 @@ def test_resume_keeps_the_plan(client, fake_stripe):
     _subscribe(client, fake_stripe)
     client.post("/v1/plus/cancel", headers=MEMBER)
     answer = client.post("/v1/plus/resume", headers=MEMBER).json()
-    _deliver(client, fake_stripe)
     assert answer["cancel_at_period_end"] is False
+    assert _me(client) == answer
+    _deliver(client, fake_stripe)
     assert _me(client) == answer
 
 

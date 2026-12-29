@@ -95,16 +95,18 @@ def start_checkout(db: Session, user: User, interval: Interval) -> str:
 
 
 def set_cancel_at_period_end(db: Session, user: User, cancel: bool) -> PlusSubscription:
-    """What Stripe answered. The stored copy changes when the webhook arrives."""
+    """Stored at once, so the page is right before the webhook arrives. The webhook sends the e-mail."""
+    # The webhook takes the same lock, so an older state cannot overwrite a newer one.
+    _lock_user(db, user.id)
     stripe, subscription = _managed(db, user)
     stripe_id = subscription.stripe_subscription_id
     if cancel and is_payment_failed(subscription):
         answer = stripe.Subscription.cancel(stripe_id)
     else:
         answer = stripe.Subscription.modify(stripe_id, cancel_at_period_end=cancel)
-    return PlusSubscription(
-        stripe_subscription_id=stripe_id, user_id=user.id, **_fields(_account_to_dict(answer))
-    )
+    _store(subscription, _account_to_dict(answer))
+    db.commit()
+    return subscription
 
 
 def get_card(db: Session, user: User) -> dict[str, Any] | None:
@@ -166,8 +168,7 @@ def handle_webhook(db: Session, event_type: str, data: dict[str, Any]) -> bool:
     if subscription is None:
         subscription = PlusSubscription(stripe_subscription_id=subscription_id, user_id=user.id)
         db.add(subscription)
-    for field, value in _fields(answer).items():
-        setattr(subscription, field, value)
+    _store(subscription, answer)
     db.commit()
 
     if event_type == "invoice.paid" and data.get("amount_paid"):
@@ -271,6 +272,11 @@ def _price(subscription: dict[str, Any]) -> dict[str, Any]:
 def _client_secret(subscription: dict[str, Any]) -> str | None:
     invoice = subscription.get("latest_invoice") or {}
     return (invoice.get("confirmation_secret") or {}).get("client_secret")
+
+
+def _store(row: PlusSubscription, subscription: dict[str, Any]) -> None:
+    for field, value in _fields(subscription).items():
+        setattr(row, field, value)
 
 
 def _fields(subscription: dict[str, Any]) -> dict[str, Any]:

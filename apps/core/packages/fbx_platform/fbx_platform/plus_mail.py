@@ -27,6 +27,9 @@ def send_payment_received(
     db: Session, user: User, subscription: PlusSubscription, invoice: dict
 ) -> None:
     number = f"\nInvoice: {invoice['number']}" if invoice.get("number") else ""
+    # Stripe stops serving the link 30 to 60 days after the invoice is due.
+    pdf = invoice.get("invoice_pdf")
+    download = f"Download your invoice (PDF) within 30 days: {pdf}\n\n" if pdf else ""
     _send_once(
         db,
         [f"paid:{invoice['id']}"],
@@ -35,6 +38,7 @@ def send_payment_received(
         f"Thank you. We received your payment for fbx Plus.\n\n"
         f"Plan: {_plan(subscription)}\nPaid: {_amount(invoice, 'amount_paid')}{number}\n"
         f"Next renewal: {_day(subscription.current_period_end)}\n\n"
+        f"{download}"
         f"See events with free food or drinks: {_web('explore')}\n"
         f"Manage or cancel your plan: {_web('plus')}",
     )

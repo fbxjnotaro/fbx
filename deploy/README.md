@@ -24,13 +24,13 @@ Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored)
 | --- | --- | --- |
 | `RESEND_API_KEY`, `EMAIL_FROM` (deploy fails if empty), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, Stripe (deploy fails with `STRIPE_SECRET_KEY` but no `STRIPE_WEBHOOK_SECRET`), `SECOND_FACTOR_KEY` (empty: seller area closed; keep a backup), session lifetimes, rate limits | `apps/core/.env` | `deploy/env.*.local` |
 | Every `FBX_*` knob (SSH target, deploy path, web URL, CORS, health URL) | `deploy/env.*.local` | `apps/core/.env` |
-| `SESSION_COOKIE_SECURE`, `AUTH_ALLOW_TEST_HEADER`, `PUBLIC_WEB_URL`, `CORS_ORIGINS` | `docker-compose.deploy.yml`, which reads `FBX_*` for URL and CORS | `apps/core/.env` |
+| `SESSION_COOKIE_SECURE`, `AUTH_ALLOW_TEST_HEADER`, `SIMULATE_PAYMENTS`, `PUBLIC_WEB_URL`, `CORS_ORIGINS` | `docker-compose.deploy.yml`, which reads `FBX_*` for URL and CORS | `apps/core/.env` |
 | `DATABASE_URL` | `docker-compose.yml` | `apps/core/.env` |
 | Web site URL, `/v1` rewrite target | Web image build args in `docker-compose.deploy.yml`, from `FBX_*` | `apps/web/.env.local` |
 | Payments service settings | `apps/api/.env` (optional) | `apps/core/.env` |
 
 Contabo always runs both files: `docker compose -f docker-compose.yml -f docker-compose.deploy.yml`.
-The deploy scripts pass both. For cookie, test header, URL, and CORS, `docker-compose.deploy.yml` wins over `apps/core/.env`.
+The deploy scripts pass both. For cookie, test header, simulated payments, URL, and CORS, `docker-compose.deploy.yml` wins over `apps/core/.env`.
 `docker-compose.override.yml` holds the local host ports and is never loaded on Contabo.
 
 ## Host ports and nginx
