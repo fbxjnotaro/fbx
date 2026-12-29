@@ -413,6 +413,22 @@ def test_repeated_and_late_webhooks_change_nothing(client, fake_stripe):
     assert len(mailer.outbox) == 1
 
 
+def test_a_live_key_takes_money_only_for_plus(client, fake_stripe, monkeypatch):
+    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_live_fake")
+    for path, body in (
+        ("/v1/payments/intent", {"amount": 1}),
+        ("/v1/platform/checkout", {"kind": "partner"}),
+        ("/v1/billing/payment-method/setup", {}),
+    ):
+        refused = client.post(path, json=body, headers=MEMBER)
+        assert (refused.status_code, refused.json()["detail"]) == (503, "payments_unavailable")
+    assert fake_stripe.requests == []
+
+    _offers(client, 8)
+    _subscribe(client, fake_stripe)
+    assert _me(client)["active"] is True
+
+
 def test_second_checkout_reuses_the_unfinished_one(client, fake_stripe):
     _offers(client, 8)
     first = _checkout(client).json()

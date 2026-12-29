@@ -18,7 +18,7 @@ from fbx_platform.plus import (
     is_payment_failed,
 )
 from fbx_platform.plus_mail import send_cancelled, send_payment_failed, send_payment_received
-from fbx_platform.stripe_service import _account_to_dict, _stripe_module, parse_period_end
+from fbx_platform.stripe_service import _account_to_dict, parse_period_end, stripe_api
 
 Interval = Literal["month", "year"]
 
@@ -60,7 +60,7 @@ def start_checkout(db: Session, user: User, interval: Interval) -> str:
     if not checkout_available():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="plus_unavailable")
 
-    stripe = _stripe_module()
+    stripe = stripe_api()
     customer_id = _ensure_customer(db, stripe, user)
     # One checkout at a time per account, or two tabs could start two subscriptions.
     _lock_user(db, user.id)
@@ -161,7 +161,7 @@ def handle_webhook(db: Session, event_type: str, data: dict[str, Any]) -> bool:
     if user is None:
         return True
     # Stripe repeats and reorders events, so store what the subscription is now, not what the event says.
-    answer = _account_to_dict(_stripe_module().Subscription.retrieve(subscription_id))
+    answer = _account_to_dict(stripe_api().Subscription.retrieve(subscription_id))
     subscription = db.get(PlusSubscription, subscription_id)
     if subscription is None:
         subscription = PlusSubscription(stripe_subscription_id=subscription_id, user_id=user.id)
@@ -181,7 +181,7 @@ def handle_webhook(db: Session, event_type: str, data: dict[str, Any]) -> bool:
 
 def create_test_prices() -> dict[Interval, str]:
     """Create or reuse the test product and its two prices. Refuses a live key."""
-    stripe = _stripe_module()
+    stripe = stripe_api()
     if stripe is None or not get_settings().stripe_secret_key.startswith(("sk_test_", "rk_test_")):
         raise ValueError("Set STRIPE_SECRET_KEY to a Stripe test key first.")
     try:
@@ -243,7 +243,7 @@ def _managed(db: Session, user: User) -> tuple[Any, PlusSubscription]:
     subscription = current_subscription(db, user.id)
     if subscription is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no_plus")
-    stripe = _stripe_module()
+    stripe = stripe_api()
     if stripe is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="plus_unavailable")
     return stripe, subscription
