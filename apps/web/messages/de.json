@@ -382,20 +382,16 @@
     "location": {
       "button": "Suchgebiet und Standort",
       "finding": "Deine Region wird ermittelt…",
-      "yourArea": "Deine Region",
       "myLocation": "Dein Standort",
       "mapArea": "Kartenausschnitt",
       "yourAddress": "Deine Adresse",
-      "fallbackArea": "Standardgebiet",
-      "fallbackPrecision": "Region nicht erkannt · Stadt wählen",
       "km": "{km} km",
       "mode": {
-        "approximate": "Ungefähres Gebiet (IP)",
+        "default": "Stadt wählen",
         "precise": "Genauer Standort",
         "manual": "Gewähltes Gebiet",
         "address": "Profiladresse"
-      },
-      "deniedApproximate": "Standort abgelehnt · ungefähr per IP"
+      }
     },
     "map": {
       "label": "Eventkarte",
@@ -456,8 +452,8 @@
       "useInterests": "Meine Interessen verwenden",
       "error": "Events konnten gerade nicht geladen werden.",
       "retry": "Erneut versuchen",
-      "denied": "Der genaue Standort ist aus. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
-      "unavailable": "Dein genauer Standort ist nicht verfügbar. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
+      "denied": "Der genaue Standort ist aus. Die Karte startet in Rapperswil. Wähle ein Gebiet oder speichere deine Adresse.",
+      "unavailable": "Dein genauer Standort ist nicht verfügbar. Die Karte startet in Rapperswil. Wähle ein Gebiet oder speichere deine Adresse.",
       "chooseArea": "Gebiet wählen"
     },
     "plusNotice": "{count, plural, one {# Event} other {# Events}} mit gratis Essen oder Getränken im Umkreis von 50 km in den nächsten 90 Tagen.",

@@ -49,7 +49,6 @@ export const cookiesIt: LegalDocumentContent = {
       items: [
         "Cloudflare Turnstile: protegge dai bot i moduli per l’accesso, la registrazione e la nuova password.",
         "OpenStreetMap: fornisce le immagini della mappa e trova i luoghi.",
-        "ipapi.co e, se non risponde, GeoJS o ipwho.is: dicono alla mappa dove ti trovi all’incirca, in base al tuo indirizzo IP.",
         "Stripe: fornisce il modulo della carta di fbx Plus e l’area venditori. I dati della carta vanno direttamente a Stripe e non arrivano mai a fbx.",
         "Google: solo se scegli di accedere con Google.",
       ],

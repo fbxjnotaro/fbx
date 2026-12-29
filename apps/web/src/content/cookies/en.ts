@@ -49,7 +49,6 @@ export const cookiesEn: LegalDocumentContent = {
       items: [
         "Cloudflare Turnstile: protects the forms for signing in, signing up and resetting a password against bots.",
         "OpenStreetMap: delivers the map images and finds places.",
-        "ipapi.co, and if it does not answer GeoJS or ipwho.is: tell the map roughly where you are, from your IP address.",
         "Stripe: provides the card form of fbx Plus and the seller area. Card details go straight to Stripe and never reach fbx.",
         "Google: only if you choose to sign in with Google.",
       ],

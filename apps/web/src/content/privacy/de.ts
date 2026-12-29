@@ -48,7 +48,6 @@ export const privacyDe: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Ungefährer Standort: Wenn du die Karte öffnest, fragt dein Browser einen externen Dienst, welcher Ort zu deiner IP-Adresse gehört, damit die Karte in deiner Nähe startet. Er fragt zuerst ipapi.co und nur, wenn keine Antwort kommt, GeoJS oder ipwho.is.",
         "Genauer Standort: Dein Browser fragt dich vorher. Stimmst du zu, geht die Position an unseren Server, um Events in der Nähe zu finden, und an OpenStreetMap, um den Ortsnamen zu erhalten. In deinem Konto speichern wir sie nicht. Du kannst die Erlaubnis im Browser zurücknehmen.",
         "Kartenbilder und Ortssuche: Dein Browser lädt die Karte von OpenStreetMap. OpenStreetMap erhält dabei deine IP-Adresse, den angezeigten Kartenausschnitt und die Orte, die du suchst.",
       ],
@@ -101,7 +100,7 @@ export const privacyDe: LegalDocumentContent = {
       type: "list",
       items: [
         "den Vertrag mit dir, für das Konto, fbx Plus und das Verkaufen (Art. 6 Abs. 1 lit. b);",
-        "unser berechtigtes Interesse an einer sicheren, funktionierenden Website, an einer Karte, die in deiner Nähe startet, und daran, öffentliche Events zu zeigen (Art. 6 Abs. 1 lit. f);",
+        "unser berechtigtes Interesse an einer sicheren, funktionierenden Website und daran, öffentliche Events zu zeigen (Art. 6 Abs. 1 lit. f);",
         "deine Einwilligung, für deinen genauen Standort (Art. 6 Abs. 1 lit. a). Du kannst sie jederzeit widerrufen;",
         "gesetzliche Pflichten, zum Beispiel zur Buchführung (Art. 6 Abs. 1 lit. c).",
       ],
@@ -120,8 +119,6 @@ export const privacyDe: LegalDocumentContent = {
         "Google, Irland und USA: nur wenn du dich mit Google anmeldest.",
         "Cloudflare, USA: Schutz der Formulare vor Bots.",
         "OpenStreetMap Foundation, Vereinigtes Königreich und Niederlande: Kartenbilder und Ortssuche. Die Kartenbilder kommen von Servern auf der ganzen Welt.",
-        "ipapi.co, USA: ungefährer Standort anhand der IP-Adresse.",
-        "GeoJS, Australien, und ipwho.is, das sein Land nicht angibt: dasselbe, nur wenn ipapi.co nicht antwortet.",
       ],
     },
     {
@@ -136,7 +133,7 @@ export const privacyDe: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "ipapi.co, GeoJS und ipwho.is werden direkt von deinem Browser aufgerufen. Sie erhalten deine IP-Adresse und die üblichen Angaben zu deinem Browser, aber nichts aus deinem Konto. Ein Schutz wie in der Schweiz ist dort nicht gewährleistet.",
+      text: "Die Kartenbilder lädt dein Browser direkt von der OpenStreetMap Foundation. Welcher Server antwortet, hängt davon ab, wo du bist. Er kann in einem Land stehen, dessen Datenschutz die Schweiz nicht als angemessen anerkennt. Er erhält deine IP-Adresse, die üblichen Angaben zu deinem Browser und den angezeigten Kartenausschnitt, aber nichts aus deinem Konto.",
     },
     { type: "heading", level: 2, text: "7. Wie lange wir Daten aufbewahren" },
     {

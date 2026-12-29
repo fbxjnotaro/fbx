@@ -382,20 +382,16 @@
     "location": {
       "button": "Search area and location",
       "finding": "Finding your area…",
-      "yourArea": "Your area",
       "myLocation": "Your location",
       "mapArea": "Map area",
       "yourAddress": "Your address",
-      "fallbackArea": "Default area",
-      "fallbackPrecision": "Couldn’t detect your area · choose a city",
       "km": "{km} km",
       "mode": {
-        "approximate": "Approximate area (IP)",
+        "default": "Choose a city",
         "precise": "Precise location",
         "manual": "Chosen area",
         "address": "Profile address"
-      },
-      "deniedApproximate": "Location denied · approximate by IP"
+      }
     },
     "map": {
       "label": "Event map",
@@ -456,8 +452,8 @@
       "useInterests": "Use my interests",
       "error": "We couldn’t load events right now.",
       "retry": "Try again",
-      "denied": "Precise location is off. Explore around your approximate location or choose an area.",
-      "unavailable": "We couldn’t get your precise location. Explore around your approximate location or choose an area.",
+      "denied": "Precise location is off. The map starts in Rapperswil. Choose an area or save your address.",
+      "unavailable": "We couldn’t get your precise location. The map starts in Rapperswil. Choose an area or save your address.",
       "chooseArea": "Choose an area"
     },
     "plusNotice": "{count, plural, one {# event} other {# events}} with free food or drinks within 50 km in the next 90 days.",
