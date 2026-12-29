@@ -112,17 +112,21 @@ O sandbox e a conta real são separados. Chaves, produto, preços e webhook do s
 ### No Stripe
 
 1. **Ativar a conta:** [verifique a empresa](https://dashboard.stripe.com/account/onboarding). O país não se pode mudar depois.
-2. **Dados públicos:** em [Public details](https://dashboard.stripe.com/settings/public), nome, site, e-mail de apoio e o texto que aparece no extrato do cartão.
+2. **Dados públicos:** em [Public details](https://dashboard.stripe.com/settings/public), nome, site, e-mail de apoio e o texto que aparece no extrato do cartão. Desligue a opção de mostrar o telefone em recibos e faturas. O endereço não se pode esconder: sem endereço de apoio, o Stripe mostra o da empresa.
 3. **Marca:** em [Branding](https://dashboard.stripe.com/account/branding), ícone, logótipo e cor. JPG ou PNG, até 512 KB e com pelo menos 128 × 128 px. A cor principal do site é `#ff603e`.
-4. **Fatura:** em [Invoice settings](https://dashboard.stripe.com/settings/billing/invoice), numeração sequencial para a conta toda com um prefixo como `FBX`, texto por omissão e rodapé com os dados legais da empresa. Só acrescente um número de IVA se a empresa o tiver.
+4. **Fatura:** em [Invoice settings](https://dashboard.stripe.com/settings/billing/invoice), numeração sequencial para a conta toda com um prefixo como `FBX`, texto por omissão e rodapé com o nome legal e o número da empresa, sem telefone nem endereço. Só acrescente um número de IVA se a empresa o tiver.
 5. **Pagamentos falhados:** em [Billing → Revenue recovery → Retries](https://dashboard.stripe.com/revenue_recovery/retries), cancelar a assinatura quando todas as tentativas falharem.
 6. **Chaves:** em [API keys](https://dashboard.stripe.com/apikeys), copie `pk_live_...` e crie uma chave secreta com "Full access (except sensitive permissions)". Essa não pode enviar dinheiro para fora nem criar contas de vendedor. O Stripe mostra-a uma só vez: guarde-a num gestor de palavras-passe.
 
-O e-mail de pagamento do fbx traz o número da fatura e um link para o PDF. O Stripe não envia nada ao cliente. O link deixa de funcionar 30 a 60 dias depois.
+O e-mail de pagamento do fbx traz o valor e o número da fatura, sem link para o PDF, porque o PDF mostra o endereço da empresa. Se um cliente pedir a fatura, descarregue-a no Stripe. O Stripe não envia nada ao cliente, porque o fbx não lhe dá o e-mail do cliente. Em [Customer emails](https://dashboard.stripe.com/settings/emails), deixe os envios desligados.
 
 ### No servidor
 
-Antes, reveja os termos em `/terms`. Hoje não falam de assinatura, renovação, cancelamento nem reembolso, e indicam a lei dos Países Baixos.
+Antes, confirme em `/terms` o nome legal, a morada e o e-mail (estão em `apps/web/src/content/company.ts`). Os termos prometem:
+
+- **Reembolso:** valor total a quem escrever até 14 dias depois do primeiro pagamento ou de uma renovação anual. No Stripe, abra a assinatura, cancele-a **imediatamente** e reembolse o pagamento, no máximo 14 dias depois do pedido. Reembolsar sem cancelar deixa o Plus ativo.
+- **Aviso:** e-mail 30 dias antes de subir o preço, reduzir o Plus ou mudar os termos. O fbx não o envia sozinho.
+- **Venda só a quem vive na Suíça:** o site diz isto, mas não o verifica. Para vender na UE faltam o botão de desistência (obrigatório desde 19.06.2026), o IVA de cada país e o aviso antes da renovação anual.
 
 Na pasta de produção:
 

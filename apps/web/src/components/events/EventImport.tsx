@@ -99,6 +99,7 @@ export function EventImport({
         <input
           id={inputId}
           type="file"
+          className={styles.fileInput}
           accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={state.step === "checking" || state.step === "importing"}
           onChange={(event) => void onFile(event)}

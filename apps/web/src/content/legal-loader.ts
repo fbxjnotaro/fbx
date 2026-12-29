@@ -1,20 +1,31 @@
+import { resolveLocale, type AppLocale } from "@/i18n/routing";
 import type { LegalDocumentContent } from "./legal-types";
 import { cookiesDocument } from "./cookies-content";
 import { privacyDocument } from "./privacy-content";
-import { termsDocument } from "./terms-content";
+import { termsDe } from "./terms/de";
+import { termsEn } from "./terms/en";
+import { termsEs } from "./terms/es";
+import { termsFr } from "./terms/fr";
+import { termsIt } from "./terms/it";
 
 export type LegalSlug = "terms" | "privacy" | "cookies";
 
-const ENGLISH: Record<LegalSlug, LegalDocumentContent> = {
-  terms: termsDocument,
-  privacy: privacyDocument,
-  cookies: cookiesDocument,
+const TERMS: Record<AppLocale, LegalDocumentContent> = {
+  en: termsEn,
+  de: termsDe,
+  fr: termsFr,
+  it: termsIt,
+  es: termsEs,
 };
 
-/** Phase 1: always English. Phase 2: locale-specific files or Core CMS. */
-export function getLegalDocument(
-  slug: LegalSlug,
-  _locale?: string,
-): LegalDocumentContent {
-  return ENGLISH[slug];
+/** The terms exist in every language. Privacy and cookies are still English only. */
+export function getLegalDocument(slug: LegalSlug, locale?: string): LegalDocumentContent {
+  switch (slug) {
+    case "terms":
+      return TERMS[resolveLocale(locale)];
+    case "privacy":
+      return privacyDocument;
+    case "cookies":
+      return cookiesDocument;
+  }
 }
