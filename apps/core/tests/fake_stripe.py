@@ -233,6 +233,7 @@ class FakeStripe:
             "id": f"in_{number}",
             "object": "invoice",
             "number": f"FBX-{number:04}",
+            "invoice_pdf": f"https://pay.stripe.com/invoice/in_{number}/pdf?s=ap",
             "status": "open",
             "billing_reason": reason,
             "currency": price["currency"],
