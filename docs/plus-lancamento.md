@@ -126,7 +126,7 @@ Na pasta de produção:
 
 1. Ponha as duas chaves em `STRIPE_SECRET_KEY` e `STRIPE_PUBLISHABLE_KEY`, em `apps/core/.env`. Não as ponha em `apps/api/.env`: esse serviço antigo cria pagamentos sem login. Com chaves reais, no Core só o Plus aceita pagamentos. Vendedores, Partner, Business e bilhetes ficam indisponíveis.
 2. Crie o webhook com o comando da secção 1 e o URL `https://functionalbox.com/v1/webhooks/stripe`. Se já existir um para este URL na conta real, apague-o primeiro.
-3. Crie o produto e os preços. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
+3. Crie o produto e os preços, se a conta real ainda não os tiver. "Copy to live mode", no sandbox, já os cria, e cada clique cria outro produto. Nesse caso copie só os IDs `price_...`. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
 
    ```bash
    SK=$(grep '^STRIPE_SECRET_KEY=' apps/core/.env | tail -n1 | cut -d= -f2-)
