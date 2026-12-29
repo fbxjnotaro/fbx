@@ -78,7 +78,7 @@ export const termsEn: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "You choose a plan, check it on the payment page and enter your card. Until you press the pay button you can correct everything or leave. Pressing it is your binding order. The contract starts when the payment is confirmed. fbx Plus is then switched on and we send you a confirmation by e-mail with a link to the invoice.",
+      text: "You choose a plan, check it on the payment page and enter your card. Until you press the pay button you can correct everything or leave. Pressing it is your binding order. The contract starts when the payment is confirmed. fbx Plus is then switched on and we send you a confirmation by e-mail with the amount and the invoice number.",
     },
     { type: "heading", level: 3, text: "Automatic renewal" },
     {

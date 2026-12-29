@@ -78,7 +78,7 @@ export const termsFr: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Vous choisissez un abonnement, vous le vérifiez sur la page de paiement et vous saisissez votre carte. Tant que vous n’avez pas appuyé sur le bouton de paiement, vous pouvez tout corriger ou quitter la page. En appuyant, vous passez une commande ferme. Le contrat commence quand le paiement est confirmé. fbx Plus est alors activé et vous recevez une confirmation par e-mail avec un lien vers la facture.",
+      text: "Vous choisissez un abonnement, vous le vérifiez sur la page de paiement et vous saisissez votre carte. Tant que vous n’avez pas appuyé sur le bouton de paiement, vous pouvez tout corriger ou quitter la page. En appuyant, vous passez une commande ferme. Le contrat commence quand le paiement est confirmé. fbx Plus est alors activé et vous recevez une confirmation par e-mail avec le montant et le numéro de la facture.",
     },
     { type: "heading", level: 3, text: "Renouvellement automatique" },
     {

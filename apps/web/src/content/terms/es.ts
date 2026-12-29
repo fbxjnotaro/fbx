@@ -78,7 +78,7 @@ export const termsEs: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Eliges un plan, lo revisas en la página de pago e introduces tu tarjeta. Hasta que pulses el botón de pago puedes corregirlo todo o salir. Al pulsarlo haces un pedido vinculante. El contrato empieza cuando se confirma el pago. Entonces se activa fbx Plus y recibes una confirmación por correo con un enlace a la factura.",
+      text: "Eliges un plan, lo revisas en la página de pago e introduces tu tarjeta. Hasta que pulses el botón de pago puedes corregirlo todo o salir. Al pulsarlo haces un pedido vinculante. El contrato empieza cuando se confirma el pago. Entonces se activa fbx Plus y recibes una confirmación por correo con el importe y el número de la factura.",
     },
     { type: "heading", level: 3, text: "Renovación automática" },
     {

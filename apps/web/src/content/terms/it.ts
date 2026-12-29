@@ -78,7 +78,7 @@ export const termsIt: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Scegli un abbonamento, lo controlli nella pagina di pagamento e inserisci la carta. Finché non premi il pulsante di pagamento puoi correggere tutto o uscire. Premendolo fai un ordine vincolante. Il contratto inizia quando il pagamento è confermato. fbx Plus viene allora attivato e ricevi una conferma via e-mail con un link alla fattura.",
+      text: "Scegli un abbonamento, lo controlli nella pagina di pagamento e inserisci la carta. Finché non premi il pulsante di pagamento puoi correggere tutto o uscire. Premendolo fai un ordine vincolante. Il contratto inizia quando il pagamento è confermato. fbx Plus viene allora attivato e ricevi una conferma via e-mail con l’importo e il numero della fattura.",
     },
     { type: "heading", level: 3, text: "Rinnovo automatico" },
     {
