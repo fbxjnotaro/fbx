@@ -78,7 +78,7 @@ export const termsDe: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Du wählst ein Abo, prüfst es auf der Zahlungsseite und gibst deine Karte ein. Bis du auf den Bezahlknopf drückst, kannst du alles korrigieren oder abbrechen. Mit dem Klick bestellst du verbindlich. Der Vertrag beginnt, wenn die Zahlung bestätigt ist. Dann wird fbx Plus freigeschaltet, und du bekommst eine Bestätigung per E-Mail mit einem Link zur Rechnung.",
+      text: "Du wählst ein Abo, prüfst es auf der Zahlungsseite und gibst deine Karte ein. Bis du auf den Bezahlknopf drückst, kannst du alles korrigieren oder abbrechen. Mit dem Klick bestellst du verbindlich. Der Vertrag beginnt, wenn die Zahlung bestätigt ist. Dann wird fbx Plus freigeschaltet, und du bekommst eine Bestätigung per E-Mail mit dem Betrag und der Rechnungsnummer.",
     },
     { type: "heading", level: 3, text: "Automatische Verlängerung" },
     {
