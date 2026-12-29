@@ -10,6 +10,8 @@ Branch policy:
 | `deploy/deploy-staging.sh` | `test` | `staging.functionalbox.com`, `api-staging.functionalbox.com` |
 | `deploy/deploy-prod.sh` | `main` | `functionalbox.com`, `api.functionalbox.com` |
 
+`./deploy/check-plus.sh`, run on the server, compares the fbx Plus settings with Stripe (keys, prices, webhook events). It only reads.
+
 Do not invent Contabo IPs here — set them in `deploy/env.*.local` (gitignored).
 
 ## Prerequisites on Contabo
