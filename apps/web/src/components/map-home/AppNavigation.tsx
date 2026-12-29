@@ -155,6 +155,16 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               {t("sell")}
             </Link>
           )}
+          {user && (
+            <Link
+              href="/account"
+              role="menuitem"
+              className={styles.menuItem}
+              onClick={() => setOpen(false)}
+            >
+              {t("account")}
+            </Link>
+          )}
           <CookieSettingsControl
             id="fbx-cookie-settings-menu"
             role="menuitem"

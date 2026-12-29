@@ -75,6 +75,23 @@ class RecoveryCodesResponse(BaseModel):
     recovery_codes: list[str]
 
 
+class AccountClosureStatus(BaseModel):
+    # Why the account cannot be closed here. None: it can.
+    blocked_by: Literal["admin", "business", "membership", "no_email"] | None
+    events: int
+    plus: bool
+    # Until when fbx Plus is paid. None without a running plan.
+    plus_paid_until: datetime | None
+
+
+class AccountClosureStart(BaseModel):
+    locale: str = Field(default="en", max_length=16)
+
+
+class AccountClosureConfirm(AccountClosureStart):
+    code: str = Field(min_length=1, max_length=40)
+
+
 class GoogleStartRequest(BaseModel):
     locale: str = Field(default="en", max_length=16)
 
