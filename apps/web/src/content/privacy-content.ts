@@ -7,7 +7,7 @@ export const privacyDocument: LegalDocumentContent = {
     {
       type: "heading",
       level: 2,
-      text: "Privacy Policy for Functional Box LLC",
+      text: "Privacy Policy for Jefferson Notaro Functional Box",
     },
     {
       type: "paragraph",
