@@ -139,10 +139,12 @@ export const privacyDe: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Konto, Profil und Events: bis du sie löschst oder dein Konto schließt. Schreib uns dafür von der E-Mail-Adresse des Kontos. Wir löschen die Daten dann innerhalb von 30 Tagen.",
-        "Zahlungen und Rechnungen: 10 Jahre, weil das Schweizer Recht es verlangt.",
+        "Konto, Profil und Events: bis du sie löschst. Dein Konto kannst du jederzeit selbst löschen: functionalbox.com/account. Dein Profil, deine Anmeldedaten und deine Events werden dann sofort gelöscht.",
+        "Hängen Kunden oder Verkäufe von deinem Konto ab, zum Beispiel weil du auf fbx verkaufst, schreib uns. Wir regeln das von Hand und löschen innerhalb von 30 Tagen, was wir löschen dürfen.",
+        "Zahlungen: 10 Jahre, weil das Schweizer Recht es verlangt. Hast du dein Konto gelöscht, enthalten diese Einträge nur eine interne Kontonummer und die Referenznummern von Stripe, nicht deinen Namen oder deine E-Mail-Adresse. Stripe behält die Rechnungen und löscht deine gespeicherte Karte.",
         "Server-Protokolle: nur so lange, wie wir sie für Betrieb und Sicherheit brauchen.",
         "Eine Registrierung mit Google, die du nicht abschließt: Deine E-Mail-Adresse und dein Name können gespeichert bleiben, bis wir diese Einträge bereinigen. Auf Wunsch löschen wir sie früher.",
+        "E-Mails, die wir verschickt haben: Eine Kopie kann eine Zeit lang im Protokoll von Resend bleiben.",
         "Nachrichten an uns: so lange, wie wir sie für dein Anliegen brauchen.",
       ],
     },

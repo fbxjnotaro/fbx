@@ -139,10 +139,12 @@ export const privacyIt: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Account, profilo ed eventi: finché non li cancelli o non chiudi l’account. Per chiuderlo, scrivici dall’indirizzo e-mail dell’account. Cancelliamo poi i dati entro 30 giorni.",
-        "Pagamenti e fatture: 10 anni, perché lo richiede il diritto svizzero.",
+        "Account, profilo ed eventi: finché non li elimini. Puoi eliminare l’account da solo in qualsiasi momento su functionalbox.com/account. Il tuo profilo, i dati di accesso e i tuoi eventi vengono allora cancellati subito.",
+        "Se dal tuo account dipendono clienti o vendite, per esempio perché vendi su fbx, scrivici. Ce ne occupiamo a mano e cancelliamo entro 30 giorni ciò che possiamo cancellare.",
+        "Pagamenti: 10 anni, perché lo richiede il diritto svizzero. Se hai eliminato l’account, questi dati contengono solo un numero di account interno e i numeri di riferimento di Stripe, non il tuo nome né il tuo indirizzo e-mail. Stripe conserva le fatture e cancella la carta salvata.",
         "Log del server: solo finché ci servono per il funzionamento e la sicurezza.",
         "Una registrazione con Google che non completi: il tuo indirizzo e-mail e il tuo nome possono restare salvati finché non ripuliamo questi dati. Se lo chiedi, li cancelliamo prima.",
+        "E-mail che abbiamo inviato: una copia può restare per un certo tempo nel log di Resend.",
         "Messaggi che ci invii: finché servono per la tua richiesta.",
       ],
     },

@@ -139,10 +139,12 @@ export const privacyEn: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Account, profile and events: until you delete them or close your account. To close it, write to us from the e-mail address of the account. We then delete the data within 30 days.",
-        "Payments and invoices: 10 years, because Swiss law requires it.",
+        "Account, profile and events: until you delete them. You can delete your account yourself at any time at functionalbox.com/account. Your profile, your sign-in data and your events are then deleted at once.",
+        "If customers or sales depend on your account, for example because you sell on fbx, write to us. We settle that by hand and delete what we may delete within 30 days.",
+        "Payments: 10 years, because Swiss law requires it. If you have deleted your account, these records contain only an internal account number and Stripe's reference numbers, not your name or e-mail address. Stripe keeps the invoices and deletes your saved card.",
         "Server logs: only as long as we need them for operation and security.",
         "A sign-up with Google that you do not finish: your e-mail address and name can stay stored until we clean up these records. We delete them earlier if you ask.",
+        "E-mails we have sent: a copy can stay in Resend's log for some time.",
         "Messages to us: as long as we need them for the matter.",
       ],
     },
