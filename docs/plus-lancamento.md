@@ -140,6 +140,6 @@ Na pasta de produção:
    ```
 
 4. Escreva `STRIPE_WEBHOOK_SECRET`, `STRIPE_PLUS_MONTH_PRICE_ID` e `STRIPE_PLUS_YEAR_PRICE_ID` em `apps/core/.env`, com `PLUS_ENABLED=true` em último lugar. Este é o momento em que a oferta deixa de ser visível para quem não paga.
-5. Corra `./deploy/deploy-prod.sh --skip-pull --skip-build`, compre o mensal com um cartão seu, confirme o Plus e o e-mail, cancele e reembolse no Stripe.
+5. Corra `./deploy/deploy-prod.sh --skip-pull --skip-build` e depois `./deploy/check-plus.sh`, que só lê. Tem de dar OK em tudo, com "eventos em falta=nenhum". Depois compre o mensal com um cartão seu, confirme o Plus e o e-mail, cancele e reembolse no Stripe.
 
 Para voltar atrás: `PLUS_ENABLED=false` e o mesmo comando de deploy. Fecha a venda e mostra as ofertas a todos, mas não cancela quem já paga. Essas assinaturas continuam a renovar até serem canceladas no Stripe.
