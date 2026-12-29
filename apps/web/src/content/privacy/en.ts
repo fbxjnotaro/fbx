@@ -48,7 +48,6 @@ export const privacyEn: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Approximate location: when you open the map, your browser asks an outside service which town belongs to your IP address, so that the map starts near you. It asks ipapi.co first, and GeoJS or ipwho.is only if there is no answer.",
         "Exact location: your browser asks you first. If you agree, the position goes to our server to find events nearby, and to OpenStreetMap to get the name of the place. We do not save it in your account. You can withdraw the permission in your browser.",
         "Map images and place search: your browser loads the map from OpenStreetMap. It receives your IP address, the part of the map you see and the places you search for.",
       ],
@@ -101,7 +100,7 @@ export const privacyEn: LegalDocumentContent = {
       type: "list",
       items: [
         "the contract with you, for the account, fbx Plus and selling (Art. 6(1)(b));",
-        "our legitimate interest in a secure site that works, in a map that starts near you and in showing public events (Art. 6(1)(f));",
+        "our legitimate interest in a secure site that works and in showing public events (Art. 6(1)(f));",
         "your consent, for your exact location (Art. 6(1)(a)). You can withdraw it at any time;",
         "legal duties, for example to keep accounts (Art. 6(1)(c)).",
       ],
@@ -120,8 +119,6 @@ export const privacyEn: LegalDocumentContent = {
         "Google, Ireland and USA: only if you sign in with Google.",
         "Cloudflare, USA: protection of the forms against bots.",
         "OpenStreetMap Foundation, United Kingdom and Netherlands: map images and place search. The map images come from servers around the world.",
-        "ipapi.co, USA: approximate location from the IP address.",
-        "GeoJS, Australia, and ipwho.is, which does not state its country: the same, only if ipapi.co does not answer.",
       ],
     },
     {
@@ -136,7 +133,7 @@ export const privacyEn: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Your browser contacts ipapi.co, GeoJS and ipwho.is directly. They receive your IP address and the usual details of your browser, but nothing from your account. There, protection as in Switzerland is not assured.",
+      text: "Your browser loads the map images directly from the OpenStreetMap Foundation. Which server answers depends on where you are, and it can be in a country whose data protection Switzerland does not recognize as adequate. It receives your IP address, the usual details of your browser and the part of the map you see, but nothing from your account.",
     },
     { type: "heading", level: 2, text: "7. How long we keep data" },
     {

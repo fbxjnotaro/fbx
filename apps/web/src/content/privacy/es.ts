@@ -48,7 +48,6 @@ export const privacyEs: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Ubicación aproximada: cuando abres el mapa, tu navegador pregunta a un servicio externo qué localidad corresponde a tu dirección IP, para que el mapa se abra cerca de ti. Pregunta primero a ipapi.co y, solo si no hay respuesta, a GeoJS o ipwho.is.",
         "Ubicación exacta: tu navegador te pide permiso antes. Si aceptas, la posición va a nuestro servidor para encontrar eventos cercanos, y a OpenStreetMap para obtener el nombre del lugar. No la guardamos en tu cuenta. Puedes retirar el permiso en tu navegador.",
         "Imágenes del mapa y búsqueda de lugares: tu navegador carga el mapa desde OpenStreetMap, que recibe tu dirección IP, la parte del mapa que ves y los lugares que buscas.",
       ],
@@ -101,7 +100,7 @@ export const privacyEs: LegalDocumentContent = {
       type: "list",
       items: [
         "el contrato contigo, para la cuenta, fbx Plus y la venta (art. 6.1.b);",
-        "nuestro interés legítimo en tener un sitio seguro que funcione y un mapa que se abra cerca de ti, y en mostrar eventos públicos (art. 6.1.f);",
+        "nuestro interés legítimo en tener un sitio seguro que funcione y en mostrar eventos públicos (art. 6.1.f);",
         "tu consentimiento, para tu ubicación exacta (art. 6.1.a). Puedes retirarlo en cualquier momento;",
         "obligaciones legales, por ejemplo llevar la contabilidad (art. 6.1.c).",
       ],
@@ -120,8 +119,6 @@ export const privacyEs: LegalDocumentContent = {
         "Google, Irlanda y EE. UU.: solo si inicias sesión con Google.",
         "Cloudflare, EE. UU.: protección de los formularios contra bots.",
         "OpenStreetMap Foundation, Reino Unido y Países Bajos: imágenes del mapa y búsqueda de lugares. Las imágenes del mapa vienen de servidores de todo el mundo.",
-        "ipapi.co, EE. UU.: ubicación aproximada a partir de la dirección IP.",
-        "GeoJS, Australia, e ipwho.is, que no indica su país: lo mismo, solo si ipapi.co no responde.",
       ],
     },
     {
@@ -136,7 +133,7 @@ export const privacyEs: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Tu navegador se conecta directamente con ipapi.co, GeoJS e ipwho.is. Estos servicios reciben tu dirección IP y la información habitual sobre tu navegador, pero nada de tu cuenta. Allí no está garantizada una protección como la de Suiza.",
+      text: "Tu navegador carga las imágenes del mapa directamente de la OpenStreetMap Foundation. El servidor que responde depende de dónde estés y puede estar en un país cuya protección de datos Suiza no reconoce como adecuada. Recibe tu dirección IP, la información habitual sobre tu navegador y la parte del mapa que ves, pero nada de tu cuenta.",
     },
     { type: "heading", level: 2, text: "7. Cuánto tiempo guardamos los datos" },
     {

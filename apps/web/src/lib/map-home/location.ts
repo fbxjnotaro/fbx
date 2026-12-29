@@ -1,11 +1,10 @@
 import { MAX_RADIUS_KM, type LatLng, type SearchArea } from "./types";
 
-/** Product default when every IP provider fails — not a detected city. */
+/** Where the map starts when the browser gives no position and no address is saved. */
 export const DEFAULT_AREA: SearchArea = {
   center: { lat: 47.2266, lng: 8.8184 },
-  label: null,
-  mode: "approximate",
-  isFallback: true,
+  label: "Rapperswil",
+  mode: "default",
 };
 
 const EARTH_RADIUS_KM = 6371;
@@ -113,46 +112,6 @@ async function getJson(
     throw new Error(`${url} responded ${response.status}`);
   }
   return response.json();
-}
-
-/** Free IP geolocation services, tried in order. ipapi.co answers 200 with `{error: true}` when rate limited. */
-const IP_PROVIDERS: { url: string; parse: (body: Json) => SearchArea | null }[] = [
-  {
-    url: "https://ipapi.co/json/",
-    parse: (body) => {
-      const center = body.error ? null : toLatLng(body.latitude, body.longitude);
-      return center && { center, label: nonEmpty(body.city), mode: "approximate" };
-    },
-  },
-  {
-    url: "https://get.geojs.io/v1/ip/geo.json",
-    parse: (body) => {
-      const center = toLatLng(body.latitude, body.longitude);
-      return center && { center, label: nonEmpty(body.city), mode: "approximate" };
-    },
-  },
-  {
-    url: "https://ipwho.is/",
-    parse: (body) => {
-      const center = body.success === false ? null : toLatLng(body.latitude, body.longitude);
-      return center && { center, label: nonEmpty(body.city), mode: "approximate" };
-    },
-  },
-];
-
-export async function lookupApproximateArea(): Promise<SearchArea> {
-  for (const provider of IP_PROVIDERS) {
-    try {
-      const body = await getJson(provider.url, 4000);
-      const area = body && typeof body === "object" ? provider.parse(body as Json) : null;
-      if (area) {
-        return area;
-      }
-    } catch {
-      // Try the next provider.
-    }
-  }
-  return DEFAULT_AREA;
 }
 
 export type PreciseLocationResult =

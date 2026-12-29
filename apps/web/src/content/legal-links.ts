@@ -6,9 +6,6 @@ export const PROVIDER_PRIVACY_LINKS = [
   { label: "Google", href: "https://policies.google.com/privacy" },
   { label: "Cloudflare Turnstile", href: "https://www.cloudflare.com/turnstile-privacy-policy/" },
   { label: "OpenStreetMap Foundation", href: "https://osmfoundation.org/wiki/Privacy_Policy" },
-  { label: "ipapi.co", href: "https://ipapi.co/privacy/" },
-  { label: "GeoJS", href: "https://geojs.io/privacy" },
-  { label: "ipwho.is", href: "https://ipwhois.io/privacy" },
 ];
 
 export const BROWSER_COOKIE_LINKS = [
