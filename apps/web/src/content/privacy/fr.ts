@@ -139,10 +139,12 @@ export const privacyFr: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Compte, profil et événements : jusqu’à ce que vous les supprimiez ou fermiez votre compte. Pour le fermer, écrivez-nous depuis l’adresse e-mail du compte. Nous effaçons alors les données dans les 30 jours.",
-        "Paiements et factures : 10 ans, car le droit suisse l’exige.",
+        "Compte, profil et événements : jusqu’à ce que vous les supprimiez. Vous pouvez supprimer votre compte vous-même à tout moment sur functionalbox.com/account. Votre profil, vos données de connexion et vos événements sont alors effacés immédiatement.",
+        "Si des clients ou des ventes dépendent de votre compte, par exemple parce que vous vendez sur fbx, écrivez-nous. Nous réglons cela à la main et effaçons dans les 30 jours ce que nous pouvons effacer.",
+        "Paiements : 10 ans, car le droit suisse l’exige. Si vous avez supprimé votre compte, ces données ne contiennent qu’un numéro de compte interne et les numéros de référence de Stripe, ni votre nom ni votre adresse e-mail. Stripe garde les factures et efface votre carte enregistrée.",
         "Journaux du serveur : seulement tant que nous en avons besoin pour le fonctionnement et la sécurité.",
         "Une inscription avec Google que vous ne terminez pas : votre adresse e-mail et votre nom peuvent rester enregistrés jusqu’à ce que nous nettoyions ces données. Nous les effaçons plus tôt si vous le demandez.",
+        "E-mails que nous avons envoyés : une copie peut rester un certain temps dans le journal de Resend.",
         "Messages que vous nous envoyez : aussi longtemps que votre demande l’exige.",
       ],
     },

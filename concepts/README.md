@@ -11,6 +11,7 @@ Product concept docs for **fbx** (Functional Box). Prefer this folder for lastin
 | [events-crud-ux.md](./events-crud-ux.md) | Map + organizer UI/UX |
 | [fbx_mapa.md](./fbx_mapa.md) | Map provider cost notes |
 | [subscriptions.md](./subscriptions.md) | Partner / Business / Connect (legacy fee defaults noted) |
+| [account-closure.md](./account-closure.md) | Deleting an account: what goes, what stays, who cannot |
 | [i18n.md](./i18n.md) | Locales `en de fr it es` |
 
 Phased PR checklist: [../plans/events-phased-prs.md](../plans/events-phased-prs.md).

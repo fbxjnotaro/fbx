@@ -139,10 +139,12 @@ export const privacyEs: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Cuenta, perfil y eventos: hasta que los borres o cierres tu cuenta. Para cerrarla, escríbenos desde la dirección de correo de la cuenta. Después borramos los datos en un plazo de 30 días.",
-        "Pagos y facturas: 10 años, porque lo exige el derecho suizo.",
+        "Cuenta, perfil y eventos: hasta que los elimines. Puedes eliminar tu cuenta tú mismo en cualquier momento en functionalbox.com/account. Tu perfil, tus datos de acceso y tus eventos se borran entonces de inmediato.",
+        "Si de tu cuenta dependen clientes o ventas, por ejemplo porque vendes en fbx, escríbenos. Lo resolvemos a mano y borramos en un plazo de 30 días lo que podamos borrar.",
+        "Pagos: 10 años, porque lo exige el derecho suizo. Si has eliminado tu cuenta, estos datos solo contienen un número de cuenta interno y los números de referencia de Stripe, no tu nombre ni tu dirección de correo. Stripe conserva las facturas y borra tu tarjeta guardada.",
         "Registros del servidor: solo mientras los necesitemos para el funcionamiento y la seguridad.",
         "Un registro con Google que no terminas: tu dirección de correo y tu nombre pueden quedar guardados hasta que limpiemos esos datos. Si lo pides, los borramos antes.",
+        "Correos que hemos enviado: una copia puede quedar un tiempo en el registro de Resend.",
         "Mensajes que nos envías: mientras hagan falta para tu consulta.",
       ],
     },

@@ -29,7 +29,7 @@ export const termsEs: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Para cerrar tu cuenta, escríbenos desde la dirección de correo de la cuenta. Eso no sustituye la cancelación de fbx Plus, así que cancela primero.",
+      text: "Puedes eliminar tu cuenta tú mismo en cualquier momento en functionalbox.com/account. Lo confirmas con un código que recibes por correo y después eliminamos para siempre la cuenta y tus eventos. Si tienes fbx Plus, termina de inmediato y no se te cobra nada más. No reembolsamos el tiempo restante, salvo cuando la sección 5 te da derecho a un reembolso. Si de tu cuenta dependen clientes o ventas, escríbenos.",
     },
     { type: "heading", level: 2, text: "3. Eventos" },
     {

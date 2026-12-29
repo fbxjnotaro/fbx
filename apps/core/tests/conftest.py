@@ -10,6 +10,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+# CI gives a real Postgres here. Most tests run on SQLite, a few use both.
+POSTGRES_URL = os.environ.get("DATABASE_URL", "")
 # Must set before app imports settings
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
