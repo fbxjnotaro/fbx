@@ -381,20 +381,16 @@
     "location": {
       "button": "Area di ricerca e posizione",
       "finding": "Ricerca della tua zona…",
-      "yourArea": "La tua zona",
       "myLocation": "La tua posizione",
       "mapArea": "Area della mappa",
       "yourAddress": "Il tuo indirizzo",
-      "fallbackArea": "Area predefinita",
-      "fallbackPrecision": "Zona non rilevata · scegli una città",
       "km": "{km} km",
       "mode": {
-        "approximate": "Area approssimativa (IP)",
+        "default": "Scegli una città",
         "precise": "Posizione precisa",
         "manual": "Area scelta",
         "address": "Indirizzo del profilo"
-      },
-      "deniedApproximate": "Posizione negata · approssimativa tramite IP"
+      }
     },
     "map": {
       "label": "Mappa degli eventi",
@@ -455,8 +451,8 @@
       "useInterests": "Usa i miei interessi",
       "error": "Al momento non riusciamo a caricare gli eventi.",
       "retry": "Riprova",
-      "denied": "La posizione precisa è disattivata. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
-      "unavailable": "La tua posizione precisa non è disponibile. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
+      "denied": "La posizione precisa è disattivata. La mappa si apre a Rapperswil. Scegli un’area o salva il tuo indirizzo.",
+      "unavailable": "La tua posizione precisa non è disponibile. La mappa si apre a Rapperswil. Scegli un’area o salva il tuo indirizzo.",
       "chooseArea": "Scegli un’area"
     },
     "plusNotice": "{count, plural, one {# evento} other {# eventi}} con cibo o bevande gratis entro 50 km nei prossimi 90 giorni.",

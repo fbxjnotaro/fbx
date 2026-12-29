@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import {
+  DEFAULT_AREA,
   geocodePlace,
-  lookupApproximateArea,
   requestPreciseLocation,
   reverseGeocode,
   type GeocodeResult,
@@ -16,8 +16,11 @@ import {
   type SearchArea,
 } from "./types";
 
+/** The browser waits for an answer without a limit, so the map does not. */
+const POSITION_WAIT_MS = 2_000;
+
 export type SearchAreaControls = {
-  /** Null until the IP lookup settles (or a better center is known first). */
+  /** Null while the browser position or the profile address may still arrive. */
   area: SearchArea | null;
   radiusKm: number;
   precise: PreciseStatus;
@@ -32,12 +35,13 @@ export function clampRadius(km: number): number {
 }
 
 /**
- * Asks for the browser position on entry. Until a position or a chosen area exists the
- * center is the profile address when the browser refuses, else the IP area.
+ * Asks for the browser position on entry. Without one, or while the question stays open,
+ * the center is the profile address, else the default area. `home` is undefined while the
+ * profile loads.
  */
-export function useSearchArea(locale: string, home: SearchArea | null): SearchAreaControls {
+export function useSearchArea(locale: string, home: SearchArea | null | undefined): SearchAreaControls {
   const [chosen, setChosen] = useState<SearchArea | null>(null);
-  const [approximate, setApproximate] = useState<SearchArea | null>(null);
+  const [waited, setWaited] = useState(false);
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM);
   const [precise, setPrecise] = useState<PreciseStatus>("requesting");
 
@@ -68,11 +72,7 @@ export function useSearchArea(locale: string, home: SearchArea | null): SearchAr
 
   useEffect(() => {
     let cancelled = false;
-    void lookupApproximateArea().then((area) => {
-      if (!cancelled) {
-        setApproximate(area);
-      }
-    });
+    const timer = window.setTimeout(() => setWaited(true), POSITION_WAIT_MS);
     void requestPreciseLocation().then((result) => {
       if (!cancelled) {
         onEntryPosition(result);
@@ -80,6 +80,7 @@ export function useSearchArea(locale: string, home: SearchArea | null): SearchAr
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -105,8 +106,9 @@ export function useSearchArea(locale: string, home: SearchArea | null): SearchAr
   }
 
   const preciseRefused = precise === "denied" || precise === "unavailable";
+  const start = home === undefined ? null : (home ?? DEFAULT_AREA);
   return {
-    area: chosen ?? (preciseRefused ? home : null) ?? approximate,
+    area: chosen ?? (preciseRefused || waited ? start : null),
     radiusKm,
     precise,
     setRadius: (km) => setRadiusKm(clampRadius(km)),
