@@ -103,13 +103,30 @@ Se algo falhar, guarde o passo, a hora e o erro da entrega em Webhooks.
 
 ## 3. Ligar em produção
 
-Só depois de a secção 2 passar. Promover `test` → `main` não liga o Plus: `PLUS_ENABLED` está desligado por omissão.
+Só depois de a secção 2 passar e de `main` ter a verificação da assinatura dos webhooks. Promover `test` → `main` não liga o Plus: `PLUS_ENABLED` está desligado por omissão.
 
-1. Reveja os termos em `/terms`. Hoje não falam de assinatura, renovação, cancelamento nem reembolso, e indicam a lei dos Países Baixos.
-2. Ative a conta do Stripe para pagamentos reais.
-3. Na pasta de produção, ponha `sk_live_...` e `pk_live_...` em `apps/core/.env`. Com chaves reais, `/sell` fica indisponível, porque os vendedores só funcionam em modo de teste.
-4. Crie o webhook com o comando da secção 1 e o URL `https://functionalbox.com/v1/webhooks/stripe`.
-5. Crie o produto e os preços. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
+O sandbox e a conta real são separados. Chaves, produto, preços e webhook do sandbox não existem na conta real, e as definições podem ser diferentes. Faça tudo o que se segue na conta real, não no sandbox.
+
+### No Stripe
+
+1. **Ativar a conta:** [verifique a empresa](https://dashboard.stripe.com/account/onboarding). O país não se pode mudar depois.
+2. **Dados públicos:** em [Public details](https://dashboard.stripe.com/settings/public), nome, site, e-mail de apoio e o texto que aparece no extrato do cartão.
+3. **Marca:** em [Branding](https://dashboard.stripe.com/account/branding), ícone, logótipo e cor. JPG ou PNG, até 512 KB e com pelo menos 128 × 128 px. A cor principal do site é `#ff603e`.
+4. **Fatura:** em [Invoice settings](https://dashboard.stripe.com/settings/billing/invoice), numeração sequencial para a conta toda com um prefixo como `FBX`, texto por omissão e rodapé com os dados legais da empresa. Só acrescente um número de IVA se a empresa o tiver.
+5. **Pagamentos falhados:** em [Billing → Revenue recovery → Retries](https://dashboard.stripe.com/revenue_recovery/retries), cancelar a assinatura quando todas as tentativas falharem.
+6. **Chaves:** em [API keys](https://dashboard.stripe.com/apikeys), copie `pk_live_...` e crie uma chave secreta com "Full access (except sensitive permissions)". Essa não pode enviar dinheiro para fora nem criar contas de vendedor. O Stripe mostra-a uma só vez: guarde-a num gestor de palavras-passe.
+
+O cliente ainda não recebe a fatura do Stripe. O e-mail do fbx traz só o número dela.
+
+### No servidor
+
+Antes, reveja os termos em `/terms`. Hoje não falam de assinatura, renovação, cancelamento nem reembolso, e indicam a lei dos Países Baixos.
+
+Na pasta de produção:
+
+1. Ponha as duas chaves em `STRIPE_SECRET_KEY` e `STRIPE_PUBLISHABLE_KEY`, em `apps/core/.env`. Não as ponha em `apps/api/.env`: esse serviço antigo cria pagamentos sem login. Com chaves reais, no Core só o Plus aceita pagamentos. Vendedores, Partner, Business e bilhetes ficam indisponíveis.
+2. Crie o webhook com o comando da secção 1 e o URL `https://functionalbox.com/v1/webhooks/stripe`. Se já existir um para este URL na conta real, apague-o primeiro.
+3. Crie o produto e os preços. O comando `setup-plus-stripe` recusa chaves reais, de propósito:
 
    ```bash
    SK=$(grep '^STRIPE_SECRET_KEY=' apps/core/.env | tail -n1 | cut -d= -f2-)
@@ -120,7 +137,7 @@ Só depois de a secção 2 passar. Promover `test` → `main` não liga o Plus: 
      -d unit_amount=3900 -d "recurring[interval]=year" -d lookup_key=fbx_plus_year
    ```
 
-6. Escreva o segredo e os dois preços em `apps/core/.env`, com `PLUS_ENABLED=true` em último lugar. Este é o momento em que a oferta deixa de ser visível para quem não paga.
-7. Corra `./deploy/deploy-prod.sh --skip-pull --skip-build`, compre o mensal com um cartão seu, confirme o Plus e o e-mail, cancele e reembolse no Stripe.
+4. Escreva `STRIPE_WEBHOOK_SECRET`, `STRIPE_PLUS_MONTH_PRICE_ID` e `STRIPE_PLUS_YEAR_PRICE_ID` em `apps/core/.env`, com `PLUS_ENABLED=true` em último lugar. Este é o momento em que a oferta deixa de ser visível para quem não paga.
+5. Corra `./deploy/deploy-prod.sh --skip-pull --skip-build`, compre o mensal com um cartão seu, confirme o Plus e o e-mail, cancele e reembolse no Stripe.
 
 Para voltar atrás: `PLUS_ENABLED=false` e o mesmo comando de deploy. Fecha a venda e mostra as ofertas a todos, mas não cancela quem já paga. Essas assinaturas continuam a renovar até serem canceladas no Stripe.
