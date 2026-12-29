@@ -199,7 +199,7 @@
     "privacyPolicy": "Política de privacidad",
     "cookiePolicy": "Política de cookies",
     "termsAndConditions": "Términos y condiciones",
-    "copyright": "© {year} Functional Box LLC"
+    "copyright": "© {year} Jefferson Notaro Functional Box"
   },
   "appShell": {
     "checkingSession": "Comprobando tu sesión…",
@@ -619,7 +619,7 @@
       "pay": "Pagar {amount}",
       "cancel": "Cancelar",
       "startFailed": "No pudimos iniciar el pago. No se te ha cobrado nada. Inténtalo de nuevo.",
-      "terms": "Al pagar aceptas los <link>Términos</link>. Stripe procesa el pago; fbx nunca recibe los datos de tu tarjeta."
+      "terms": "Por ahora fbx Plus se vende solo a personas que viven en Suiza. Al pagar aceptas los <link>Términos</link>. Stripe procesa el pago; fbx nunca recibe los datos de tu tarjeta."
     },
     "card": {
       "loading": "Cargando el formulario de tarjeta…",
