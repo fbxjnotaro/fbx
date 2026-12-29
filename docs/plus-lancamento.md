@@ -122,7 +122,11 @@ O e-mail de pagamento do fbx traz o número da fatura e um link para o PDF. O St
 
 ### No servidor
 
-Antes, reveja os termos em `/terms`. Hoje não falam de assinatura, renovação, cancelamento nem reembolso, e indicam a lei dos Países Baixos.
+Antes, confirme em `/terms` o nome legal, a morada e o e-mail (estão em `apps/web/src/content/company.ts`). Os termos prometem:
+
+- **Reembolso:** valor total a quem escrever até 14 dias depois do primeiro pagamento ou de uma renovação anual. No Stripe, abra a assinatura, cancele-a **imediatamente** e reembolse o pagamento, no máximo 14 dias depois do pedido. Reembolsar sem cancelar deixa o Plus ativo.
+- **Aviso:** e-mail 30 dias antes de subir o preço, reduzir o Plus ou mudar os termos. O fbx não o envia sozinho.
+- **Venda só a quem vive na Suíça:** o site diz isto, mas não o verifica. Para vender na UE faltam o botão de desistência (obrigatório desde 19.06.2026), o IVA de cada país e o aviso antes da renovação anual.
 
 Na pasta de produção:
 

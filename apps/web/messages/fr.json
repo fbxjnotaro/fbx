@@ -619,7 +619,7 @@
       "pay": "Payer {amount}",
       "cancel": "Annuler",
       "startFailed": "Impossible de lancer le paiement. Rien n’a été débité. Réessayez.",
-      "terms": "En payant, vous acceptez les <link>Conditions</link>. Stripe traite le paiement ; fbx ne reçoit jamais les données de votre carte."
+      "terms": "Pour le moment, fbx Plus est vendu uniquement aux personnes qui habitent en Suisse. En payant, vous acceptez les <link>Conditions</link>. Stripe traite le paiement ; fbx ne reçoit jamais les données de votre carte."
     },
     "card": {
       "loading": "Chargement du formulaire de carte…",
