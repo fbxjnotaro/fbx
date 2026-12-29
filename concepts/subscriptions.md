@@ -35,7 +35,7 @@ Plus shows which events have free food or drink. It is separate from Partner and
 | Plus only | Which events have the offer, what it is (`free_offer`), its map filter, its interests, and the new-event email |
 | Cut | Made in Core. `free_food`, `free_drink` and `free_offer` are `null` for a viewer without Plus. The owner and the Admin see them |
 | State | Only a signed webhook changes it. A cancelled plan works until the paid period ends |
-| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt |
+| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt. The payment email links to the invoice PDF at Stripe |
 
 | Method | Path |
 |--------|------|

@@ -116,7 +116,7 @@ O sandbox e a conta real são separados. Chaves, produto, preços e webhook do s
 5. **Pagamentos falhados:** em [Billing → Revenue recovery → Retries](https://dashboard.stripe.com/revenue_recovery/retries), cancelar a assinatura quando todas as tentativas falharem.
 6. **Chaves:** em [API keys](https://dashboard.stripe.com/apikeys), copie `pk_live_...` e crie uma chave secreta com "Full access (except sensitive permissions)". Essa não pode enviar dinheiro para fora nem criar contas de vendedor. O Stripe mostra-a uma só vez: guarde-a num gestor de palavras-passe.
 
-O cliente ainda não recebe a fatura do Stripe. O e-mail do fbx traz só o número dela.
+O e-mail de pagamento do fbx traz o número da fatura e um link para o PDF. O Stripe não envia nada ao cliente. O link deixa de funcionar 30 a 60 dias depois.
 
 ### No servidor
 

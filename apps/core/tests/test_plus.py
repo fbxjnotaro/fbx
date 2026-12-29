@@ -386,6 +386,7 @@ def test_only_the_paid_webhook_activates_plus(client, fake_stripe, interval, amo
     [email] = mailer.outbox
     assert (email.to, email.subject) == ("member@example.com", "Functional Box: fbx Plus payment received")
     assert amount in email.body
+    assert "within 30 days: https://pay.stripe.com/invoice/in_" in email.body
     assert email.html == mailer.render_html(email.subject, email.body)
     assert f'src="cid:{mailer.LOGO_CONTENT_ID}"' in email.html
 
