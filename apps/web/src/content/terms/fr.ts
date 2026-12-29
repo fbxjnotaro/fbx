@@ -29,7 +29,7 @@ export const termsFr: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Pour fermer votre compte, écrivez-nous depuis l’adresse e-mail du compte. Cela ne remplace pas la résiliation de fbx Plus : résiliez d’abord.",
+      text: "Vous pouvez supprimer votre compte vous-même à tout moment sur functionalbox.com/account. Vous confirmez avec un code reçu par e-mail, puis nous supprimons définitivement le compte et vos événements. Si vous avez fbx Plus, il s’arrête immédiatement et vous n’êtes plus débité. Nous ne remboursons pas la période restante, sauf si la section 5 vous donne droit à un remboursement. Si des clients ou des ventes dépendent de votre compte, écrivez-nous.",
     },
     { type: "heading", level: 2, text: "3. Événements" },
     {
