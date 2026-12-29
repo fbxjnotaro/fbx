@@ -27,6 +27,7 @@ services:
       CORS_ORIGINS: http://localhost:3000,http://localhost:8080
       AUTH_ALLOW_TEST_HEADER: "true"
       SESSION_COOKIE_SECURE: "false"
+      SIMULATE_PAYMENTS: "true"
       PUBLIC_WEB_URL: http://localhost:3000
     depends_on:
       postgres:

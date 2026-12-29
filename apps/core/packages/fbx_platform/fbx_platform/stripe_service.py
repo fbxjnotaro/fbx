@@ -44,23 +44,30 @@ def stripe_api():
     return stripe
 
 
-def _refuse_live_key() -> None:
-    """Partner, business and ticket payments were never prepared for real money."""
-    if not (get_settings().stripe_secret_key or "").startswith(("sk_test_", "rk_test_")):
+def _refuse_real_or_free_payments() -> None:
+    """Partner, business and ticket payments were never prepared for real money.
+
+    Without a key they are simulated and count as paid, so a server must refuse them too.
+    """
+    settings = get_settings()
+    if settings.stripe_enabled:
+        allowed = settings.stripe_secret_key.startswith(("sk_test_", "rk_test_"))
+    else:
+        allowed = settings.simulate_payments
+    if not allowed:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="payments_unavailable")
 
 
 def _stripe_module():
-    if get_settings().stripe_enabled:
-        _refuse_live_key()
+    _refuse_real_or_free_payments()
     return stripe_api()
 
 
 def _stripe_client_v2():
+    _refuse_real_or_free_payments()
     settings = get_settings()
     if not settings.stripe_enabled:
         return None
-    _refuse_live_key()
     import stripe
 
     return stripe.StripeClient(settings.stripe_secret_key, stripe_version=STRIPE_API_VERSION)
