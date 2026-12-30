@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LOCALE_COOKIE, LOCALE_OPTIONS, type AppLocale } from "@/i18n/routing";
-import { logout } from "@/lib/auth-api";
 import { useAuthState } from "@/hooks/use-auth-state";
+import { useSignOut } from "@/hooks/use-sign-out";
 import styles from "./admin.module.css";
 
 const SECTIONS = [
@@ -30,7 +30,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin");
   const locale = useLocale() as AppLocale;
   const pathname = usePathname();
-  const router = useRouter();
+  const tShell = useTranslations("appShell");
+  const { signOut, status: signOutStatus } = useSignOut();
   const auth = useAuthState();
   const [open, setOpen] = useState(false);
   const active = sectionFromPath(pathname);
@@ -109,12 +110,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   className={styles.signOut}
-                  onClick={() => {
-                    void logout().then(() => router.replace("/login"));
-                  }}
+                  disabled={signOutStatus === "working"}
+                  onClick={() => void signOut()}
                 >
                   {t("signOut")}
                 </button>
+                {signOutStatus === "failed" && <span role="alert">{tShell("signOutFailed")}</span>}
               </div>
             </div>
           </header>

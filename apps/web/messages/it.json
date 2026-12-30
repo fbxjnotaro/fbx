@@ -203,6 +203,11 @@
   },
   "appShell": {
     "checkingSession": "Verifica della sessione…",
+    "sessionFailed": "Non è stato possibile verificare la sessione. Controlla la connessione a internet.",
+    "retry": "Riprova",
+    "openMap": "Apri la mappa",
+    "signOutFailed": "Non è stato possibile uscire. Riprova.",
+    "menu": "Menu",
     "nav": {
       "label": "Navigazione principale",
       "explore": "Esplora",
@@ -210,12 +215,10 @@
       "dashboard": "Dashboard"
     },
     "profile": {
-      "label": "Profilo",
       "settings": "Preferenze di scoperta",
       "sell": "Vendi biglietti",
       "account": "Il tuo account",
-      "signOut": "Esci",
-      "devPreview": "Anteprima sviluppatore · non connesso"
+      "signOut": "Esci"
     }
   },
   "dashboard": {
@@ -637,6 +640,7 @@
       "label": "Navigazione mobile",
       "map": "Mappa",
       "list": "Elenco",
+      "events": "Eventi",
       "dashboard": "Dashboard",
       "profile": "Profilo"
     }

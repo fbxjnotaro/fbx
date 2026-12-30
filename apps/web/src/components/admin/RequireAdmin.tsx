@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { logout } from "@/lib/auth-api";
+import { SessionStatus } from "@/components/SessionStatus";
 import { useAuthState } from "@/hooks/use-auth-state";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { forgetReturn, rememberReturn } from "@/lib/plus/return-to";
 import styles from "./admin.module.css";
 
@@ -13,7 +14,9 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const wasSignedIn = useRef(false);
+  const { signOut, status: signOutStatus } = useSignOut();
   const t = useTranslations("admin");
+  const tShell = useTranslations("appShell");
 
   useEffect(() => {
     if (auth.status === "signedIn") {
@@ -27,6 +30,10 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
       router.replace("/login");
     }
   }, [auth.status, pathname, router]);
+
+  if (auth.status === "failed") {
+    return <SessionStatus failed />;
+  }
 
   if (auth.status === "checking" || auth.status === "signedOut") {
     return (
@@ -45,12 +52,12 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
           <button
             type="button"
             className={styles.button}
-            onClick={() => {
-              void logout().then(() => router.replace("/login"));
-            }}
+            disabled={signOutStatus === "working"}
+            onClick={() => void signOut()}
           >
             {t("signOut")}
           </button>
+          {signOutStatus === "failed" && <p role="alert">{tShell("signOutFailed")}</p>}
           <p>
             <Link href="/explore">{t("backToApp")}</Link>
           </p>

@@ -14,12 +14,17 @@ function post<T = unknown>(path: string, json: unknown): Promise<T> {
   return coreRequest<T>(path, { method: "POST", json });
 }
 
-/** Null when there is no session cookie, it expired, or Core cannot be reached. */
+const LOGOUT_TIMEOUT_MS = 15_000;
+
+/** Null when there is no session cookie or it expired. Throws when Core cannot be reached. */
 export async function fetchSessionUser(): Promise<SessionUser | null> {
   try {
     return await coreRequest<SessionUser>("/v1/me");
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof CoreApiError && error.status === 401) {
+      return null;
+    }
+    throw error;
   }
 }
 
@@ -32,7 +37,10 @@ export async function register(email: string, password: string): Promise<void> {
 }
 
 export async function logout(): Promise<void> {
-  await coreRequest("/v1/auth/logout", { method: "POST" });
+  await coreRequest("/v1/auth/logout", {
+    method: "POST",
+    signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
+  });
 }
 
 export async function resendVerification(email: string): Promise<void> {

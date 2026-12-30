@@ -203,6 +203,11 @@
   },
   "appShell": {
     "checkingSession": "Vérification de votre session…",
+    "sessionFailed": "Impossible de vérifier votre session. Vérifiez votre connexion internet.",
+    "retry": "Réessayer",
+    "openMap": "Ouvrir la carte",
+    "signOutFailed": "La déconnexion a échoué. Réessayez.",
+    "menu": "Menu",
     "nav": {
       "label": "Navigation principale",
       "explore": "Explorer",
@@ -210,12 +215,10 @@
       "dashboard": "Tableau de bord"
     },
     "profile": {
-      "label": "Profil",
       "settings": "Préférences de découverte",
       "sell": "Vendre des billets",
       "account": "Votre compte",
-      "signOut": "Se déconnecter",
-      "devPreview": "Aperçu développeur · non connecté"
+      "signOut": "Se déconnecter"
     }
   },
   "dashboard": {
@@ -637,6 +640,7 @@
       "label": "Navigation mobile",
       "map": "Carte",
       "list": "Liste",
+      "events": "Événements",
       "dashboard": "Tableau de bord",
       "profile": "Profil"
     }

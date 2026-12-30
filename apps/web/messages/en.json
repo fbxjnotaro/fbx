@@ -203,6 +203,11 @@
   },
   "appShell": {
     "checkingSession": "Checking your session…",
+    "sessionFailed": "We could not check your session. Check your internet connection.",
+    "retry": "Try again",
+    "openMap": "Open the map",
+    "signOutFailed": "Signing out did not work. Try again.",
+    "menu": "Menu",
     "nav": {
       "label": "Main navigation",
       "explore": "Explore",
@@ -210,12 +215,10 @@
       "dashboard": "Dashboard"
     },
     "profile": {
-      "label": "Profile",
       "settings": "Discovery settings",
       "sell": "Sell tickets",
       "account": "Your account",
-      "signOut": "Sign out",
-      "devPreview": "Dev preview · not signed in"
+      "signOut": "Sign out"
     }
   },
   "dashboard": {
@@ -637,6 +640,7 @@
       "label": "Mobile navigation",
       "map": "Map",
       "list": "List",
+      "events": "Events",
       "dashboard": "Dashboard",
       "profile": "Profile"
     }

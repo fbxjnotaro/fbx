@@ -203,6 +203,11 @@
   },
   "appShell": {
     "checkingSession": "Sitzung wird geprüft…",
+    "sessionFailed": "Deine Sitzung konnte nicht geprüft werden. Prüfe deine Internetverbindung.",
+    "retry": "Erneut versuchen",
+    "openMap": "Karte öffnen",
+    "signOutFailed": "Abmelden hat nicht geklappt. Versuche es erneut.",
+    "menu": "Menü",
     "nav": {
       "label": "Hauptnavigation",
       "explore": "Entdecken",
@@ -210,12 +215,10 @@
       "dashboard": "Dashboard"
     },
     "profile": {
-      "label": "Profil",
       "settings": "Entdecken-Einstellungen",
       "sell": "Tickets verkaufen",
       "account": "Dein Konto",
-      "signOut": "Abmelden",
-      "devPreview": "Entwicklervorschau · nicht angemeldet"
+      "signOut": "Abmelden"
     }
   },
   "dashboard": {
@@ -637,6 +640,7 @@
       "label": "Mobile Navigation",
       "map": "Karte",
       "list": "Liste",
+      "events": "Events",
       "dashboard": "Dashboard",
       "profile": "Profil"
     }
