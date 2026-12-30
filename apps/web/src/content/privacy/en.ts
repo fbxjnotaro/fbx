@@ -114,6 +114,7 @@ export const privacyEn: LegalDocumentContent = {
       type: "list",
       items: [
         "Contabo, Germany: hosting of the site and the database.",
+        "Backblaze, USA: encrypted backups of the database, stored in the Netherlands. Backblaze does not have the key to read them.",
         "Resend, USA: sending our e-mails. Receives your e-mail address and the content of the e-mail.",
         "Stripe, Ireland and USA: payments and seller accounts.",
         "Google, Ireland and USA: only if you sign in with Google.",
@@ -129,7 +130,7 @@ export const privacyEn: LegalDocumentContent = {
     { type: "heading", level: 2, text: "6. Data abroad" },
     {
       type: "paragraph",
-      text: "Switzerland recognizes the data protection of the EU countries and the United Kingdom as adequate. For the USA this is true only of companies certified under the Swiss-U.S. Data Privacy Framework. Stripe, Google and Cloudflare are certified. With Resend, the standard contractual clauses of the EU apply, adapted to Swiss law. You can ask us for a copy.",
+      text: "Switzerland recognizes the data protection of the EU countries and the United Kingdom as adequate. For the USA this is true only of companies certified under the Swiss-U.S. Data Privacy Framework. Stripe, Google, Cloudflare and Backblaze are certified. With Resend, the standard contractual clauses of the EU apply, adapted to Swiss law. You can ask us for a copy.",
     },
     {
       type: "paragraph",
@@ -142,6 +143,7 @@ export const privacyEn: LegalDocumentContent = {
         "Account, profile and events: until you delete them. You can delete your account yourself at any time at functionalbox.com/account. Your profile, your sign-in data and your events are then deleted at once.",
         "If customers or sales depend on your account, for example because you sell on fbx, write to us. We settle that by hand and delete what we may delete within 30 days.",
         "Payments: 10 years, because Swiss law requires it. If you have deleted your account, these records contain only an internal account number and Stripe's reference numbers, not your name or e-mail address. Stripe keeps the invoices and deletes your saved card.",
+        "Backups: we make an encrypted copy of the database every night and delete it after about 30 days. Data you have deleted stays in these copies until then. So that a restored copy does not bring back a deleted account, we keep its internal number for at least 90 days, without your name or e-mail address.",
         "Server logs: only as long as we need them for operation and security.",
         "A sign-up with Google that you do not finish: your e-mail address and name can stay stored until we clean up these records. We delete them earlier if you ask.",
         "E-mails we have sent: a copy can stay in Resend's log for some time.",
