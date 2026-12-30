@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_OPTIONS, type AppLocale } from "@/i18n/routing";
 import { CoreApiError, coreRequest } from "@/lib/core-api";
@@ -20,9 +20,10 @@ import {
 } from "@/lib/events/organizer-api";
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
-import { fetchMySeller } from "@/lib/sell/seller-api";
+import { fetchTicketOptions, type TicketOptions } from "@/lib/tickets/tickets-api";
 import {
   TicketFields,
+  ticketMode,
   ticketPayload,
   ticketValues,
   useTicketError,
@@ -182,7 +183,11 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     status: event.status,
     media_urls: [event.media?.[0]?.url ?? "", event.media?.[1]?.url ?? ""],
     media_rules_accepted: false,
-    tickets: ticketValues(event.tickets),
+    // A published event without tickets only shows its price. A draft is asked before it is published.
+    tickets: ticketValues(
+      event.tickets,
+      event.status !== "draft" && event.price_cents ? "none" : "",
+    ),
   };
 }
 
@@ -218,7 +223,7 @@ function toPayload(values: FormValues, withTickets: boolean): EventPayload {
     status: values.status,
     media_urls: values.media_urls,
     media_rules_accepted: values.media_rules_accepted,
-    ...(withTickets ? { tickets: ticketPayload(values.tickets) } : {}),
+    ...(withTickets ? { tickets: ticketPayload(values.tickets, (priceCents ?? 0) > 0) } : {}),
   };
 }
 
@@ -346,28 +351,31 @@ function EventFields({
   const [savedId, setSavedId] = useState(eventId);
   // Coordinates typed by hand stay when the address changes.
   const [typedPin, setTypedPin] = useState(false);
-  // Null until Core says that ticket sales are open here.
-  const [hasSeller, setHasSeller] = useState<boolean | null>(null);
-  const [myId, setMyId] = useState<string | null>(null);
+  const [selling, setSelling] = useState<(TicketOptions & { mine: boolean }) | null>(null);
+  const [sellingFailed, setSellingFailed] = useState(false);
 
+  const loadSelling = useCallback(() => {
+    Promise.all([fetchTicketOptions(), coreRequest<{ id: string }>("/v1/users/me")])
+      .then(([options, me]) => {
+        setSelling({ ...options, mine: eventId === null || ownerId === me.id });
+        setSellingFailed(false);
+      })
+      .catch(() => setSellingFailed(true));
+  }, [eventId, ownerId]);
+
+  // Again on return: payments are activated in another tab.
   useEffect(() => {
-    fetchMySeller()
-      .then((mine) => setHasSeller(mine.account !== null))
-      .catch(() => undefined);
-    coreRequest<{ id: string }>("/v1/users/me")
-      .then((me) => setMyId(me.id))
-      .catch(() => undefined);
-  }, []);
-
-  const ticketError = useTicketError(values.tickets.mode);
-
-  const canSell =
-    hasSeller !== null && (eventId === null || (ownerId !== null && ownerId === myId));
+    loadSelling();
+    window.addEventListener("focus", loadSelling);
+    return () => window.removeEventListener("focus", loadSelling);
+  }, [loadSelling]);
 
   const addsPhotos = values.media_urls.some(
     (url) => url.trim() && !media.some((item) => item.url === url.trim()),
   );
   const priced = Number(values.price || 0) > 0;
+  const canSell = selling !== null && selling.open && selling.mine;
+  const ticketError = useTicketError(ticketMode(values.tickets, priced));
   const statuses: readonly EventStatus[] = ORGANIZER_STATUSES.some((s) => s === initial.status)
     ? ORGANIZER_STATUSES
     : [...ORGANIZER_STATUSES, initial.status];
@@ -774,18 +782,29 @@ function EventFields({
             )}
           </div>
         </div>
+        {canSell && (
+          <TicketFields
+            id={formId}
+            values={values.tickets}
+            priceCents={Math.round(Number(values.price || 0) * 100)}
+            card={selling.card}
+            mustChoose={priced && values.status === "published"}
+            errors={errors}
+            onChange={(tickets) => set("tickets", tickets)}
+          />
+        )}
+        {selling?.open && !selling.mine && priced && (
+          <p className={`${styles.hint} ${styles.spaced}`}>{t("form.tickets.notOwner")}</p>
+        )}
+        {selling === null && sellingFailed && (
+          <p className={`${styles.error} ${styles.spaced}`} role="alert">
+            {t("form.tickets.loadFailed")}{" "}
+            <button type="button" className={styles.button} onClick={loadSelling}>
+              {t("form.tickets.retry")}
+            </button>
+          </p>
+        )}
       </section>
-
-      {canSell && (
-        <TicketFields
-          id={formId}
-          values={values.tickets}
-          priceCents={Math.round(Number(values.price || 0) * 100)}
-          hasSeller={hasSeller === true}
-          errors={errors}
-          onChange={(tickets) => set("tickets", tickets)}
-        />
-      )}
 
       <section className={styles.section} aria-labelledby={`${formId}-perks`}>
         <h2 id={`${formId}-perks`} className={styles.sectionTitle}>

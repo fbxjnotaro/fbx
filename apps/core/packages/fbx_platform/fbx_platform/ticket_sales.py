@@ -44,9 +44,31 @@ class Prices(NamedTuple):
     seller_cents: int
 
 
-def tickets_ready() -> bool:
+def sales_open() -> bool:
     """Every way to sell waits for the same go-live, so none is open where Stripe is live."""
+    return (get_settings().stripe_secret_key or "").startswith("sk_test_")
+
+
+def card_ready() -> bool:
+    """Card sales also need the sellers' accounts and both webhooks. The other ways do not."""
     return connect_ready() and bool(get_settings().stripe_webhook_secret)
+
+
+def options(db: Session, user: User) -> dict[str, Any]:
+    """What the event form may offer. It says why a card sale is not possible yet."""
+    card = "unavailable"
+    if card_ready():
+        business = selling_business(db, user.id)
+        seller = db.get(ConnectSeller, business.id) if business else None
+        if seller is None:
+            card = "no_account"
+        else:
+            card = "ready" if takes_cards(seller) else "pending"
+    return {"open": sales_open(), "card": card}
+
+
+def takes_cards(seller: ConnectSeller) -> bool:
+    return seller.card_payments_status == "active" and seller.transfers_status == "active"
 
 
 def prices(event: Event) -> Prices | None:
