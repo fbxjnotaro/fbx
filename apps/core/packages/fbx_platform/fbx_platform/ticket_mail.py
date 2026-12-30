@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import logging
 from typing import Literal
-from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
-from fbx_platform.event_expiry import as_utc
+from fbx_platform.event_expiry import event_when
 from fbx_platform.mailer import one_line, send_email, web
 from fbx_platform.models import Event, Reservation, TicketMode, User
 from fbx_platform.ticket_sales import seller_name
@@ -103,7 +102,7 @@ def send_reservation_mail(
         text = "free"
     elif kind == "reserved":
         text = "twint" if reservation.mode == TicketMode.twint else "on_site"
-    when = as_utc(event.starts_at).astimezone(ZoneInfo(event.timezone)).strftime("%Y-%m-%d %H:%M")
+    when = event_when(event)
     place = f"{one_line(event.location)}\n" if event.location else ""
     body = "\n".join(
         [
