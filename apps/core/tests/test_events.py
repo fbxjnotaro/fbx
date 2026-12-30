@@ -1050,3 +1050,39 @@ def test_ticket_sale_needs_a_seller_chf_and_fifty_cents(client, partner_headers,
     )
     assert patched.status_code == 200, patched.text
     assert patched.json()["business_id"] == str(business.id)
+
+
+def _published_at(location: str) -> dict:
+    return {
+        "title": "Yoga",
+        "location": location,
+        "from_datetime": "2027-06-05T09:00",
+        "to_datetime": "2027-06-05T10:00",
+        "status": "published",
+    }
+
+
+def test_create_looks_the_address_up(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    res = client.post("/v1/events", json=_published_at(GENEVA_PLACE), headers=partner_headers)
+    assert res.status_code == 201
+    assert res.json()["status"] == "published"
+    assert (res.json()["latitude"], res.json()["longitude"]) == RESOLVED_GENEVA
+
+
+def test_unknown_address_is_kept_as_draft_and_never_unpublishes(
+    client, partner_headers, monkeypatch
+):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA, "Nowhere": None})
+    draft = client.post("/v1/events", json=_published_at("Nowhere"), headers=partner_headers)
+    assert draft.status_code == 201
+    assert draft.json()["status"] == "draft"
+
+    live = client.post("/v1/events", json=_published_at(GENEVA_PLACE), headers=partner_headers)
+    res = client.patch(
+        f"/v1/events/{live.json()['id']}",
+        json={"location": "Nowhere", "latitude": None, "longitude": None},
+        headers=partner_headers,
+    )
+    assert res.status_code == 422
+    assert [e["field"] for e in res.json()["errors"]] == ["location"]
