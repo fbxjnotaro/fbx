@@ -4,23 +4,29 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { EventTickets } from "@/lib/events/organizer-api";
 import { formatPrice } from "@/lib/plus/format";
-import { TICKET_MODES, type TicketMode } from "@/lib/tickets/tickets-api";
+import type { TicketMode, TicketOptions } from "@/lib/tickets/tickets-api";
 import styles from "./events.module.css";
 
 const MIN_PERCENT = 10;
 const MAX_PERCENT = 50;
+const PRICED_MODES = ["fbx", "twint", "on_site", "external", "none"] as const;
+const FREE_MODES = ["none", "on_site", "external"] as const;
 
 export type TicketValues = {
-  mode: TicketMode | "none";
+  /** Empty until the organizer has answered. */
+  mode: TicketMode | "none" | "";
   twintUrl: string;
   externalUrl: string;
   commission: string;
   feeOnTop: boolean;
 };
 
-export function ticketValues(tickets: EventTickets | null | undefined): TicketValues {
+export function ticketValues(
+  tickets: EventTickets | null | undefined,
+  otherwise: "none" | "" = "",
+): TicketValues {
   return {
-    mode: tickets?.mode ?? "none",
+    mode: tickets?.mode ?? otherwise,
     twintUrl: tickets?.mode === "twint" ? (tickets.url ?? "") : "",
     externalUrl: tickets?.mode === "external" ? (tickets.url ?? "") : "",
     commission: String((tickets?.commission_bps ?? MIN_PERCENT * 100) / 100),
@@ -28,8 +34,14 @@ export function ticketValues(tickets: EventTickets | null | undefined): TicketVa
   };
 }
 
-export function ticketPayload(values: TicketValues): Partial<EventTickets> | null {
-  switch (values.mode) {
+/** An event without a price cannot take money, so there only a place or a link is left. */
+export function ticketMode(values: TicketValues, priced: boolean): TicketValues["mode"] {
+  return priced || values.mode === "on_site" || values.mode === "external" ? values.mode : "none";
+}
+
+export function ticketPayload(values: TicketValues, priced: boolean): Partial<EventTickets> | null {
+  switch (ticketMode(values, priced)) {
+    case "":
     case "none":
       return null;
     case "fbx":
@@ -56,7 +68,7 @@ export function useTicketError(
     if (field === "to_datetime" && message.startsWith("Tickets are already sold")) {
       return t("to_datetime");
     }
-    if (mode === "none") {
+    if (mode === "none" || mode === "") {
       return null;
     }
     const limits = { min: MIN_PERCENT, max: MAX_PERCENT };
@@ -80,14 +92,16 @@ export function TicketFields({
   id,
   values,
   priceCents,
-  hasSeller,
+  card,
+  mustChoose,
   errors,
   onChange,
 }: {
   id: string;
   values: TicketValues;
   priceCents: number;
-  hasSeller: boolean;
+  card: TicketOptions["card"];
+  mustChoose: boolean;
   errors: Record<string, string>;
   onChange: (values: TicketValues) => void;
 }) {
@@ -99,48 +113,57 @@ export function TicketFields({
   const commission = Math.floor((priceCents * bps + 5000) / 10000);
   const visitor = values.feeOnTop ? priceCents + commission : priceCents;
   const money = (cents: number) => formatPrice(cents, "CHF", locale);
-  const url = values.mode === "twint" ? "twintUrl" : "externalUrl";
+  const priced = priceCents > 0;
+  const selected = ticketMode(values, priced);
+  const url = selected === "twint" ? "twintUrl" : "externalUrl";
 
   return (
-    <section className={styles.section} aria-labelledby={`${id}-tickets`}>
-      <h2 id={`${id}-tickets`} className={styles.sectionTitle}>
-        {t("title")}
-      </h2>
+    <div className={styles.spaced}>
+      <h3 id={`${id}-tickets`} className={styles.question}>
+        {priced ? t("title") : t("freeTitle")}
+      </h3>
+      {priced && selected === "" && <p className={styles.chooseHint}>{t("choose")}</p>}
       <div role="radiogroup" aria-labelledby={`${id}-tickets`} className={styles.choices}>
-        {(["none", ...TICKET_MODES] as const).map((mode) => {
-          const locked = mode === "fbx" && !hasSeller;
+        {(priced ? PRICED_MODES : FREE_MODES).map((mode) => {
+          const text = mode === "none" && !priced ? "noneFree" : mode;
           return (
             <div key={mode}>
               <label className={styles.check}>
                 <input
                   type="radio"
                   name={`${id}-ticket-mode`}
-                  checked={values.mode === mode}
-                  disabled={locked}
+                  required={mustChoose}
+                  checked={selected === mode}
+                  disabled={mode === "fbx" && card === "unavailable"}
                   aria-describedby={`${id}-ticket-${mode}`}
                   onChange={() => set({ mode })}
                 />
-                <strong>{t(mode)}</strong>
+                <strong>{t(text)}</strong>
               </label>
               <p id={`${id}-ticket-${mode}`} className={styles.hint}>
-                {t(`${mode}Hint`)}
-                {locked && (
-                  <>
-                    {" "}
-                    {t("fbxNeedsSeller")} <Link href="/sell">{t("fbxSetup")}</Link>
-                  </>
-                )}
+                {t(`${text}Hint`)}
               </p>
+              {mode === "fbx" && card === "unavailable" && (
+                <p className={styles.hint}>{t("fbxUnavailable")}</p>
+              )}
+              {mode === "fbx" && selected === "fbx" && (card === "no_account" || card === "pending") && (
+                <div className={styles.activate}>
+                  <p>{card === "pending" ? t("fbxPending") : t("fbxNeedsSeller")}</p>
+                  <Link href="/sell" target="_blank" className={styles.button}>
+                    {card === "pending" ? t("fbxStatus") : t("fbxSetup")}
+                  </Link>
+                </div>
+              )}
             </div>
           );
         })}
       </div>
       {errors.tickets && <p className={styles.error}>{errors.tickets}</p>}
 
-      {(values.mode === "twint" || values.mode === "external") && (
+      {(selected === "twint" || selected === "external") && (
         <div className={`${styles.field} ${styles.spaced}`}>
           <label htmlFor={`${id}-ticket_url`}>
-            {values.mode === "twint" ? t("twintLink") : t("externalLink")}
+            {selected === "twint" ? t("twintLink") : t("externalLink")}
           </label>
           <input
             id={`${id}-ticket_url`}
@@ -148,7 +171,7 @@ export function TicketFields({
             required
             className={styles.input}
             placeholder={
-              values.mode === "twint" ? "https://go.twint.ch/1/e/tw?tw=acq.…" : "https://…"
+              selected === "twint" ? "https://go.twint.ch/1/e/tw?tw=acq.…" : "https://…"
             }
             aria-invalid={errors.ticket_url ? true : undefined}
             aria-describedby={`${id}-ticket_url-note`}
@@ -159,12 +182,12 @@ export function TicketFields({
             id={`${id}-ticket_url-note`}
             className={errors.ticket_url ? styles.error : styles.hint}
           >
-            {errors.ticket_url ?? (values.mode === "twint" ? t("twintLinkHint") : null)}
+            {errors.ticket_url ?? (selected === "twint" ? t("twintLinkHint") : null)}
           </p>
         </div>
       )}
 
-      {values.mode === "fbx" && (
+      {selected === "fbx" && (
         <div className={`${styles.grid} ${styles.spaced}`}>
           <div className={styles.field}>
             <label htmlFor={`${id}-commission_bps`}>{t("commission")}</label>
@@ -220,6 +243,6 @@ export function TicketFields({
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

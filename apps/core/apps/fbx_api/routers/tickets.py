@@ -12,8 +12,22 @@ from fbx_platform.connect_sellers import ticket_client
 from fbx_platform.database import get_db
 from fbx_platform.models import Event, User, UserRole
 from fbx_platform.ticket_overview import overview
+from fbx_platform.ticket_sales import options, sales_open
 
 router = APIRouter(tags=["tickets"])
+
+
+def _require_open() -> None:
+    if not sales_open():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="sales_unavailable")
+
+
+@router.get("/ticket-options")
+def get_ticket_options(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict:
+    """The ways to sell that this person can choose on the event form."""
+    return options(db, user)
 
 
 class OrderRequest(BaseModel):
@@ -21,12 +35,11 @@ class OrderRequest(BaseModel):
     locale: str = Field(min_length=2, max_length=8)
 
 
-@router.get("/events/{event_id}/ticket")
+@router.get("/events/{event_id}/ticket", dependencies=[Depends(_require_open)])
 def get_ticket(
     event_id: UUID,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-    _client: StripeClient = Depends(ticket_client),
 ) -> dict:
     return ticket_orders.ticket_page(db, user, event_id)
 
@@ -51,7 +64,7 @@ class ReservationRequest(BaseModel):
     locale: str = Field(min_length=2, max_length=8)
 
 
-@router.post("/events/{event_id}/reservations", dependencies=[Depends(ticket_client)])
+@router.post("/events/{event_id}/reservations", dependencies=[Depends(_require_open)])
 def create_reservation(
     event_id: UUID,
     body: ReservationRequest,
@@ -61,7 +74,7 @@ def create_reservation(
     return reservations.reserve(db, user, event_id, body.amount_cents, body.locale)
 
 
-# Not behind `ticket_client`: whoever holds a place must be able to settle it at any time.
+# Not behind `_require_open`: whoever holds a place must be able to settle it at any time.
 @router.post("/reservations/{reservation_id}/paid", status_code=status.HTTP_204_NO_CONTENT)
 def confirm_reservation(
     reservation_id: UUID,

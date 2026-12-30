@@ -349,3 +349,41 @@ def test_a_sold_event_cannot_move_beyond_what_stripe_holds(client, db_session, f
     refused = client.patch(f"/v1/events/{event['id']}", json=body, headers=SELLER)
     assert refused.status_code == 422
     assert refused.json()["errors"][0]["field"] == "to_datetime"
+
+
+# What the event form may offer
+
+
+def _options(client, headers=SELLER):
+    return client.get("/v1/ticket-options", headers=headers).json()
+
+
+def test_the_form_learns_which_ways_are_open(client, db_session, fake, monkeypatch):
+    from fbx_platform.config import get_settings
+    from fbx_platform.models import ConnectSeller
+
+    _sale(client, db_session, fake)
+    assert _options(client) == {"open": True, "card": "ready"}
+    assert _options(client, BUYER) == {"open": True, "card": "no_account"}
+    seller = db_session.query(ConnectSeller).one()
+    seller.card_payments_status = "pending"
+    db_session.commit()
+    assert _options(client) == {"open": True, "card": "pending"}
+    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_live_fake")
+    assert _options(client) == {"open": False, "card": "unavailable"}
+    assert client.get("/v1/ticket-options").status_code == 401
+
+
+def test_only_card_sales_need_the_connect_webhook(client, db_session, fake, monkeypatch):
+    from fbx_platform.config import get_settings
+
+    by_card, _ = _sale(client, db_session, fake)
+    event = _event(client, db_session, {"mode": "on_site"}, title="Hill run").json()
+    monkeypatch.setattr(get_settings(), "stripe_connect_webhook_secret", None)
+    assert _options(client) == {"open": True, "card": "unavailable"}
+    shown = {item["title"]: item["ticket"] for item in client.get(SEARCH).json()["events"]}
+    assert shown.pop("Hill run")["mode"] == "on_site"
+    assert list(shown.values()) == [None]
+    assert _reserve(client, event["id"]).status_code == 200
+    page = client.get(f"/v1/events/{by_card['id']}/ticket", headers=BUYER)
+    assert page.json()["unavailable"] == "not_on_sale"

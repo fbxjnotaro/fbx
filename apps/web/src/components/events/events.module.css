@@ -394,6 +394,29 @@ textarea.input {
   gap: 12px;
 }
 
+.question {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chooseHint {
+  margin: -6px 0 12px;
+  font-size: 14px;
+}
+
+.activate {
+  margin: 8px 0 0 24px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f5ef;
+}
+
+.activate p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
 .choices .hint {
   margin: 2px 0 0 24px;
   line-height: 1.45;
