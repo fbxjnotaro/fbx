@@ -203,6 +203,11 @@
   },
   "appShell": {
     "checkingSession": "Comprobando tu sesión…",
+    "sessionFailed": "No se pudo comprobar tu sesión. Revisa tu conexión a internet.",
+    "retry": "Reintentar",
+    "openMap": "Abrir el mapa",
+    "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "menu": "Menú",
     "nav": {
       "label": "Navegación principal",
       "explore": "Explorar",
@@ -210,12 +215,10 @@
       "dashboard": "Panel"
     },
     "profile": {
-      "label": "Perfil",
       "settings": "Preferencias de descubrimiento",
       "sell": "Vender entradas",
       "account": "Tu cuenta",
-      "signOut": "Cerrar sesión",
-      "devPreview": "Vista previa de desarrollo · sin sesión"
+      "signOut": "Cerrar sesión"
     }
   },
   "dashboard": {
@@ -637,6 +640,7 @@
       "label": "Navegación móvil",
       "map": "Mapa",
       "list": "Lista",
+      "events": "Eventos",
       "dashboard": "Panel",
       "profile": "Perfil"
     }
