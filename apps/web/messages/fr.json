@@ -255,7 +255,8 @@
       "csvEditor": "Éditeur CSV : Modern CSV",
       "newTab": "(s’ouvre dans un nouvel onglet)",
       "page": "Voir la page",
-      "tickets": "Billets"
+      "tickets": "Billets",
+      "photosWait": "Événement enregistré. Votre photo apparaîtra sur la page de l’événement dès que nous l’aurons validée."
     },
     "status": {
       "draft": "Brouillon",
@@ -332,7 +333,8 @@
           "rejected": "Refusé, donc pas affiché. Utilisez une autre publication."
         },
         "invalid": "Utilisez le lien d’une seule publication publique sur Instagram, Facebook ou YouTube. Les liens vers des profils, des stories et les liens courts « share » ne marchent pas : ouvrez la publication dans le navigateur et copiez l’adresse.",
-        "rules": "J’ai le droit d’utiliser ces images, et elles ne contiennent rien de sexuel ni de sexiste."
+        "rules": "J’ai le droit d’utiliser ces images, et elles ne contiennent rien de sexuel ni de sexiste.",
+        "private": "Cette publication semble venir d’un compte privé. Dans ce cas, personne ne la voit ici. Rendez le compte public et copiez de nouveau le lien, ou utilisez une publication publique."
       },
       "tickets": {
         "title": "Billets",
@@ -605,7 +607,14 @@
       "notice": "Les photos se trouvent sur {platforms}. Si vous les ouvrez, votre adresse IP y est transmise et des cookies peuvent être déposés.",
       "privacy": "Confidentialité",
       "frameTitle": "Publication sur {platform}",
-      "openOn": "Ouvrir sur {platform}"
+      "openOn": "Ouvrir sur {platform}",
+      "hidden": {
+        "pending": "Photo en attente de validation.",
+        "rejected": "Photo refusée. Utilisez une autre publication.",
+        "post": "Ouvrir la publication",
+        "private": "Cette publication semble venir d’un compte privé. Dans ce cas, personne ne la voit ici. Rendez le compte public et copiez de nouveau le lien, ou utilisez une publication publique.",
+        "onlyYou": "Vous seul voyez ce message."
+      }
     },
     "share": {
       "share": "Partager",
@@ -1110,7 +1119,8 @@
       "reject": "Refuser",
       "hide": "Masquer",
       "hidePlatform": "Masquer {platform}",
-      "settle": "Réglé, supprimer"
+      "settle": "Réglé, supprimer",
+      "private": "Probablement un compte privé. Vérifiez avec l’aperçu si la photo s’affiche."
     }
   },
   "tickets": {

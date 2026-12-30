@@ -19,7 +19,7 @@ type ListState =
   | { status: "failed"; signIn: boolean }
   | { status: "ready"; events: OrganizerEvent[] };
 
-export function EventsList() {
+export function EventsList({ photosWait = false }: { photosWait?: boolean }) {
   const t = useTranslations("events");
   const locale = useLocale();
   const [attempt, setAttempt] = useState(0);
@@ -96,6 +96,11 @@ export function EventsList() {
         </div>
       </div>
 
+      {photosWait && (
+        <p className={`${styles.banner} ${styles.bannerOk}`} role="status">
+          {t("list.photosWait")}
+        </p>
+      )}
       {state.status === "loading" && (
         <p className={styles.state} role="status">
           {t("list.loading")}

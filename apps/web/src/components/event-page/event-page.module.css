@@ -145,6 +145,32 @@
   display: none;
 }
 
+.hiddenPhotos {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff4ec;
+  color: #6c3a22;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hiddenPhotos p {
+  margin: 0;
+}
+
+.hiddenPhotos span {
+  display: block;
+}
+
+.postLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+
 .photosClosed {
   display: grid;
   gap: 10px;
