@@ -4,11 +4,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
 from apps.fbx_api.deps import get_current_user, get_optional_user, require_admin
+from apps.fbx_api.middleware import client_ip
 from apps.fbx_api.schemas import (
     EventBulkDelete,
     EventBulkDeleteResult,
@@ -17,12 +18,23 @@ from apps.fbx_api.schemas import (
     EventErrorsResponse,
     EventGeoSearchResponse,
     EventGeoSearchResult,
+    EventPageResponse,
+    EventReportRequest,
     EventResponse,
     EventTranslationResponse,
+    OwnMediaResponse,
+    PublicMedia,
 )
 from fbx_platform.database import get_db
 from fbx_platform.distance import distance_km
-from fbx_platform.event_expiry import event_has_ended, event_is_on_map, still_on_map_clause, utc_now
+from fbx_platform.event_expiry import (
+    as_utc,
+    event_has_ended,
+    event_has_page,
+    event_is_on_map,
+    still_on_map_clause,
+    utc_now,
+)
 from fbx_platform.event_files import MAX_ROWS, SheetRow, read_event_file, template_csv, template_xlsx
 from fbx_platform.event_input import (
     EventInput,
@@ -34,14 +46,27 @@ from fbx_platform.event_input import (
     parse_event,
     settle_imported_offer,
 )
+from fbx_platform.event_media import set_media
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
-from fbx_platform.models import Event, EventSource, EventStatus, User, UserRole
+from fbx_platform.models import (
+    Event,
+    EventReport,
+    EventSource,
+    EventStatus,
+    MediaStatus,
+    User,
+    UserRole,
+)
 from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
+from fbx_platform.rate_limit import check_rate_limit
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 _INPUT_ERRORS: dict[int | str, dict[str, Any]] = {422: {"model": EventErrorsResponse}}
 _PIN_REQUIRED = "Required to publish a public event on the map"
+REPORTS_PER_HOUR = 10
+# More say nothing new, and nobody can fill the Admin's list with one event.
+MAX_OPEN_REPORTS = 20
 _LOOKUP_FAILED = "Could not resolve this address to map coordinates"
 
 
@@ -80,6 +105,7 @@ def _event_to_response(event: Event, sees_offer: bool) -> EventResponse:
         status=event.status,
         active=event.status == EventStatus.published,
         on_map=event_is_on_map(event),
+        has_page=event_has_page(event),
         source_locale=event.source_locale,
         listing_credits_spent=event.listing_credits_spent,
         commission_bps=event.commission_bps,
@@ -101,6 +127,52 @@ def _search_tags(event: Event, sees_offer: bool) -> list[str]:
     flags = ("free_entry", *OFFER_FLAGS) if sees_offer else ("free_entry",)
     stated = [flag for flag in flags if getattr(event, flag)]
     return list(dict.fromkeys([*kind, *stated, *visible_tags(event, sees_offer)]))
+
+
+def _search_fields(db: Session, event: Event, user: User | None, sees_all: bool) -> dict[str, Any]:
+    owner = db.get(User, event.owner_id)
+    sees_offer = offer_visible(event, user, sees_all)
+    return {
+        "id": f"evt_{str(event.id).replace('-', '')[:10]}",
+        "page_id": event.id,
+        "timezone": event.timezone,
+        "is_all_day": event.is_all_day,
+        "title": event.name,
+        "description": event.description,
+        "latitude": float(event.latitude),
+        "longitude": float(event.longitude),
+        "start_time": as_utc(event.starts_at).isoformat(),
+        "end_time": as_utc(event.ends_at).isoformat(),
+        "tags": _search_tags(event, sees_offer),
+        "venue": event.location,
+        "price_cents": event.price_cents,
+        "currency": event.currency,
+        "source_name": event.source_name,
+        "source_url": event.source_url,
+        "host": {
+            "id": owner.id if owner else event.owner_id,
+            "name": owner.display_name if owner and owner.display_name else "Unknown",
+            "avatarUrl": owner.photo_url if owner and owner.photo_url else None,
+        },
+        "free_offer": event.free_offer if sees_offer else None,
+        "attendees_count": 0,
+        "max_capacity": event.member_limit,
+        "added_by_admin": event.source != EventSource.user
+        or (owner is not None and owner.role == UserRole.admin),
+    }
+
+
+def _with_media(event: Event, sees_offer: bool) -> EventResponse:
+    response = _event_to_response(event, sees_offer)
+    response.media = [OwnMediaResponse.model_validate(media) for media in event.media]
+    return response
+
+
+def _public_event(db: Session, event_id: UUID) -> Event:
+    event = db.get(Event, event_id)
+    if event is None or not event_has_page(event):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    return event
 
 
 def _visible_to(user: User):
@@ -213,38 +285,8 @@ def search_events_by_location(
     paginated_events = [event for _, event in nearby_events[offset : offset + limit]]
     events_response = []
     for event in paginated_events:
-        owner = db.get(User, event.owner_id)
-        sees_offer = offer_visible(event, user, sees_all)
-        added_by_admin = event.source != EventSource.user or (
-            owner is not None and owner.role == UserRole.admin
-        )
-        events_response.append(
-            EventGeoSearchResponse(
-                id=f"evt_{str(event.id).replace('-', '')[:10]}",
-                title=event.name,
-                description=event.description,
-                latitude=float(event.latitude),
-                longitude=float(event.longitude),
-                start_time=event.starts_at.isoformat(),
-                end_time=event.ends_at.isoformat(),
-                tags=_search_tags(event, sees_offer),
-                venue=event.location,
-                price_cents=event.price_cents,
-                currency=event.currency,
-                source_name=event.source_name,
-                source_url=event.source_url,
-                host={
-                    "id": owner.id if owner else event.owner_id,
-                    "name": owner.display_name if owner and owner.display_name else "Unknown",
-                    "avatarUrl": owner.photo_url if owner and owner.photo_url else None,
-                },
-                free_offer=event.free_offer if sees_offer else None,
-                attendees_count=0,
-                max_capacity=event.member_limit,
-                added_by_admin=added_by_admin,
-            )
-        )
-    
+        events_response.append(EventGeoSearchResponse(**_search_fields(db, event, user, sees_all)))
+
     return EventGeoSearchResult(
         events=events_response,
         total=total,
@@ -441,7 +483,49 @@ def get_event(
         event.is_public and event.status == EventStatus.published
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    return _event_to_response(event, offer_visible(event, user, sees_offers(db, user)))
+    sees_offer = offer_visible(event, user, sees_offers(db, user))
+    if _can_manage(event, user):
+        return _with_media(event, sees_offer)
+    return _event_to_response(event, sees_offer)
+
+
+@router.get("/{event_id}/page", response_model=EventPageResponse)
+def get_event_page(
+    event_id: UUID,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> EventPageResponse:
+    """Public: what the shared link shows. Keeps answering after the event has ended."""
+    event = _public_event(db, event_id)
+    return EventPageResponse(
+        **_search_fields(db, event, user, sees_offers(db, user)),
+        source_locale=event.source_locale,
+        ended=event_has_ended(event),
+        media=[
+            PublicMedia.model_validate(media)
+            for media in event.media
+            if media.status == MediaStatus.approved
+        ],
+    )
+
+
+@router.post("/{event_id}/report", status_code=status.HTTP_204_NO_CONTENT)
+def report_event(
+    event_id: UUID,
+    body: EventReportRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> None:
+    """Public, without an account. Who reported is not stored."""
+    if not check_rate_limit(f"event-report:{client_ip(request)}", REPORTS_PER_HOUR, 3600):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail="too_many_reports")
+    event = _public_event(db, event_id)
+    open_reports = db.scalar(
+        select(func.count()).select_from(EventReport).where(EventReport.event_id == event.id)
+    )
+    if open_reports < MAX_OPEN_REPORTS:
+        db.add(EventReport(event_id=event.id, reason=body.reason, message=body.message.strip()))
+        db.commit()
 
 
 @router.post(
@@ -459,10 +543,11 @@ def create_event(
     _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
+    set_media(event, body, trusted=user.role == UserRole.admin)
     db.add(event)
     db.commit()
     db.refresh(event)
-    return _event_to_response(event, sees_offer=True)
+    return _with_media(event, sees_offer=True)
 
 
 @router.patch("/{event_id}", response_model=EventResponse, responses=_INPUT_ERRORS)
@@ -477,10 +562,11 @@ def update_event(
     if event.source != EventSource.user:
         data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)
+    set_media(event, body, trusted=user.role == UserRole.admin)
     apply_input(event, data)
     db.commit()
     db.refresh(event)
-    return _event_to_response(event, sees_offer=True)
+    return _with_media(event, sees_offer=True)
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)

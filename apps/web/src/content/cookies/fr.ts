@@ -7,7 +7,7 @@ export const cookiesFr: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Dernière mise à jour : 29 décembre 2026",
+      text: "Dernière mise à jour : 30 décembre 2026",
     },
     { type: "heading", level: 2, text: "Ce que fbx enregistre dans votre navigateur" },
     {
@@ -50,7 +50,8 @@ export const cookiesFr: LegalDocumentContent = {
         "Cloudflare Turnstile : protège les formulaires de connexion, d’inscription et de nouveau mot de passe contre les robots.",
         "OpenStreetMap : fournit les images de la carte et trouve les lieux.",
         "Stripe : fournit le formulaire de carte de fbx Plus et l’espace vendeur. Les données de carte vont directement à Stripe et n’arrivent jamais chez fbx.",
-        "Google : seulement si vous choisissez de vous connecter avec Google.",
+        "Google : seulement si vous choisissez de vous connecter avec Google ou ouvrez une vidéo YouTube sur la page d’un événement.",
+        "Meta (Instagram et Facebook) : seulement si vous ouvrez des photos sur la page d’un événement. Meta et YouTube peuvent alors déposer leurs propres cookies.",
       ],
     },
     { type: "heading", level: 2, text: "Modifier ou effacer" },

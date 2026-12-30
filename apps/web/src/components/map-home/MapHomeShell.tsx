@@ -26,8 +26,8 @@ import { AddressInvite } from "./AddressInvite";
 import { AppNavigation } from "./AppNavigation";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DiscoverySettings } from "./DiscoverySettings";
-import { EventDetailsSheet } from "./EventDetailsSheet";
 import { EventList } from "./EventList";
+import { EventModal } from "./EventModal";
 import { LocationPicker } from "./LocationPicker";
 import { PlusInvite } from "./PlusInvite";
 import styles from "./map-home.module.css";
@@ -87,7 +87,6 @@ export function MapHomeShell() {
   const [viewCenter, setViewCenter] = useState<LatLng | null>(null);
   const [fitRequest, setFitRequest] = useState(0);
   const [placeSearch, setPlaceSearch] = useState<"idle" | "searching">("idle");
-  const sheetRef = useRef<HTMLElement>(null);
   const placeAbortRef = useRef<AbortController | null>(null);
 
   const preciseRefused = precise === "denied" || precise === "unavailable";
@@ -217,7 +216,6 @@ export function MapHomeShell() {
             onLocateMe={() => void locateMe()}
             locating={precise === "requesting"}
             fitRequest={fitRequest}
-            sheetRef={sheetRef}
           />
           <div className={styles.mapLabel}>
             {placeLabel}
@@ -288,16 +286,6 @@ export function MapHomeShell() {
           onShowAllEvents={() => setShowAllEvents(true)}
           onUseInterests={() => setShowAllEvents(false)}
         />
-
-        {selected && (
-          <EventDetailsSheet
-            key={selected.id}
-            event={selected}
-            pricesHref={pricesHref}
-            onClose={() => setSelectedId(null)}
-            sheetRef={sheetRef}
-          />
-        )}
       </main>
 
       <nav className={styles.mobileNav} aria-label={t("mobileNav.label")}>
@@ -319,6 +307,7 @@ export function MapHomeShell() {
         </button>
       </nav>
 
+      <EventModal event={selected} pricesHref={pricesHref} onClose={() => setSelectedId(null)} />
       <LocationPicker
         open={dialog === "location"}
         onClose={() => setDialog(null)}

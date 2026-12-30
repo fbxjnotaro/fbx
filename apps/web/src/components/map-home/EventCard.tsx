@@ -52,7 +52,7 @@ export function EventCard({
           </div>
           <h3 className={styles.cardTitle}>{event.title}</h3>
           <div className={styles.when}>
-            {formatWhen(event.startsAt, locale)}
+            {formatWhen(event, locale)}
             {event.venue && ` · ${event.venue}`}
           </div>
           <EventTags event={event} />

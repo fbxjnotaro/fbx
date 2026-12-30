@@ -253,7 +253,8 @@
         "actions": "Actions"
       },
       "csvEditor": "CSV editor: Modern CSV",
-      "newTab": "(opens in a new tab)"
+      "newTab": "(opens in a new tab)",
+      "page": "View page"
     },
     "status": {
       "draft": "Draft",
@@ -275,7 +276,8 @@
         "whenWhere": "When and where",
         "capacity": "Capacity and price",
         "perks": "Perks",
-        "publish": "Publish"
+        "publish": "Publish",
+        "photos": "Photos or flyer"
       },
       "title": "Title",
       "description": "Description",
@@ -308,7 +310,21 @@
       "freeOfferHint": "Only fbx Plus members see this. What you write in the title or description is public.",
       "statusLabel": "Status",
       "isPublic": "Show to everyone",
-      "publishHint": "Published public events need a map location to appear on Explore."
+      "publishHint": "Published public events need a map location to appear on Explore.",
+      "photos": {
+        "intro": "Show up to 2 photos or a flyer of your event. They stay on Instagram, Facebook or YouTube, and you only paste the link here.",
+        "instagram": "Easiest with Instagram: open your public post, tap Share, then Copy link.",
+        "single": "Choose posts with one picture each. A post with several pictures shows all of them.",
+        "review": "We check each new link before it appears on the event page.",
+        "link": "Link {number}",
+        "status": {
+          "pending": "Waiting for our check.",
+          "approved": "Visible on the event page.",
+          "rejected": "Not accepted, so it is not shown. Use another post."
+        },
+        "invalid": "Use the link of one public post on Instagram, Facebook or YouTube. Links to profiles, stories and short “share” links do not work: open the post in the browser and copy the address.",
+        "rules": "I may use these pictures, and they contain nothing sexual or sexist."
+      }
     },
     "import": {
       "title": "Import events",
@@ -506,8 +522,6 @@
     "details": {
       "label": "Event details",
       "close": "Close event details",
-      "date": "Date",
-      "place": "Place",
       "price": "Price",
       "benefits": "Benefits",
       "offer": "What is free",
@@ -532,6 +546,47 @@
       "list": "List",
       "dashboard": "Dashboard",
       "profile": "Profile"
+    }
+  },
+  "eventPage": {
+    "ended": "This event is over.",
+    "openPage": "Open the event page",
+    "photos": {
+      "show": "Show photos",
+      "notice": "The photos are on {platforms}. Opening them sends your IP address there, and cookies can be set.",
+      "privacy": "Privacy",
+      "frameTitle": "Post on {platform}",
+      "openOn": "Open on {platform}"
+    },
+    "share": {
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "failed": "Copy this link: {link}"
+    },
+    "report": {
+      "open": "Report this page",
+      "reason": "What is wrong?",
+      "choose": "Choose a reason",
+      "reasons": {
+        "sexual": "Sexual content",
+        "sexist": "Sexist content",
+        "wrong": "Wrong information",
+        "other": "Something else"
+      },
+      "message": "Details (optional)",
+      "send": "Send report",
+      "sent": "Thank you. We will look at this page.",
+      "failed": "The report could not be sent. Try again later."
+    },
+    "invite": {
+      "text": "Want to see more events near you?",
+      "action": "Create a free account"
+    },
+    "missing": {
+      "title": "This event is not available",
+      "text": "The link may be wrong, or the organizer has withdrawn the event.",
+      "home": "Go to the home page"
     }
   },
   "plus": {
@@ -863,7 +918,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -955,6 +1011,27 @@
       "verified": "Verified",
       "yes": "Yes",
       "no": "No"
+    },
+    "moderation": {
+      "title": "Photos and reports",
+      "intro": "New photo links appear on the event page only after you approve them.",
+      "loading": "Loading…",
+      "error": "That did not work. Reload the page.",
+      "reports": "Reports ({count})",
+      "noReports": "No open reports.",
+      "none": "None.",
+      "status": {
+        "pending": "Waiting ({count})",
+        "approved": "Visible ({count})",
+        "rejected": "Hidden ({count})"
+      },
+      "preview": "Show post",
+      "closePreview": "Close post",
+      "approve": "Approve",
+      "reject": "Reject",
+      "hide": "Hide",
+      "hidePlatform": "Hide {platform}",
+      "settle": "Settled, delete"
     }
   }
 }

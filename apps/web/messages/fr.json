@@ -253,7 +253,8 @@
         "actions": "Actions"
       },
       "csvEditor": "Éditeur CSV : Modern CSV",
-      "newTab": "(s’ouvre dans un nouvel onglet)"
+      "newTab": "(s’ouvre dans un nouvel onglet)",
+      "page": "Voir la page"
     },
     "status": {
       "draft": "Brouillon",
@@ -275,7 +276,8 @@
         "whenWhere": "Quand et où",
         "capacity": "Places et prix",
         "perks": "Avantages",
-        "publish": "Publication"
+        "publish": "Publication",
+        "photos": "Photos ou flyer"
       },
       "title": "Titre",
       "description": "Description",
@@ -308,7 +310,21 @@
       "freeOfferHint": "Seuls les membres fbx Plus le voient. Ce que vous écrivez dans le titre ou la description est public.",
       "statusLabel": "Statut",
       "isPublic": "Visible par tous",
-      "publishHint": "Un événement public publié doit avoir un emplacement sur la carte pour apparaître dans Explorer."
+      "publishHint": "Un événement public publié doit avoir un emplacement sur la carte pour apparaître dans Explorer.",
+      "photos": {
+        "intro": "Montrez jusqu’à 2 photos ou un flyer de votre événement. Les images restent sur Instagram, Facebook ou YouTube : ici, vous collez seulement le lien.",
+        "instagram": "Le plus simple est Instagram : ouvrez votre publication publique, touchez Partager, puis Copier le lien.",
+        "single": "Choisissez des publications avec une seule image. Une publication avec plusieurs images les montre toutes.",
+        "review": "Nous vérifions chaque nouveau lien avant qu’il apparaisse sur la page de l’événement.",
+        "link": "Lien {number}",
+        "status": {
+          "pending": "En attente de notre vérification.",
+          "approved": "Visible sur la page de l’événement.",
+          "rejected": "Refusé, donc pas affiché. Utilisez une autre publication."
+        },
+        "invalid": "Utilisez le lien d’une seule publication publique sur Instagram, Facebook ou YouTube. Les liens vers des profils, des stories et les liens courts « share » ne marchent pas : ouvrez la publication dans le navigateur et copiez l’adresse.",
+        "rules": "J’ai le droit d’utiliser ces images, et elles ne contiennent rien de sexuel ni de sexiste."
+      }
     },
     "import": {
       "title": "Importer des événements",
@@ -506,8 +522,6 @@
     "details": {
       "label": "Détails de l’événement",
       "close": "Fermer les détails",
-      "date": "Date",
-      "place": "Lieu",
       "price": "Prix",
       "benefits": "Avantages",
       "offer": "Ce qui est offert",
@@ -532,6 +546,47 @@
       "list": "Liste",
       "dashboard": "Tableau de bord",
       "profile": "Profil"
+    }
+  },
+  "eventPage": {
+    "ended": "Cet événement est terminé.",
+    "openPage": "Ouvrir la page de l’événement",
+    "photos": {
+      "show": "Voir les photos",
+      "notice": "Les photos se trouvent sur {platforms}. Si vous les ouvrez, votre adresse IP y est transmise et des cookies peuvent être déposés.",
+      "privacy": "Confidentialité",
+      "frameTitle": "Publication sur {platform}",
+      "openOn": "Ouvrir sur {platform}"
+    },
+    "share": {
+      "share": "Partager",
+      "copy": "Copier le lien",
+      "copied": "Lien copié.",
+      "failed": "Copiez ce lien : {link}"
+    },
+    "report": {
+      "open": "Signaler cette page",
+      "reason": "Quel est le problème ?",
+      "choose": "Choisir un motif",
+      "reasons": {
+        "sexual": "Contenu sexuel",
+        "sexist": "Contenu sexiste",
+        "wrong": "Informations fausses",
+        "other": "Autre chose"
+      },
+      "message": "Détails (facultatif)",
+      "send": "Envoyer le signalement",
+      "sent": "Merci. Nous allons regarder cette page.",
+      "failed": "Le signalement n’a pas pu être envoyé. Réessayez plus tard."
+    },
+    "invite": {
+      "text": "Envie de voir d’autres événements près de chez vous ?",
+      "action": "Créer un compte gratuit"
+    },
+    "missing": {
+      "title": "Cet événement n’est pas disponible",
+      "text": "Le lien est peut-être faux, ou l’organisateur a retiré l’événement.",
+      "home": "Aller à la page d’accueil"
     }
   },
   "plus": {
@@ -863,7 +918,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -955,6 +1011,27 @@
       "verified": "Verified",
       "yes": "Oui",
       "no": "Non"
+    },
+    "moderation": {
+      "title": "Photos et signalements",
+      "intro": "Les nouveaux liens de photos n’apparaissent sur la page de l’événement qu’après votre accord.",
+      "loading": "Chargement…",
+      "error": "Cela n’a pas marché. Rechargez la page.",
+      "reports": "Signalements ({count})",
+      "noReports": "Aucun signalement ouvert.",
+      "none": "Aucun.",
+      "status": {
+        "pending": "En attente ({count})",
+        "approved": "Visibles ({count})",
+        "rejected": "Masqués ({count})"
+      },
+      "preview": "Voir la publication",
+      "closePreview": "Fermer la publication",
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "hide": "Masquer",
+      "hidePlatform": "Masquer {platform}",
+      "settle": "Réglé, supprimer"
     }
   }
 }

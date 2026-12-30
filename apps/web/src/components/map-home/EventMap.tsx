@@ -30,8 +30,6 @@ export type EventMapProps = {
   locating: boolean;
   /** Bumping this re-fits the map to the search circle. */
   fitRequest: number;
-  /** The open details sheet; the map keeps the selected pin clear of it. */
-  sheetRef: RefObject<HTMLElement | null>;
 };
 
 type PendingFit = { lat: number; lng: number; radiusKm: number };
@@ -70,7 +68,6 @@ export default function EventMap({
   onLocateMe,
   locating,
   fitRequest,
-  sheetRef,
 }: EventMapProps) {
   const initial = area?.center ?? DEFAULT_AREA.center;
   const pendingFitRef = useRef<PendingFit | null>(null);
@@ -125,7 +122,7 @@ export default function EventMap({
         pendingFitRef={pendingFitRef}
         onViewChange={onViewChange}
       />
-      <FollowSelection events={events} selectedId={selectedId} sheetRef={sheetRef} />
+      <FollowSelection events={events} selectedId={selectedId} />
       <ViewWatcher onViewChange={onViewChange} />
       <ResizeSync pendingFitRef={pendingFitRef} onViewChange={onViewChange} />
       <MapControls onLocateMe={onLocateMe} locating={locating} />
@@ -183,11 +180,9 @@ function FitToArea({
 function FollowSelection({
   events,
   selectedId,
-  sheetRef,
 }: {
   events: readonly DiscoveryEvent[];
   selectedId: string | null;
-  sheetRef: RefObject<HTMLElement | null>;
 }) {
   const map = useMap();
   const target = events.find((event) => event.id === selectedId)?.position;
@@ -197,24 +192,10 @@ function FollowSelection({
     if (lat === undefined || lng === undefined) {
       return;
     }
-    const mapRect = map.getContainer().getBoundingClientRect();
-    const sheetRect = sheetRef.current?.getBoundingClientRect();
-    let right = 0;
-    let bottom = 0;
-    if (sheetRect && sheetRect.top <= mapRect.top + 1) {
-      right = Math.max(0, mapRect.right - sheetRect.left);
-    } else if (sheetRect) {
-      bottom = Math.max(0, mapRect.bottom - sheetRect.top);
-    }
-    const marginX = Math.min(48, Math.max(0, mapRect.width - right) / 3);
-    const marginY = Math.min(48, Math.max(0, mapRect.height - bottom) / 3);
     runProgrammaticMove(map, () => {
-      map.panInside([lat, lng], {
-        paddingTopLeft: [marginX, marginY],
-        paddingBottomRight: [right + marginX, bottom + marginY],
-      });
+      map.panInside([lat, lng], { padding: [48, 48] });
     });
-  }, [map, lat, lng, sheetRef]);
+  }, [map, lat, lng]);
   return null;
 }
 

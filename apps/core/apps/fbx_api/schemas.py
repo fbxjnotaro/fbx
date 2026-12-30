@@ -10,8 +10,11 @@ from fbx_platform.models import (
     EventSource,
     EventStatus,
     JoinRequestStatus,
+    MediaPlatform,
+    MediaStatus,
     MembershipStatus,
     PlatformSubscriptionKind,
+    ReportReason,
     SubscriptionStatus,
     TranslationStatus,
     UserRole,
@@ -176,6 +179,14 @@ class EventTranslationResponse(BaseModel):
     translation_status: TranslationStatus
 
 
+class OwnMediaResponse(BaseModel):
+    model_config = {"from_attributes": True}
+
+    url: str
+    platform: MediaPlatform
+    status: MediaStatus
+
+
 class EventResponse(BaseModel):
     id: UUID
     owner_id: str
@@ -212,10 +223,14 @@ class EventResponse(BaseModel):
     status: EventStatus
     active: bool
     on_map: bool
+    # Whether the public link opens. Stays true after the event has ended.
+    has_page: bool
     source_locale: str
     listing_credits_spent: int
     commission_bps: int
     translations: dict[str, EventTranslationResponse]
+    # Only for who can edit the event, and only when one event is asked for.
+    media: list[OwnMediaResponse] | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -274,6 +289,10 @@ class AdminBusinessResponse(BaseModel):
 
 class EventGeoSearchResponse(BaseModel):
     id: str
+    # Full id: opens the public page and its data.
+    page_id: UUID
+    timezone: str
+    is_all_day: bool
     title: str
     description: str
     latitude: float
@@ -293,6 +312,54 @@ class EventGeoSearchResponse(BaseModel):
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
+
+
+class PublicMedia(BaseModel):
+    model_config = {"from_attributes": True}
+
+    platform: MediaPlatform
+    url: str
+    embed_url: str
+
+
+class EventPageResponse(EventGeoSearchResponse):
+    source_locale: str
+    ended: bool
+    media: list[PublicMedia]
+
+
+class EventReportRequest(BaseModel):
+    reason: ReportReason
+    message: str = Field(default="", max_length=500)
+
+
+class AdminMediaResponse(BaseModel):
+    id: UUID
+    event_id: UUID
+    event_name: str
+    owner_email: str | None
+    platform: MediaPlatform
+    url: str
+    embed_url: str
+    status: MediaStatus
+
+
+class AdminMediaDecision(BaseModel):
+    status: Literal[MediaStatus.approved, MediaStatus.rejected]
+
+
+class AdminReportResponse(BaseModel):
+    id: UUID
+    event_id: UUID
+    event_name: str
+    reason: ReportReason
+    message: str
+    created_at: datetime
+
+
+class AdminModerationResponse(BaseModel):
+    media: list[AdminMediaResponse]
+    reports: list[AdminReportResponse]
 
 
 class EventGeoSearchResult(BaseModel):
