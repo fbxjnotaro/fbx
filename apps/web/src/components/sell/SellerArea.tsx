@@ -193,6 +193,7 @@ function ConnectedArea({
       ? []
       : [{ href: "/sell", label: t("tabs.details") }]),
     { href: "/sell/status", label: t("tabs.status") },
+    { href: "/sell/tax", label: t("tabs.tax") },
     { href: "/sell/payments", label: t("tabs.payments") },
     { href: "/sell/payouts", label: t("tabs.payouts") },
   ];

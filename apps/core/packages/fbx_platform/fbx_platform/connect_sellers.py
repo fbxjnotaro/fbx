@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from typing import Any, Literal
 
@@ -15,6 +16,10 @@ from fbx_platform.models import Business, ConnectSeller, User
 from fbx_platform.stripe_service import STRIPE_API_VERSION
 
 EntityType = Literal["individual", "company"]
+
+VAT_RATES_BPS = (0, 260, 380, 810)
+_UID_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4)
+_POSTAL = re.compile(r"[1-9][0-9]{3}")
 
 _NO_STRIPE_LOGIN = {
     "disable_stripe_user_authentication": True,
@@ -45,16 +50,87 @@ _SESSION_COMPONENTS: dict[str, Any] = {
 }
 
 
-def connect_client() -> StripeClient:
-    """The only way to Stripe for sellers: test keys only, and only if webhooks can report back."""
+def connect_ready() -> bool:
     settings = get_settings()
-    if not (
+    return bool(
         (settings.stripe_secret_key or "").startswith("sk_test_")
         and (settings.stripe_publishable_key or "").startswith("pk_test_")
         and settings.stripe_connect_webhook_secret
-    ):
+    )
+
+
+def connect_client() -> StripeClient:
+    """The only way to Stripe for sellers: test keys only, and only if webhooks can report back."""
+    if not connect_ready():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="sellers_unavailable")
+    return StripeClient(get_settings().stripe_secret_key, stripe_version=STRIPE_API_VERSION)
+
+
+def ticket_client() -> StripeClient:
+    settings = get_settings()
+    if not connect_ready() or not settings.stripe_webhook_secret:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="sellers_unavailable")
     return StripeClient(settings.stripe_secret_key, stripe_version=STRIPE_API_VERSION)
+
+
+def normalize_uid(value: str) -> str:
+    compact = re.sub(r"[\s.\-]", "", value).upper()
+    if not re.fullmatch(r"CHE[0-9]{9}", compact):
+        raise ValueError("invalid_uid")
+    n = [int(c) for c in compact[3:]]
+    check = 11 - sum(w * d for w, d in zip(_UID_WEIGHTS, n)) % 11
+    if check == 10 or check % 11 != n[8]:
+        raise ValueError("invalid_uid")
+    return f"CHE-{compact[3:6]}.{compact[6:9]}.{compact[9:]}"
+
+
+def _blank(value: str | None) -> str | None:
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def save_tax_details(
+    db: Session,
+    business: Business,
+    *,
+    legal_name: str | None,
+    street: str | None,
+    postal_code: str | None,
+    city: str | None,
+    uid: str | None,
+    vat_rate_bps: int | None,
+) -> Business:
+    legal_name = _blank(legal_name)
+    street = _blank(street)
+    postal_code = _blank(postal_code)
+    city = _blank(city)
+    uid = _blank(uid)
+    address = (street, postal_code, city)
+    if any(address) and not all(address):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="address_incomplete")
+    if postal_code is not None and not _POSTAL.fullmatch(postal_code):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="address_incomplete")
+    if uid is not None:
+        try:
+            uid = normalize_uid(uid)
+        except ValueError:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="invalid_uid") from None
+    if vat_rate_bps is not None:
+        if vat_rate_bps not in VAT_RATES_BPS:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="tax_details_incomplete")
+        if not (legal_name and street and postal_code and city and uid):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="tax_details_incomplete")
+    business.legal_name = legal_name
+    business.street = street
+    business.postal_code = postal_code
+    business.city = city
+    business.uid = uid
+    business.vat_rate_bps = vat_rate_bps
+    db.commit()
+    db.refresh(business)
+    return business
 
 
 def selling_business(db: Session, user_id: str) -> Business | None:

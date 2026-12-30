@@ -49,6 +49,8 @@ from fbx_platform.event_input import (
 from fbx_platform.event_media import set_media
 from fbx_platform.geocode import both_coordinates_blank, geocode_place, location_text
 from fbx_platform.models import (
+    Business,
+    ConnectSeller,
     Event,
     EventReport,
     EventSource,
@@ -59,6 +61,7 @@ from fbx_platform.models import (
 )
 from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
 from fbx_platform.rate_limit import check_rate_limit
+from fbx_platform.ticket_orders import event_has_orders, search_ticket
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -68,6 +71,50 @@ REPORTS_PER_HOUR = 10
 # More say nothing new, and nobody can fill the Admin's list with one event.
 MAX_OPEN_REPORTS = 20
 _LOOKUP_FAILED = "Could not resolve this address to map coordinates"
+_MIN_TICKET_CENTS = 50
+
+
+def _pop_business_id(body: dict[str, Any]) -> tuple[dict[str, Any], bool, UUID | None]:
+    payload = dict(body)
+    if "business_id" not in payload:
+        return payload, False, None
+    raw = payload.pop("business_id")
+    if raw is None or raw == "":
+        return payload, True, None
+    try:
+        return payload, True, UUID(str(raw))
+    except ValueError:
+        raise EventInputError(
+            [RowError(row=None, field="business_id", message="Invalid business")]
+        ) from None
+
+
+def _assert_ticket_sale(db: Session, event: Event) -> None:
+    if event.business_id is None:
+        return
+    errors: list[RowError] = []
+    business = db.get(Business, event.business_id)
+    seller = db.get(ConnectSeller, event.business_id)
+    if business is None or business.owner_id != event.owner_id or seller is None:
+        errors.append(
+            RowError(row=None, field="business_id", message="This business cannot sell tickets")
+        )
+    if event.currency != "CHF":
+        errors.append(RowError(row=None, field="currency", message="Tickets are sold in CHF"))
+    if event.price_cents is None or event.price_cents < _MIN_TICKET_CENTS:
+        errors.append(
+            RowError(row=None, field="price_cents", message="Tickets start at CHF 0.50")
+        )
+    if event.recurrence_rule:
+        errors.append(
+            RowError(row=None, field="recurrence_rule", message="Recurring events cannot sell tickets")
+        )
+    if event.source not in (None, EventSource.user):
+        errors.append(
+            RowError(row=None, field="business_id", message="Only events created on fbx can sell tickets")
+        )
+    if errors:
+        raise EventInputError(errors)
 
 
 def _event_to_response(event: Event, sees_offer: bool) -> EventResponse:
@@ -159,6 +206,7 @@ def _search_fields(db: Session, event: Event, user: User | None, sees_all: bool)
         "max_capacity": event.member_limit,
         "added_by_admin": event.source != EventSource.user
         or (owner is not None and owner.role == UserRole.admin),
+        "ticket": search_ticket(db, event),
     }
 
 
@@ -465,6 +513,8 @@ def bulk_delete_events(
 ) -> EventBulkDeleteResult:
     events = db.scalars(select(Event).where(Event.id.in_(body.ids))).all()
     for event in events:
+        if event_has_orders(db, event.id):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail="event_has_orders")
         db.delete(event)
     db.commit()
     return EventBulkDeleteResult(deleted=len(events))
@@ -539,10 +589,14 @@ def create_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EventResponse:
-    data = parse_event(body)
+    payload, set_business, business_id = _pop_business_id(body)
+    data = parse_event(payload)
     _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
+    if set_business:
+        event.business_id = business_id
+    _assert_ticket_sale(db, event)
     set_media(event, body, trusted=user.role == UserRole.admin)
     db.add(event)
     db.commit()
@@ -558,12 +612,16 @@ def update_event(
     db: Session = Depends(get_db),
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
-    data = parse_event(merge_patch(input_from_event(event), body))
+    payload, set_business, business_id = _pop_business_id(body)
+    data = parse_event(merge_patch(input_from_event(event), payload))
     if event.source != EventSource.user:
         data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)
     set_media(event, body, trusted=user.role == UserRole.admin)
     apply_input(event, data)
+    if set_business:
+        event.business_id = business_id
+    _assert_ticket_sale(db, event)
     db.commit()
     db.refresh(event)
     return _with_media(event, sees_offer=True)
@@ -575,5 +633,8 @@ def delete_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
-    db.delete(_owned_event(db, event_id, user))
+    event = _owned_event(db, event_id, user)
+    if event_has_orders(db, event.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="event_has_orders")
+    db.delete(event)
     db.commit()

@@ -54,6 +54,7 @@ export type DiscoveryEvent = {
   offerHidden: boolean;
   source: EventSource;
   isDemo: boolean;
+  ticket: { eventId: string; sellerName: string } | null;
 };
 
 export const MIN_RADIUS_KM = 1;

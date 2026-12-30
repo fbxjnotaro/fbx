@@ -6,9 +6,11 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -16,6 +18,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -611,6 +614,14 @@ class StripeEvent(Base):
 
 class Business(Base):
     __tablename__ = "businesses"
+    __table_args__ = (
+        CheckConstraint(
+            "vat_rate_bps IS NULL OR (vat_rate_bps BETWEEN 0 AND 10000 AND uid IS NOT NULL"
+            " AND legal_name IS NOT NULL AND street IS NOT NULL AND postal_code IS NOT NULL"
+            " AND city IS NOT NULL)",
+            name="ck_businesses_vat_details",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -638,6 +649,12 @@ class Business(Base):
     event_fee_display_mode: Mapped[str] = mapped_column(
         String(16), default=EventFeeDisplayMode.included.value, nullable=False
     )
+    legal_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    street: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    uid: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    vat_rate_bps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -851,7 +868,80 @@ class BusinessJoinRequest(Base):
     user: Mapped["User"] = relationship(back_populates="join_requests")
 
 
+class Order(Base):
+    """One ticket for one person and one event. pending holds a seat for 30 minutes."""
+
+    __tablename__ = "orders"
+    __table_args__ = (
+        CheckConstraint(
+            "amount_cents > 0 AND commission_cents BETWEEN 0 AND amount_cents",
+            name="ck_orders_amounts",
+        ),
+        CheckConstraint(
+            "status <> 'paid' OR (paid_at IS NOT NULL AND stripe_payment_intent_id IS NOT NULL"
+            " AND stripe_invoice_id IS NOT NULL)",
+            name="ck_orders_paid",
+        ),
+        Index(
+            "uq_orders_active",
+            "event_id",
+            "buyer_id",
+            unique=True,
+            postgresql_where=text("status IN ('pending','paid')"),
+            sqlite_where=text("status IN ('pending','paid')"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("events.id", ondelete="RESTRICT"), nullable=False
+    )
+    buyer_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("connect_sellers.business_id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    commission_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    vat_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    locale: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    seller_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    seller_legal_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    seller_street: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    seller_postal_code: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    seller_city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    seller_uid: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    seller_vat_rate_bps: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    stripe_invoice_id: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    stripe_payment_intent_id: Mapped[str | None] = mapped_column(
+        String(255), unique=True, nullable=True
+    )
+    invoice_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    confirmation_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
 class EventPayment(Base):
+    """Old ticket sales. Nothing writes here any more, but the rows are payment records."""
+
     __tablename__ = "event_payments"
 
     id: Mapped[uuid.UUID] = mapped_column(

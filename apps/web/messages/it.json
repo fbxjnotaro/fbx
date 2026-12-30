@@ -302,6 +302,8 @@
       "memberLimitHint": "0 significa illimitato.",
       "price": "Prezzo",
       "priceHint": "0 significa ingresso libero. Lascia vuoto se il prezzo non è noto. Pubblicare è sempre gratuito.",
+      "sellTickets": "Vendi biglietti su fbx",
+      "sellTicketsHint": "Solo CHF, da CHF 0.50, IVA inclusa. I biglietti vanno in vendita quando Stripe ti ha verificato e l’evento termina entro 80 giorni.",
       "currency": "Valuta",
       "freeEntry": "Ingresso libero",
       "freeFood": "Cibo gratuito",
@@ -538,7 +540,9 @@
       "joinUnavailable": "L’iscrizione dal web non è ancora disponibile.",
       "joinDemo": "Azione demo. Nessuna iscrizione effettuata.",
       "organizerPage": "Vedi la pagina dell’organizzatore",
-      "openInMaps": "Apri in Google Maps"
+      "openInMaps": "Apri in Google Maps",
+      "soldBy": "Venduto da",
+      "buyTicket": "Acquista il biglietto"
     },
     "mobileNav": {
       "label": "Navigazione mobile",
@@ -737,7 +741,8 @@
       "details": "I tuoi dati",
       "status": "Stato",
       "payments": "Pagamenti",
-      "payouts": "Versamenti"
+      "payouts": "Versamenti",
+      "tax": "Dati fiscali"
     },
     "start": {
       "intro": "Vendi biglietti per i tuoi eventi in CHF. Prima dicci chi vende, poi il nostro partner di pagamento Stripe verifica i tuoi dati qui, su questa pagina.",
@@ -780,6 +785,34 @@
       "title": "Quando ricevi il tuo denaro",
       "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
       "noEarly": "Non puoi prelevare denaro prima."
+    },
+    "tax": {
+      "title": "Dati fiscali per le tue fatture",
+      "intro": "Facoltativo. Puoi vendere senza UID e senza IVA.",
+      "legalName": "Nome legale",
+      "street": "Via e numero",
+      "postalCode": "NPA",
+      "city": "Località",
+      "uid": "UID",
+      "uidHint": "Formato CHE-123.456.788",
+      "registered": "Registrato per l’IVA?",
+      "yes": "Sì",
+      "no": "No",
+      "rate": "Aliquota IVA per i tuoi biglietti",
+      "rates": {
+        "810": "8.1 % ordinaria",
+        "260": "2.6 % ridotta",
+        "380": "3.8 % alloggio",
+        "0": "Esente"
+      },
+      "responsibility": "Scegli l’aliquota e ne sei responsabile.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Salvato.",
+      "failed": "Non ha funzionato. Riprova.",
+      "invalidUid": "Questo UID non è valido.",
+      "addressIncomplete": "Indica via, NPA e località insieme.",
+      "taxDetailsIncomplete": "L’IVA richiede nome legale, indirizzo e UID."
     },
     "secondFactor": {
       "setupTitle": "Proteggi il tuo conto venditore",
@@ -830,6 +863,7 @@
       "events": "Eliminiamo {count, plural, one {il tuo evento} other {i tuoi # eventi}}, anche se pubblicati.",
       "plusPaid": "fbx Plus termina e togliamo la tua carta. Non ti verrà addebitato più nulla. Il periodo pagato fino al {day} va perso e non viene rimborsato.",
       "plusUnpaid": "fbx Plus termina e togliamo la tua carta. Non devi pagare il rinnovo in sospeso.",
+      "tickets": "Perdi {count, plural, one {il tuo biglietto} other {i tuoi # biglietti}} per eventi futuri. Il denaro non viene rimborsato.",
       "payments": "Conserviamo solo i documenti dei pagamenti, per 10 anni, perché la legge lo richiede. Non contengono il tuo nome né il tuo indirizzo e-mail.",
       "plusHint": "Se vuoi usare il periodo già pagato, disdici prima l’abbonamento ed elimina l’account più tardi. Se vuoi il rimborso entro i 14 giorni, scrivi a {email} prima di eliminarlo.",
       "final": "Non si può annullare.",
@@ -1032,6 +1066,50 @@
       "hide": "Nascondi",
       "hidePlatform": "Nascondi {platform}",
       "settle": "Risolta, elimina"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Acquista il biglietto · Functional Box",
+      "title": "Acquista il biglietto",
+      "loading": "Caricamento del biglietto…",
+      "loadFailed": "Non è stato possibile caricare questo biglietto.",
+      "retry": "Riprova",
+      "soldBy": "Venduto da {seller}",
+      "vatIncluded": "IVA {rate} % inclusa",
+      "cardTitle": "Paga con carta",
+      "pay": "Paga {amount}",
+      "startFailed": "Non è stato possibile avviare il pagamento. Riprova.",
+      "priceChanged": "Il prezzo è cambiato. Controllalo e paga di nuovo.",
+      "notOnSale": "Questo biglietto non è in vendita.",
+      "soldOut": "Questo evento è esaurito.",
+      "ownEvent": "Non puoi acquistare un biglietto per il tuo evento.",
+      "unavailable": "Questo biglietto non è disponibile.",
+      "paymentFailed": "Il pagamento non è andato a buon fine. Riprova.",
+      "back": "Torna alla mappa"
+    },
+    "order": {
+      "metadataTitle": "Il tuo ordine · Functional Box",
+      "title": "Il tuo ordine",
+      "loading": "Caricamento dell’ordine…",
+      "loadFailed": "Non è stato possibile caricare questo ordine.",
+      "retry": "Riprova",
+      "notFound": "Questo ordine non è stato trovato.",
+      "confirming": "Conferma del pagamento…",
+      "confirmingBody": "Di solito richiede pochi secondi. Puoi restare su questa pagina.",
+      "slow": "Ci sta volendo più del solito. Non pagare di nuovo: ti scriviamo appena il pagamento è confermato.",
+      "backToCheckout": "Torna al pagamento",
+      "paid": "Pagato",
+      "canceled": "Questo ordine è stato annullato.",
+      "buyAgain": "Acquista di nuovo",
+      "event": "Evento",
+      "date": "Data",
+      "place": "Luogo",
+      "soldBy": "Venduto da",
+      "amount": "Importo",
+      "vat": "di cui IVA",
+      "invoiceNumber": "Numero fattura",
+      "invoice": "Scarica la fattura (PDF)"
     }
   }
 }

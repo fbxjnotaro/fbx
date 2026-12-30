@@ -67,7 +67,8 @@ function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: 
       pricesHref={pricesHref}
       showDistance
       actions={
-        event.source.kind === "functionalbox" && (
+        event.source.kind === "functionalbox" &&
+        !event.ticket && (
           <>
             <button
               type="button"

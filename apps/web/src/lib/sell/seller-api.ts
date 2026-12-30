@@ -12,9 +12,18 @@ export type SellerAccount = {
   requirements_status: "eventually_due" | "currently_due" | "past_due" | null;
 };
 
+export type SellerTax = {
+  legal_name: string | null;
+  street: string | null;
+  postal_code: string | null;
+  city: string | null;
+  uid: string | null;
+  vat_rate_bps: number | null;
+};
+
 export type MySeller = {
   publishable_key: string;
-  business: { id: string; title: string; entity_type: EntityType | null } | null;
+  business: { id: string; title: string; entity_type: EntityType | null; tax: SellerTax } | null;
   account: SellerAccount | null;
 };
 
@@ -27,6 +36,10 @@ export function startSelling(title: string, entityType: EntityType): Promise<MyS
     method: "POST",
     json: { title, entity_type: entityType },
   });
+}
+
+export function saveTaxDetails(businessId: string, tax: SellerTax): Promise<MySeller> {
+  return coreRequest(`/v1/sellers/${businessId}/tax-details`, { method: "PUT", json: tax });
 }
 
 export async function fetchAccountSession(businessId: string): Promise<string> {

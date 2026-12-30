@@ -47,6 +47,7 @@ export type OrganizerEvent = {
   source?: EventSource;
   source_locale: AppLocale;
   external_id: string | null;
+  business_id: string | null;
 };
 
 export type EventPayload = {
@@ -73,6 +74,7 @@ export type EventPayload = {
   status: EventStatus;
   media_urls: string[];
   media_rules_accepted: boolean;
+  business_id?: string | null;
 };
 
 type BulkRow = {

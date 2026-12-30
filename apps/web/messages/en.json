@@ -302,6 +302,8 @@
       "memberLimitHint": "0 means unlimited.",
       "price": "Price",
       "priceHint": "0 means free entry. Leave it empty if you don’t know the price. Listing is always free.",
+      "sellTickets": "Sell tickets on fbx",
+      "sellTicketsHint": "CHF only, from CHF 0.50, including MWST. Tickets go on sale once Stripe has verified you and the event ends within 80 days.",
       "currency": "Currency",
       "freeEntry": "Free entry",
       "freeFood": "Free food",
@@ -538,7 +540,9 @@
       "joinUnavailable": "Joining from the web isn’t available yet.",
       "joinDemo": "Demo action. No registration was made.",
       "organizerPage": "View organizer’s page",
-      "openInMaps": "Open in Google Maps"
+      "openInMaps": "Open in Google Maps",
+      "soldBy": "Sold by",
+      "buyTicket": "Buy ticket"
     },
     "mobileNav": {
       "label": "Mobile navigation",
@@ -737,7 +741,8 @@
       "details": "Your details",
       "status": "Status",
       "payments": "Payments",
-      "payouts": "Payouts"
+      "payouts": "Payouts",
+      "tax": "Tax details"
     },
     "start": {
       "intro": "Sell tickets for your events in CHF. First tell us who is selling, then our payment partner Stripe checks your details here on this page.",
@@ -780,6 +785,34 @@
       "title": "When you get your money",
       "rule": "fbx releases payouts 3 days after an admin confirms that the event took place.",
       "noEarly": "You cannot withdraw money earlier."
+    },
+    "tax": {
+      "title": "Tax details for your invoices",
+      "intro": "Optional. You can sell without a UID and without MWST.",
+      "legalName": "Legal name",
+      "street": "Street and number",
+      "postalCode": "Postcode",
+      "city": "Town",
+      "uid": "UID",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Registered for MWST?",
+      "yes": "Yes",
+      "no": "No",
+      "rate": "MWST rate for your tickets",
+      "rates": {
+        "810": "8.1 % standard",
+        "260": "2.6 % reduced",
+        "380": "3.8 % accommodation",
+        "0": "Exempt"
+      },
+      "responsibility": "You choose the rate and are responsible for it.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "That didn’t work. Try again.",
+      "invalidUid": "This UID is not valid.",
+      "addressIncomplete": "Enter street, postcode and town together.",
+      "taxDetailsIncomplete": "MWST needs the legal name, address and UID."
     },
     "secondFactor": {
       "setupTitle": "Protect your seller account",
@@ -830,6 +863,7 @@
       "events": "We delete your {count, plural, one {# event} other {# events}}, including the published ones.",
       "plusPaid": "fbx Plus ends and we remove your card. You are not charged again. The time you have paid for until {day} is lost and is not refunded.",
       "plusUnpaid": "fbx Plus ends and we remove your card. You do not owe the unpaid renewal.",
+      "tickets": "You lose {count, plural, one {your ticket} other {your # tickets}} for coming events. The money is not refunded.",
       "payments": "We keep only the payment records, for 10 years, because the law requires it. They do not contain your name or e-mail address.",
       "plusHint": "If you want to use the time you have paid for, cancel the plan first and delete your account later. If you want your money back within the 14 days, write to {email} before you delete it.",
       "final": "This cannot be undone.",
@@ -1032,6 +1066,50 @@
       "hide": "Hide",
       "hidePlatform": "Hide {platform}",
       "settle": "Settled, delete"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Buy ticket · Functional Box",
+      "title": "Buy ticket",
+      "loading": "Loading the ticket…",
+      "loadFailed": "We couldn’t load this ticket right now.",
+      "retry": "Try again",
+      "soldBy": "Sold by {seller}",
+      "vatIncluded": "incl. {rate} % MWST",
+      "cardTitle": "Pay by card",
+      "pay": "Pay {amount}",
+      "startFailed": "We couldn’t start the payment. Try again.",
+      "priceChanged": "The price has changed. Check it and pay again.",
+      "notOnSale": "This ticket is not on sale.",
+      "soldOut": "This event is sold out.",
+      "ownEvent": "You cannot buy a ticket for your own event.",
+      "unavailable": "This ticket is not available.",
+      "paymentFailed": "The payment didn’t go through. Try again.",
+      "back": "Back to the map"
+    },
+    "order": {
+      "metadataTitle": "Your order · Functional Box",
+      "title": "Your order",
+      "loading": "Loading your order…",
+      "loadFailed": "We couldn’t load this order right now.",
+      "retry": "Try again",
+      "notFound": "We couldn’t find this order.",
+      "confirming": "Confirming your payment…",
+      "confirmingBody": "This usually takes a few seconds. You can stay on this page.",
+      "slow": "This is taking longer than usual. Don't pay again: we email you as soon as the payment is confirmed.",
+      "backToCheckout": "Back to checkout",
+      "paid": "Paid",
+      "canceled": "This order was canceled.",
+      "buyAgain": "Buy again",
+      "event": "Event",
+      "date": "Date",
+      "place": "Place",
+      "soldBy": "Sold by",
+      "amount": "Amount",
+      "vat": "of which MWST",
+      "invoiceNumber": "Invoice number",
+      "invoice": "Download invoice (PDF)"
     }
   }
 }

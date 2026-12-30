@@ -85,6 +85,10 @@ class AccountClosureStatus(BaseModel):
     plus: bool
     # Until when fbx Plus is paid. None without a running plan.
     plus_paid_until: datetime | None
+    # Paid tickets for events that have not ended.
+    tickets: int
+    # True when payment records stay after the closure.
+    payments: bool
 
 
 class AccountClosureStart(BaseModel):
@@ -312,6 +316,7 @@ class EventGeoSearchResponse(BaseModel):
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
+    ticket: dict | None = None
 
 
 class PublicMedia(BaseModel):
@@ -453,12 +458,31 @@ class SellerStartRequest(BaseModel):
     entity_type: Literal["individual", "company"]
 
 
+class SellerTax(BaseModel):
+    legal_name: str | None = None
+    street: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    uid: str | None = None
+    vat_rate_bps: int | None = None
+
+
+class SellerTaxRequest(BaseModel):
+    legal_name: str | None = Field(default=None, max_length=255)
+    street: str | None = Field(default=None, max_length=255)
+    postal_code: str | None = Field(default=None, max_length=4)
+    city: str | None = Field(default=None, max_length=100)
+    uid: str | None = Field(default=None, max_length=32)
+    vat_rate_bps: int | None = None
+
+
 class SellerBusiness(BaseModel):
     model_config = {"from_attributes": True}
 
     id: UUID
     title: str
     entity_type: str | None
+    tax: SellerTax
 
 
 class SellerAccount(BaseModel):
@@ -599,32 +623,6 @@ class BusinessResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-
-
-class EventTicketQuoteResponse(BaseModel):
-    event_id: str | None = None
-    business_id: UUID | None = None
-    list_price_cents: int
-    fee_cents: int
-    customer_total_cents: int
-    partner_net_cents: int
-    fee_percent: float
-    display_mode: str
-
-
-class EventCheckoutRequest(BaseModel):
-    event_id: str = Field(min_length=1)
-    business_id: UUID | None = None
-
-
-class EventCheckoutConfirmRequest(BaseModel):
-    session_id: str = Field(min_length=1)
-    event_id: str = Field(min_length=1)
-
-
-class EventCheckoutConfirmResponse(BaseModel):
-    joined: bool
-    payment_id: UUID | None = None
 
 
 class FeeSummaryResponse(BaseModel):

@@ -104,7 +104,7 @@ function parseSource(event: Json): EventSource {
 }
 
 /** Events without a time zone carry UTC. fbx starts in Switzerland, so they read in Swiss time. */
-function parseTimeZone(value: unknown): string {
+export function parseTimeZone(value: unknown): string {
   return typeof value === "string" && value && value !== "UTC" ? value : "Europe/Zurich";
 }
 
@@ -146,7 +146,19 @@ export function parseCoreEvent(raw: unknown, center?: LatLng): DiscoveryEvent | 
     offerHidden: event.free_offer === null,
     source: parseSource(event),
     isDemo: false,
+    ticket: parseTicket(event.ticket),
   };
+}
+
+function parseTicket(raw: unknown): DiscoveryEvent["ticket"] {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const ticket = raw as Json;
+  if (typeof ticket.event_id !== "string" || typeof ticket.seller_name !== "string") {
+    return null;
+  }
+  return { eventId: ticket.event_id, sellerName: ticket.seller_name };
 }
 
 const SEARCH_PAGE_SIZE = 100;

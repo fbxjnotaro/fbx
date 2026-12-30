@@ -25,7 +25,7 @@ export function EventDetails({
   pricesHref: string;
   ended?: boolean;
   showDistance?: boolean;
-  /** First in the row of buttons. */
+  /** Before the links to the organizer and the map. */
   actions?: ReactNode;
   /** Photos, sharing and reporting. */
   children?: ReactNode;
@@ -95,10 +95,21 @@ export function EventDetails({
               <dd>{event.offer}</dd>
             </>
           )}
+          {event.ticket && (
+            <>
+              <dt>{t("details.soldBy")}</dt>
+              <dd>{event.ticket.sellerName}</dd>
+            </>
+          )}
           <dt>{t("details.source")}</dt>
           <dd>{sourceText}</dd>
         </dl>
         <div className={styles.actions}>
+          {event.ticket && !ended && (
+            <Link href={`/tickets/${event.ticket.eventId}`} className={styles.primary}>
+              {t("details.buyTicket")}
+            </Link>
+          )}
           {actions}
           {source.kind === "imported" && source.organizerUrl && (
             <a
