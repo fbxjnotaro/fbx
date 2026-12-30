@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_OPTIONS, type AppLocale } from "@/i18n/routing";
 import { CoreApiError, coreRequest } from "@/lib/core-api";
@@ -136,6 +138,33 @@ const INLINE_ERROR_FIELDS = new Set([
   "ticket_url",
   "commission_bps",
 ]);
+
+/** The save bar must not cover the message. */
+function showError(banner: HTMLElement | null) {
+  banner?.scrollIntoView({ block: "nearest" });
+}
+
+/** On phones and tablets the form is asked in steps. The number is the step a field is on. */
+const STEP_COUNT = 5;
+const PRICE_STEP = 2;
+const FIELD_STEPS: Record<string, number> = {
+  from_datetime: 1,
+  to_datetime: 1,
+  timezone: 1,
+  location: 1,
+  latitude: 1,
+  longitude: 1,
+  member_limit: PRICE_STEP,
+  price_cents: PRICE_STEP,
+  currency: PRICE_STEP,
+  free_entry: PRICE_STEP,
+  free_offer: PRICE_STEP,
+  tickets: PRICE_STEP,
+  ticket_url: PRICE_STEP,
+  commission_bps: PRICE_STEP,
+  media_urls: 3,
+  status: 4,
+};
 
 type Geocode =
   | { status: "idle" | "searching" | "notFound" | "failed" }
@@ -374,6 +403,10 @@ function EventFields({
   const formId = useId();
   const zones = useSyncExternalStore(subscribeNever, browserTimeZones, () => NO_ZONES);
   const [values, setValues] = useState(initial);
+  const touch = useTouchLayout();
+  const formRef = useRef<HTMLFormElement>(null);
+  const stepRef = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -484,7 +517,7 @@ function EventFields({
           type="time"
           aria-label={timeLabel}
           className={styles.input}
-          required={values.status === "published"}
+          required={values.status === "published" || !values.is_all_day}
           value={time}
           onChange={(e) => set(name, `${day}T${e.target.value}`)}
         />
@@ -509,8 +542,55 @@ function EventFields({
     }
   }
 
-  async function onSubmit(event: FormEvent) {
+  function goTo(next: number) {
+    if (!touch) {
+      return;
+    }
+    setStep(next);
+    window.scrollTo(0, 0);
+    stepRef.current?.focus({ preventScroll: true });
+  }
+
+  /** Shows what is missing on the first of these steps where something is. */
+  function stepsComplete(steps: readonly number[]): boolean {
+    for (const index of steps) {
+      const fields = formRef.current?.querySelectorAll<HTMLInputElement>(
+        `[data-step="${index}"] :is(input, select, textarea)`,
+      );
+      const missing = [...(fields ?? [])].find((input) => !input.checkValidity());
+      if (missing) {
+        flushSync(() => setStep(index));
+        missing.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (saving) {
+      return;
+    }
+    if (touch && step < STEP_COUNT - 1) {
+      if (stepsComplete([step])) {
+        goTo(step + 1);
+      }
+      return;
+    }
+    if (!touch || stepsComplete([0, 1, 2, 3, 4])) {
+      void save(values);
+    }
+  }
+
+  function saveDraft() {
+    // A draft may still lack how it is sold.
+    if (stepsComplete([0, 1, 3])) {
+      void save({ ...values, status: "draft" });
+    }
+  }
+
+  async function save(values: FormValues) {
     setSaving(true);
     setErrors({});
     setFormError(null);
@@ -522,6 +602,7 @@ function EventFields({
       if (payload.status === "published" && saved.status === "draft") {
         setSavedId(saved.id);
         setErrors({ location: t("form.addressNotFound") });
+        goTo(FIELD_STEPS.location!);
         setFormError(t("form.savedAsDraft"));
         setSaving(false);
         return;
@@ -552,6 +633,10 @@ function EventFields({
           }
         }
         setErrors(byField);
+        const steps = Object.keys(byField).map((name) => FIELD_STEPS[name] ?? 0);
+        if (steps.length > 0) {
+          goTo(Math.min(...steps));
+        }
         setFormError(other.length > 0 ? other.join(" ") : t("form.fixErrors"));
       } else if (error instanceof CoreApiError && error.status === 401) {
         setFormError(t("errors.signIn"));
@@ -562,9 +647,84 @@ function EventFields({
     }
   }
 
+  const coordinates = (
+    <>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-latitude`}>{t("form.latitude")}</label>
+            <input
+              {...field("latitude")}
+              type="number"
+              step="any"
+              min={-90}
+              max={90}
+              className={styles.input}
+              value={values.latitude}
+              onChange={(e) => {
+                setTypedPin(e.target.value.trim() !== "");
+                set("latitude", e.target.value);
+              }}
+            />
+            {fieldError("latitude")}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${formId}-longitude`}>{t("form.longitude")}</label>
+            <input
+              {...field("longitude")}
+              type="number"
+              step="any"
+              min={-180}
+              max={180}
+              className={styles.input}
+              value={values.longitude}
+              onChange={(e) => {
+                setTypedPin(e.target.value.trim() !== "");
+                set("longitude", e.target.value);
+              }}
+            />
+            {fieldError("longitude")}
+          </div>
+    </>
+  );
+
   return (
-    <form onSubmit={onSubmit}>
-      <section className={styles.section} aria-labelledby={`${formId}-what`}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate={touch} className={styles.form}>
+      {touch && (
+        <div className={styles.stepHead}>
+          <div className={styles.stepBars} aria-hidden="true">
+            {Array.from({ length: STEP_COUNT }, (_, index) => (
+              <i key={index} data-done={index <= step} />
+            ))}
+          </div>
+          <div className={styles.stepLine}>
+            <p ref={stepRef} tabIndex={-1}>
+              {t("form.step", { step: step + 1, total: STEP_COUNT })}
+            </p>
+            {eventId === null || initial.status === "draft" ? (
+              <button type="button" disabled={saving} onClick={saveDraft}>
+                {t("form.saveDraft")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  if (stepsComplete([0, 1, 2, 3, 4])) {
+                    void save(values);
+                  }
+                }}
+              >
+                {t("form.saveNow")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <section
+        className={styles.section}
+        data-step={0}
+        hidden={touch && step !== 0}
+        aria-labelledby={`${formId}-what`}
+      >
         <h2 id={`${formId}-what`} className={styles.sectionTitle}>
           {t("form.sections.what")}
         </h2>
@@ -637,14 +797,19 @@ function EventFields({
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby={`${formId}-when`}>
+      <section
+        className={styles.section}
+        data-step={1}
+        hidden={touch && step !== 1}
+        aria-labelledby={`${formId}-when`}
+      >
         <h2 id={`${formId}-when`} className={styles.sectionTitle}>
           {t("form.sections.whenWhere")}
         </h2>
         <div className={styles.grid}>
           <div className={styles.field}>
             <label htmlFor={`${formId}-from_datetime`}>{t("form.from")}</label>
-            {values.is_all_day ? (
+            {touch || values.is_all_day ? (
               dayAndTime("from_datetime", t("form.fromTime"))
             ) : (
               <input
@@ -660,7 +825,7 @@ function EventFields({
           </div>
           <div className={styles.field}>
             <label htmlFor={`${formId}-to_datetime`}>{t("form.to")}</label>
-            {values.is_all_day ? (
+            {touch || values.is_all_day ? (
               dayAndTime("to_datetime", t("form.toTime"))
             ) : (
               <input
@@ -712,6 +877,11 @@ function EventFields({
                 className={styles.input}
                 value={values.location}
                 onChange={(e) => changeLocation(e.target.value)}
+                onBlur={() => {
+                  if (touch && geocode.status === "idle" && !validPin) {
+                    void findOnMap();
+                  }
+                }}
               />
               <button
                 type="button"
@@ -737,40 +907,17 @@ function EventFields({
               {geocode.status === "failed" && t("form.geocodeFailed")}
             </p>
           </div>
-          <div className={styles.field}>
-            <label htmlFor={`${formId}-latitude`}>{t("form.latitude")}</label>
-            <input
-              {...field("latitude")}
-              type="number"
-              step="any"
-              min={-90}
-              max={90}
-              className={styles.input}
-              value={values.latitude}
-              onChange={(e) => {
-                setTypedPin(e.target.value.trim() !== "");
-                set("latitude", e.target.value);
-              }}
-            />
-            {fieldError("latitude")}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor={`${formId}-longitude`}>{t("form.longitude")}</label>
-            <input
-              {...field("longitude")}
-              type="number"
-              step="any"
-              min={-180}
-              max={180}
-              className={styles.input}
-              value={values.longitude}
-              onChange={(e) => {
-                setTypedPin(e.target.value.trim() !== "");
-                set("longitude", e.target.value);
-              }}
-            />
-            {fieldError("longitude")}
-          </div>
+          {touch ? (
+            <details
+              className={styles.wide}
+              open={!!errors.latitude || !!errors.longitude || undefined}
+            >
+              <summary className={styles.summary}>{t("form.coordinates")}</summary>
+              <div className={styles.grid}>{coordinates}</div>
+            </details>
+          ) : (
+            coordinates
+          )}
           {validPin && (
             <div className={`${styles.field} ${styles.wide}`}>
               <PinMap position={validPin} label={t("form.pinLabel")} onMove={setPin} />
@@ -789,7 +936,12 @@ function EventFields({
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby={`${formId}-capacity`}>
+      <section
+        className={styles.section}
+        data-step={2}
+        hidden={touch && step !== 2}
+        aria-labelledby={`${formId}-capacity`}
+      >
         <h2 id={`${formId}-capacity`} className={styles.sectionTitle}>
           {t("form.sections.capacity")}
         </h2>
@@ -865,7 +1017,12 @@ function EventFields({
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby={`${formId}-perks`}>
+      <section
+        className={styles.section}
+        data-step={2}
+        hidden={touch && step !== 2}
+        aria-labelledby={`${formId}-perks`}
+      >
         <h2 id={`${formId}-perks`} className={styles.sectionTitle}>
           {t("form.sections.perks")}
         </h2>
@@ -911,7 +1068,12 @@ function EventFields({
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby={`${formId}-photos`}>
+      <section
+        className={styles.section}
+        data-step={3}
+        hidden={touch && step !== 3}
+        aria-labelledby={`${formId}-photos`}
+      >
         <h2 id={`${formId}-photos`} className={styles.sectionTitle}>
           {t("form.sections.photos")}
         </h2>
@@ -972,7 +1134,12 @@ function EventFields({
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby={`${formId}-publish`}>
+      <section
+        className={styles.section}
+        data-step={4}
+        hidden={touch && step !== 4}
+        aria-labelledby={`${formId}-publish`}
+      >
         <h2 id={`${formId}-publish`} className={styles.sectionTitle}>
           {t("form.sections.publish")}
         </h2>
@@ -1003,16 +1170,31 @@ function EventFields({
       </section>
 
       {formError && (
-        <p className={styles.banner} role="alert">
+        <p ref={showError} className={styles.banner} role="alert">
           {formError}
         </p>
       )}
       <div className={styles.footer}>
-        <Link href={returnHref} className={styles.button}>
-          {t("form.cancel")}
-        </Link>
+        {touch && step > 0 ? (
+          <button
+            type="button"
+            className={styles.button}
+            disabled={saving}
+            onClick={() => goTo(step - 1)}
+          >
+            {t("form.previous")}
+          </button>
+        ) : (
+          <Link href={returnHref} className={styles.button}>
+            {t("form.cancel")}
+          </Link>
+        )}
         <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={saving}>
-          {saving ? t("form.saving") : t("form.save")}
+          {saving
+            ? t("form.saving")
+            : touch && step < STEP_COUNT - 1
+              ? t("form.next")
+              : t("form.save")}
         </button>
       </div>
     </form>

@@ -212,13 +212,16 @@
       "label": "Navigazione principale",
       "explore": "Esplora",
       "events": "Eventi",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "myEvents": "I miei eventi",
+      "account": "Account"
     },
     "profile": {
       "settings": "Preferenze di scoperta",
       "sell": "Vendi biglietti",
       "account": "Il tuo account",
-      "signOut": "Esci"
+      "signOut": "Esci",
+      "plusActive": "Attivo"
     }
   },
   "dashboard": {
@@ -259,7 +262,8 @@
       "newTab": "(si apre in una nuova scheda)",
       "page": "Vedi pagina",
       "tickets": "Biglietti",
-      "photosWait": "Evento salvato. La tua foto apparirà sulla pagina dell’evento appena l’avremo approvata."
+      "photosWait": "Evento salvato. La tua foto apparirà sulla pagina dell’evento appena l’avremo approvata.",
+      "more": "Altre azioni"
     },
     "status": {
       "draft": "Bozza",
@@ -386,7 +390,13 @@
           "price_cents": "Un biglietto costa almeno CHF 0.50.",
           "to_datetime": "Ci sono già biglietti venduti: l’evento deve terminare entro 80 giorni dalla prima vendita."
         }
-      }
+      },
+      "step": "Passo {step} di {total}",
+      "next": "Avanti",
+      "previous": "Indietro",
+      "saveDraft": "Salva bozza",
+      "saveNow": "Salva",
+      "coordinates": "Inserisci le coordinate a mano"
     },
     "import": {
       "title": "Importa eventi",
@@ -546,7 +556,9 @@
         "date": "Prima in programma"
       },
       "viewEvent": "Vedi evento",
-      "demoNote": "Eventi demo (solo sviluppo). Core non ha ancora eventi per quest’area."
+      "demoNote": "Eventi demo (solo sviluppo). Core non ha ancora eventi per quest’area.",
+      "nearby": "{count, plural, one {# evento} other {# eventi}} nelle vicinanze",
+      "few": "Al momento ci sono pochi eventi entro {km} km."
     },
     "states": {
       "emptyArea": "Ancora nessun evento entro {km} km.",
@@ -584,7 +596,9 @@
       "denied": "L’accesso alla posizione è stato negato. Cerca invece una città o un codice postale.",
       "unavailable": "Il tuo dispositivo non ha potuto condividere la posizione. Cerca invece una città o un codice postale.",
       "granted": "Stiamo usando la tua posizione precisa.",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "show": "Mostra {count, plural, one {# evento} other {# eventi}}",
+      "showAny": "Mostra gli eventi"
     },
     "settings": {
       "title": "Preferenze di scoperta",
@@ -634,15 +648,10 @@
       "soldBy": "Venduto da",
       "buyTicket": "Acquista il biglietto",
       "reservePlace": "Prenota un posto",
-      "ticketShop": "Alla biglietteria"
-    },
-    "mobileNav": {
-      "label": "Navigazione mobile",
-      "map": "Mappa",
-      "list": "Elenco",
-      "events": "Eventi",
-      "dashboard": "Dashboard",
-      "profile": "Profilo"
+      "ticketShop": "Alla biglietteria",
+      "route": "Percorso",
+      "organizer": "Organizzatore",
+      "perPerson": "a persona"
     }
   },
   "eventPage": {
@@ -1187,7 +1196,8 @@
       "ownEvent": "Non puoi acquistare un biglietto per il tuo evento.",
       "unavailable": "Questo biglietto non è disponibile.",
       "paymentFailed": "Il pagamento non è andato a buon fine. Riprova.",
-      "back": "Torna alla mappa"
+      "back": "Torna alla mappa",
+      "total": "Totale"
     },
     "order": {
       "metadataTitle": "Il tuo ordine · Functional Box",
@@ -1231,7 +1241,8 @@
       "waiting": "Quando hai pagato, l’organizzatore lo conferma e ricevi un’e-mail.",
       "showCode": "Mostra questo codice all’evento.",
       "cancel": "Annulla il mio posto",
-      "confirmCancel": "Annullare il tuo posto?"
+      "confirmCancel": "Annullare il tuo posto?",
+      "codeSoon": "Ricevi subito il tuo codice"
     },
     "sales": {
       "metadataTitle": "Biglietti · Functional Box",

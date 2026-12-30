@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { useBackCloses } from "@/hooks/use-back-closes";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 import { EventDetails } from "@/components/event-page/EventDetails";
 import styles from "@/components/event-page/event-page.module.css";
 import { EventPhotos } from "@/components/event-page/EventPhotos";
@@ -11,6 +13,7 @@ import { ShareEvent } from "@/components/event-page/ShareEvent";
 import { Link } from "@/i18n/navigation";
 import { eventPath, getEventPage, type EventPage } from "@/lib/event-page/api";
 import type { DiscoveryEvent } from "@/lib/map-home/types";
+import { EventSheet } from "./EventSheet";
 import { MapHomeDialog } from "./MapHomeDialog";
 
 const TITLE_ID = "event-modal-title";
@@ -25,21 +28,34 @@ export function EventModal({
   onClose: () => void;
 }) {
   const t = useTranslations("mapHome.details");
+  const touch = useTouchLayout();
+  useBackCloses(touch && event !== null, onClose);
   return (
     <MapHomeDialog open={event !== null} onClose={onClose} labelledBy={TITLE_ID} wide>
       {event && (
         <>
-          <button type="button" className={styles.close} aria-label={t("close")} onClick={onClose}>
-            ×
-          </button>
-          <ModalEvent key={event.id} event={event} pricesHref={pricesHref} />
+          {!touch && (
+            <button type="button" className={styles.close} aria-label={t("close")} onClick={onClose}>
+              ×
+            </button>
+          )}
+          <ModalEvent key={event.id} event={event} pricesHref={pricesHref} onClose={onClose} />
         </>
       )}
     </MapHomeDialog>
   );
 }
 
-function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: string }) {
+function ModalEvent({
+  event,
+  pricesHref,
+  onClose,
+}: {
+  event: DiscoveryEvent;
+  pricesHref: string;
+  onClose: () => void;
+}) {
+  const touch = useTouchLayout();
   const t = useTranslations("mapHome.details");
   const tPage = useTranslations("eventPage");
   const [page, setPage] = useState<EventPage | null>(null);
@@ -59,6 +75,30 @@ function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: 
       live = false;
     };
   }, [pageId]);
+
+  const media = (
+    <>
+      <HiddenPhotos media={page?.hiddenMedia ?? null} />
+      <EventPhotos media={page?.media ?? []} />
+    </>
+  );
+  const pageLinks = pageId && (
+    <>
+      <Link href={eventPath(pageId)} className={styles.textLink}>
+        {tPage("openPage")}
+      </Link>
+      <ReportEvent pageId={pageId} />
+    </>
+  );
+
+  if (touch) {
+    return (
+      <EventSheet event={event} titleId={TITLE_ID} pricesHref={pricesHref} onClose={onClose}>
+        {media}
+        {pageLinks}
+      </EventSheet>
+    );
+  }
 
   return (
     <EventDetails
@@ -85,17 +125,9 @@ function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: 
         )
       }
     >
-      <HiddenPhotos media={page?.hiddenMedia ?? null} />
-      <EventPhotos media={page?.media ?? []} />
-      {pageId && (
-        <>
-          <ShareEvent pageId={pageId} title={event.title} />
-          <Link href={eventPath(pageId)} className={styles.textLink}>
-            {tPage("openPage")}
-          </Link>
-          <ReportEvent pageId={pageId} />
-        </>
-      )}
+      {media}
+      {pageId && <ShareEvent pageId={pageId} title={event.title} />}
+      {pageLinks}
     </EventDetails>
   );
 }

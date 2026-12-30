@@ -212,13 +212,16 @@
       "label": "Navigation principale",
       "explore": "Explorer",
       "events": "Événements",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "myEvents": "Mes événements",
+      "account": "Compte"
     },
     "profile": {
       "settings": "Préférences de découverte",
       "sell": "Vendre des billets",
       "account": "Votre compte",
-      "signOut": "Se déconnecter"
+      "signOut": "Se déconnecter",
+      "plusActive": "Actif"
     }
   },
   "dashboard": {
@@ -259,7 +262,8 @@
       "newTab": "(s’ouvre dans un nouvel onglet)",
       "page": "Voir la page",
       "tickets": "Billets",
-      "photosWait": "Événement enregistré. Votre photo apparaîtra sur la page de l’événement dès que nous l’aurons validée."
+      "photosWait": "Événement enregistré. Votre photo apparaîtra sur la page de l’événement dès que nous l’aurons validée.",
+      "more": "Autres actions"
     },
     "status": {
       "draft": "Brouillon",
@@ -386,7 +390,13 @@
           "price_cents": "Un billet coûte au moins CHF 0.50.",
           "to_datetime": "Des billets sont déjà vendus : l’événement doit se terminer dans les 80 jours suivant la première vente."
         }
-      }
+      },
+      "step": "Étape {step} sur {total}",
+      "next": "Suivant",
+      "previous": "Retour",
+      "saveDraft": "Enregistrer le brouillon",
+      "saveNow": "Enregistrer",
+      "coordinates": "Saisir les coordonnées à la main"
     },
     "import": {
       "title": "Importer des événements",
@@ -546,7 +556,9 @@
         "date": "Les plus tôt"
       },
       "viewEvent": "Voir l’événement",
-      "demoNote": "Événements de démonstration (développement uniquement). Core n’a pas encore d’événements pour cette zone."
+      "demoNote": "Événements de démonstration (développement uniquement). Core n’a pas encore d’événements pour cette zone.",
+      "nearby": "{count, plural, one {# événement} other {# événements}} à proximité",
+      "few": "Il y a peu d’événements dans un rayon de {km} km pour le moment."
     },
     "states": {
       "emptyArea": "Aucun événement dans un rayon de {km} km pour le moment.",
@@ -584,7 +596,9 @@
       "denied": "L’accès à la position a été refusé. Recherchez plutôt une ville ou un code postal.",
       "unavailable": "Votre appareil n’a pas pu partager sa position. Recherchez plutôt une ville ou un code postal.",
       "granted": "Votre position précise est utilisée.",
-      "close": "Fermer"
+      "close": "Fermer",
+      "show": "Afficher {count, plural, one {# événement} other {# événements}}",
+      "showAny": "Afficher les événements"
     },
     "settings": {
       "title": "Préférences de découverte",
@@ -634,15 +648,10 @@
       "soldBy": "Vendu par",
       "buyTicket": "Acheter un billet",
       "reservePlace": "Réserver une place",
-      "ticketShop": "Vers la billetterie"
-    },
-    "mobileNav": {
-      "label": "Navigation mobile",
-      "map": "Carte",
-      "list": "Liste",
-      "events": "Événements",
-      "dashboard": "Tableau de bord",
-      "profile": "Profil"
+      "ticketShop": "Vers la billetterie",
+      "route": "Itinéraire",
+      "organizer": "Organisateur",
+      "perPerson": "par personne"
     }
   },
   "eventPage": {
@@ -1187,7 +1196,8 @@
       "ownEvent": "Vous ne pouvez pas acheter un billet pour votre propre événement.",
       "unavailable": "Ce billet n’est pas disponible.",
       "paymentFailed": "Le paiement n’a pas abouti. Réessayez.",
-      "back": "Retour à la carte"
+      "back": "Retour à la carte",
+      "total": "Total"
     },
     "order": {
       "metadataTitle": "Votre commande · Functional Box",
@@ -1231,7 +1241,8 @@
       "waiting": "Une fois que vous avez payé, l’organisateur le confirme et vous recevez un e-mail.",
       "showCode": "Montrez ce code à l’événement.",
       "cancel": "Annuler ma place",
-      "confirmCancel": "Annuler votre place ?"
+      "confirmCancel": "Annuler votre place ?",
+      "codeSoon": "Vous recevez votre code tout de suite"
     },
     "sales": {
       "metadataTitle": "Billets · Functional Box",

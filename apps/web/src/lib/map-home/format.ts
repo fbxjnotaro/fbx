@@ -26,6 +26,22 @@ export function hasHours(startsAt: Date, endsAt: Date, timeZone: string): boolea
   return time.format(startsAt) !== "00:00" || !["00:00", "23:59"].includes(time.format(endsAt));
 }
 
+/** The hour it starts, or that it lasts all day. */
+export function formatTime(event: EventTime, locale: string): string {
+  return event.isAllDay
+    ? (ALL_DAY[locale.slice(0, 2)] ?? ALL_DAY.en!)
+    : new Intl.DateTimeFormat(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: event.timeZone,
+      }).format(event.startsAt);
+}
+
+/** The town of an address with a postcode, else the place as it was written. */
+export function shortPlace(venue: string): string {
+  return /(?:^|,)\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+([^,]+)/.exec(venue)?.[1]?.trim() ?? venue;
+}
+
 export function formatWhen(event: EventTime, locale: string): string {
   const { startsAt, timeZone } = event;
   const day = new Intl.DateTimeFormat(locale, {

@@ -1,0 +1,162 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: inherit;
+  color: var(--fbx-ink);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet .hero {
+  padding: 10px 18px 20px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -8px 8px;
+}
+
+.top button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffff24;
+  color: white;
+}
+
+.shareTop {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  margin-left: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  padding: 12px 18px 24px;
+}
+
+.fact {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--fbx-muted);
+}
+
+.factIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--fbx-sand);
+  color: var(--fbx-forest);
+}
+
+.fact div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fact b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fbx-ink);
+}
+
+.fact > a {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #a83a1f;
+  text-decoration: none;
+}
+
+.about {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sheet .extras {
+  padding: 22px 0 0;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--fbx-line);
+  background: white;
+}
+
+.price {
+  max-width: 40%;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.price b {
+  display: block;
+  font-size: 20px;
+}
+
+.price span {
+  font-size: 13px;
+  color: var(--fbx-muted);
+}
+
+.action {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 50px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: var(--fbx-primary);
+  color: #231b19;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
