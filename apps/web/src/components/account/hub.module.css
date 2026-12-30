@@ -1,0 +1,139 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  color: var(--fbx-ink);
+}
+
+.who {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0 2px 18px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f3e0c9;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.names {
+  min-width: 0;
+  font-size: 15px;
+  color: var(--fbx-muted);
+  overflow-wrap: anywhere;
+}
+
+.names b {
+  display: block;
+  font-size: 20px;
+  color: var(--fbx-ink);
+}
+
+.enter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #d8d6ca;
+  border-radius: 14px;
+  background: white;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.primary {
+  border-color: var(--fbx-primary);
+  background: var(--fbx-primary);
+}
+
+.group {
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--fbx-line);
+  border-radius: 18px;
+  background: white;
+}
+
+.page .row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 14px;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.group > * + * {
+  border-top: 1px solid var(--fbx-line);
+}
+
+.row svg,
+.cookies svg {
+  color: var(--fbx-muted);
+}
+
+.label {
+  flex: 1;
+}
+
+.value {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fbx-muted);
+}
+
+/* The control brings its own button, so the drawings lie on top of it. */
+.cookies {
+  position: relative;
+}
+
+.page .cookies .row {
+  padding-left: 50px;
+}
+
+.cookies svg {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.cookies svg:first-child {
+  left: 14px;
+}
+
+.cookies svg:last-child {
+  right: 14px;
+}
+
+.page .signOut,
+.signOut svg {
+  color: #a53921;
+}
+
+.problem {
+  padding: 0 14px 12px;
+  font-size: 14px;
+  color: #a53921;
+}

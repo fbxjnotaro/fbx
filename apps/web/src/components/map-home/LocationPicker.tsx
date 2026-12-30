@@ -18,6 +18,7 @@ export function LocationPicker({
   precise,
   onLocateMe,
   onSearchPlace,
+  eventCount,
 }: {
   open: boolean;
   onClose: () => void;
@@ -26,6 +27,8 @@ export function LocationPicker({
   precise: PreciseStatus;
   onLocateMe: () => Promise<PreciseLocationResult["status"]>;
   onSearchPlace: (query: string, signal?: AbortSignal) => Promise<GeocodeResult["status"]>;
+  /** Null while the events of the chosen area are loading. */
+  eventCount: number | null;
 }) {
   const t = useTranslations("mapHome");
   const titleId = useId();
@@ -129,8 +132,8 @@ export function LocationPicker({
         </p>
       </div>
       <div className={styles.dialogFooter}>
-        <button type="button" className={styles.chip} onClick={onClose}>
-          {t("picker.close")}
+        <button type="button" className={`${styles.chip} ${styles.primary}`} onClick={onClose}>
+          {eventCount === null ? t("picker.showAny") : t("picker.show", { count: eventCount })}
         </button>
       </div>
     </MapHomeDialog>

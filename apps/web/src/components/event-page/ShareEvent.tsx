@@ -5,8 +5,8 @@ import { useState } from "react";
 import { eventPath } from "@/lib/event-page/api";
 import styles from "./event-page.module.css";
 
-export function ShareEvent({ pageId, title }: { pageId: string; title: string }) {
-  const t = useTranslations("eventPage.share");
+/** The share menu of the phone; without one, the link is copied. */
+export function useShareEvent(pageId: string, title: string) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
   const link = () => new URL(eventPath(pageId), window.location.origin).href;
 
@@ -32,6 +32,13 @@ export function ShareEvent({ pageId, title }: { pageId: string; title: string })
       }
     }
   }
+
+  return { share, copy, result, link };
+}
+
+export function ShareEvent({ pageId, title }: { pageId: string; title: string }) {
+  const t = useTranslations("eventPage.share");
+  const { share, copy, result, link } = useShareEvent(pageId, title);
 
   return (
     <div className={styles.share}>

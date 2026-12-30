@@ -31,17 +31,17 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // The map is open to visitors, also while Core does not say who they are.
-  const isMap = pathname === "/explore";
+  // The map and the account tab are open to visitors, also while Core does not say who they are.
+  const isOpen = pathname === "/explore" || pathname === "/profile";
   // These pages belong to an account, so they have no guest preview.
   const previewable =
     allowDevPreview &&
     !["/plus", "/sell", "/account", "/tickets", "/orders"].some((path) => pathname.startsWith(path));
   const allowed =
     auth.status === "signedIn" ||
-    (isMap && auth.status !== "checking") ||
+    (isOpen && auth.status !== "checking") ||
     (previewable && auth.status === "signedOut");
-  const mustLeave = !isMap && !previewable && auth.status === "signedOut";
+  const mustLeave = !isOpen && !previewable && auth.status === "signedOut";
 
   useEffect(() => {
     if (mustLeave) {

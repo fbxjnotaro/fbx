@@ -6,10 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CoreApiError } from "@/lib/core-api";
 import { formatPrice } from "@/lib/plus/format";
+import { parseTimeZone } from "@/lib/map-home/events-api";
 import { fetchTicket, formatTicketDate, startOrder, type TicketPage } from "@/lib/tickets/tickets-api";
+import { DateLeaf } from "@/components/map-home/EventRow";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 import { CardForm } from "@/components/plus/CardForm";
 import { PlaceReservation } from "./PlaceReservation";
 import styles from "@/components/plus/plus.module.css";
+import touchStyles from "./checkout.module.css";
 
 const REFUSED = {
   price_changed: "priceChanged",
@@ -21,6 +25,7 @@ const REFUSED = {
 export function TicketCheckout({ eventId }: { eventId: string }) {
   const t = useTranslations("tickets.checkout");
   const locale = useLocale();
+  const touch = useTouchLayout();
   const router = useRouter();
   const params = useSearchParams();
   const [ticket, setTicket] = useState<TicketPage | null>(null);
@@ -112,11 +117,25 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
   return (
     <>
       <section className={styles.panel}>
-        <h2 className={styles.panelTitle}>{ticket.event.name}</h2>
-        <p>{formatTicketDate(ticket.event, locale)}</p>
-        {ticket.event.location && <p>{ticket.event.location}</p>}
-        {ticket.seller_name && <p>{t("soldBy", { seller: ticket.seller_name })}</p>}
-        {!!price && <p className={styles.amount}>{amount}</p>}
+        <div className={touchStyles.event}>
+          {touch && (
+            <DateLeaf
+              date={new Date(ticket.event.starts_at)}
+              timeZone={parseTimeZone(ticket.event.timezone)}
+            />
+          )}
+          <div>
+            <h2 className={styles.panelTitle}>{ticket.event.name}</h2>
+            <p>{formatTicketDate(ticket.event, locale)}</p>
+            {ticket.event.location && <p>{ticket.event.location}</p>}
+            {ticket.seller_name && <p>{t("soldBy", { seller: ticket.seller_name })}</p>}
+          </div>
+        </div>
+        {!!price && (
+          <p className={`${styles.amount} ${touchStyles.total}`}>
+            <span>{t("total")}</span> {amount}
+          </p>
+        )}
         {ticket.vat_rate_bps ? (
           <p className={styles.muted}>{t("vatIncluded", { rate: ticket.vat_rate_bps / 100 })}</p>
         ) : null}
@@ -175,7 +194,7 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
           />
         </section>
       )}
-      <Link href="/explore" className={styles.button}>
+      <Link href="/explore" className={`${styles.button} ${touchStyles.back}`}>
         {t("back")}
       </Link>
     </>

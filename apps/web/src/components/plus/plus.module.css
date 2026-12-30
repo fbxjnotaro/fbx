@@ -117,3 +117,19 @@
     font-size: 30px;
   }
 }
+
+@media (max-width: 720px), (pointer: coarse) {
+  .page {
+    padding-top: 20px;
+  }
+
+  .title {
+    font-size: 28px;
+    letter-spacing: -0.7px;
+  }
+
+  .page .button {
+    min-height: 48px;
+    border-radius: 14px;
+  }
+}

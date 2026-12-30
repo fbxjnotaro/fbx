@@ -1,17 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { Icon } from "@/components/Icon";
 import { useSessionUser } from "@/components/RequireAuth";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 import { Link } from "@/i18n/navigation";
-import { filterEvents, NO_FILTERS } from "@/lib/map-home/filters";
+import { filterEvents, hasActiveFilters, NO_FILTERS } from "@/lib/map-home/filters";
 import { outsideAreaProposal } from "@/lib/map-home/location";
 import { sortEvents } from "@/lib/map-home/sort";
 import {
   BENEFITS,
   EVENT_KINDS,
-  MAX_RADIUS_KM,
+  FEW_EVENTS,
+  widerRadius,
   type Filters,
   type LatLng,
   type LocationMode,
@@ -28,6 +32,7 @@ import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DiscoverySettings } from "./DiscoverySettings";
 import { EventList } from "./EventList";
 import { EventModal } from "./EventModal";
+import { GroupDialog } from "./GroupDialog";
 import { LocationPicker } from "./LocationPicker";
 import { PlusInvite } from "./PlusInvite";
 import styles from "./map-home.module.css";
@@ -38,6 +43,10 @@ const EventMap = dynamic(() => import("./EventMap"), {
 });
 
 type OpenDialog = "location" | "settings" | "plus" | null;
+
+/** Height of the list on a phone while the map is in front, without and with a notice in it. */
+const PEEK_PX = 208;
+const PEEK_NOTICE_PX = 300;
 
 const PLUS_BENEFITS = BENEFITS.filter((benefit) => benefit !== "freeEntry");
 
@@ -52,6 +61,7 @@ export function MapHomeShell() {
   const t = useTranslations("mapHome");
   const tPlus = useTranslations("plus");
   const locale = useLocale();
+  const touch = useTouchLayout();
   const signedIn = useSessionUser() !== null;
   const profile = useProfile(signedIn);
   const home = homeArea(profile.state);
@@ -82,6 +92,8 @@ export function MapHomeShell() {
   const [sort, setSort] = useState<SortMode>("recommended");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
+  /** Events at one spot, which no zoom can separate. */
+  const [groupIds, setGroupIds] = useState<readonly string[] | null>(null);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [inviteDismissed, setInviteDismissed] = useState(false);
   const [viewCenter, setViewCenter] = useState<LatLng | null>(null);
@@ -101,6 +113,15 @@ export function MapHomeShell() {
   const inArea = discovery.data?.events ?? [];
   const visible = sortEvents(filterEvents(inArea, filters), sort, interestTags ?? []);
   const selected = visible.find((event) => event.id === selectedId) ?? null;
+  const group = groupIds ? visible.filter((event) => groupIds.includes(event.id)) : [];
+  const few =
+    discovery.status === "ready" &&
+    inArea.length > 0 &&
+    inArea.length < FEW_EVENTS &&
+    interests !== "filtering" &&
+    !hasActiveFilters(filters) &&
+    widerRadius(radiusKm) !== null;
+  const peek = few ? PEEK_NOTICE_PX : PEEK_PX;
   const kindChips = EVENT_KINDS.filter(
     (kind) =>
       kind !== "community" ||
@@ -162,7 +183,7 @@ export function MapHomeShell() {
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} style={{ "--peek": `${peek}px` } as CSSProperties}>
       <AppNavigation onOpenSettings={() => setDialog("settings")} />
 
       <section className={styles.toolbar}>
@@ -181,14 +202,34 @@ export function MapHomeShell() {
           </button>
         </div>
         <form className={styles.search} onSubmit={(event) => void onSearchSubmit(event)}>
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true" className={styles.searchGlyph}>
+            ⌕
+          </span>
+          <Image
+            src="/favicon-on-light.svg"
+            alt=""
+            width={26}
+            height={26}
+            className={styles.searchLogo}
+            unoptimized
+          />
           <input
             type="search"
             aria-label={t("search.label")}
-            placeholder={t("search.placeholder")}
+            placeholder={touch ? placeLabel : t("search.placeholder")}
             value={filters.query}
             onChange={(event) => setFilters({ ...filters, query: event.target.value })}
           />
+          <button
+            type="button"
+            className={styles.radiusButton}
+            aria-label={`${t("location.button")}: ${t("location.km", { km: radiusKm })}`}
+            aria-haspopup="dialog"
+            onClick={() => setDialog("location")}
+          >
+            <Icon name="filters" size={18} />
+            {t("location.km", { km: radiusKm })}
+          </button>
         </form>
       </section>
 
@@ -203,7 +244,7 @@ export function MapHomeShell() {
 
       <main className={styles.split}>
         <section
-          className={`${styles.mapPane} ${mobileView === "list" ? styles.mapHidden : ""}`}
+          className={styles.mapPane}
           aria-label={t("map.label")}
         >
           <EventMap
@@ -212,10 +253,12 @@ export function MapHomeShell() {
             events={visible}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            onSelectGroup={setGroupIds}
             onViewChange={setViewCenter}
             onLocateMe={() => void locateMe()}
             locating={precise === "requesting"}
             fitRequest={fitRequest}
+            coveredPx={touch ? peek : 0}
           />
           <div className={styles.mapLabel}>
             {placeLabel}
@@ -278,41 +321,22 @@ export function MapHomeShell() {
             )
           }
           expanded={mobileView === "list"}
-          onToggleExpanded={() => setMobileView(mobileView === "map" ? "list" : "map")}
+          onExpandedChange={(open) => setMobileView(open ? "list" : "map")}
+          few={few}
           onRetry={discovery.retry}
           onClearFilters={() => setFilters(NO_FILTERS)}
-          onWiden={() => search.setRadius(MAX_RADIUS_KM)}
+          onWiden={search.setRadius}
           onChooseArea={() => setDialog("location")}
           onShowAllEvents={() => setShowAllEvents(true)}
           onUseInterests={() => setShowAllEvents(false)}
         />
       </main>
 
-      <nav className={styles.mobileNav} aria-label={t("mobileNav.label")}>
-        <button type="button" aria-pressed={mobileView === "map"} onClick={() => setMobileView("map")}>
-          <span aria-hidden="true">◉</span>
-          {t("mobileNav.map")}
-        </button>
-        <button type="button" aria-pressed={mobileView === "list"} onClick={() => setMobileView("list")}>
-          <span aria-hidden="true">☷</span>
-          {t("mobileNav.list")}
-        </button>
-        <Link href="/events">
-          <span aria-hidden="true">◇</span>
-          {t("mobileNav.events")}
-        </Link>
-        <Link href="/dashboard">
-          <span aria-hidden="true">▤</span>
-          {t("mobileNav.dashboard")}
-        </Link>
-        {signedIn && (
-          <button type="button" onClick={() => setDialog("settings")}>
-            <span aria-hidden="true">◯</span>
-            {t("mobileNav.profile")}
-          </button>
-        )}
-      </nav>
-
+      <GroupDialog
+        events={selected ? [] : group}
+        onSelect={setSelectedId}
+        onClose={() => setGroupIds(null)}
+      />
       <EventModal event={selected} pricesHref={pricesHref} onClose={() => setSelectedId(null)} />
       <LocationPicker
         open={dialog === "location"}
@@ -322,6 +346,7 @@ export function MapHomeShell() {
         precise={precise}
         onLocateMe={locateMe}
         onSearchPlace={search.searchPlace}
+        eventCount={discovery.status === "ready" ? inArea.length : null}
       />
       <DiscoverySettings
         open={dialog === "settings"}
