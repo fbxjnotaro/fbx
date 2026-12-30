@@ -6,15 +6,10 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Roboto } from "next/font/google";
+// From npm, not next/font/google: that one downloads from Google in every build and fails with it.
+import "@fontsource-variable/roboto";
 import { CookieConsentBar } from "@/components/CookieConsentBar";
 import { routing, type AppLocale } from "@/i18n/routing";
-
-const roboto = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -62,7 +57,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${roboto.variable} h-full`}
+      className="h-full"
       suppressHydrationWarning
     >
       <body className="min-h-full antialiased" suppressHydrationWarning>

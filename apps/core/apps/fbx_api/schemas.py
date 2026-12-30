@@ -75,6 +75,27 @@ class RecoveryCodesResponse(BaseModel):
     recovery_codes: list[str]
 
 
+class AccountClosureStatus(BaseModel):
+    # Why the account cannot be closed here. None: it can.
+    blocked_by: Literal["admin", "business", "membership", "no_email"] | None
+    events: int
+    plus: bool
+    # Until when fbx Plus is paid. None without a running plan.
+    plus_paid_until: datetime | None
+    # Paid tickets for events that have not ended.
+    tickets: int
+    # True when payment records stay after the closure.
+    payments: bool
+
+
+class AccountClosureStart(BaseModel):
+    locale: str = Field(default="en", max_length=16)
+
+
+class AccountClosureConfirm(AccountClosureStart):
+    code: str = Field(min_length=1, max_length=40)
+
+
 class GoogleStartRequest(BaseModel):
     locale: str = Field(default="en", max_length=16)
 
@@ -295,7 +316,12 @@ class PlusPrice(BaseModel):
 
 class PlusZone(BaseModel):
     count: int
-    open: bool
+
+
+class PlusTotals(BaseModel):
+    free_entry: int
+    # With free food or drink.
+    free_offer: int
 
 
 class PlusOffersResponse(BaseModel):
@@ -306,14 +332,18 @@ class PlusOffersResponse(BaseModel):
     # Null while payments are not configured.
     publishable_key: str | None
     minimum_events: int
+    # Decided by all of fbx, never by the zone.
+    sale_open: bool
+    # What `minimum_events` is compared with: offers in the next 90 days.
+    sale_count: int
+    # Everything on the map, for everyone. It does not decide the sale.
+    totals: PlusTotals
     # Only with a session and a point.
     zone: PlusZone | None
 
 
 class PlusCheckoutRequest(BaseModel):
     interval: PlusInterval
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
 
 
 class PlusCheckoutResponse(BaseModel):

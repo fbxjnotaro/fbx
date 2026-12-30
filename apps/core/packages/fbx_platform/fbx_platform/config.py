@@ -1,7 +1,10 @@
+import logging
 from functools import lru_cache
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -50,6 +53,8 @@ class Settings(BaseSettings):
     nominatim_url: str = "https://nominatim.openstreetmap.org"
     nominatim_user_agent: str = "fbx-core/0.1 (https://github.com/fbxjnotaro/fbx)"
     nominatim_min_interval_seconds: float = 1.0
+    # Local and tests only: without a Stripe key, the older checkouts count as paid.
+    simulate_payments: bool = False
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_webhook_secret: str | None = None
@@ -73,6 +78,24 @@ class Settings(BaseSettings):
     stripe_partner_event_fee_percent: float = 8.0
     ticket_commission_bps: int = 1000
     ticket_order_sweep_interval_seconds: int = 300
+
+    @field_validator("stripe_publishable_key")
+    @classmethod
+    def _only_a_publishable_key(cls, value: str | None) -> str | None:
+        """Every visitor can read this one, so a secret key put here by mistake must not get out."""
+        value = (value or "").strip()
+        if value and not value.startswith("pk_"):
+            logger.error("STRIPE_PUBLISHABLE_KEY does not start with pk_, so it is ignored")
+        return value if value.startswith("pk_") else None
+
+    @field_validator("stripe_webhook_secret", "stripe_connect_webhook_secret")
+    @classmethod
+    def _not_the_example_secret(cls, value: str | None) -> str | None:
+        """The example is public, so anyone could sign events with it. Without a secret, all are refused."""
+        if value and value.strip() == "whsec_your_webhook_secret":
+            logger.error("The Stripe webhook secret is the one from .env.example, so it is ignored")
+            return None
+        return value
 
     @property
     def stripe_enabled(self) -> bool:

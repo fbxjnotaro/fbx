@@ -199,7 +199,7 @@
     "privacyPolicy": "Privacy Policy",
     "cookiePolicy": "Cookie Policy",
     "termsAndConditions": "Terms and Conditions",
-    "copyright": "© {year} Functional Box LLC"
+    "copyright": "© {year} Jefferson Notaro Functional Box"
   },
   "appShell": {
     "checkingSession": "Checking your session…",
@@ -213,6 +213,7 @@
       "label": "Profile",
       "settings": "Discovery settings",
       "sell": "Sell tickets",
+      "account": "Your account",
       "signOut": "Sign out",
       "devPreview": "Dev preview · not signed in"
     }
@@ -383,20 +384,16 @@
     "location": {
       "button": "Search area and location",
       "finding": "Finding your area…",
-      "yourArea": "Your area",
       "myLocation": "Your location",
       "mapArea": "Map area",
       "yourAddress": "Your address",
-      "fallbackArea": "Default area",
-      "fallbackPrecision": "Couldn’t detect your area · choose a city",
       "km": "{km} km",
       "mode": {
-        "approximate": "Approximate area (IP)",
+        "default": "Choose a city",
         "precise": "Precise location",
         "manual": "Chosen area",
         "address": "Profile address"
-      },
-      "deniedApproximate": "Location denied · approximate by IP"
+      }
     },
     "map": {
       "label": "Event map",
@@ -457,11 +454,17 @@
       "useInterests": "Use my interests",
       "error": "We couldn’t load events right now.",
       "retry": "Try again",
-      "denied": "Precise location is off. Explore around your approximate location or choose an area.",
-      "unavailable": "We couldn’t get your precise location. Explore around your approximate location or choose an area.",
+      "denied": "Precise location is off. The map starts in Rapperswil. Choose an area or save your address.",
+      "unavailable": "We couldn’t get your precise location. The map starts in Rapperswil. Choose an area or save your address.",
       "chooseArea": "Choose an area"
     },
-    "plusNotice": "{count, plural, one {# event} other {# events}} with free food or drinks within 50 km in the next 30 days.",
+    "plusNotice": "{count, plural, one {# event} other {# events}} with free food or drinks within 50 km in the next 90 days.",
+    "plusInvite": {
+      "title": "Free food and drinks with fbx Plus",
+      "body": "This filter is part of fbx Plus. Subscribe to see which events have free food or drinks, and what is free.",
+      "prices": "See prices",
+      "later": "Not now"
+    },
     "picker": {
       "title": "Search area",
       "placeLabel": "City or postcode",
@@ -554,8 +557,7 @@
         "month": "Choose monthly",
         "year": "Choose yearly"
       },
-      "checkingArea": "Checking your area…",
-      "closed": "Opens in this area with {minimum} events",
+      "closed": "Opens when all of fbx has {minimum} events with free food or drinks in the next 90 days. Now: {count} of {minimum}.",
       "active": "fbx Plus is active on your account.",
       "unpaid": "Your last fbx Plus payment failed. Open your plan to update the card.",
       "cancelled": "Payment cancelled. You were not charged.",
@@ -585,10 +587,16 @@
         "note": "{monthly} per month, {saving} less"
       }
     },
+    "totals": {
+      "label": "On the map now",
+      "free_entry": "{count, plural, one {event} other {events}} with free entry",
+      "free_offer": "{count, plural, one {event} other {events}} with free food or drinks",
+      "note": "All upcoming events on fbx, not only near you. An event with several dates counts once per date."
+    },
     "zone": {
       "label": "Your area",
-      "count": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of your area in the next 30 days.",
-      "countIn": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of {place} in the next 30 days.",
+      "count": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of your area in the next 90 days.",
+      "countIn": "<strong>{count, plural, one {# event} other {# events}}</strong> with free food or drinks within 50 km of {place} in the next 90 days.",
       "counting": "Counting events in your area…",
       "change": "Another area:",
       "apply": "Count"
@@ -597,7 +605,8 @@
       "metadataTitle": "Pay for fbx Plus · Functional Box",
       "title": "Pay for fbx Plus",
       "loading": "Preparing your payment…",
-      "closed": "fbx Plus is not on sale in this area yet. It has {count, plural, one {# event} other {# events}} with free food or drinks; the sale opens at {minimum}.",
+      "closed": "fbx Plus is not on sale yet. It opens when all of fbx has {minimum} events with free food or drinks in the next 90 days. Now: {count} of {minimum}.",
+      "everywhere": "fbx Plus covers all of fbx, not only your area.",
       "backToPrices": "Back to prices",
       "plan": {
         "month": "fbx Plus monthly",
@@ -611,11 +620,12 @@
       "pay": "Pay {amount}",
       "cancel": "Cancel",
       "startFailed": "We couldn’t start the payment. You were not charged. Try again.",
-      "terms": "By paying you accept the <link>Terms</link>. Stripe processes the payment; your card details never reach fbx."
+      "terms": "fbx Plus is currently sold only to people who live in Switzerland. By paying you accept the <link>Terms</link>. Stripe processes the payment; your card details never reach fbx."
     },
     "card": {
       "loading": "Loading the card form…",
       "blocked": "The card form didn’t load. Check your connection or your content blocker.",
+      "refused": "The card form can’t open right now. The problem is on our side, not your connection. Nothing was charged.",
       "retry": "Try again",
       "sending": "Please wait…",
       "failed": "That didn’t work. Try again."
@@ -782,6 +792,51 @@
         "unavailable": "Selling tickets isn’t available yet.",
         "failed": "That didn’t work. Try again."
       }
+    }
+  },
+  "account": {
+    "metadataTitle": "Your account · Functional Box",
+    "title": "Your account",
+    "email": "E-mail address",
+    "close": {
+      "title": "Delete account",
+      "loading": "Loading…",
+      "loadFailed": "We couldn’t load this right now.",
+      "retry": "Try again",
+      "intro": "If you delete your account, this happens at once:",
+      "profile": "We delete your profile, your address, your interests and your sign-in details.",
+      "events": "We delete your {count, plural, one {# event} other {# events}}, including the published ones.",
+      "plusPaid": "fbx Plus ends and we remove your card. You are not charged again. The time you have paid for until {day} is lost and is not refunded.",
+      "plusUnpaid": "fbx Plus ends and we remove your card. You do not owe the unpaid renewal.",
+      "tickets": "You lose {count, plural, one {your ticket} other {your # tickets}} for coming events. The money is not refunded.",
+      "payments": "We keep only the payment records, for 10 years, because the law requires it. They do not contain your name or e-mail address.",
+      "plusHint": "If you want to use the time you have paid for, cancel the plan first and delete your account later. If you want your money back within the 14 days, write to {email} before you delete it.",
+      "final": "This cannot be undone.",
+      "send": "Send code by e-mail",
+      "codeSent": "We sent a code to {email}. It works for 15 minutes.",
+      "code": "Code from the e-mail",
+      "confirm": "Delete account for good",
+      "working": "Please wait…",
+      "sendAgain": "Send a new code",
+      "blocked": {
+        "admin": "This is the fbx admin account. It cannot be deleted here.",
+        "business": "Customers, sales or a payout account depend on your business. Write to {email} from the e-mail address of your account. We settle that with you and then delete the account.",
+        "membership": "You have a paid membership with a business. Write to {email} from the e-mail address of your account. We end the membership with you and then delete the account.",
+        "no_email": "Your account has no e-mail address we could send a code to. Write to {email}."
+      },
+      "errors": {
+        "codeInvalid": "This code is wrong. After 5 wrong codes you need a new one.",
+        "codeExpired": "This code no longer works. Send a new one.",
+        "tooMany": "Too many attempts. Please wait and try again later.",
+        "signedOut": "You are no longer signed in. Log in again and come back to this page.",
+        "failed": "That didn’t work. Your account has not been deleted. Try again."
+      }
+    },
+    "closed": {
+      "metadataTitle": "Account deleted · Functional Box",
+      "title": "Your account has been deleted",
+      "body": "You are signed out everywhere. We are sending you one last e-mail to confirm it.",
+      "home": "To the home page"
     }
   },
   "offer": {

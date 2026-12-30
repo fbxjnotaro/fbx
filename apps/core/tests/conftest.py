@@ -10,6 +10,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+# CI gives a real Postgres here. Most tests run on SQLite, a few use both.
+POSTGRES_URL = os.environ.get("DATABASE_URL", "")
 # Must set before app imports settings
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["AUTH_ALLOW_TEST_HEADER"] = "true"
@@ -20,6 +22,7 @@ os.environ["AUTH_RATE_LIMIT"] = "100000"
 # The test client talks plain http, where a Secure cookie would never be sent back.
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["STRIPE_SECRET_KEY"] = ""
+os.environ["SIMULATE_PAYMENTS"] = "true"
 os.environ["NOMINATIM_MIN_INTERVAL_SECONDS"] = "0"
 # Console/outbox mailer unless a test opts into Resend.
 os.environ.pop("RESEND_API_KEY", None)

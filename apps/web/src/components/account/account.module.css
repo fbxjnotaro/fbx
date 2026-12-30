@@ -1,0 +1,25 @@
+.email {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.effects {
+  margin: 12px 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.effects li + li {
+  margin-top: 6px;
+}
+
+.final {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+
+.danger.danger:not(:disabled) {
+  border-color: #a3271b;
+  background: #a3271b;
+  color: white;
+}

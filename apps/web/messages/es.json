@@ -199,7 +199,7 @@
     "privacyPolicy": "Política de privacidad",
     "cookiePolicy": "Política de cookies",
     "termsAndConditions": "Términos y condiciones",
-    "copyright": "© {year} Functional Box LLC"
+    "copyright": "© {year} Jefferson Notaro Functional Box"
   },
   "appShell": {
     "checkingSession": "Comprobando tu sesión…",
@@ -213,6 +213,7 @@
       "label": "Perfil",
       "settings": "Preferencias de descubrimiento",
       "sell": "Vender entradas",
+      "account": "Tu cuenta",
       "signOut": "Cerrar sesión",
       "devPreview": "Vista previa de desarrollo · sin sesión"
     }
@@ -383,20 +384,16 @@
     "location": {
       "button": "Zona de búsqueda y ubicación",
       "finding": "Buscando tu zona…",
-      "yourArea": "Tu zona",
       "myLocation": "Tu ubicación",
       "mapArea": "Zona del mapa",
       "yourAddress": "Tu dirección",
-      "fallbackArea": "Zona predeterminada",
-      "fallbackPrecision": "No se detectó tu zona · elige una ciudad",
       "km": "{km} km",
       "mode": {
-        "approximate": "Zona aproximada (IP)",
+        "default": "Elige una ciudad",
         "precise": "Ubicación precisa",
         "manual": "Zona elegida",
         "address": "Dirección del perfil"
-      },
-      "deniedApproximate": "Ubicación denegada · aproximada por IP"
+      }
     },
     "map": {
       "label": "Mapa de eventos",
@@ -457,11 +454,17 @@
       "useInterests": "Usar mis intereses",
       "error": "No pudimos cargar los eventos ahora mismo.",
       "retry": "Reintentar",
-      "denied": "La ubicación precisa está desactivada. Explora alrededor de tu ubicación aproximada o elige una zona.",
-      "unavailable": "No pudimos obtener tu ubicación precisa. Explora alrededor de tu ubicación aproximada o elige una zona.",
+      "denied": "La ubicación precisa está desactivada. El mapa se abre en Rapperswil. Elige una zona o guarda tu dirección.",
+      "unavailable": "No pudimos obtener tu ubicación precisa. El mapa se abre en Rapperswil. Elige una zona o guarda tu dirección.",
       "chooseArea": "Elegir una zona"
     },
-    "plusNotice": "{count, plural, one {# evento} other {# eventos}} con comida o bebida gratis a menos de 50 km en los próximos 30 días.",
+    "plusNotice": "{count, plural, one {# evento} other {# eventos}} con comida o bebida gratis a menos de 50 km en los próximos 90 días.",
+    "plusInvite": {
+      "title": "Comida y bebida gratis con fbx Plus",
+      "body": "Este filtro es parte de fbx Plus. Con la suscripción ves qué eventos tienen comida o bebida gratis y qué es gratis.",
+      "prices": "Ver precios",
+      "later": "Ahora no"
+    },
     "picker": {
       "title": "Zona de búsqueda",
       "placeLabel": "Ciudad o código postal",
@@ -554,8 +557,7 @@
         "month": "Elegir mensual",
         "year": "Elegir anual"
       },
-      "checkingArea": "Comprobando tu zona…",
-      "closed": "Se abre en esta zona con {minimum} eventos",
+      "closed": "Se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 90 días. Ahora: {count} de {minimum}.",
       "active": "fbx Plus está activo en tu cuenta.",
       "unpaid": "Tu último pago de fbx Plus falló. Abre tu plan para cambiar la tarjeta.",
       "cancelled": "Pago cancelado. No se te ha cobrado nada.",
@@ -585,10 +587,16 @@
         "note": "{monthly} al mes, {saving} menos"
       }
     },
+    "totals": {
+      "label": "Ahora en el mapa",
+      "free_entry": "{count, plural, one {evento} other {eventos}} con entrada gratis",
+      "free_offer": "{count, plural, one {evento} other {eventos}} con comida o bebida gratis",
+      "note": "Todos los próximos eventos en fbx, no solo cerca de ti. Un evento con varias fechas cuenta una vez por fecha."
+    },
     "zone": {
       "label": "Tu zona",
-      "count": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de tu zona en los próximos 30 días.",
-      "countIn": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de {place} en los próximos 30 días.",
+      "count": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de tu zona en los próximos 90 días.",
+      "countIn": "<strong>{count, plural, one {# evento} other {# eventos}}</strong> con comida o bebida gratis a menos de 50 km de {place} en los próximos 90 días.",
       "counting": "Contando los eventos de tu zona…",
       "change": "Otra zona:",
       "apply": "Contar"
@@ -597,7 +605,8 @@
       "metadataTitle": "Pagar fbx Plus · Functional Box",
       "title": "Pagar fbx Plus",
       "loading": "Preparando tu pago…",
-      "closed": "fbx Plus aún no está a la venta en esta zona. Hay {count, plural, one {# evento} other {# eventos}} con comida o bebida gratis; la venta se abre con {minimum}.",
+      "closed": "fbx Plus aún no está a la venta. La venta se abre cuando todo fbx tenga {minimum} eventos con comida o bebida gratis en los próximos 90 días. Ahora: {count} de {minimum}.",
+      "everywhere": "fbx Plus cubre todo fbx, no solo tu zona.",
       "backToPrices": "Volver a los precios",
       "plan": {
         "month": "fbx Plus mensual",
@@ -611,11 +620,12 @@
       "pay": "Pagar {amount}",
       "cancel": "Cancelar",
       "startFailed": "No pudimos iniciar el pago. No se te ha cobrado nada. Inténtalo de nuevo.",
-      "terms": "Al pagar aceptas los <link>Términos</link>. Stripe procesa el pago; fbx nunca recibe los datos de tu tarjeta."
+      "terms": "Por ahora fbx Plus se vende solo a personas que viven en Suiza. Al pagar aceptas los <link>Términos</link>. Stripe procesa el pago; fbx nunca recibe los datos de tu tarjeta."
     },
     "card": {
       "loading": "Cargando el formulario de tarjeta…",
       "blocked": "El formulario de tarjeta no se cargó. Revisa tu conexión o tu bloqueador de contenido.",
+      "refused": "El formulario de tarjeta no puede abrirse ahora. El problema es nuestro, no de tu conexión. No se ha cobrado nada.",
       "retry": "Reintentar",
       "sending": "Espera…",
       "failed": "No funcionó. Inténtalo de nuevo."
@@ -782,6 +792,51 @@
         "unavailable": "La venta de entradas todavía no está disponible.",
         "failed": "No funcionó. Inténtalo de nuevo."
       }
+    }
+  },
+  "account": {
+    "metadataTitle": "Tu cuenta · Functional Box",
+    "title": "Tu cuenta",
+    "email": "Correo electrónico",
+    "close": {
+      "title": "Eliminar cuenta",
+      "loading": "Cargando…",
+      "loadFailed": "No podemos cargar esto ahora mismo.",
+      "retry": "Reintentar",
+      "intro": "Si eliminas tu cuenta, ocurre esto de inmediato:",
+      "profile": "Eliminamos tu perfil, tu dirección, tus intereses y tus datos de acceso.",
+      "events": "Eliminamos {count, plural, one {tu evento} other {tus # eventos}}, también los publicados.",
+      "plusPaid": "fbx Plus termina y quitamos tu tarjeta. No se te cobrará nada más. El tiempo pagado hasta el {day} se pierde y no se reembolsa.",
+      "plusUnpaid": "fbx Plus termina y quitamos tu tarjeta. No debes la renovación pendiente.",
+      "tickets": "Pierdes {count, plural, one {tu entrada} other {tus # entradas}} para próximos eventos. El dinero no se devuelve.",
+      "payments": "Solo guardamos los comprobantes de pago, durante 10 años, porque la ley lo exige. No contienen tu nombre ni tu correo electrónico.",
+      "plusHint": "Si quieres aprovechar el tiempo pagado, cancela primero el plan y elimina la cuenta más tarde. Si quieres que te devolvamos el dinero dentro de los 14 días, escribe a {email} antes de eliminarla.",
+      "final": "Esto no se puede deshacer.",
+      "send": "Enviar código por correo",
+      "codeSent": "Enviamos un código a {email}. Sirve durante 15 minutos.",
+      "code": "Código del correo",
+      "confirm": "Eliminar para siempre",
+      "working": "Espera…",
+      "sendAgain": "Enviar un código nuevo",
+      "blocked": {
+        "admin": "Esta es la cuenta de administrador de fbx. No se puede eliminar aquí.",
+        "business": "De tu negocio dependen clientes, ventas o una cuenta de cobro. Escribe a {email} desde el correo de tu cuenta. Lo resolvemos contigo y después eliminamos la cuenta.",
+        "membership": "Tienes una membresía de pago con un negocio. Escribe a {email} desde el correo de tu cuenta. La terminamos contigo y después eliminamos la cuenta.",
+        "no_email": "Tu cuenta no tiene un correo al que enviar un código. Escribe a {email}."
+      },
+      "errors": {
+        "codeInvalid": "Este código es incorrecto. Tras 5 códigos incorrectos necesitas uno nuevo.",
+        "codeExpired": "Este código ya no sirve. Envía uno nuevo.",
+        "tooMany": "Demasiados intentos. Espera e inténtalo más tarde.",
+        "signedOut": "Ya no tienes la sesión iniciada. Inicia sesión y vuelve a esta página.",
+        "failed": "No funcionó. Tu cuenta no se ha eliminado. Inténtalo de nuevo."
+      }
+    },
+    "closed": {
+      "metadataTitle": "Cuenta eliminada · Functional Box",
+      "title": "Tu cuenta se ha eliminado",
+      "body": "Se ha cerrado tu sesión en todas partes. Te enviamos un último correo para confirmarlo.",
+      "home": "Ir a la página de inicio"
     }
   },
   "offer": {

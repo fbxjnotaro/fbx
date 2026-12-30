@@ -29,6 +29,7 @@ import { DiscoverySettings } from "./DiscoverySettings";
 import { EventDetailsSheet } from "./EventDetailsSheet";
 import { EventList } from "./EventList";
 import { LocationPicker } from "./LocationPicker";
+import { PlusInvite } from "./PlusInvite";
 import styles from "./map-home.module.css";
 
 const EventMap = dynamic(() => import("./EventMap"), {
@@ -36,10 +37,12 @@ const EventMap = dynamic(() => import("./EventMap"), {
   loading: () => <div className={styles.mapCanvas} />,
 });
 
-type OpenDialog = "location" | "settings" | null;
+type OpenDialog = "location" | "settings" | "plus" | null;
+
+const PLUS_BENEFITS = BENEFITS.filter((benefit) => benefit !== "freeEntry");
 
 const PLACE_FALLBACK_KEYS: Record<LocationMode, string> = {
-  approximate: "location.yourArea",
+  default: "location.mapArea",
   precise: "location.myLocation",
   manual: "location.mapArea",
   address: "location.yourAddress",
@@ -52,10 +55,12 @@ export function MapHomeShell() {
   const signedIn = useSessionUser() !== null;
   const profile = useProfile(signedIn);
   const home = homeArea(profile.state);
-  const search = useSearchArea(locale, home);
+  const search = useSearchArea(locale, profile.state.status === "loading" ? undefined : home);
   const { area, radiusKm, precise } = search;
   const plus = usePlusOffers(signedIn && area !== null, true, area?.center ?? null);
   const seesOffers = plus.data?.mine?.sees_offers === true;
+  // Core answers true for everyone while fbx Plus is switched off, so nothing looks locked then.
+  const lockedOut = plus.data?.mine?.sees_offers === false;
   const offersHere = seesOffers || plus.updating ? null : plus.data?.offers.zone;
   const pricesHref = area ? `/pricing?${zoneQuery(area.center)}` : "/pricing";
 
@@ -90,7 +95,7 @@ export function MapHomeShell() {
     preciseRefused &&
     profile.state.status === "ready" &&
     home === null &&
-    (area === null || area.mode === "approximate") &&
+    (area === null || area.mode === "default") &&
     !inviteDismissed &&
     dialog === null;
 
@@ -105,7 +110,7 @@ export function MapHomeShell() {
   );
   const outside =
     area && viewCenter ? outsideAreaProposal(area.center, radiusKm, viewCenter) : null;
-  const showLocationNotice = area?.mode === "approximate" && !area.isFallback && preciseRefused;
+  const showLocationNotice = area?.mode === "default" && preciseRefused;
 
   useEffect(() => {
     setViewCenter(null);
@@ -126,14 +131,8 @@ export function MapHomeShell() {
   const placeLabel =
     area === null
       ? t("location.finding")
-      : area.isFallback
-        ? t("location.fallbackArea")
-        : (area.label ?? t(PLACE_FALLBACK_KEYS[area.mode]));
-  const precisionLabel = area?.isFallback
-    ? t("location.fallbackPrecision")
-    : area?.mode === "approximate" && preciseRefused
-      ? t("location.deniedApproximate")
-      : t(`location.mode.${area?.mode ?? "approximate"}`);
+      : (area.label ?? t(PLACE_FALLBACK_KEYS[area.mode]));
+  const precisionLabel = t(`location.mode.${area?.mode ?? "default"}`);
 
   async function locateMe() {
     const status = await search.requestPrecise();
@@ -198,7 +197,9 @@ export function MapHomeShell() {
         filters={filters}
         kinds={kindChips}
         benefits={seesOffers ? BENEFITS : ["freeEntry"]}
+        locked={lockedOut ? PLUS_BENEFITS : []}
         onChange={setFilters}
+        onLocked={() => setDialog("plus")}
       />
 
       <main className={styles.split}>
@@ -338,6 +339,14 @@ export function MapHomeShell() {
           void profile.saveInterests(next);
         }}
       />
+      {plus.data && lockedOut && (
+        <PlusInvite
+          open={dialog === "plus"}
+          plus={plus.data}
+          pricesHref={pricesHref}
+          onClose={() => setDialog(null)}
+        />
+      )}
       <AddressInvite
         open={inviteOpen}
         onClose={() => setInviteDismissed(true)}

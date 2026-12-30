@@ -149,6 +149,8 @@ class FakeStripe:
             return 200, {"object": "list", "data": shown, "has_more": False}
         if method == "GET":
             return 200, self._shown(store[object_id], expand)
+        if resource == "customers" and method == "DELETE":
+            return 200, self._delete_customer(object_id)
         if resource == "subscriptions":
             return 200, self._shown(self._change_subscription(method, object_id, params), expand)
         if object_id:
@@ -372,6 +374,14 @@ class FakeStripe:
             created.update(status="requires_payment_method", client_secret=f"{created['id']}_secret_x")
         return created
 
+    def _delete_customer(self, customer_id: str) -> dict[str, Any]:
+        """Ends active plans and forgets the cards. A deleted customer can still be retrieved."""
+        for subscription in self.subscriptions.values():
+            if subscription["customer"] == customer_id and subscription["status"] in ("active", "past_due"):
+                self._change_subscription("DELETE", subscription["id"], {})
+        self.customers[customer_id] = {"id": customer_id, "object": "customer", "deleted": True}
+        return self.customers[customer_id]
+
     def _change_subscription(self, method: str, object_id: str, params: dict[str, Any]) -> dict[str, Any]:
         if method == "DELETE":
             subscription = self.subscriptions[object_id]
@@ -423,6 +433,7 @@ class FakeStripe:
             "id": f"in_{number}",
             "object": "invoice",
             "number": f"FBX-{number:04}",
+            "invoice_pdf": f"https://pay.stripe.com/invoice/in_{number}/pdf?s=ap",
             "status": "open",
             "billing_reason": reason,
             "currency": price["currency"],

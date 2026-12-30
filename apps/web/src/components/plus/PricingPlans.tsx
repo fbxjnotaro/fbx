@@ -56,6 +56,9 @@ export function PricingPlans() {
     if (!offers.publishable_key) {
       return { closed: tPlus("notOnSale") };
     }
+    if (!offers.sale_open) {
+      return { closed: t("closed", { count: offers.sale_count, minimum: offers.minimum_events }) };
+    }
     const checkout = `/plus/checkout?plan=${plan}`;
     if (!signedIn) {
       return {
@@ -64,12 +67,10 @@ export function PricingPlans() {
         onStart: () => rememberReturn(checkout),
       };
     }
-    if (!zone || !counted) {
-      return { closed: t("checkingArea") };
-    }
-    return counted.open
-      ? { href: `${checkout}&${zoneQuery(zone.center)}`, label: t(`choose.${plan}`) }
-      : { closed: t("closed", { minimum: offers.minimum_events }) };
+    return {
+      href: zone ? `${checkout}&${zoneQuery(zone.center)}` : checkout,
+      label: t(`choose.${plan}`),
+    };
   }
 
   const amounts = Object.fromEntries(
@@ -82,6 +83,7 @@ export function PricingPlans() {
 
   return (
     <>
+      <MapTotals totals={offers.totals} locale={locale} />
       {hasPlan ? (
         <p className={styles.notice} role="status">
           {mine?.active ? t("active") : t("unpaid")}
@@ -127,6 +129,24 @@ export function PricingPlans() {
       </ul>
       <p className={styles.small}>{t("small")}</p>
     </>
+  );
+}
+
+function MapTotals({ totals, locale }: { totals: PlusOffers["totals"]; locale: string }) {
+  const t = useTranslations("plus.totals");
+  const number = new Intl.NumberFormat(locale);
+  return (
+    <section className={styles.totals} aria-label={t("label")}>
+      <dl>
+        {(["free_entry", "free_offer"] as const).map((kind) => (
+          <div key={kind}>
+            <dt>{t(kind, { count: totals[kind] })}</dt>
+            <dd>{number.format(totals[kind])}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{t("note")}</p>
+    </section>
   );
 }
 

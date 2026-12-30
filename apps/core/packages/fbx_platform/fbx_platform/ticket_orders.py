@@ -19,7 +19,16 @@ from fbx_platform.connect_sellers import connect_ready, ticket_client
 from fbx_platform.event_expiry import as_utc, event_end_at, event_has_ended, utc_now
 from fbx_platform.locales import is_supported_locale
 from fbx_platform.mailer import one_line, send_email, web
-from fbx_platform.models import Business, ConnectSeller, Event, EventSource, EventStatus, Order, User
+from fbx_platform.models import (
+    Business,
+    ConnectSeller,
+    Event,
+    EventSource,
+    EventStatus,
+    Order,
+    User,
+    UserStatus,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -263,6 +272,36 @@ def cancel_expired_orders(db: Session) -> int:
     return canceled
 
 
+def upcoming_tickets(db: Session, buyer_id: str) -> int:
+    paid = select(func.count()).select_from(Order).join(Event, Event.id == Order.event_id)
+    return db.scalar(
+        paid.where(Order.buyer_id == buyer_id, Order.status == "paid", Event.ends_at > utc_now())
+    )
+
+
+def end_orders(db: Session, buyer_id: str) -> None:
+    """Before an account is deleted: void unpaid invoices and delete the buyer's customers at Stripe.
+
+    The customers carry the buyer's name. Stripe keeps the invoices. Any doubt raises, so the
+    account stays. Safe to repeat.
+    """
+    orders = db.scalars(
+        select(Order)
+        .where(Order.buyer_id == buyer_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).all()
+    client = ticket_client() if any(order.stripe_invoice_id for order in orders) else None
+    for order in orders:
+        if order.status == "pending":
+            _cancel_locked(db, client, order)
+        if order.stripe_invoice_id:
+            customer_id = client.v1.invoices.retrieve(order.stripe_invoice_id).customer
+            if not getattr(client.v1.customers.retrieve(customer_id), "deleted", False):
+                client.v1.customers.delete(customer_id)
+    db.flush()
+
+
 def event_has_orders(db: Session, event_id: uuid.UUID) -> bool:
     return db.scalar(select(Order.id).where(Order.event_id == event_id).limit(1)) is not None
 
@@ -340,6 +379,10 @@ def _reserve(
         raise HTTPException(status.HTTP_409_CONFLICT, detail="not_on_sale")
     if event.owner_id == user.id:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="own_event")
+    # Another tab can close the account while this one waits. Then nothing may be sold to it.
+    buyer = db.get(User, user.id, with_for_update={"key_share": True}, populate_existing=True)
+    if buyer is None or buyer.status != UserStatus.active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
     if amount_cents != sold["price_cents"]:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="price_changed")
     if active is not None:

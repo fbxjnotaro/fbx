@@ -37,6 +37,8 @@ class UserRole(str, enum.Enum):
 class UserStatus(str, enum.Enum):
     active = "active"
     disabled = "disabled"
+    # Closed by its owner. Only the row that payment records point to is left, without personal data.
+    deleted = "deleted"
 
 
 class SubscriptionStatus(str, enum.Enum):
@@ -66,6 +68,11 @@ class MembershipStatus(str, enum.Enum):
 class EventFeeDisplayMode(str, enum.Enum):
     included = "included"
     on_top = "on_top"
+
+
+class EventPaymentStatus(str, enum.Enum):
+    paid = "paid"
+    refunded = "refunded"
 
 
 class EventStatus(str, enum.Enum):
@@ -240,6 +247,29 @@ class RecoveryCode(Base):
         String(128), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AccountClosure(Base):
+    """A closure waiting for the code from the e-mail. Nothing is deleted before it arrives."""
+
+    __tablename__ = "account_closures"
+
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ClosedAccount(Base):
+    """Only the id of an account that is gone, so that a restored backup can delete it again."""
+
+    __tablename__ = "closed_accounts"
+
+    # No foreign key: the user row is usually deleted. First column: deploy/backup.sh reads it.
+    user_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    closed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class GoogleIdentity(Base):
@@ -832,3 +862,31 @@ class Order(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+
+class EventPayment(Base):
+    """Old ticket sales. Nothing writes here any more, but the rows are payment records."""
+
+    __tablename__ = "event_payments"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    event_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    buyer_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    owner_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    list_price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    fee_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    customer_total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    stripe_session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(
+        String(32), default=EventPaymentStatus.paid.value, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    business: Mapped["Business"] = relationship()

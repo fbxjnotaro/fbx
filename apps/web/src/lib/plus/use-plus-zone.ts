@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { lookupApproximateArea, reverseGeocode } from "@/lib/map-home/location";
+import { DEFAULT_AREA, reverseGeocode } from "@/lib/map-home/location";
 import type { LatLng, SearchArea } from "@/lib/map-home/types";
 import { homeArea } from "@/lib/map-home/use-profile";
 import { fetchProfile } from "@/lib/profile-api";
@@ -25,10 +25,10 @@ async function startingZone(point: LatLng | null): Promise<SearchArea> {
     (profile) => homeArea({ status: "ready", profile }),
     () => null,
   );
-  return home ?? lookupApproximateArea();
+  return home ?? DEFAULT_AREA;
 }
 
-/** Zone of the sale: the map area in the URL, else the profile address, else the IP area. */
+/** Zone of the sale: the map area in the URL, else the profile address, else the default area. */
 export function usePlusZone(
   enabled: boolean,
   params: { get: (name: string) => string | null },
@@ -48,7 +48,7 @@ export function usePlusZone(
         return;
       }
       setZone(found);
-      if (found.label !== null || found.isFallback) {
+      if (found.label !== null) {
         return;
       }
       const label = await reverseGeocode(found.center, locale);

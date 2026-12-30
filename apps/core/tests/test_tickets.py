@@ -1,14 +1,17 @@
+import re
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import pytest
 import stripe
+from fastapi import HTTPException
 
 from fake_stripe import DECLINED_CARD, WEBHOOK_SECRET, FakeStripe, sign
-from fbx_platform import mailer
+from fbx_platform import account_closure, mailer
 from fbx_platform.config import get_settings
-from fbx_platform.models import Business, ConnectSeller, Event, Order, User, UserRole
-from fbx_platform.ticket_orders import cancel_expired_orders
+from fbx_platform.models import Business, ConnectSeller, Event, Order, User, UserRole, UserStatus
+from fbx_platform.connect_sellers import ticket_client
+from fbx_platform.ticket_orders import cancel_expired_orders, start_order
 
 SELLER = {"X-Test-Uid": "seller", "X-Test-Email": "seller@example.com", "X-Test-Name": "Lake Events"}
 BUYER = {"X-Test-Uid": "buyer", "X-Test-Email": "buyer@example.com", "X-Test-Name": "Buyer"}
@@ -549,3 +552,56 @@ def test_invoice_is_card_only_and_uses_the_server_amount(client, db_session, fak
     assert item["amount"] == 10000
     refused = _order(client, event["id"], amount=1)
     assert (refused.status_code, refused.json()["detail"]) == (409, "price_changed")
+
+
+def test_closing_the_buyers_account_keeps_paid_orders_and_ends_open_ones(client, db_session, fake):
+    paid_event, business = _sale(client, db_session, fake)
+    start = datetime.now(timezone.utc) + timedelta(days=4)
+    open_event = client.post(
+        "/v1/events",
+        json={
+            "title": "Night run",
+            "from_datetime": start.isoformat(),
+            "to_datetime": (start + timedelta(hours=2)).isoformat(),
+            "price_cents": 10000,
+            "currency": "CHF",
+            "business_id": str(business.id),
+            "status": "published",
+            **GENEVA,
+        },
+        headers=SELLER,
+    ).json()
+    paid = _order(client, paid_event["id"]).json()
+    _pay(client, fake, paid["client_secret"])
+    unpaid = _order(client, open_event["id"]).json()
+    others = _order(client, open_event["id"], headers=OTHER).json()
+    buyer = db_session.get(User, "buyer")
+    preview = account_closure.preview(db_session, buyer)
+    assert (preview.blocked_by, preview.tickets, preview.payments) == (None, 1, True)
+
+    account_closure.start(db_session, buyer, "en")
+    code = re.search(r"\b\d{6}\b", mailer.outbox[-1].body)[0]
+    account_closure.confirm(db_session, buyer, code, "en")
+
+    db_session.expire_all()
+    assert db_session.get(Order, UUID(paid["order_id"])).status == "paid"
+    assert db_session.get(Order, UUID(unpaid["order_id"])) is None
+    assert db_session.get(Order, UUID(others["order_id"])).status == "pending"
+    gone = db_session.get(User, "buyer")
+    assert (gone.status, gone.email) == (UserStatus.deleted, None)
+    statuses = {
+        invoice["metadata"]["fbx_order_id"]: invoice["status"] for invoice in fake.invoices.values()
+    }
+    assert statuses[unpaid["order_id"]] == "void" and statuses[others["order_id"]] == "open"
+    assert sorted(bool(item.get("deleted")) for item in fake.customers.values()) == [False, True, True]
+
+
+def test_an_order_that_waited_for_the_account_to_close_does_not_start(client, db_session, fake):
+    event, _ = _sale(client, db_session, fake)
+    buyer = db_session.get(User, "buyer")
+    buyer.status = UserStatus.deleted
+    db_session.commit()
+    with pytest.raises(HTTPException) as refused:
+        start_order(db_session, ticket_client(), buyer, UUID(event["id"]), 10000, "en")
+    assert refused.value.status_code == 401
+    assert not fake.invoices

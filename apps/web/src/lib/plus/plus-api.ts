@@ -11,8 +11,14 @@ export type PlusOffers = {
   /** Null while payments are not configured, so there is nothing to buy. */
   publishable_key: string | null;
   minimum_events: number;
+  /** All of fbx has enough events with an offer. The zone does not matter. */
+  sale_open: boolean;
+  /** Events with an offer in the next 90 days, compared with `minimum_events`. */
+  sale_count: number;
+  /** Every upcoming date on the map, wherever it is. */
+  totals: { free_entry: number; free_offer: number };
   /** Only for a signed-in account that sent a point. */
-  zone: { count: number; open: boolean } | null;
+  zone: { count: number } | null;
 };
 
 /** `interval` is null when the account has no fbx Plus subscription. */
@@ -49,11 +55,10 @@ export function fetchMyPlus(): Promise<MyPlus> {
 }
 
 /** Client secret of the first payment. */
-export async function startCheckout(interval: Plan, point: LatLng): Promise<string> {
-  const { lat, lng } = roundedPoint(point);
+export async function startCheckout(interval: Plan): Promise<string> {
   const answer = await coreRequest<{ client_secret: string }>("/v1/plus/checkout", {
     method: "POST",
-    json: { interval, lat: Number(lat), lng: Number(lng) },
+    json: { interval },
   });
   return answer.client_secret;
 }

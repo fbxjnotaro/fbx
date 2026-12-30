@@ -3,7 +3,7 @@ import json
 import pytest
 
 from fake_stripe import WEBHOOK_SECRET, sign
-from fbx_platform.config import get_settings
+from fbx_platform.config import Settings, get_settings
 from fbx_platform.models import BusinessMembership
 
 URL = "/v1/webhooks/stripe"
@@ -38,6 +38,23 @@ def test_an_unsigned_or_badly_signed_event_is_refused(client, monkeypatch, secre
         payload, headers = sign(_partner_paid(), signed_with)
     assert client.post(URL, content=payload, headers=headers).status_code == 400
     assert _role(client) == "common"
+
+
+def test_the_example_secret_is_not_a_secret():
+    settings = Settings(stripe_webhook_secret="whsec_your_webhook_secret")
+    assert settings.stripe_webhook_secret is None
+
+
+def test_a_server_without_a_stripe_key_gives_no_free_partner(client, monkeypatch):
+    confirm = {"url": "/v1/platform/checkout/confirm", "json": {"session_id": "cs_invented"}}
+    monkeypatch.setattr(get_settings(), "simulate_payments", False)
+    refused = client.post(**confirm, headers=MEMBER)
+    assert (refused.status_code, refused.json()["detail"]) == (503, "payments_unavailable")
+    assert _role(client) == "common"
+
+    monkeypatch.setattr(get_settings(), "simulate_payments", True)
+    assert client.post(**confirm, headers=MEMBER).status_code == 200
+    assert _role(client) == "partner"
 
 
 def test_a_repeated_event_is_ignored(client, post_webhook, db_session):

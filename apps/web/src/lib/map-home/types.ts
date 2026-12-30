@@ -56,15 +56,13 @@ export const MIN_RADIUS_KM = 1;
 export const MAX_RADIUS_KM = 100;
 export const DEFAULT_RADIUS_KM = 50;
 
-export type LocationMode = "approximate" | "precise" | "manual" | "address";
+export type LocationMode = "default" | "precise" | "manual" | "address";
 
 export type SearchArea = {
   center: LatLng;
   /** Place name when known; the UI falls back to a mode-specific label. */
   label: string | null;
   mode: LocationMode;
-  /** IP lookup failed; center is the product default, not a detected city. */
-  isFallback?: boolean;
 };
 
 export type PreciseStatus = "idle" | "requesting" | "granted" | "denied" | "unavailable";

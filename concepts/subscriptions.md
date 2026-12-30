@@ -31,17 +31,18 @@ Plus shows which events have free food or drink. It is separate from Partner and
 | Switch | `PLUS_ENABLED`, off by default. Off: no sale, no links to Plus, and everyone sees the offers. The rules below apply when it is on |
 | Price | CHF 4.90 per month or CHF 39 per year. Card only: TWINT sends the customer to a page hosted by TWINT |
 | Screens | `/pricing`, `/plus/checkout`, `/plus`. No Stripe Checkout and no Customer Portal |
-| Sale | Opens in a zone with 8 or more events with free food or drink: 50 km around a rounded point, next 30 days |
+| Sale | Opens for everyone when all of fbx has 8 or more events with free food or drink in the next 90 days. The count for 50 km around the customer is shown but decides nothing |
 | Plus only | Which events have the offer, what it is (`free_offer`), its map filter, its interests, and the new-event email |
 | Cut | Made in Core. `free_food`, `free_drink` and `free_offer` are `null` for a viewer without Plus. The owner and the Admin see them |
-| State | Only a signed webhook changes it. A cancelled plan works until the paid period ends |
-| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt |
+| State | Only a signed webhook activates it. Cancelling and keeping the plan are also stored from Stripe's answer, so the page is right at once. A cancelled plan works until the paid period ends |
+| Terms | `/terms`, in all five languages (`apps/web/src/content/terms/`). Sold only to people living in Switzerland: stated, not checked. Full refund on request within 14 days of the first payment or a yearly renewal, made by hand in Stripe |
+| Emails | Payment received, payment failed, cancelled and new events, all through `mailer.py`. The Stripe customer has no email, so Stripe sends no receipt. No email shows the company's phone or address, so the payment email gives the invoice number and no link to the PDF at Stripe, which shows the address |
 
 | Method | Path |
 |--------|------|
-| GET | `/v1/plus/offers?lat&lng`: prices for everyone; the count and `open` with a session |
+| GET | `/v1/plus/offers?lat&lng`: prices and the totals on the whole map for everyone; `sale_open`, and `sale_count`, the events that decide it; the count around the point with a session |
 | GET | `/v1/plus/me` |
-| POST | `/v1/plus/checkout` `{ interval, lat, lng }` → `{ client_secret }` for the Payment Element |
+| POST | `/v1/plus/checkout` `{ interval }` → `{ client_secret }` for the Payment Element |
 | POST | `/v1/plus/cancel`, `/v1/plus/resume` |
 | GET, POST, PUT | `/v1/plus/payment-method`: read the card, start a change, save the new card |
 

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { useSessionUser } from "@/components/RequireAuth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useOffersPlus } from "@/lib/plus/use-offers-plus";
 import { usePlusEnabled } from "@/lib/plus/use-plus-enabled";
 import { logout, type SessionUser } from "@/lib/auth-api";
 import styles from "./map-home.module.css";
@@ -30,6 +31,7 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
   const t = useTranslations("appShell");
   const tHeader = useTranslations("header");
   const pathname = usePathname();
+  const offersPlus = useOffersPlus(useSessionUser() !== null, pathname);
 
   return (
     <header className={styles.header}>
@@ -57,6 +59,11 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
             {t(item.labelKey)}
           </Link>
         ))}
+        {offersPlus && (
+          <Link href="/pricing" className={styles.navLink}>
+            {tHeader("pricing")}
+          </Link>
+        )}
       </nav>
       <div className={styles.headerActions}>
         <CookieSettingsControl
@@ -146,6 +153,16 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               onClick={() => setOpen(false)}
             >
               {t("sell")}
+            </Link>
+          )}
+          {user && (
+            <Link
+              href="/account"
+              role="menuitem"
+              className={styles.menuItem}
+              onClick={() => setOpen(false)}
+            >
+              {t("account")}
             </Link>
           )}
           <CookieSettingsControl

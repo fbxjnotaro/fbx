@@ -24,6 +24,7 @@ def send_payment_received(
     db: Session, user: User, subscription: PlusSubscription, invoice: dict
 ) -> None:
     number = f"\nInvoice: {invoice['number']}" if invoice.get("number") else ""
+    # No link to Stripe's invoice PDF: it shows the company address, which must stay out of e-mails.
     _send_once(
         db,
         [f"paid:{invoice['id']}"],

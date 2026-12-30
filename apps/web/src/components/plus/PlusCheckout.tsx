@@ -22,7 +22,7 @@ export function PlusCheckout() {
   const params = useSearchParams();
   const plan = params.get("plan");
   const { zone } = usePlusZone(true, params, locale);
-  const { data, failed, retry } = usePlusOffers(zone !== null, true, zone?.center ?? null);
+  const { data, failed, retry } = usePlusOffers(true, true, zone?.center ?? null);
   const [closed, setClosed] = useState(false);
 
   const price = data?.offers.prices.find((item) => item.interval === plan);
@@ -45,7 +45,7 @@ export function PlusCheckout() {
       </div>
     );
   }
-  if (!data || !zone || !price || leave) {
+  if (!data || !price || leave) {
     return (
       <p className={styles.panel} role="status">
         {t("loading")}
@@ -54,13 +54,13 @@ export function PlusCheckout() {
   }
 
   const { offers } = data;
-  const pricesPath = `/pricing?${zoneQuery(zone.center)}`;
-  if (!offers.publishable_key || !offers.zone?.open || closed) {
+  const pricesPath = zone ? `/pricing?${zoneQuery(zone.center)}` : "/pricing";
+  if (!offers.publishable_key || !offers.sale_open || closed) {
     return (
       <div className={styles.panel} role="status">
         <p>
           {offers.publishable_key
-            ? t("closed", { count: offers.zone?.count ?? 0, minimum: offers.minimum_events })
+            ? t("closed", { count: offers.sale_count, minimum: offers.minimum_events })
             : tPlus("notOnSale")}
         </p>
         <Link href={pricesPath} className={styles.button}>
@@ -95,6 +95,16 @@ export function PlusCheckout() {
           {amount} <small>{tPlus(`per.${price.interval}`)}</small>
         </p>
         <p className={styles.muted}>{t(`renews.${price.interval}`, { amount })}</p>
+        <p>
+          {t("everywhere")}{" "}
+          {offers.zone &&
+            zone?.label &&
+            tPlus.rich("zone.countIn", {
+              count: offers.zone.count,
+              place: zone.label,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
+        </p>
       </section>
       <section className={styles.panel} aria-labelledby="plus-card">
         <h2 id="plus-card" className={styles.panelTitle}>
@@ -106,14 +116,14 @@ export function PlusCheckout() {
             amountCents: price.amount_cents,
             currency: offers.currency,
             mode: "subscription",
-            start: () => startCheckout(price.interval, zone.center),
+            start: () => startCheckout(price.interval),
           }}
           submitLabel={t("pay", { amount })}
           returnPath={CONFIRMING}
           onConfirmed={() => router.replace(CONFIRMING)}
           onStartFailed={onStartFailed}
         >
-          <Link href={`${pricesPath}&checkout=cancelled`} className={styles.button}>
+          <Link href={`${pricesPath}${zone ? "&" : "?"}checkout=cancelled`} className={styles.button}>
             {t("cancel")}
           </Link>
         </CardForm>

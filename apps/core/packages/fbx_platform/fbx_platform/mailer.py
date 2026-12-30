@@ -45,13 +45,13 @@ class Email:
 outbox: deque[Email] = deque(maxlen=100)
 
 
-def render_html(subject: str, body: str) -> str:
+def render_html(subject: str, body: str, lang: str = "en") -> str:
     paragraphs = "".join(
         f'<p style="margin:0 0 16px;">{_linkify(part).replace("\n", "<br>")}</p>'
         for part in html.escape(body).split("\n\n")
     )
     return (
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="dark">'
         f"<title>{html.escape(subject)}</title></head>"
@@ -83,9 +83,9 @@ def web(page: str) -> str:
     return f"{get_settings().public_web_url.rstrip('/')}/{page}"
 
 
-def send_email(to: str, subject: str, body: str) -> None:
+def send_email(to: str, subject: str, body: str, lang: str = "en") -> None:
     """Always record in `outbox` (tests/local). Deliver with Resend when key + from are set."""
-    email = Email(to=to, subject=subject, body=body, html=render_html(subject, body))
+    email = Email(to=to, subject=subject, body=body, html=render_html(subject, body, lang))
     outbox.append(email)
     settings = get_settings()
     if settings.resend_api_key and settings.email_from:

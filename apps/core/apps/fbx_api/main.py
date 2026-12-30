@@ -14,6 +14,7 @@ from apps.fbx_api.middleware import AuthRateLimitMiddleware
 
 logger = logging.getLogger(__name__)
 from apps.fbx_api.routers import (
+    account_closure,
     admin,
     auth,
     billing,
@@ -171,6 +172,7 @@ app.include_router(health.router)
 app.include_router(auth.router, prefix="/v1")
 app.include_router(google_auth.router, prefix="/v1")
 app.include_router(second_factor.router, prefix="/v1")
+app.include_router(account_closure.router, prefix="/v1")
 app.include_router(i18n.router, prefix="/v1")
 app.include_router(users.router, prefix="/v1")
 app.include_router(tickets.router, prefix="/v1")

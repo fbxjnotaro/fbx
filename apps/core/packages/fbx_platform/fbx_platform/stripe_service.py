@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from fastapi import HTTPException, status
+
 from fbx_platform.config import get_settings
 
 # Newer versions (endive) break the fbx Plus card change. A code constant, so no .env can move it.
@@ -30,7 +32,8 @@ class ConnectAccountStatus:
     payouts_enabled: bool = False
 
 
-def _stripe_module():
+def stripe_api():
+    """Stripe with any key. Only fbx Plus may take real money, so everything else uses `_stripe_module`."""
     settings = get_settings()
     if not settings.stripe_enabled:
         return None
@@ -41,7 +44,27 @@ def _stripe_module():
     return stripe
 
 
+def _refuse_real_or_free_payments() -> None:
+    """Partner, business and ticket payments were never prepared for real money.
+
+    Without a key they are simulated and count as paid, so a server must refuse them too.
+    """
+    settings = get_settings()
+    if settings.stripe_enabled:
+        allowed = settings.stripe_secret_key.startswith(("sk_test_", "rk_test_"))
+    else:
+        allowed = settings.simulate_payments
+    if not allowed:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="payments_unavailable")
+
+
+def _stripe_module():
+    _refuse_real_or_free_payments()
+    return stripe_api()
+
+
 def _stripe_client_v2():
+    _refuse_real_or_free_payments()
     settings = get_settings()
     if not settings.stripe_enabled:
         return None

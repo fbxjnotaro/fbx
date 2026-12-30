@@ -1,6 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 import stripe
@@ -105,7 +105,7 @@ def _deliver(client, fake, events=None):
 
 
 def _checkout(client, interval="month", headers=MEMBER):
-    return client.post("/v1/plus/checkout", json={"interval": interval, **RAPPERSWIL}, headers=headers)
+    return client.post("/v1/plus/checkout", json={"interval": interval}, headers=headers)
 
 
 def _subscribe(client, fake, interval="month", headers=MEMBER):
@@ -282,7 +282,7 @@ def test_count_is_one_number_for_the_zone(client, db_session):
     _event(client, free_food=True, free_drink=True)
     _event(client, free_drink=True, latitude=47.6)
     _event(client, title="No offer")
-    _event(client, free_food=True, days=31)
+    _event(client, free_food=True, days=91)
     _event(client, free_food=True, active=0)
     _event(client, free_food=True, is_public=False)
     _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
@@ -293,7 +293,25 @@ def test_count_is_one_number_for_the_zone(client, db_session):
 
     for point in (RAPPERSWIL, {"lat": 47.2499, "lng": 8.7501}):
         body = client.get("/v1/plus/offers", params=point, headers=FREE).json()
-        assert body["zone"] == {"count": 2, "open": False}
+        assert body["zone"] == {"count": 2}
+
+
+def test_totals_count_every_date_on_the_whole_map(client, db_session):
+    _event(client)
+    _event(client, days=300)
+    _event(client, free_food=True, free_drink=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_drink=True, price_cents=1500)
+    _event(client, price_cents=1500)
+    _event(client, free_food=True, active=0)
+    _event(client, free_food=True, is_public=False)
+    ended = _event(client, free_food=True)
+    row = db_session.get(Event, UUID(ended["id"]))
+    row.starts_at = row.ends_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db_session.commit()
+
+    for headers in (None, FREE):
+        body = client.get("/v1/plus/offers", headers=headers).json()
+        assert body["totals"] == {"free_entry": 3, "free_offer": 2}
 
 
 def test_offers_are_public_and_the_count_is_not(client):
@@ -307,17 +325,29 @@ def test_offers_are_public_and_the_count_is_not(client):
     assert body["publishable_key"] is None
 
 
-def test_sale_opens_at_eight_events(client, fake_stripe):
-    _offers(client, 7)
-    zone = client.get("/v1/plus/offers", params=RAPPERSWIL, headers=FREE).json()["zone"]
-    assert zone == {"count": 7, "open": False}
+@pytest.mark.parametrize(
+    ("value", "kept"),
+    [("pk_test_a", "pk_test_a"), (" pk_live_a ", "pk_live_a"), ("sk_test_a", None), ("", None)],
+)
+def test_a_secret_key_is_never_published(value, kept):
+    assert Settings(stripe_publishable_key=value).stripe_publishable_key == kept
+
+
+def test_sale_opens_at_eight_events_on_all_of_fbx(client, fake_stripe):
+    _offers(client, 6)
+    _event(client, free_food=True, latitude=46.2044, longitude=6.1432)
+    _event(client, free_food=True, days=91)
+    closed = client.get("/v1/plus/offers").json()
+    assert (closed["sale_open"], closed["sale_count"]) == (False, 7)
+    assert closed["totals"]["free_offer"] == 8
     refused = _checkout(client)
     assert (refused.status_code, refused.json()["detail"]) == (409, "sale_closed")
     assert fake_stripe.requests == []
 
-    _offers(client, 1)
-    zone = client.get("/v1/plus/offers", params=RAPPERSWIL, headers=FREE).json()["zone"]
-    assert zone == {"count": 8, "open": True}
+    _event(client, free_food=True, days=89, latitude=46.2044, longitude=6.1432)
+    far = {"lat": 46.0, "lng": 9.0}
+    offers = client.get("/v1/plus/offers", params=far, headers=FREE).json()
+    assert (offers["sale_open"], offers["sale_count"], offers["zone"]) == (True, 8, {"count": 0})
     assert _checkout(client).status_code == 200
 
 
@@ -356,6 +386,8 @@ def test_only_the_paid_webhook_activates_plus(client, fake_stripe, interval, amo
     [email] = mailer.outbox
     assert (email.to, email.subject) == ("member@example.com", "Functional Box: fbx Plus payment received")
     assert amount in email.body
+    assert "Invoice: FBX-" in email.body
+    assert "stripe.com" not in email.body, "the invoice PDF shows the company address"
     assert email.html == mailer.render_html(email.subject, email.body)
     assert f'src="cid:{mailer.LOGO_CONTENT_ID}"' in email.html
 
@@ -381,6 +413,25 @@ def test_repeated_and_late_webhooks_change_nothing(client, fake_stripe):
     _deliver(client, fake_stripe, list(reversed(events)))
     assert _me(client) == before
     assert len(mailer.outbox) == 1
+
+
+def test_a_live_key_takes_money_only_for_plus(client, fake_stripe, monkeypatch):
+    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_live_fake")
+    for path, body in (
+        ("/v1/platform/checkout", {"kind": "partner"}),
+        ("/v1/billing/payment-method/setup", {}),
+    ):
+        refused = client.post(path, json=body, headers=MEMBER)
+        assert (refused.status_code, refused.json()["detail"]) == (503, "payments_unavailable")
+    ticket = client.post(
+        f"/v1/events/{uuid4()}/orders", json={"amount_cents": 100, "locale": "en"}, headers=MEMBER
+    )
+    assert (ticket.status_code, ticket.json()["detail"]) == (503, "sellers_unavailable")
+    assert fake_stripe.requests == []
+
+    _offers(client, 8)
+    _subscribe(client, fake_stripe)
+    assert _me(client)["active"] is True
 
 
 def test_second_checkout_reuses_the_unfinished_one(client, fake_stripe):
@@ -430,7 +481,8 @@ def test_cancel_keeps_access_until_the_period_ends(client, fake_stripe, db_sessi
 
     answer = client.post("/v1/plus/cancel", headers=MEMBER).json()
     assert (answer["active"], answer["cancel_at_period_end"]) == (True, True)
-    assert db_session.get(PlusSubscription, subscription).cancel_at_period_end is False
+    assert _me(client) == answer, "the page must not wait for the webhook"
+    assert not mailer.outbox
     events = _deliver(client, fake_stripe)
     _deliver(client, fake_stripe, events)
     assert _me(client) == answer
@@ -460,8 +512,9 @@ def test_resume_keeps_the_plan(client, fake_stripe):
     _subscribe(client, fake_stripe)
     client.post("/v1/plus/cancel", headers=MEMBER)
     answer = client.post("/v1/plus/resume", headers=MEMBER).json()
-    _deliver(client, fake_stripe)
     assert answer["cancel_at_period_end"] is False
+    assert _me(client) == answer
+    _deliver(client, fake_stripe)
     assert _me(client) == answer
 
 
