@@ -255,7 +255,8 @@
       "csvEditor": "CSV-Editor: Modern CSV",
       "newTab": "(öffnet in neuem Tab)",
       "page": "Seite ansehen",
-      "tickets": "Tickets"
+      "tickets": "Tickets",
+      "photosWait": "Event gespeichert. Dein Foto erscheint auf der Eventseite, sobald wir es freigegeben haben."
     },
     "status": {
       "draft": "Entwurf",
@@ -332,7 +333,8 @@
           "rejected": "Nicht angenommen und deshalb nicht sichtbar. Nimm einen anderen Beitrag."
         },
         "invalid": "Nimm den Link eines einzelnen öffentlichen Beitrags auf Instagram, Facebook oder YouTube. Links zu Profilen, Storys und kurze „share“-Links gehen nicht: Öffne den Beitrag im Browser und kopiere die Adresse.",
-        "rules": "Ich darf diese Bilder verwenden, und sie enthalten nichts Sexuelles oder Sexistisches."
+        "rules": "Ich darf diese Bilder verwenden, und sie enthalten nichts Sexuelles oder Sexistisches.",
+        "private": "Der Beitrag scheint von einem privaten Konto zu sein. Dann sieht ihn hier niemand. Stelle das Konto auf öffentlich und kopiere den Link neu, oder nimm einen öffentlichen Beitrag."
       },
       "tickets": {
         "title": "Wie möchtest du bezahlt werden?",
@@ -615,7 +617,14 @@
       "notice": "Die Fotos liegen bei {platforms}. Beim Öffnen geht deine IP-Adresse dorthin, und es können Cookies gesetzt werden.",
       "privacy": "Datenschutz",
       "frameTitle": "Beitrag auf {platform}",
-      "openOn": "Auf {platform} öffnen"
+      "openOn": "Auf {platform} öffnen",
+      "hidden": {
+        "pending": "Foto wartet auf Freigabe.",
+        "rejected": "Foto nicht angenommen. Nimm einen anderen Beitrag.",
+        "post": "Beitrag öffnen",
+        "private": "Der Beitrag scheint von einem privaten Konto zu sein. Dann sieht ihn hier niemand. Stelle das Konto auf öffentlich und kopiere den Link neu, oder nimm einen öffentlichen Beitrag.",
+        "onlyYou": "Nur du siehst diesen Hinweis."
+      }
     },
     "share": {
       "share": "Teilen",
@@ -1120,7 +1129,8 @@
       "reject": "Ablehnen",
       "hide": "Ausblenden",
       "hidePlatform": "{platform} ausblenden",
-      "settle": "Erledigt, löschen"
+      "settle": "Erledigt, löschen",
+      "private": "Vermutlich ein privates Konto. Prüfe mit der Vorschau, ob das Foto erscheint."
     }
   },
   "tickets": {

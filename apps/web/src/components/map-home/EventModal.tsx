@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import { EventDetails } from "@/components/event-page/EventDetails";
 import styles from "@/components/event-page/event-page.module.css";
 import { EventPhotos } from "@/components/event-page/EventPhotos";
+import { HiddenPhotos } from "@/components/event-page/HiddenPhotos";
 import { ReportEvent } from "@/components/event-page/ReportEvent";
 import { ShareEvent } from "@/components/event-page/ShareEvent";
 import { Link } from "@/i18n/navigation";
-import { eventPath, getEventPage, type PublicMedia } from "@/lib/event-page/api";
+import { eventPath, getEventPage, type EventPage } from "@/lib/event-page/api";
 import type { DiscoveryEvent } from "@/lib/map-home/types";
 import { MapHomeDialog } from "./MapHomeDialog";
 
@@ -41,7 +42,7 @@ export function EventModal({
 function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: string }) {
   const t = useTranslations("mapHome.details");
   const tPage = useTranslations("eventPage");
-  const [media, setMedia] = useState<PublicMedia[]>([]);
+  const [page, setPage] = useState<EventPage | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const { pageId } = event;
 
@@ -52,7 +53,7 @@ function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: 
     let live = true;
     // The details are already here. Without an answer only the photos are missing.
     getEventPage(pageId)
-      .then((page) => live && setMedia(page.media))
+      .then((loaded) => live && setPage(loaded))
       .catch(() => {});
     return () => {
       live = false;
@@ -84,7 +85,8 @@ function ModalEvent({ event, pricesHref }: { event: DiscoveryEvent; pricesHref: 
         )
       }
     >
-      <EventPhotos media={media} />
+      <HiddenPhotos media={page?.hiddenMedia ?? null} />
+      <EventPhotos media={page?.media ?? []} />
       {pageId && (
         <>
           <ShareEvent pageId={pageId} title={event.title} />

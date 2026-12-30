@@ -15,6 +15,8 @@ FIELD = "media_urls"
 
 _CODE = r"[A-Za-z0-9_-]+"
 _INSTAGRAM = re.compile(rf"/(?:[A-Za-z0-9._]+/)?(p|reel|reels|tv)/({_CODE})/?")
+# A post of a private account has 28 more characters in its address than a public one.
+_PRIVATE_CODE_MIN = 29
 _FACEBOOK_POST = re.compile(r"/[A-Za-z0-9.-]+/posts/(?:[^/]+/)?[A-Za-z0-9]+/?")
 _FACEBOOK_PHOTO = re.compile(r"/[A-Za-z0-9.-]+/photos/(?:[^/]+/)?\d+/?")
 _FACEBOOK_VIDEO = re.compile(r"/(?:[A-Za-z0-9.-]+/videos/(?:[^/]+/)?|reel/)\d+/?")
@@ -56,6 +58,12 @@ def parse_post(raw: str) -> Post | None:
     if host in ("youtube.com", "youtu.be"):
         return _youtube(host, parts.path, query)
     return None
+
+
+def looks_private(url: str) -> bool:
+    """A guess: Instagram does not document it, and the account can have become public since."""
+    match = _INSTAGRAM.fullmatch(urlsplit(url).path)
+    return match is not None and len(match.group(2)) >= _PRIVATE_CODE_MIN
 
 
 def _instagram(path: str) -> Post | None:
@@ -102,15 +110,17 @@ def _youtube(host: str, path: str, query: Mapping[str, str]) -> Post | None:
     )
 
 
-def set_media(event: Event, body: Mapping[str, Any], trusted: bool) -> None:
+def set_media(event: Event, body: Mapping[str, Any], trusted: bool) -> list[str]:
     """Replace the links with `media_urls`. A body without that key changes nothing.
+
+    Returns the new links that wait for the Admin.
 
     A link the event already has keeps its decision. A new one waits for the Admin, unless the
     Admin is the one adding it (`trusted`).
     """
     raw = body.get(FIELD)
     if raw is None:
-        return
+        return []
     if not isinstance(raw, list) or not all(isinstance(item, str) for item in raw):
         raise _error("Send a list of links")
     links = [item for item in raw if item.strip()]
@@ -137,6 +147,7 @@ def set_media(event: Event, body: Mapping[str, Any], trusted: bool) -> None:
         media.position = position
         kept.append(media)
     event.media = kept
+    return [] if trusted else [url for url in posts if url not in current]
 
 
 def _error(message: str) -> EventInputError:

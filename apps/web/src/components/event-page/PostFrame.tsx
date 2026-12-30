@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { PLATFORM_NAMES, type PublicMedia } from "@/lib/event-page/api";
 import styles from "./event-page.module.css";
+import { PostLink } from "./PostLink";
 
 const INSTAGRAM_ORIGIN = "https://www.instagram.com";
 
@@ -54,9 +55,7 @@ export function PostFrame({ media }: { media: PublicMedia }) {
         allow="encrypted-media; picture-in-picture; fullscreen"
       />
       <figcaption>
-        <a className={styles.textLink} href={media.url} target="_blank" rel="noopener noreferrer">
-          {t("openOn", { platform })}
-        </a>
+        <PostLink media={media} />
       </figcaption>
     </figure>
   );

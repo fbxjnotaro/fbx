@@ -343,6 +343,8 @@ class EventPageResponse(EventGeoSearchResponse):
     source_locale: str
     ended: bool
     media: list[PublicMedia]
+    # Only for the owner: the links that visitors do not see.
+    hidden_media: list[OwnMediaResponse] | None = None
 
 
 class EventReportRequest(BaseModel):

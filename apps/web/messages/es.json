@@ -255,7 +255,8 @@
       "csvEditor": "Editor de CSV: Modern CSV",
       "newTab": "(se abre en una pestaña nueva)",
       "page": "Ver página",
-      "tickets": "Entradas"
+      "tickets": "Entradas",
+      "photosWait": "Evento guardado. Tu foto aparecerá en la página del evento cuando la hayamos aprobado."
     },
     "status": {
       "draft": "Borrador",
@@ -332,7 +333,8 @@
           "rejected": "No aceptado, por eso no se muestra. Usa otra publicación."
         },
         "invalid": "Usa el enlace de una sola publicación pública de Instagram, Facebook o YouTube. Los enlaces a perfiles, historias y los enlaces cortos «share» no funcionan: abre la publicación en el navegador y copia la dirección.",
-        "rules": "Puedo usar estas imágenes y no contienen nada sexual ni sexista."
+        "rules": "Puedo usar estas imágenes y no contienen nada sexual ni sexista.",
+        "private": "Esta publicación parece ser de una cuenta privada. En ese caso, aquí no la ve nadie. Haz pública la cuenta y copia el enlace de nuevo, o usa una publicación pública."
       },
       "tickets": {
         "title": "¿Cómo quieres cobrar?",
@@ -615,7 +617,14 @@
       "notice": "Las fotos están en {platforms}. Si las abres, tu dirección IP se envía allí y se pueden guardar cookies.",
       "privacy": "Privacidad",
       "frameTitle": "Publicación en {platform}",
-      "openOn": "Abrir en {platform}"
+      "openOn": "Abrir en {platform}",
+      "hidden": {
+        "pending": "Foto pendiente de aprobación.",
+        "rejected": "Foto no aceptada. Usa otra publicación.",
+        "post": "Abrir la publicación",
+        "private": "Esta publicación parece ser de una cuenta privada. En ese caso, aquí no la ve nadie. Haz pública la cuenta y copia el enlace de nuevo, o usa una publicación pública.",
+        "onlyYou": "Solo tú ves este aviso."
+      }
     },
     "share": {
       "share": "Compartir",
@@ -1120,7 +1129,8 @@
       "reject": "Rechazar",
       "hide": "Ocultar",
       "hidePlatform": "Ocultar {platform}",
-      "settle": "Resuelta, borrar"
+      "settle": "Resuelta, borrar",
+      "private": "Probablemente una cuenta privada. Comprueba con la vista previa si la foto aparece."
     }
   },
   "tickets": {

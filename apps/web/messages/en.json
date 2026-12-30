@@ -255,7 +255,8 @@
       "csvEditor": "CSV editor: Modern CSV",
       "newTab": "(opens in a new tab)",
       "page": "View page",
-      "tickets": "Tickets"
+      "tickets": "Tickets",
+      "photosWait": "Event saved. Your photo appears on the event page once we have approved it."
     },
     "status": {
       "draft": "Draft",
@@ -332,7 +333,8 @@
           "rejected": "Not accepted, so it is not shown. Use another post."
         },
         "invalid": "Use the link of one public post on Instagram, Facebook or YouTube. Links to profiles, stories and short “share” links do not work: open the post in the browser and copy the address.",
-        "rules": "I may use these pictures, and they contain nothing sexual or sexist."
+        "rules": "I may use these pictures, and they contain nothing sexual or sexist.",
+        "private": "This post seems to be from a private account. If so, nobody sees it here. Make the account public and copy the link again, or use a public post."
       },
       "tickets": {
         "title": "How do you want to get paid?",
@@ -615,7 +617,14 @@
       "notice": "The photos are on {platforms}. Opening them sends your IP address there, and cookies can be set.",
       "privacy": "Privacy",
       "frameTitle": "Post on {platform}",
-      "openOn": "Open on {platform}"
+      "openOn": "Open on {platform}",
+      "hidden": {
+        "pending": "Photo waiting for approval.",
+        "rejected": "Photo not accepted. Use another post.",
+        "post": "Open the post",
+        "private": "This post seems to be from a private account. If so, nobody sees it here. Make the account public and copy the link again, or use a public post.",
+        "onlyYou": "Only you see this note."
+      }
     },
     "share": {
       "share": "Share",
@@ -1120,7 +1129,8 @@
       "reject": "Reject",
       "hide": "Hide",
       "hidePlatform": "Hide {platform}",
-      "settle": "Settled, delete"
+      "settle": "Settled, delete",
+      "private": "Probably a private account. Check with the preview if the photo shows."
     }
   },
   "tickets": {

@@ -2,7 +2,17 @@ import json
 from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from fastapi.responses import JSONResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
@@ -58,6 +68,12 @@ from fbx_platform.models import (
     User,
     UserRole,
 )
+from fbx_platform.moderation_mail import (
+    admin_addresses,
+    new_links_email,
+    report_email,
+    send_to_admins,
+)
 from fbx_platform.plus import OFFER_FLAGS, offer_visible, sees_offers, visible_tags
 from fbx_platform.rate_limit import check_rate_limit
 from fbx_platform.ticket_orders import (
@@ -75,6 +91,8 @@ _PIN_REQUIRED = "Required to publish a public event on the map"
 REPORTS_PER_HOUR = 10
 # More say nothing new, and nobody can fill the Admin's list with one event.
 MAX_OPEN_REPORTS = 20
+# Beyond this the links still show in the admin area, without an e-mail.
+LINK_MAILS_PER_HOUR = 10
 _LOOKUP_FAILED = "Could not resolve this address to map coordinates"
 
 
@@ -547,7 +565,19 @@ def get_event_page(
             for media in event.media
             if media.status == MediaStatus.approved
         ],
+        hidden_media=[
+            OwnMediaResponse.model_validate(media)
+            for media in event.media
+            if media.status != MediaStatus.approved
+        ]
+        if user is not None and user.id == event.owner_id
+        else None,
     )
+
+
+def _announce_links(tasks: BackgroundTasks, db: Session, event: Event, urls: list[str]) -> None:
+    if urls and check_rate_limit(f"link-mail:{event.owner_id}", LINK_MAILS_PER_HOUR, 3600):
+        tasks.add_task(send_to_admins, admin_addresses(db), *new_links_email(event, urls))
 
 
 @router.post("/{event_id}/report", status_code=status.HTTP_204_NO_CONTENT)
@@ -555,6 +585,7 @@ def report_event(
     event_id: UUID,
     body: EventReportRequest,
     request: Request,
+    tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> None:
     """Public, without an account. Who reported is not stored."""
@@ -567,6 +598,7 @@ def report_event(
     if open_reports < MAX_OPEN_REPORTS:
         db.add(EventReport(event_id=event.id, reason=body.reason, message=body.message.strip()))
         db.commit()
+        tasks.add_task(send_to_admins, admin_addresses(db), *report_email(event, body.reason))
 
 
 @router.post(
@@ -576,6 +608,7 @@ def report_event(
     responses=_INPUT_ERRORS,
 )
 def create_event(
+    tasks: BackgroundTasks,
     body: dict[str, Any] = Body(...),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -586,16 +619,18 @@ def create_event(
     apply_input(event, data)
     set_tickets(db, event, body)
     check_tickets(db, event)
-    set_media(event, body, trusted=user.role == UserRole.admin)
+    new_links = set_media(event, body, trusted=user.role == UserRole.admin)
     db.add(event)
     db.commit()
     db.refresh(event)
+    _announce_links(tasks, db, event, new_links)
     return _with_media(event, sees_offer=True)
 
 
 @router.patch("/{event_id}", response_model=EventResponse, responses=_INPUT_ERRORS)
 def update_event(
     event_id: UUID,
+    tasks: BackgroundTasks,
     body: dict[str, Any] = Body(...),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -609,13 +644,14 @@ def update_event(
     if event.source != EventSource.user:
         data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)
-    set_media(event, body, trusted=user.role == UserRole.admin)
+    new_links = set_media(event, body, trusted=user.role == UserRole.admin)
     apply_input(event, data)
     set_tickets(db, event, body)
     check_tickets(db, event)
     check_new_end(db, event)
     db.commit()
     db.refresh(event)
+    _announce_links(tasks, db, event, new_links)
     return _with_media(event, sees_offer=True)
 
 
