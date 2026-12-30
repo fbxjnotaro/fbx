@@ -36,6 +36,7 @@ The page asks them to write to fbx, and they are settled by hand within 30 days:
 
 - Stripe comes first. If it does not answer, or does not know a customer whose plan still runs, nothing is deleted and the same code works again.
 - If only the last e-mail fails, the account is still gone. The log says so.
-- A restored database backup brings deleted accounts back. The log line `Closed account <id>` names the ones to delete again, as long as the log exists.
+- A restored database backup would bring deleted accounts back. `closed_accounts` therefore keeps the bare id of each one for 90 days, longer than any backup, and `deploy/backup.sh restore` deletes them again before the site opens. It lists accounts that others depend on in the restored data; those are settled by hand.
+- An account closed by hand is not in `closed_accounts`. Add its id: `insert into closed_accounts values ('<id>', now());`
 
 `test_every_table_about_a_user_has_a_rule` fails when a new table points to users, until this page and `account_closure.py` cover it.
