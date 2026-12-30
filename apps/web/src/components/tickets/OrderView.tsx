@@ -97,6 +97,14 @@ export function OrderView({ orderId }: { orderId: string }) {
     );
   }
 
+  if (order.status === "refunded") {
+    return (
+      <div className={styles.panel}>
+        <p>{t("refunded")}</p>
+      </div>
+    );
+  }
+
   if (order.status === "canceled") {
     return (
       <div className={styles.panel}>

@@ -254,7 +254,8 @@
       },
       "csvEditor": "CSV editor: Modern CSV",
       "newTab": "(opens in a new tab)",
-      "page": "View page"
+      "page": "View page",
+      "tickets": "Tickets"
     },
     "status": {
       "draft": "Draft",
@@ -302,8 +303,6 @@
       "memberLimitHint": "0 means unlimited.",
       "price": "Price",
       "priceHint": "0 means free entry. Leave it empty if you don’t know the price. Listing is always free.",
-      "sellTickets": "Sell tickets on fbx",
-      "sellTicketsHint": "CHF only, from CHF 0.50, including MWST. Tickets go on sale once Stripe has verified you and the event ends within 80 days.",
       "currency": "Currency",
       "freeEntry": "Free entry",
       "freeFood": "Free food",
@@ -326,6 +325,41 @@
         },
         "invalid": "Use the link of one public post on Instagram, Facebook or YouTube. Links to profiles, stories and short “share” links do not work: open the post in the browser and copy the address.",
         "rules": "I may use these pictures, and they contain nothing sexual or sexist."
+      },
+      "tickets": {
+        "title": "Tickets",
+        "none": "No tickets on fbx",
+        "noneHint": "The event is only listed.",
+        "fbx": "Card payment on fbx",
+        "fbxHint": "Visitors pay on fbx and get an invoice. You get your share 3 days after the event. For late sales it can take some days longer, until Stripe releases the money. The price includes MWST, and the event must end within 80 days.",
+        "fbxNeedsSeller": "For this you first need a payout account.",
+        "fbxSetup": "Set it up",
+        "twint": "TWINT, directly to you",
+        "twintHint": "Visitors reserve on fbx and pay you directly by TWINT. fbx takes no commission and cannot see the payment, so you confirm each one. Refunds and disputes are your responsibility.",
+        "twintLink": "Your TWINT payment link",
+        "twintLinkHint": "You get it in the TWINT Business Portal. It starts with https://go.twint.ch/1/e/tw?tw=acq. TWINT does not allow sales to a private account or mobile number, nor the QR sticker on a website.",
+        "on_site": "Reserve and pay on site",
+        "on_siteHint": "Visitors reserve a place on fbx. If the event costs something, they pay you there. Also right for free events.",
+        "external": "Your own ticket shop",
+        "externalHint": "The button opens your page, for example at Eventfrog.",
+        "externalLink": "Link to your ticket shop",
+        "commission": "Commission for fbx in percent",
+        "commissionHint": "At least {min} %.",
+        "who": "Who pays the commission?",
+        "included": "I do: it comes out of my price",
+        "onTop": "The visitor does: it is added to my price",
+        "visitorPays": "Visitor pays",
+        "fbxGets": "fbx keeps",
+        "youGet": "You receive",
+        "errors": {
+          "tickets": "You need a payout account to sell by card.",
+          "commission_bps": "Enter a commission between {min} and {max} %.",
+          "twint": "This is not a TWINT payment link for businesses. Copy it from the TWINT Business Portal.",
+          "external": "Enter the full link, starting with https://.",
+          "currency": "Tickets are sold in CHF.",
+          "price_cents": "Tickets cost at least CHF 0.50.",
+          "to_datetime": "Tickets are already sold, so the event must end within 80 days of the first sale."
+        }
       }
     },
     "import": {
@@ -387,7 +421,8 @@
       "save": "We couldn’t save this event. Try again.",
       "delete": "We couldn’t delete this event. Try again.",
       "notFound": "We couldn’t load this event.",
-      "import": "We couldn’t check this file. Try again."
+      "import": "We couldn’t check this file. Try again.",
+      "hasPlaces": "We couldn’t delete this event because people hold a place or have bought a ticket."
     }
   },
   "mapHome": {
@@ -542,7 +577,9 @@
       "organizerPage": "View organizer’s page",
       "openInMaps": "Open in Google Maps",
       "soldBy": "Sold by",
-      "buyTicket": "Buy ticket"
+      "buyTicket": "Buy ticket",
+      "reservePlace": "Reserve a place",
+      "ticketShop": "To the ticket shop"
     },
     "mobileNav": {
       "label": "Mobile navigation",
@@ -1109,7 +1146,72 @@
       "amount": "Amount",
       "vat": "of which MWST",
       "invoiceNumber": "Invoice number",
-      "invoice": "Download invoice (PDF)"
+      "invoice": "Download invoice (PDF)",
+      "refunded": "This order was refunded."
+    },
+    "place": {
+      "reserve": "Reserve a place",
+      "reserveTwint": "Reserve and pay with TWINT",
+      "failed": "That didn’t work. Try again.",
+      "alreadyPaid": "The organizer has already confirmed your payment. Ask the organizer if you want to cancel.",
+      "free": "Free",
+      "noPrice": "Ask the organizer about the price.",
+      "onSite": "You pay at the event.",
+      "direct": "You pay {seller} directly by TWINT. fbx does not receive the money. Refunds and disputes are between you and the organizer.",
+      "theOrganizer": "the organizer",
+      "reserved": "Your place is reserved",
+      "paid": "Your place is paid",
+      "code": "Your code",
+      "payNow": "Pay {amount} with TWINT",
+      "payHint": "The amount and your code are already filled in. On a computer, TWINT shows a QR code to scan.",
+      "waiting": "Once you have paid, the organizer confirms it and you get an e-mail.",
+      "showCode": "Show this code at the event.",
+      "cancel": "Cancel my place",
+      "confirmCancel": "Cancel your place?"
+    },
+    "sales": {
+      "metadataTitle": "Tickets · Functional Box",
+      "title": "Tickets and reservations",
+      "loading": "Loading…",
+      "loadFailed": "We couldn’t load this right now.",
+      "retry": "Try again",
+      "back": "Back to your events",
+      "empty": "Nobody has a place yet.",
+      "external": "This event sells in your own ticket shop, so fbx has no list.",
+      "totals": "Card sales on fbx",
+      "count": "Tickets sold",
+      "visitors": "Visitors paid",
+      "commission": "fbx keeps",
+      "seller": "You receive",
+      "payoutFrom": "Payout from {day}. Late sales can take some days longer.",
+      "reservations": "Reservations",
+      "name": "Name",
+      "code": "Code",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions",
+      "noName": "No name",
+      "confirm": "Payment received",
+      "cancel": "Cancel place",
+      "confirmCancel": "Cancel the place of {name}? They get an e-mail. If they have paid you, you must refund them yourself.",
+      "failed": "That didn’t work. Try again.",
+      "states": {
+        "reserved": "Reserved",
+        "paid": "Paid",
+        "canceled": "Canceled",
+        "refunded": "Refunded"
+      },
+      "payout": "Payout",
+      "payouts": {
+        "held": "After the event",
+        "waiting": "Waiting for Stripe",
+        "pending": "On its way",
+        "in_transit": "On its way",
+        "paid": "Paid out",
+        "failed": "Failed",
+        "canceled": "Failed",
+        "none": "None"
+      }
     }
   }
 }

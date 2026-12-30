@@ -15,26 +15,38 @@ from sqlalchemy.orm import Session
 from stripe import StripeClient
 
 from fbx_platform.config import get_settings
-from fbx_platform.connect_sellers import connect_ready, ticket_client
-from fbx_platform.event_expiry import as_utc, event_end_at, event_has_ended, utc_now
+from fbx_platform.connect_sellers import ticket_client
+from fbx_platform.event_expiry import as_utc, event_end_at, utc_now
+from fbx_platform.event_input import EventInputError, RowError
 from fbx_platform.locales import is_supported_locale
 from fbx_platform.mailer import one_line, send_email, web
 from fbx_platform.models import (
     Business,
     ConnectSeller,
     Event,
-    EventSource,
     EventStatus,
     Order,
+    Reservation,
+    TicketMode,
     User,
     UserStatus,
+)
+from fbx_platform.reservations import active_reservation, has_active, shown
+from fbx_platform.ticket_sales import (
+    ACTIVE_ORDER,
+    ACTIVE_RESERVATION,
+    is_open,
+    prices,
+    seller_name,
+    sold_out,
+    tickets_ready,
+    visitor_price_cents,
 )
 
 logger = logging.getLogger(__name__)
 
 HOLD = timedelta(minutes=30)
 SALE_WINDOW = timedelta(days=80)
-MIN_CENTS = 50
 
 _ITEM = {
     "en": "Ticket: {name}, {date}",
@@ -67,53 +79,45 @@ _MAIL = {
 }
 
 
-def commission_cents(amount_cents: int) -> int:
-    return (amount_cents * get_settings().ticket_commission_bps + 5000) // 10000
-
-
-def offer(event: Event, business: Business | None, seller: ConnectSeller | None, now: datetime | None = None):
-    now = as_utc(now or utc_now())
+def offer(db: Session, event: Event | None) -> dict[str, Any] | None:
+    """What one ticket by card costs and who sells it, or None when it is not on sale."""
     if (
-        event.status != EventStatus.published
-        or not event.is_public
-        or event.business_id is None
-        or event.currency != "CHF"
-        or event.price_cents is None
-        or event.price_cents < MIN_CENTS
-        or event.source != EventSource.user
-        or event.recurrence_rule
-        or event_has_ended(event, now)
-        or event_end_at(event) > now + SALE_WINDOW
-        or business is None
-        or seller is None
-        or seller.card_payments_status != "active"
-        or seller.transfers_status != "active"
+        event is None
+        or event.ticket_mode != TicketMode.fbx
+        or not is_open(db, event)
+        or event_end_at(event) > utc_now() + SALE_WINDOW
     ):
         return None
+    business = db.get(Business, event.business_id)
+    seller = db.get(ConnectSeller, event.business_id)
+    if seller.card_payments_status != "active" or seller.transfers_status != "active":
+        return None
+    split = prices(event)
     return {
-        "price_cents": event.price_cents,
+        "price_cents": split.visitor_cents,
+        "commission_cents": split.commission_cents,
         "currency": event.currency,
         "seller_name": business.title,
-        "seller_account_id": seller.stripe_account_id,
         "vat_rate_bps": business.vat_rate_bps,
         "legal_name": business.legal_name,
         "street": business.street,
         "postal_code": business.postal_code,
         "city": business.city,
         "uid": business.uid,
-        "commission_cents": commission_cents(event.price_cents),
     }
 
 
 def search_ticket(db: Session, event: Event) -> dict[str, Any] | None:
-    if not connect_ready() or not get_settings().stripe_webhook_secret:
+    """The button on the map and on the event page."""
+    if event.ticket_mode is None or not tickets_ready():
         return None
-    sold = _offer_for(db, event)
-    if sold is None:
+    if not (offer(db, event) if event.ticket_mode == TicketMode.fbx else is_open(db, event)):
         return None
     return {
         "event_id": str(event.id),
-        "seller_name": sold["seller_name"],
+        "mode": event.ticket_mode.value,
+        "seller_name": seller_name(db, event),
+        "url": event.ticket_url if event.ticket_mode == TicketMode.external else None,
     }
 
 
@@ -122,31 +126,35 @@ def ticket_page(db: Session, user: User, event_id: uuid.UUID) -> dict[str, Any]:
     if event is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Event not found")
     active = _active_order(db, event.id, user.id)
+    reservation = active_reservation(db, event.id, user.id)
     visible = event.owner_id == user.id or user.role.value == "admin" or (
         event.is_public and event.status == EventStatus.published
     )
-    if not visible and active is None:
+    if not visible and active is None and reservation is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    sold = _offer_for(db, event)
+    by_card = event.ticket_mode == TicketMode.fbx
+    on_sale = offer(db, event) is not None if by_card else is_open(db, event)
     unavailable = None
     if event.owner_id == user.id:
         unavailable = "own_event"
-    elif sold is None:
+    elif not on_sale:
         unavailable = "not_on_sale"
-    elif _sold_out(db, event):
+    elif sold_out(db, event):
         unavailable = "sold_out"
-    business = db.get(Business, event.business_id) if event.business_id else None
-    seller = db.get(ConnectSeller, event.business_id) if event.business_id else None
+    business = db.get(Business, event.business_id) if by_card and event.business_id else None
+    seller = db.get(ConnectSeller, event.business_id) if business else None
     return {
         "event": _event_bits(event),
-        "price_cents": event.price_cents,
+        "mode": event.ticket_mode.value if event.ticket_mode else None,
+        "price_cents": visitor_price_cents(event),
         "currency": event.currency,
-        "seller_name": business.title if business else "",
+        "seller_name": seller_name(db, event),
         "vat_rate_bps": business.vat_rate_bps if business else None,
         "unavailable": unavailable,
         "publishable_key": get_settings().stripe_publishable_key,
         "seller_account_id": seller.stripe_account_id if seller else None,
         "order": {"id": str(active.id), "status": active.status} if active else None,
+        "reservation": shown(event, reservation) if reservation else None,
     }
 
 
@@ -273,9 +281,14 @@ def cancel_expired_orders(db: Session) -> int:
 
 
 def upcoming_tickets(db: Session, buyer_id: str) -> int:
-    paid = select(func.count()).select_from(Order).join(Event, Event.id == Order.event_id)
-    return db.scalar(
-        paid.where(Order.buyer_id == buyer_id, Order.status == "paid", Event.ends_at > utc_now())
+    def count(model: type, person, statuses: tuple[str, ...]) -> int:
+        held = select(func.count()).select_from(model).join(Event, Event.id == model.event_id)
+        return db.scalar(
+            held.where(person == buyer_id, model.status.in_(statuses), Event.ends_at > utc_now())
+        )
+
+    return count(Order, Order.buyer_id, ("paid",)) + count(
+        Reservation, Reservation.user_id, ACTIVE_RESERVATION
     )
 
 
@@ -303,7 +316,30 @@ def end_orders(db: Session, buyer_id: str) -> None:
 
 
 def event_has_orders(db: Session, event_id: uuid.UUID) -> bool:
-    return db.scalar(select(Order.id).where(Order.event_id == event_id).limit(1)) is not None
+    """Whether somebody bought or holds a place, so the event may not just disappear."""
+    order = select(Order.id).where(Order.event_id == event_id).limit(1)
+    return db.scalar(order) is not None or has_active(db, event_id)
+
+
+def events_with_places(db: Session, owner_id: str) -> set[uuid.UUID]:
+    bought = select(Order.event_id).join(Event, Event.id == Order.event_id)
+    held = select(Reservation.event_id).join(Event, Event.id == Reservation.event_id)
+    return {
+        *db.scalars(bought.where(Event.owner_id == owner_id, Order.status.in_(("paid", "refunded")))),
+        *db.scalars(held.where(Event.owner_id == owner_id)),
+    }
+
+
+def check_new_end(db: Session, event: Event) -> None:
+    """Stripe holds the money 90 days at most, so a sold event cannot move beyond that."""
+    first = db.scalar(
+        select(func.min(Order.paid_at)).where(
+            Order.event_id == event.id, Order.status == "paid", Order.payout_id.is_(None)
+        )
+    )
+    if first is not None and event_end_at(event) > as_utc(first) + SALE_WINDOW:
+        message = "Tickets are already sold: the event must end within 80 days of the first sale"
+        raise EventInputError([RowError(row=None, field="to_datetime", message=message)])
 
 
 def _start(
@@ -333,7 +369,7 @@ def _start(
         if invoice.status == "paid":
             raise HTTPException(status.HTTP_409_CONFLICT, detail="payment_processing")
         event = db.get(Event, order.event_id)
-        sold = _offer_for(db, event)
+        sold = offer(db, event)
         same = (
             invoice.status == "open"
             and sold is not None
@@ -374,7 +410,7 @@ def _reserve(
     active = _active_order(db, event.id, user.id)
     if active is not None and active.status == "paid":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_bought")
-    sold = _offer_for(db, event)
+    sold = offer(db, event)
     if sold is None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="not_on_sale")
     if event.owner_id == user.id:
@@ -390,7 +426,7 @@ def _reserve(
         active.locale = locale
         db.commit()
         return active
-    if _sold_out(db, event):
+    if sold_out(db, event):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="sold_out")
     order = Order(
         event_id=event.id,
@@ -401,6 +437,7 @@ def _reserve(
         currency="CHF",
         locale=locale,
         expires_at=utc_now() + HOLD,
+        event_ends_at=event.ends_at,
         **_seller_copy(event, sold),
     )
     db.add(order)
@@ -517,31 +554,14 @@ def _seller_copy(event: Event, sold: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _offer_for(db: Session, event: Event | None):
-    if event is None or event.business_id is None:
-        return None
-    return offer(event, db.get(Business, event.business_id), db.get(ConnectSeller, event.business_id))
-
-
 def _active_order(db: Session, event_id: uuid.UUID, buyer_id: str) -> Order | None:
     return db.scalar(
         select(Order).where(
             Order.event_id == event_id,
             Order.buyer_id == buyer_id,
-            Order.status.in_(("pending", "paid")),
+            Order.status.in_(ACTIVE_ORDER),
         )
     )
-
-
-def _sold_out(db: Session, event: Event) -> bool:
-    if event.member_limit <= 0:
-        return False
-    taken = db.scalar(
-        select(func.count()).select_from(Order).where(
-            Order.event_id == event.id, Order.status.in_(("pending", "paid"))
-        )
-    )
-    return int(taken or 0) >= event.member_limit
 
 
 def _event_bits(event: Event) -> dict[str, Any]:

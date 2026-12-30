@@ -61,8 +61,9 @@ export function EventsList() {
             }
           : current,
       );
-    } catch {
-      window.alert(t("errors.delete"));
+    } catch (error) {
+      const held = error instanceof CoreApiError && error.message === "event_has_orders";
+      window.alert(held ? t("errors.hasPlaces") : t("errors.delete"));
     } finally {
       setDeleting(null);
     }
@@ -152,6 +153,11 @@ export function EventsList() {
                       {event.has_page && (
                         <Link href={`/e/${event.id}`} className={styles.button}>
                           {t("list.page")}
+                        </Link>
+                      )}
+                      {event.has_sales && (
+                        <Link href={`/events/${event.id}/sales`} className={styles.button}>
+                          {t("list.tickets")}
                         </Link>
                       )}
                       <Link href={`/events/${event.id}/edit`} className={styles.button}>
