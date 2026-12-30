@@ -683,100 +683,6 @@
   }
 }
 
-/* Event details: drawer on desktop, bottom sheet on mobile */
-
-.sheet {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 365px;
-  z-index: 900;
-  width: min(410px, calc(100% - 365px - 120px));
-  min-width: 300px;
-  overflow: auto;
-  background: white;
-  border-left: 1px solid var(--line);
-  box-shadow: -10px 0 30px #202a261f;
-  color: var(--forest);
-  padding: 24px 24px 28px;
-}
-
-.root .sheetClose {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--sand);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.sheetTitle {
-  font-size: 30px;
-  letter-spacing: -0.7px;
-  margin: 6px 40px 10px 0;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.sheetAbout {
-  color: var(--ink);
-  line-height: 1.5;
-  font-size: 14px;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px 14px;
-  margin: 16px 0;
-  font-size: 13px;
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--ink);
-}
-
-.sheetActions {
-  display: grid;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.root .sheetActions .primary {
-  border-radius: 9px;
-  padding: 11px 14px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  display: block;
-}
-
-.route {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  color: #87341f;
-  border: 1px solid #dd856c;
-  padding: 10px;
-  border-radius: 9px;
-  font-weight: 700;
-}
-
-.feedback {
-  font-size: 12px;
-  color: var(--muted);
-  min-height: 1em;
-  margin: 4px 0 0;
-}
-
 /* Dialogs */
 
 .dialog {
@@ -787,6 +693,16 @@
   width: min(420px, 90vw);
   color: var(--forest);
   background: white;
+}
+
+.dialogWide {
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+
+.dialogWide .dialogBody {
+  padding: 0;
 }
 
 .dialogBody {
@@ -1067,21 +983,6 @@
     left: 9px;
     right: 52px;
     max-width: none;
-  }
-
-  .sheet {
-    position: fixed;
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    min-width: 0;
-    max-height: 48dvh;
-    border-left: 0;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -8px 30px #202a262e;
-    z-index: 1100;
   }
 
   .mobileNav {

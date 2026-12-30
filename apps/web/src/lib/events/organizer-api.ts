@@ -11,6 +11,10 @@ export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
 
 export type EventSource = "user" | "imported" | "partner_feed";
 
+export type MediaPlatform = "instagram" | "facebook" | "youtube";
+export type MediaStatus = "pending" | "approved" | "rejected";
+export type EventMedia = { url: string; platform: MediaPlatform; status: MediaStatus };
+
 export type OrganizerEvent = {
   id: string;
   owner_id?: string;
@@ -37,6 +41,9 @@ export type OrganizerEvent = {
   free_offer: string | null;
   status: EventStatus;
   on_map: boolean;
+  has_page: boolean;
+  /** Only in the answer for one event, and only for who can edit it. */
+  media: EventMedia[] | null;
   source?: EventSource;
   source_locale: AppLocale;
   external_id: string | null;
@@ -65,6 +72,8 @@ export type EventPayload = {
   free_offer: string;
   is_public: boolean;
   status: EventStatus;
+  media_urls: string[];
+  media_rules_accepted: boolean;
   business_id?: string | null;
 };
 

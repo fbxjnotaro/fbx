@@ -4,9 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { CoreApiError } from "@/lib/core-api";
-import { formatDateRange } from "@/lib/map-home/format";
 import { formatPrice } from "@/lib/plus/format";
-import { fetchOrder, type TicketOrder } from "@/lib/tickets/tickets-api";
+import { fetchOrder, formatTicketDate, type TicketOrder } from "@/lib/tickets/tickets-api";
 import styles from "@/components/plus/plus.module.css";
 
 const POLL_MS = 2000;
@@ -120,7 +119,7 @@ export function OrderView({ orderId }: { orderId: string }) {
             {t("event")}: {event.name}
           </p>
           <p>
-            {t("date")}: {formatDateRange(new Date(event.starts_at), new Date(event.ends_at), locale)}
+            {t("date")}: {formatTicketDate(event, locale)}
           </p>
           {event.location && (
             <p>

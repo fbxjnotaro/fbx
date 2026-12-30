@@ -7,7 +7,7 @@ export const cookiesEn: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Last updated: 29 December 2026",
+      text: "Last updated: 30 December 2026",
     },
     { type: "heading", level: 2, text: "What fbx stores in your browser" },
     {
@@ -50,7 +50,8 @@ export const cookiesEn: LegalDocumentContent = {
         "Cloudflare Turnstile: protects the forms for signing in, signing up and resetting a password against bots.",
         "OpenStreetMap: delivers the map images and finds places.",
         "Stripe: provides the card form of fbx Plus and tickets and the seller area. Card details go straight to Stripe and never reach fbx.",
-        "Google: only if you choose to sign in with Google.",
+        "Google: only if you choose to sign in with Google or open a YouTube video on an event page.",
+        "Meta (Instagram and Facebook): only if you open photos on an event page. Meta and YouTube can then set their own cookies.",
       ],
     },
     { type: "heading", level: 2, text: "Changing or deleting" },

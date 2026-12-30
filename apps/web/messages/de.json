@@ -253,7 +253,8 @@
         "actions": "Aktionen"
       },
       "csvEditor": "CSV-Editor: Modern CSV",
-      "newTab": "(öffnet in neuem Tab)"
+      "newTab": "(öffnet in neuem Tab)",
+      "page": "Seite ansehen"
     },
     "status": {
       "draft": "Entwurf",
@@ -275,7 +276,8 @@
         "whenWhere": "Wann und wo",
         "capacity": "Plätze und Preis",
         "perks": "Extras",
-        "publish": "Veröffentlichen"
+        "publish": "Veröffentlichen",
+        "photos": "Fotos oder Flyer"
       },
       "title": "Titel",
       "description": "Beschreibung",
@@ -310,7 +312,21 @@
       "freeOfferHint": "Das sehen nur Mitglieder mit fbx Plus. Was du in Titel oder Beschreibung schreibst, ist öffentlich.",
       "statusLabel": "Status",
       "isPublic": "Für alle sichtbar",
-      "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen."
+      "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen.",
+      "photos": {
+        "intro": "Zeige bis zu 2 Fotos oder einen Flyer zu deinem Event. Sie bleiben bei Instagram, Facebook oder YouTube, du fügst hier nur den Link ein.",
+        "instagram": "Am einfachsten geht es mit Instagram: Öffne deinen öffentlichen Beitrag, tippe auf „Teilen“ und dann auf „Link kopieren“.",
+        "single": "Nimm Beiträge mit je einem Bild. Bei einem Beitrag mit mehreren Bildern sind alle zu sehen.",
+        "review": "Wir prüfen jeden neuen Link, bevor er auf der Eventseite erscheint.",
+        "link": "Link {number}",
+        "status": {
+          "pending": "Wird noch von uns geprüft.",
+          "approved": "Auf der Eventseite sichtbar.",
+          "rejected": "Nicht angenommen und deshalb nicht sichtbar. Nimm einen anderen Beitrag."
+        },
+        "invalid": "Nimm den Link eines einzelnen öffentlichen Beitrags auf Instagram, Facebook oder YouTube. Links zu Profilen, Storys und kurze „share“-Links gehen nicht: Öffne den Beitrag im Browser und kopiere die Adresse.",
+        "rules": "Ich darf diese Bilder verwenden, und sie enthalten nichts Sexuelles oder Sexistisches."
+      }
     },
     "import": {
       "title": "Events importieren",
@@ -508,8 +524,6 @@
     "details": {
       "label": "Eventdetails",
       "close": "Eventdetails schließen",
-      "date": "Datum",
-      "place": "Ort",
       "price": "Preis",
       "benefits": "Vorteile",
       "offer": "Was gratis ist",
@@ -536,6 +550,47 @@
       "list": "Liste",
       "dashboard": "Dashboard",
       "profile": "Profil"
+    }
+  },
+  "eventPage": {
+    "ended": "Dieses Event ist vorbei.",
+    "openPage": "Eventseite öffnen",
+    "photos": {
+      "show": "Fotos ansehen",
+      "notice": "Die Fotos liegen bei {platforms}. Beim Öffnen geht deine IP-Adresse dorthin, und es können Cookies gesetzt werden.",
+      "privacy": "Datenschutz",
+      "frameTitle": "Beitrag auf {platform}",
+      "openOn": "Auf {platform} öffnen"
+    },
+    "share": {
+      "share": "Teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "failed": "Kopiere diesen Link: {link}"
+    },
+    "report": {
+      "open": "Seite melden",
+      "reason": "Was stimmt nicht?",
+      "choose": "Grund wählen",
+      "reasons": {
+        "sexual": "Sexueller Inhalt",
+        "sexist": "Sexistischer Inhalt",
+        "wrong": "Falsche Angaben",
+        "other": "Etwas anderes"
+      },
+      "message": "Details (freiwillig)",
+      "send": "Meldung senden",
+      "sent": "Danke. Wir sehen uns die Seite an.",
+      "failed": "Die Meldung konnte nicht gesendet werden. Versuche es später erneut."
+    },
+    "invite": {
+      "text": "Möchtest du mehr Events in deiner Nähe sehen?",
+      "action": "Kostenloses Konto erstellen"
+    },
+    "missing": {
+      "title": "Dieses Event ist nicht verfügbar",
+      "text": "Vielleicht stimmt der Link nicht, oder der Veranstalter hat das Event zurückgezogen.",
+      "home": "Zur Startseite"
     }
   },
   "plus": {
@@ -897,7 +952,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -989,6 +1045,27 @@
       "verified": "Verifiziert",
       "yes": "Ja",
       "no": "Nein"
+    },
+    "moderation": {
+      "title": "Fotos und Meldungen",
+      "intro": "Neue Fotolinks erscheinen erst auf der Eventseite, wenn du sie freigibst.",
+      "loading": "Wird geladen…",
+      "error": "Das hat nicht geklappt. Lade die Seite neu.",
+      "reports": "Meldungen ({count})",
+      "noReports": "Keine offenen Meldungen.",
+      "none": "Keine.",
+      "status": {
+        "pending": "Wartet auf Freigabe ({count})",
+        "approved": "Sichtbar ({count})",
+        "rejected": "Ausgeblendet ({count})"
+      },
+      "preview": "Beitrag zeigen",
+      "closePreview": "Beitrag schließen",
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "hide": "Ausblenden",
+      "hidePlatform": "{platform} ausblenden",
+      "settle": "Erledigt, löschen"
     }
   },
   "tickets": {

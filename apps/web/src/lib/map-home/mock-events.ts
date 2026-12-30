@@ -3,7 +3,16 @@ import type { DiscoveryEvent, LatLng } from "./types";
 
 type DemoSeed = Omit<
   DiscoveryEvent,
-  "position" | "distanceKm" | "startsAt" | "endsAt" | "offerHidden" | "isDemo" | "ticket"
+  | "pageId"
+  | "position"
+  | "distanceKm"
+  | "startsAt"
+  | "endsAt"
+  | "timeZone"
+  | "isAllDay"
+  | "offerHidden"
+  | "isDemo"
+  | "ticket"
 > & {
   northKm: number;
   eastKm: number;
@@ -129,6 +138,9 @@ export function demoEventsAround(center: LatLng, radiusKm: number, now: Date): D
     const startsAt = atLocalTime(now, dayOffset, startHour);
     return {
       ...seed,
+      pageId: null,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      isAllDay: false,
       position,
       distanceKm: distanceKm(center, position),
       startsAt,

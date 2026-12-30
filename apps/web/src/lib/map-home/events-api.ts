@@ -103,7 +103,13 @@ function parseSource(event: Json): EventSource {
   };
 }
 
-function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
+/** Events without a time zone carry UTC. fbx starts in Switzerland, so they read in Swiss time. */
+export function parseTimeZone(value: unknown): string {
+  return typeof value === "string" && value && value !== "UTC" ? value : "Europe/Zurich";
+}
+
+/** `center` is what the distance is measured from; without one the distance is 0. */
+export function parseCoreEvent(raw: unknown, center?: LatLng): DiscoveryEvent | null {
   if (!raw || typeof raw !== "object") {
     return null;
   }
@@ -123,14 +129,17 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   const perks = [...benefits].filter((b): b is Perk => b !== "freeEntry");
   return {
     id: event.id,
+    pageId: typeof event.page_id === "string" ? event.page_id : null,
     kind,
     title: event.title,
     description: typeof event.description === "string" ? event.description : "",
     venue: typeof event.venue === "string" ? event.venue : "",
     position,
-    distanceKm: distanceKm(center, position),
+    distanceKm: center ? distanceKm(center, position) : 0,
     startsAt,
     endsAt: parseDate(event.end_time) ?? startsAt,
+    timeZone: parseTimeZone(event.timezone),
+    isAllDay: event.is_all_day === true,
     price: parsePrice(event, benefits.has("freeEntry")),
     perks,
     offer: typeof event.free_offer === "string" && event.free_offer ? event.free_offer : null,

@@ -187,7 +187,8 @@ def test_only_plus_owner_and_admin_learn_which_events_have_the_offer(client, db_
             for row in client.get(SEARCH, headers=headers).json()["events"]
             if row["title"] == event["name"]
         )
-        assert detail == listed
+        # Only a single event carries its photo links, for who can edit it.
+        assert {**detail, "media": None} == listed
         offer = tuple(detail[key] for key in ("free_food", "free_drink", "free_offer"))
         assert found["free_offer"] == detail["free_offer"]
         return offer, detail["tags"], found["tags"]

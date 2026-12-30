@@ -323,6 +323,8 @@ def merge_patch(current: Mapping[str, Any], patch: Mapping[str, Any]) -> dict[st
 def apply_input(event: Event, data: EventInput) -> None:
     for field, value in data.model_dump(exclude={"price", "active"}).items():
         setattr(event, _COLUMN_OF.get(field, field), value)
+    if data.status != EventStatus.archived:
+        event.expired_at = None
     event.price = None if data.price_cents is None else data.price_cents / 100
     _sync_source_translation(event)
 

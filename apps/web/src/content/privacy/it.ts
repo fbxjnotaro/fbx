@@ -62,6 +62,15 @@ export const privacyIt: LegalDocumentContent = {
       type: "paragraph",
       text: "Salviamo gli eventi che crei o importi. Gli eventi pubblici sono visibili a tutti, con tutto quello che vi scrivi, anche un indirizzo e-mail di contatto. Riprendiamo anche eventi da fonti pubbliche, per esempio dai siti degli organizzatori. Possono contenere il nome e i contatti di un organizzatore. Se riguardano te, puoi chiederci di correggerli o toglierli.",
     },
+    { type: "heading", level: 3, text: "Foto sulla pagina di un evento" },
+    {
+      type: "paragraph",
+      text: "Gli organizzatori possono inserire link a post pubblici su Instagram, Facebook o YouTube. Salviamo il link, non la foto. Da lì non viene caricato nulla finché non premi il pulsante che mostra le foto. Il tuo browser si collega allora direttamente a Instagram o Facebook (Meta) o a YouTube (Google). Questi ricevono il tuo indirizzo IP, informazioni sul tuo browser e il fatto che arrivi da fbx, possono impostare cookie e collegare tutto questo al tuo account presso di loro. I tuoi dati possono arrivare negli Stati Uniti e in altri paesi la cui protezione dei dati potrebbe non essere riconosciuta come adeguata dalla Svizzera o dall’UE.",
+    },
+    {
+      type: "paragraph",
+      text: "Se segnali la pagina di un evento, salviamo il motivo e il tuo testo, ma non chi sei. Cancelliamo la segnalazione quando è risolta.",
+    },
     { type: "heading", level: 3, text: "fbx Plus" },
     {
       type: "paragraph",
@@ -101,7 +110,7 @@ export const privacyIt: LegalDocumentContent = {
       items: [
         "il contratto con te, per l’account, fbx Plus e la vendita (art. 6, par. 1, lett. b);",
         "il nostro interesse legittimo ad avere un sito sicuro e funzionante e a mostrare eventi pubblici (art. 6, par. 1, lett. f);",
-        "il tuo consenso, per la tua posizione esatta (art. 6, par. 1, lett. a). Puoi revocarlo in qualsiasi momento;",
+        "il tuo consenso, per la tua posizione esatta e per caricare foto da Instagram, Facebook o YouTube (art. 6, par. 1, lett. a). Puoi revocarlo in qualsiasi momento;",
         "obblighi di legge, per esempio tenere la contabilità (art. 6, par. 1, lett. c).",
       ],
     },
@@ -117,7 +126,8 @@ export const privacyIt: LegalDocumentContent = {
         "Backblaze, Stati Uniti: copie di sicurezza cifrate della banca dati, conservate nei Paesi Bassi. Backblaze non ha la chiave per leggerle.",
         "Resend, Stati Uniti: invio delle nostre e-mail. Riceve il tuo indirizzo e-mail e il contenuto dell’e-mail.",
         "Stripe, Irlanda e Stati Uniti: pagamenti e account dei venditori.",
-        "Google, Irlanda e Stati Uniti: solo se accedi con Google.",
+        "Google, Irlanda e Stati Uniti: solo se accedi con Google o apri un video di YouTube sulla pagina di un evento.",
+        "Meta (Instagram e Facebook), Irlanda e Stati Uniti: solo se apri le foto sulla pagina di un evento.",
         "Cloudflare, Stati Uniti: protezione dei moduli dai bot.",
         "OpenStreetMap Foundation, Regno Unito e Paesi Bassi: immagini della mappa e ricerca di luoghi. Le immagini della mappa arrivano da server in tutto il mondo.",
       ],

@@ -7,7 +7,7 @@ export const cookiesIt: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Ultimo aggiornamento: 29 dicembre 2026",
+      text: "Ultimo aggiornamento: 30 dicembre 2026",
     },
     { type: "heading", level: 2, text: "Che cosa salva fbx nel tuo browser" },
     {
@@ -50,7 +50,8 @@ export const cookiesIt: LegalDocumentContent = {
         "Cloudflare Turnstile: protegge dai bot i moduli per l’accesso, la registrazione e la nuova password.",
         "OpenStreetMap: fornisce le immagini della mappa e trova i luoghi.",
         "Stripe: fornisce il modulo della carta di fbx Plus e dei biglietti, e l’area venditori. I dati della carta vanno direttamente a Stripe e non arrivano mai a fbx.",
-        "Google: solo se scegli di accedere con Google.",
+        "Google: solo se scegli di accedere con Google o apri un video di YouTube sulla pagina di un evento.",
+        "Meta (Instagram e Facebook): solo se apri le foto sulla pagina di un evento. Meta e YouTube possono allora impostare i propri cookie.",
       ],
     },
     { type: "heading", level: 2, text: "Modificare o cancellare" },

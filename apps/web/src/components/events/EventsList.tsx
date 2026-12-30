@@ -149,6 +149,11 @@ export function EventsList() {
                   </td>
                   <td>
                     <div className={styles.rowActions}>
+                      {event.has_page && (
+                        <Link href={`/e/${event.id}`} className={styles.button}>
+                          {t("list.page")}
+                        </Link>
+                      )}
                       <Link href={`/events/${event.id}/edit`} className={styles.button}>
                         {t("list.edit")}
                       </Link>

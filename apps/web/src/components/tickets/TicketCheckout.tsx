@@ -5,9 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CoreApiError } from "@/lib/core-api";
-import { formatDateRange } from "@/lib/map-home/format";
 import { formatPrice } from "@/lib/plus/format";
-import { fetchTicket, startOrder, type TicketPage } from "@/lib/tickets/tickets-api";
+import { fetchTicket, formatTicketDate, startOrder, type TicketPage } from "@/lib/tickets/tickets-api";
 import { CardForm } from "@/components/plus/CardForm";
 import styles from "@/components/plus/plus.module.css";
 
@@ -105,7 +104,7 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
     <>
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>{ticket.event.name}</h2>
-        <p>{formatDateRange(new Date(ticket.event.starts_at), new Date(ticket.event.ends_at), locale)}</p>
+        <p>{formatTicketDate(ticket.event, locale)}</p>
         {ticket.event.location && <p>{ticket.event.location}</p>}
         <p>{t("soldBy", { seller: ticket.seller_name })}</p>
         {amount && <p className={styles.amount}>{amount}</p>}

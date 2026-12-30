@@ -1,5 +1,12 @@
 import { coreRequest } from "@/lib/core-api";
-import type { EventSource, EventStatus, OrganizerEvent } from "@/lib/events/organizer-api";
+import type {
+  EventSource,
+  EventStatus,
+  MediaPlatform,
+  MediaStatus,
+  OrganizerEvent,
+} from "@/lib/events/organizer-api";
+import type { ReportReason } from "@/lib/event-page/api";
 
 export type AdminEvent = OrganizerEvent & {
   owner_id: string;
@@ -51,4 +58,39 @@ export function listAdminTeam(): Promise<AdminAccount[]> {
 
 export function listAdminBusinesses(): Promise<AdminBusiness[]> {
   return coreRequest("/v1/admin/businesses");
+}
+
+export type AdminMedia = {
+  id: string;
+  event_id: string;
+  event_name: string;
+  owner_email: string | null;
+  platform: MediaPlatform;
+  url: string;
+  embed_url: string;
+  status: MediaStatus;
+};
+
+export type AdminReport = {
+  id: string;
+  event_id: string;
+  event_name: string;
+  reason: ReportReason;
+  message: string;
+  created_at: string;
+};
+
+export function getModeration(): Promise<{ media: AdminMedia[]; reports: AdminReport[] }> {
+  return coreRequest("/v1/admin/moderation");
+}
+
+export function decideMedia(id: string, status: "approved" | "rejected"): Promise<void> {
+  return coreRequest(`/v1/admin/media/${encodeURIComponent(id)}`, {
+    method: "POST",
+    json: { status },
+  });
+}
+
+export function settleReport(id: string): Promise<void> {
+  return coreRequest(`/v1/admin/reports/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

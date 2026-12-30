@@ -62,6 +62,15 @@ export const privacyEs: LegalDocumentContent = {
       type: "paragraph",
       text: "Guardamos los eventos que creas o importas. Todo el mundo puede ver los eventos públicos, con todo lo que escribas en ellos, también una dirección de correo de contacto. Además tomamos eventos de fuentes públicas, como los sitios de los organizadores. Pueden contener el nombre y los datos de contacto de un organizador. Si se trata de ti, puedes pedirnos que los corrijamos o los quitemos.",
     },
+    { type: "heading", level: 3, text: "Fotos en la página de un evento" },
+    {
+      type: "paragraph",
+      text: "Los organizadores pueden enlazar publicaciones públicas de Instagram, Facebook o YouTube. Guardamos el enlace, no la foto. No se carga nada de allí hasta que pulsas el botón que muestra las fotos. Entonces tu navegador se conecta directamente con Instagram o Facebook (Meta) o con YouTube (Google). Reciben tu dirección IP, información sobre tu navegador y el hecho de que vienes de fbx, pueden guardar cookies y asociarlo a la cuenta que tengas con ellos. Tus datos pueden llegar a EE. UU. y a otros países cuya protección de datos quizá no reconozcan como adecuada Suiza o la UE.",
+    },
+    {
+      type: "paragraph",
+      text: "Si denuncias la página de un evento, guardamos el motivo y tu texto, pero no quién eres. Borramos la denuncia cuando está resuelta.",
+    },
     { type: "heading", level: 3, text: "fbx Plus" },
     {
       type: "paragraph",
@@ -101,7 +110,7 @@ export const privacyEs: LegalDocumentContent = {
       items: [
         "el contrato contigo, para la cuenta, fbx Plus y la venta (art. 6.1.b);",
         "nuestro interés legítimo en tener un sitio seguro que funcione y en mostrar eventos públicos (art. 6.1.f);",
-        "tu consentimiento, para tu ubicación exacta (art. 6.1.a). Puedes retirarlo en cualquier momento;",
+        "tu consentimiento, para tu ubicación exacta y para cargar fotos de Instagram, Facebook o YouTube (art. 6.1.a). Puedes retirarlo en cualquier momento;",
         "obligaciones legales, por ejemplo llevar la contabilidad (art. 6.1.c).",
       ],
     },
@@ -117,7 +126,8 @@ export const privacyEs: LegalDocumentContent = {
         "Backblaze, EE. UU.: copias de seguridad cifradas de la base de datos, guardadas en los Países Bajos. Backblaze no tiene la clave para leerlas.",
         "Resend, EE. UU.: envío de nuestros correos. Recibe tu dirección de correo y el contenido del correo.",
         "Stripe, Irlanda y EE. UU.: pagos y cuentas de vendedores.",
-        "Google, Irlanda y EE. UU.: solo si inicias sesión con Google.",
+        "Google, Irlanda y EE. UU.: solo si inicias sesión con Google o abres un vídeo de YouTube en la página de un evento.",
+        "Meta (Instagram y Facebook), Irlanda y EE. UU.: solo si abres las fotos en la página de un evento.",
         "Cloudflare, EE. UU.: protección de los formularios contra bots.",
         "OpenStreetMap Foundation, Reino Unido y Países Bajos: imágenes del mapa y búsqueda de lugares. Las imágenes del mapa vienen de servidores de todo el mundo.",
       ],
