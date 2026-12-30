@@ -7,7 +7,7 @@ export const privacyDe: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Zuletzt aktualisiert: 29. Dezember 2026",
+      text: "Zuletzt aktualisiert: 30. Dezember 2026",
     },
     { type: "heading", level: 2, text: "Kurz gesagt" },
     {
@@ -114,6 +114,7 @@ export const privacyDe: LegalDocumentContent = {
       type: "list",
       items: [
         "Contabo, Deutschland: Hosting der Website und der Datenbank.",
+        "Backblaze, USA: verschlüsselte Sicherungskopien der Datenbank, gespeichert in den Niederlanden. Den Schlüssel zum Lesen hat Backblaze nicht.",
         "Resend, USA: Versand unserer E-Mails. Erhält deine E-Mail-Adresse und den Inhalt der E-Mail.",
         "Stripe, Irland und USA: Zahlungen und Verkäuferkonten.",
         "Google, Irland und USA: nur wenn du dich mit Google anmeldest.",
@@ -129,7 +130,7 @@ export const privacyDe: LegalDocumentContent = {
     { type: "heading", level: 2, text: "6. Daten im Ausland" },
     {
       type: "paragraph",
-      text: "Die Schweiz anerkennt den Datenschutz der EU-Länder und des Vereinigten Königreichs als angemessen. Bei den USA gilt das nur für Unternehmen, die nach dem Swiss-U.S. Data Privacy Framework zertifiziert sind. Stripe, Google und Cloudflare sind zertifiziert. Mit Resend gelten die Standardvertragsklauseln der EU, angepasst an das Schweizer Recht. Du kannst bei uns eine Kopie verlangen.",
+      text: "Die Schweiz anerkennt den Datenschutz der EU-Länder und des Vereinigten Königreichs als angemessen. Bei den USA gilt das nur für Unternehmen, die nach dem Swiss-U.S. Data Privacy Framework zertifiziert sind. Stripe, Google, Cloudflare und Backblaze sind zertifiziert. Mit Resend gelten die Standardvertragsklauseln der EU, angepasst an das Schweizer Recht. Du kannst bei uns eine Kopie verlangen.",
     },
     {
       type: "paragraph",
@@ -142,6 +143,7 @@ export const privacyDe: LegalDocumentContent = {
         "Konto, Profil und Events: bis du sie löschst. Dein Konto kannst du jederzeit selbst löschen: functionalbox.com/account. Dein Profil, deine Anmeldedaten und deine Events werden dann sofort gelöscht.",
         "Hängen Kunden oder Verkäufe von deinem Konto ab, zum Beispiel weil du auf fbx verkaufst, schreib uns. Wir regeln das von Hand und löschen innerhalb von 30 Tagen, was wir löschen dürfen.",
         "Zahlungen: 10 Jahre, weil das Schweizer Recht es verlangt. Hast du dein Konto gelöscht, enthalten diese Einträge nur eine interne Kontonummer und die Referenznummern von Stripe, nicht deinen Namen oder deine E-Mail-Adresse. Stripe behält die Rechnungen und löscht deine gespeicherte Karte.",
+        "Sicherungskopien: Jede Nacht erstellen wir eine verschlüsselte Kopie der Datenbank und löschen sie nach etwa 30 Tagen. Daten, die du gelöscht hast, bleiben bis dahin in diesen Kopien. Damit eine wiederhergestellte Kopie kein gelöschtes Konto zurückbringt, behalten wir dessen interne Nummer etwa 90 Tage, ohne deinen Namen oder deine E-Mail-Adresse.",
         "Server-Protokolle: nur so lange, wie wir sie für Betrieb und Sicherheit brauchen.",
         "Eine Registrierung mit Google, die du nicht abschließt: Deine E-Mail-Adresse und dein Name können gespeichert bleiben, bis wir diese Einträge bereinigen. Auf Wunsch löschen wir sie früher.",
         "E-Mails, die wir verschickt haben: Eine Kopie kann eine Zeit lang im Protokoll von Resend bleiben.",

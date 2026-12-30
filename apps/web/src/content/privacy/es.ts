@@ -7,7 +7,7 @@ export const privacyEs: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Última actualización: 29 de diciembre de 2026",
+      text: "Última actualización: 30 de diciembre de 2026",
     },
     { type: "heading", level: 2, text: "En resumen" },
     {
@@ -114,6 +114,7 @@ export const privacyEs: LegalDocumentContent = {
       type: "list",
       items: [
         "Contabo, Alemania: alojamiento del sitio y de la base de datos.",
+        "Backblaze, EE. UU.: copias de seguridad cifradas de la base de datos, guardadas en los Países Bajos. Backblaze no tiene la clave para leerlas.",
         "Resend, EE. UU.: envío de nuestros correos. Recibe tu dirección de correo y el contenido del correo.",
         "Stripe, Irlanda y EE. UU.: pagos y cuentas de vendedores.",
         "Google, Irlanda y EE. UU.: solo si inicias sesión con Google.",
@@ -129,7 +130,7 @@ export const privacyEs: LegalDocumentContent = {
     { type: "heading", level: 2, text: "6. Datos en el extranjero" },
     {
       type: "paragraph",
-      text: "Suiza reconoce como adecuada la protección de datos de los países de la UE y del Reino Unido. En EE. UU. esto vale solo para las empresas certificadas según el Swiss-U.S. Data Privacy Framework. Stripe, Google y Cloudflare están certificadas. Con Resend se aplican las cláusulas contractuales tipo de la UE, adaptadas al derecho suizo. Puedes pedirnos una copia.",
+      text: "Suiza reconoce como adecuada la protección de datos de los países de la UE y del Reino Unido. En EE. UU. esto vale solo para las empresas certificadas según el Swiss-U.S. Data Privacy Framework. Stripe, Google, Cloudflare y Backblaze están certificadas. Con Resend se aplican las cláusulas contractuales tipo de la UE, adaptadas al derecho suizo. Puedes pedirnos una copia.",
     },
     {
       type: "paragraph",
@@ -142,6 +143,7 @@ export const privacyEs: LegalDocumentContent = {
         "Cuenta, perfil y eventos: hasta que los elimines. Puedes eliminar tu cuenta tú mismo en cualquier momento en functionalbox.com/account. Tu perfil, tus datos de acceso y tus eventos se borran entonces de inmediato.",
         "Si de tu cuenta dependen clientes o ventas, por ejemplo porque vendes en fbx, escríbenos. Lo resolvemos a mano y borramos en un plazo de 30 días lo que podamos borrar.",
         "Pagos: 10 años, porque lo exige el derecho suizo. Si has eliminado tu cuenta, estos datos solo contienen un número de cuenta interno y los números de referencia de Stripe, no tu nombre ni tu dirección de correo. Stripe conserva las facturas y borra tu tarjeta guardada.",
+        "Copias de seguridad: cada noche hacemos una copia cifrada de la base de datos y la borramos después de unos 30 días. Los datos que hayas eliminado siguen en esas copias hasta entonces. Para que una copia restaurada no recupere una cuenta eliminada, guardamos su número interno durante unos 90 días, sin tu nombre ni tu dirección de correo.",
         "Registros del servidor: solo mientras los necesitemos para el funcionamiento y la seguridad.",
         "Un registro con Google que no terminas: tu dirección de correo y tu nombre pueden quedar guardados hasta que limpiemos esos datos. Si lo pides, los borramos antes.",
         "Correos que hemos enviado: una copia puede quedar un tiempo en el registro de Resend.",
