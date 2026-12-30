@@ -18,6 +18,7 @@ import {
   type OrganizerEvent,
   type WallTime,
 } from "@/lib/events/organizer-api";
+import { looksPrivate } from "@/lib/event-page/api";
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
 import { fetchMySeller } from "@/lib/sell/seller-api";
@@ -463,7 +464,8 @@ function EventFields({
         setSaving(false);
         return;
       }
-      router.push(returnHref);
+      const waits = saved.media?.some((item) => item.status === "pending");
+      router.push(waits && returnHref === "/events" ? "/events?photos=waiting" : returnHref);
     } catch (error) {
       if (error instanceof CoreApiError && error.errors.length > 0) {
         const byField: Record<string, string> = {};
@@ -864,6 +866,9 @@ function EventFields({
                     set("media_urls", next);
                   }}
                 />
+                {looksPrivate(url) && (
+                  <p className={styles.error}>{t("form.photos.private")}</p>
+                )}
                 {saved && (
                   <p className={saved.status === "rejected" ? styles.error : styles.hint}>
                     {t(`form.photos.status.${saved.status}`)}

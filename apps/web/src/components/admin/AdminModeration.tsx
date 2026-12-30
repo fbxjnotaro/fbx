@@ -11,7 +11,7 @@ import {
   type AdminMedia,
   type AdminReport,
 } from "@/lib/admin-api";
-import { eventPath, PLATFORM_NAMES } from "@/lib/event-page/api";
+import { eventPath, looksPrivate, PLATFORM_NAMES } from "@/lib/event-page/api";
 import styles from "./admin.module.css";
 
 const ORDER = ["pending", "approved", "rejected"] as const;
@@ -126,6 +126,7 @@ export function AdminModeration() {
                         </a>
                       </p>
                       <p className={styles.muted}>{m.owner_email}</p>
+                      {looksPrivate(m.url) && <p>{t("private")}</p>}
                       {preview === m.id && <PostFrame media={m} />}
                     </div>
                     <div className={styles.rowActions}>
