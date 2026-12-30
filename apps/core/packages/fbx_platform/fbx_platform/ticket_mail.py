@@ -102,7 +102,7 @@ def send_reservation_mail(
         text = "free"
     elif kind == "reserved":
         text = "twint" if reservation.mode == TicketMode.twint else "on_site"
-    when = event_when(event)
+    when = event_when(event, locale)
     place = f"{one_line(event.location)}\n" if event.location else ""
     body = "\n".join(
         [

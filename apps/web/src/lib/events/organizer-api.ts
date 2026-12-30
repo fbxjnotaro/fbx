@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/i18n/routing";
 import { coreRequest, type RowError } from "@/lib/core-api";
-import { hasHours } from "@/lib/map-home/format";
+import { formatDateRange } from "@/lib/map-home/format";
 import type { EventKind } from "@/lib/map-home/types";
 import type { TicketMode } from "@/lib/tickets/tickets-api";
 
@@ -168,13 +168,17 @@ export function wallTime(iso: string, timeZone: string): WallTime {
 }
 
 export function formatEventTime(event: OrganizerEvent, locale: string): string {
+  const startsAt = new Date(event.starts_at);
+  if (event.is_all_day) {
+    const endsAt = new Date(event.ends_at);
+    return formatDateRange(
+      { startsAt, endsAt, timeZone: event.timezone, isAllDay: true },
+      locale,
+    );
+  }
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
-    timeStyle:
-      event.is_all_day &&
-      !hasHours(new Date(event.starts_at), new Date(event.ends_at), event.timezone)
-        ? undefined
-        : "short",
+    timeStyle: "short",
     timeZone: event.timezone,
-  }).format(new Date(event.starts_at));
+  }).format(startsAt);
 }

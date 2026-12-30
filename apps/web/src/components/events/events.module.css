@@ -199,6 +199,12 @@ textarea.input {
   font-size: 14px;
 }
 
+.field label.check {
+  display: flex;
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .check input {
   accent-color: var(--fbx-primary);
   width: 16px;

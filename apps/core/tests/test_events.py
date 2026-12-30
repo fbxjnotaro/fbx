@@ -1088,19 +1088,19 @@ def test_unknown_address_is_kept_as_draft_and_never_unpublishes(
     assert [e["field"] for e in res.json()["errors"]] == ["location"]
 
 
-def test_mail_date_of_an_all_day_event_has_hours_only_when_given():
-    def when(ends: str, all_day: bool = True, starts: str = "2027-01-08T23:00:00+00:00") -> str:
-        return event_when(
-            Event(
-                timezone="Europe/Zurich",
-                is_all_day=all_day,
-                starts_at=datetime.fromisoformat(starts),
-                ends_at=datetime.fromisoformat(ends),
-            )
+def test_mail_date_of_an_all_day_event_names_it_and_its_hours():
+    def when(starts: str, ends: str, all_day: bool = True) -> str:
+        event = Event(
+            timezone="Europe/Zurich",
+            is_all_day=all_day,
+            starts_at=datetime.fromisoformat(f"{starts}+01:00"),
+            ends_at=datetime.fromisoformat(f"{ends}+01:00"),
         )
+        return event_when(event, "de")
 
-    assert when("2027-01-09T23:00:00+00:00") == "2027-01-09"
-    assert when("2027-01-11T23:00:00+00:00") == "2027-01-09 – 2027-01-11"
-    assert when("2027-01-09T01:00:00+00:00", all_day=False) == "2027-01-09 00:00"
-    nine = "2027-01-09T08:00:00+00:00"
-    assert when("2027-01-09T17:00:00+00:00", starts=nine) == "2027-01-09 09:00 – 18:00"
+    assert when("2027-01-09T09:00", "2027-01-09T18:00") == "2027-01-09 · Ganztägig · 09:00 – 18:00"
+    assert when("2027-01-09T00:00", "2027-01-10T00:00") == "2027-01-09 · Ganztägig"
+    assert when("2027-01-09T09:00", "2027-01-11T18:00") == (
+        "2027-01-09 – 2027-01-11 · Ganztägig · 09:00 – 18:00"
+    )
+    assert when("2027-01-09T09:00", "2027-01-09T18:00", all_day=False) == "2027-01-09 09:00"

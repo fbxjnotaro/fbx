@@ -19,6 +19,7 @@ import {
   type WallTime,
 } from "@/lib/events/organizer-api";
 import { looksPrivate } from "@/lib/event-page/api";
+import { hasHours } from "@/lib/map-home/format";
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
 import { fetchTicketOptions, type TicketOptions } from "@/lib/tickets/tickets-api";
@@ -41,6 +42,49 @@ const CORE_ERRORS: Record<string, "pinRequired" | "addressNotFound" | "endAfterS
   "Must be after from_datetime": "endAfterStart",
 };
 
+
+function nextDay(date: string, days = 1): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+/** The day an event's last hour belongs to: a midnight end does not reach into the next day. */
+function lastDay(from: string, to: string): string {
+  const end = to.slice(0, 10);
+  return to.endsWith("T00:00") && end > from.slice(0, 10) ? nextDay(end, -1) : end;
+}
+
+/** While all-day, a time nobody has typed yet is left empty: "2027-01-09T". */
+function withoutHours(values: FormValues): FormValues {
+  return {
+    ...values,
+    is_all_day: true,
+    from_datetime: `${values.from_datetime.slice(0, 10)}T`,
+    to_datetime: `${lastDay(values.from_datetime, values.to_datetime)}T`,
+  };
+}
+
+function withHours(values: FormValues): FormValues {
+  return {
+    ...values,
+    is_all_day: false,
+    from_datetime: `${values.from_datetime.slice(0, 10)}T${values.from_datetime.slice(11) || "18:00"}`,
+    to_datetime: `${values.to_datetime.slice(0, 10)}T${values.to_datetime.slice(11) || "19:00"}`,
+  };
+}
+
+/** Only a draft can lack hours; it is stored from midnight to the midnight after. */
+function storedTimes(values: FormValues): [string, string] {
+  const { from_datetime: from, to_datetime: to } = values;
+  if (!values.is_all_day) {
+    return [from, to];
+  }
+  return [
+    `${from.slice(0, 10)}T${from.slice(11) || "00:00"}`,
+    to.slice(11) ? to : `${nextDay(to.slice(0, 10))}T00:00`,
+  ];
+}
 
 type FormValues = {
   title: string;
@@ -145,7 +189,7 @@ function newEventValues(locale: AppLocale): FormValues {
 }
 
 function valuesFromEvent(event: OrganizerEvent): FormValues {
-  return {
+  const values: FormValues = {
     title: event.name,
     description: event.description,
     kind: event.kind ?? "",
@@ -175,12 +219,17 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
       event.status !== "draft" && event.price_cents ? "none" : "",
     ),
   };
+  const noHours =
+    event.is_all_day &&
+    !hasHours(new Date(event.starts_at), new Date(event.ends_at), event.timezone);
+  return noHours ? withoutHours(values) : values;
 }
 
 function toPayload(values: FormValues, withTickets: boolean): EventPayload {
   const priceUnknown = values.price.trim() === "" && !values.free_entry;
   const priceCents = priceUnknown ? null : Math.round(Number(values.price || 0) * 100);
   const coordinate = (value: string) => (value.trim() === "" ? null : Number(value));
+  const [from, to] = storedTimes(values);
   return {
     title: values.title.trim(),
     description: values.description.trim(),
@@ -190,8 +239,8 @@ function toPayload(values: FormValues, withTickets: boolean): EventPayload {
     location: values.location.trim(),
     latitude: coordinate(values.latitude),
     longitude: coordinate(values.longitude),
-    from_datetime: values.from_datetime as WallTime,
-    to_datetime: values.to_datetime as WallTime,
+    from_datetime: from as WallTime,
+    to_datetime: to as WallTime,
     timezone: values.timezone,
     is_all_day: values.is_all_day,
     member_limit: Number(values.member_limit || 0),
@@ -405,6 +454,44 @@ function EventFields({
     setGeocode({ status: "idle" });
   }
 
+  /** One end of an all-day event: its day, and the hour that is asked for without a suggestion. */
+  function dayAndTime(name: "from_datetime" | "to_datetime", timeLabel: string) {
+    const [day, time] = [values[name].slice(0, 10), values[name].slice(11)];
+    return (
+      <div className={styles.inline}>
+        <input
+          {...field(name)}
+          type="date"
+          className={styles.input}
+          required
+          min={name === "to_datetime" ? values.from_datetime.slice(0, 10) : undefined}
+          value={day}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (!next) {
+              return;
+            }
+            setValues((current) => ({
+              ...current,
+              [name]: `${next}T${current[name].slice(11)}`,
+              ...(name === "from_datetime" && current.to_datetime.slice(0, 10) < next
+                ? { to_datetime: `${next}T${current.to_datetime.slice(11)}` }
+                : {}),
+            }));
+          }}
+        />
+        <input
+          type="time"
+          aria-label={timeLabel}
+          className={styles.input}
+          required={values.status === "published"}
+          value={time}
+          onChange={(e) => set(name, `${day}T${e.target.value}`)}
+        />
+      </div>
+    );
+  }
+
   async function findOnMap() {
     const query = values.location.trim();
     if (!query) {
@@ -548,26 +635,34 @@ function EventFields({
         <div className={styles.grid}>
           <div className={styles.field}>
             <label htmlFor={`${formId}-from_datetime`}>{t("form.from")}</label>
-            <input
-              {...field("from_datetime")}
-              type="datetime-local"
-              className={styles.input}
-              required
-              value={values.from_datetime}
-              onChange={(e) => set("from_datetime", e.target.value)}
-            />
+            {values.is_all_day ? (
+              dayAndTime("from_datetime", t("form.fromTime"))
+            ) : (
+              <input
+                {...field("from_datetime")}
+                type="datetime-local"
+                className={styles.input}
+                required
+                value={values.from_datetime}
+                onChange={(e) => set("from_datetime", e.target.value)}
+              />
+            )}
             {fieldError("from_datetime")}
           </div>
           <div className={styles.field}>
             <label htmlFor={`${formId}-to_datetime`}>{t("form.to")}</label>
-            <input
-              {...field("to_datetime")}
-              type="datetime-local"
-              className={styles.input}
-              required
-              value={values.to_datetime}
-              onChange={(e) => set("to_datetime", e.target.value)}
-            />
+            {values.is_all_day ? (
+              dayAndTime("to_datetime", t("form.toTime"))
+            ) : (
+              <input
+                {...field("to_datetime")}
+                type="datetime-local"
+                className={styles.input}
+                required
+                value={values.to_datetime}
+                onChange={(e) => set("to_datetime", e.target.value)}
+              />
+            )}
             {fieldError("to_datetime")}
           </div>
           <div className={styles.field}>
@@ -586,14 +681,20 @@ function EventFields({
             </select>
             {fieldError("timezone")}
           </div>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={values.is_all_day}
-              onChange={(e) => set("is_all_day", e.target.checked)}
-            />
-            {t("form.allDay")}
-          </label>
+          <div className={styles.field}>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={values.is_all_day}
+                aria-describedby={`${formId}-allDayHint`}
+                onChange={(e) => setValues(e.target.checked ? withoutHours : withHours)}
+              />
+              {t("form.allDay")}
+            </label>
+            <p id={`${formId}-allDayHint`} className={styles.hint}>
+              {t("form.allDayHint")}
+            </p>
+          </div>
           <div className={`${styles.field} ${styles.wide}`}>
             <label htmlFor={`${formId}-location`}>{t("form.location")}</label>
             <div className={styles.inline}>

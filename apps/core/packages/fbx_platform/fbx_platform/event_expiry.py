@@ -23,24 +23,39 @@ def as_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-def event_when(event: Event) -> str:
-    """Date and hours for e-mails, in the event's own zone."""
+_ALL_DAY = {
+    "de": "Ganztägig",
+    "en": "All day",
+    "fr": "Toute la journée",
+    "it": "Tutto il giorno",
+    "es": "Todo el día",
+}
+
+
+def _local_times(event: Event) -> tuple[datetime, datetime]:
     zone = ZoneInfo(event.timezone)
-    starts = as_utc(event.starts_at).astimezone(zone)
-    ends = as_utc(event.ends_at).astimezone(zone)
-    # An all-day event from midnight to midnight was given no hours.
-    if (
-        event.is_all_day
-        and f"{starts:%H:%M}" == "00:00"
-        and f"{ends:%H:%M}" in ("00:00", "23:59")
-    ):
-        first = starts.date()
-        last = max(first, (ends - timedelta(microseconds=1)).date())
-        return f"{first}" if last == first else f"{first} – {last}"
+    return as_utc(event.starts_at).astimezone(zone), as_utc(event.ends_at).astimezone(zone)
+
+
+def all_day_label(event: Event, locale: str) -> str:
+    """"All day · 09:00 – 18:00". From midnight to midnight means that no hours were given."""
+    starts, ends = _local_times(event)
+    label = _ALL_DAY.get(locale, _ALL_DAY["en"])
+    if f"{starts:%H:%M}" == "00:00" and f"{ends:%H:%M}" in ("00:00", "23:59"):
+        return label
+    return f"{label} · {starts:%H:%M} – {ends:%H:%M}"
+
+
+def event_when(event: Event, locale: str) -> str:
+    """Date and hours for e-mails, in the event's own zone."""
+    starts, ends = _local_times(event)
     if not event.is_all_day:
         return f"{starts:%Y-%m-%d %H:%M}"
-    until = f"{ends:%H:%M}" if ends.date() == starts.date() else f"{ends:%Y-%m-%d %H:%M}"
-    return f"{starts:%Y-%m-%d %H:%M} – {until}"
+    first = starts.date()
+    # A midnight end does not reach into the next day.
+    last = max(first, (ends - timedelta(microseconds=1)).date())
+    days = f"{first}" if last == first else f"{first} – {last}"
+    return f"{days} · {all_day_label(event, locale)}"
 
 
 def event_end_at(event: Event) -> datetime:
