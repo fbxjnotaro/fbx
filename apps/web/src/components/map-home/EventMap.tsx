@@ -98,7 +98,7 @@ export default function EventMap({
             weight: 1.5,
             fillColor: "#ff603e",
             fillOpacity: 0.05,
-            dashArray: area.mode === "approximate" ? "6 6" : undefined,
+            dashArray: area.mode === "default" ? "6 6" : undefined,
           }}
         />
       )}

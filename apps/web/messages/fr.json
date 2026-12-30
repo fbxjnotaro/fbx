@@ -213,6 +213,7 @@
       "label": "Profil",
       "settings": "Préférences de découverte",
       "sell": "Vendre des billets",
+      "account": "Votre compte",
       "signOut": "Se déconnecter",
       "devPreview": "Aperçu développeur · non connecté"
     }
@@ -381,20 +382,16 @@
     "location": {
       "button": "Zone de recherche et position",
       "finding": "Recherche de votre région…",
-      "yourArea": "Votre région",
       "myLocation": "Votre position",
       "mapArea": "Zone de la carte",
       "yourAddress": "Votre adresse",
-      "fallbackArea": "Zone par défaut",
-      "fallbackPrecision": "Région non détectée · choisir une ville",
       "km": "{km} km",
       "mode": {
-        "approximate": "Zone approximative (IP)",
+        "default": "Choisir une ville",
         "precise": "Position précise",
         "manual": "Zone choisie",
         "address": "Adresse du profil"
-      },
-      "deniedApproximate": "Position refusée · approximative par IP"
+      }
     },
     "map": {
       "label": "Carte des événements",
@@ -455,8 +452,8 @@
       "useInterests": "Utiliser mes centres d’intérêt",
       "error": "Impossible de charger les événements pour le moment.",
       "retry": "Réessayer",
-      "denied": "La position précise est désactivée. Explorez autour de votre position approximative ou choisissez une zone.",
-      "unavailable": "Votre position précise n’est pas disponible. Explorez autour de votre position approximative ou choisissez une zone.",
+      "denied": "La position précise est désactivée. La carte s’ouvre à Rapperswil. Choisissez une zone ou enregistrez votre adresse.",
+      "unavailable": "Votre position précise n’est pas disponible. La carte s’ouvre à Rapperswil. Choisissez une zone ou enregistrez votre adresse.",
       "chooseArea": "Choisir une zone"
     },
     "plusNotice": "{count, plural, one {# événement} other {# événements}} avec à manger ou à boire offert dans un rayon de 50 km ces 90 prochains jours.",
@@ -762,6 +759,50 @@
         "unavailable": "La vente de billets n’est pas encore disponible.",
         "failed": "Cela n’a pas fonctionné. Réessayez."
       }
+    }
+  },
+  "account": {
+    "metadataTitle": "Votre compte · Functional Box",
+    "title": "Votre compte",
+    "email": "Adresse e-mail",
+    "close": {
+      "title": "Supprimer le compte",
+      "loading": "Chargement…",
+      "loadFailed": "Impossible de charger ces informations pour le moment.",
+      "retry": "Réessayer",
+      "intro": "Si vous supprimez votre compte, voici ce qui se passe immédiatement :",
+      "profile": "Nous supprimons votre profil, votre adresse, vos centres d’intérêt et vos données de connexion.",
+      "events": "Nous supprimons {count, plural, one {votre événement} other {vos # événements}}, y compris les événements publiés.",
+      "plusPaid": "fbx Plus s’arrête et nous retirons votre carte. Vous ne serez plus débité. La période payée jusqu’au {day} est perdue et n’est pas remboursée.",
+      "plusUnpaid": "fbx Plus s’arrête et nous retirons votre carte. Vous ne devez pas le renouvellement impayé.",
+      "payments": "Nous conservons seulement les justificatifs de paiement, pendant 10 ans, car la loi l’exige. Ils ne contiennent ni votre nom ni votre adresse e-mail.",
+      "plusHint": "Pour profiter de la période payée, résiliez d’abord l’abonnement et supprimez votre compte plus tard. Pour être remboursé dans les 14 jours, écrivez à {email} avant de le supprimer.",
+      "final": "Cette action est définitive.",
+      "send": "Envoyer le code par e-mail",
+      "codeSent": "Nous avons envoyé un code à {email}. Il est valable 15 minutes.",
+      "code": "Code reçu par e-mail",
+      "confirm": "Supprimer définitivement",
+      "working": "Veuillez patienter…",
+      "sendAgain": "Envoyer un nouveau code",
+      "blocked": {
+        "admin": "C’est le compte administrateur de fbx. Il ne peut pas être supprimé ici.",
+        "business": "Des clients, des ventes ou un compte de versement dépendent de votre entreprise. Écrivez à {email} depuis l’adresse e-mail de votre compte. Nous réglons cela avec vous, puis nous supprimons le compte.",
+        "membership": "Vous avez un abonnement payant auprès d’une entreprise. Écrivez à {email} depuis l’adresse e-mail de votre compte. Nous y mettons fin avec vous, puis nous supprimons le compte.",
+        "no_email": "Votre compte n’a pas d’adresse e-mail à laquelle envoyer un code. Écrivez à {email}."
+      },
+      "errors": {
+        "codeInvalid": "Ce code est incorrect. Après 5 codes incorrects, il vous en faut un nouveau.",
+        "codeExpired": "Ce code n’est plus valable. Envoyez-en un nouveau.",
+        "tooMany": "Trop de tentatives. Patientez et réessayez plus tard.",
+        "signedOut": "Vous n’êtes plus connecté. Reconnectez-vous et revenez sur cette page.",
+        "failed": "Cela n’a pas fonctionné. Votre compte n’a pas été supprimé. Réessayez."
+      }
+    },
+    "closed": {
+      "metadataTitle": "Compte supprimé · Functional Box",
+      "title": "Votre compte a été supprimé",
+      "body": "Vous êtes déconnecté partout. Nous vous envoyons un dernier e-mail pour le confirmer.",
+      "home": "Vers la page d’accueil"
     }
   },
   "offer": {

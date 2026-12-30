@@ -30,9 +30,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   const pathname = usePathname();
 
-  // fbx Plus and selling belong to an account, so their pages have no guest preview.
+  // These pages belong to an account, so they have no guest preview.
   const previewable =
-    allowDevPreview && !pathname.startsWith("/plus") && !pathname.startsWith("/sell");
+    allowDevPreview && !["/plus", "/sell", "/account"].some((path) => pathname.startsWith(path));
   const allowed = auth.status === "signedIn" || (previewable && auth.status === "signedOut");
   const mustLeave = !previewable && auth.status === "signedOut";
 

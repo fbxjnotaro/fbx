@@ -29,7 +29,7 @@ export const termsIt: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Per chiudere l’account, scrivici dall’indirizzo e-mail dell’account. Questo non sostituisce la disdetta di fbx Plus, quindi disdici prima.",
+      text: "Puoi eliminare l’account da solo in qualsiasi momento su functionalbox.com/account. Confermi con un codice ricevuto via e-mail, poi eliminiamo per sempre l’account e i tuoi eventi. Se hai fbx Plus, termina subito e non ti viene addebitato più nulla. Non rimborsiamo il periodo restante, salvo dove la sezione 5 ti dà diritto a un rimborso. Se dal tuo account dipendono clienti o vendite, scrivici.",
     },
     { type: "heading", level: 2, text: "3. Eventi" },
     {

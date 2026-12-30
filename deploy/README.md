@@ -159,4 +159,33 @@ git checkout <known-good-sha>
 ./deploy/deploy-staging.sh --skip-pull   # or deploy-prod.sh
 ```
 
-Keep Docker volume backups for Postgres separately (`docker volume` / Contabo snapshots).
+To undo damage to the data, see Backups.
+
+## Backups
+
+`deploy/backup.sh` copies production to Backblaze B2 with restic every night at 03:17 server time, encrypted on the server. A copy holds the database, `apps/core/.env`, `apps/api/.env` and `deploy/env.prod.local`. fbx keeps no uploaded files on disk. Staging is not copied.
+
+Once, as root in the production clone:
+
+```bash
+sudo ./deploy/backup.sh setup
+```
+
+It asks for a Backblaze application key (Read and Write, limited to the fbx bucket) and an e-mail for failures, checks the bucket, makes the first copy and writes `/etc/cron.d/fbx-backup`. The bucket must be Private, with Lifecycle Settings on "Keep only the last version of the file": restic only hides expired files there, and this rule deletes them a day later. Keep Object Lock off.
+
+**It shows the backup password once. Keep it outside the server. Without it no copy can be opened.**
+
+| | |
+| --- | --- |
+| Settings, with the keys | `/etc/fbx/backup.env` |
+| How long copies stay | `BACKUP_KEEP_DAYS` there, 30 by default, 89 at most. /privacy states it, so change both |
+| Last result | `/var/lib/fbx-backup/last-run.log` |
+| See the copies | `sudo ./deploy/backup.sh list` |
+| Prove that a copy restores, without touching production | `sudo ./deploy/backup.sh test [ID]` (every nightly run does it too) |
+| Go back to a copy | `sudo ./deploy/backup.sh restore [ID]` |
+
+`restore` stops the site, saves the present state as a copy tagged `before-restore`, and prepares the old data beside the live database. It swaps them only when everything worked. Accounts closed since the copy are deleted again (`concepts/account-closure.md`). Payments made since the copy exist only at Stripe and must be compared by hand.
+
+**New server:** clone `main`, run `setup` and type the backup password when it asks. It brings the `.env` files back. Then run `deploy-prod.sh`, `backup.sh restore` and `backup.sh setup` again for the cron.
+
+Limits: up to a day of data can be lost. The failure e-mail goes through core and Resend, so nothing arrives when core is down or cron does not run at all. The key on the server can delete the copies, so whoever takes over the server can too.

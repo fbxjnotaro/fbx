@@ -213,6 +213,7 @@
       "label": "Profil",
       "settings": "Entdecken-Einstellungen",
       "sell": "Tickets verkaufen",
+      "account": "Dein Konto",
       "signOut": "Abmelden",
       "devPreview": "Entwicklervorschau · nicht angemeldet"
     }
@@ -381,20 +382,16 @@
     "location": {
       "button": "Suchgebiet und Standort",
       "finding": "Deine Region wird ermittelt…",
-      "yourArea": "Deine Region",
       "myLocation": "Dein Standort",
       "mapArea": "Kartenausschnitt",
       "yourAddress": "Deine Adresse",
-      "fallbackArea": "Standardgebiet",
-      "fallbackPrecision": "Region nicht erkannt · Stadt wählen",
       "km": "{km} km",
       "mode": {
-        "approximate": "Ungefähres Gebiet (IP)",
+        "default": "Stadt wählen",
         "precise": "Genauer Standort",
         "manual": "Gewähltes Gebiet",
         "address": "Profiladresse"
-      },
-      "deniedApproximate": "Standort abgelehnt · ungefähr per IP"
+      }
     },
     "map": {
       "label": "Eventkarte",
@@ -455,8 +452,8 @@
       "useInterests": "Meine Interessen verwenden",
       "error": "Events konnten gerade nicht geladen werden.",
       "retry": "Erneut versuchen",
-      "denied": "Der genaue Standort ist aus. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
-      "unavailable": "Dein genauer Standort ist nicht verfügbar. Entdecke Events rund um deinen ungefähren Standort oder wähle ein Gebiet.",
+      "denied": "Der genaue Standort ist aus. Die Karte startet in Rapperswil. Wähle ein Gebiet oder speichere deine Adresse.",
+      "unavailable": "Dein genauer Standort ist nicht verfügbar. Die Karte startet in Rapperswil. Wähle ein Gebiet oder speichere deine Adresse.",
       "chooseArea": "Gebiet wählen"
     },
     "plusNotice": "{count, plural, one {# Event} other {# Events}} mit gratis Essen oder Getränken im Umkreis von 50 km in den nächsten 90 Tagen.",
@@ -762,6 +759,50 @@
         "unavailable": "Der Ticketverkauf ist noch nicht verfügbar.",
         "failed": "Das hat nicht geklappt. Versuche es erneut."
       }
+    }
+  },
+  "account": {
+    "metadataTitle": "Dein Konto · Functional Box",
+    "title": "Dein Konto",
+    "email": "E-Mail-Adresse",
+    "close": {
+      "title": "Konto löschen",
+      "loading": "Wird geladen…",
+      "loadFailed": "Das lässt sich gerade nicht laden.",
+      "retry": "Erneut versuchen",
+      "intro": "Wenn du dein Konto löschst, passiert sofort Folgendes:",
+      "profile": "Wir löschen dein Profil, deine Adresse, deine Interessen und deine Anmeldedaten.",
+      "events": "Wir löschen {count, plural, one {dein Event} other {deine # Events}}, auch veröffentlichte.",
+      "plusPaid": "fbx Plus endet und wir entfernen deine Karte. Dir wird nichts mehr belastet. Die bis {day} bezahlte Zeit verfällt und wird nicht erstattet.",
+      "plusUnpaid": "fbx Plus endet und wir entfernen deine Karte. Die offene Verlängerung musst du nicht bezahlen.",
+      "payments": "Nur die Zahlungsbelege bewahren wir 10 Jahre auf, weil das Gesetz es verlangt. Sie enthalten weder deinen Namen noch deine E-Mail-Adresse.",
+      "plusHint": "Willst du die bezahlte Zeit noch nutzen, kündige zuerst das Abo und lösche dein Konto später. Willst du innerhalb der 14 Tage dein Geld zurück, schreib vor dem Löschen an {email}.",
+      "final": "Das lässt sich nicht rückgängig machen.",
+      "send": "Code per E-Mail senden",
+      "codeSent": "Wir haben einen Code an {email} gesendet. Er gilt 15 Minuten.",
+      "code": "Code aus der E-Mail",
+      "confirm": "Konto endgültig löschen",
+      "working": "Bitte warten…",
+      "sendAgain": "Neuen Code senden",
+      "blocked": {
+        "admin": "Das ist das Admin-Konto von fbx. Es kann hier nicht gelöscht werden.",
+        "business": "Von deinem Geschäft hängen Kunden, Verkäufe oder ein Auszahlungskonto ab. Schreib von der E-Mail-Adresse deines Kontos an {email}. Wir klären das mit dir und löschen dann das Konto.",
+        "membership": "Du hast eine bezahlte Mitgliedschaft bei einem Geschäft. Schreib von der E-Mail-Adresse deines Kontos an {email}. Wir beenden sie mit dir und löschen dann das Konto.",
+        "no_email": "Dein Konto hat keine E-Mail-Adresse, an die wir einen Code senden könnten. Schreib an {email}."
+      },
+      "errors": {
+        "codeInvalid": "Dieser Code ist falsch. Nach 5 falschen Codes brauchst du einen neuen.",
+        "codeExpired": "Dieser Code gilt nicht mehr. Sende einen neuen.",
+        "tooMany": "Zu viele Versuche. Warte bitte und versuche es später erneut.",
+        "signedOut": "Du bist nicht mehr angemeldet. Melde dich an und komm auf diese Seite zurück.",
+        "failed": "Das hat nicht geklappt. Dein Konto wurde nicht gelöscht. Versuche es erneut."
+      }
+    },
+    "closed": {
+      "metadataTitle": "Konto gelöscht · Functional Box",
+      "title": "Dein Konto wurde gelöscht",
+      "body": "Du bist überall abgemeldet. Zur Bestätigung schicken wir dir eine letzte E-Mail.",
+      "home": "Zur Startseite"
     }
   },
   "offer": {

@@ -213,6 +213,7 @@
       "label": "Profilo",
       "settings": "Preferenze di scoperta",
       "sell": "Vendi biglietti",
+      "account": "Il tuo account",
       "signOut": "Esci",
       "devPreview": "Anteprima sviluppatore · non connesso"
     }
@@ -381,20 +382,16 @@
     "location": {
       "button": "Area di ricerca e posizione",
       "finding": "Ricerca della tua zona…",
-      "yourArea": "La tua zona",
       "myLocation": "La tua posizione",
       "mapArea": "Area della mappa",
       "yourAddress": "Il tuo indirizzo",
-      "fallbackArea": "Area predefinita",
-      "fallbackPrecision": "Zona non rilevata · scegli una città",
       "km": "{km} km",
       "mode": {
-        "approximate": "Area approssimativa (IP)",
+        "default": "Scegli una città",
         "precise": "Posizione precisa",
         "manual": "Area scelta",
         "address": "Indirizzo del profilo"
-      },
-      "deniedApproximate": "Posizione negata · approssimativa tramite IP"
+      }
     },
     "map": {
       "label": "Mappa degli eventi",
@@ -455,8 +452,8 @@
       "useInterests": "Usa i miei interessi",
       "error": "Al momento non riusciamo a caricare gli eventi.",
       "retry": "Riprova",
-      "denied": "La posizione precisa è disattivata. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
-      "unavailable": "La tua posizione precisa non è disponibile. Esplora intorno alla tua posizione approssimativa o scegli un’area.",
+      "denied": "La posizione precisa è disattivata. La mappa si apre a Rapperswil. Scegli un’area o salva il tuo indirizzo.",
+      "unavailable": "La tua posizione precisa non è disponibile. La mappa si apre a Rapperswil. Scegli un’area o salva il tuo indirizzo.",
       "chooseArea": "Scegli un’area"
     },
     "plusNotice": "{count, plural, one {# evento} other {# eventi}} con cibo o bevande gratis entro 50 km nei prossimi 90 giorni.",
@@ -762,6 +759,50 @@
         "unavailable": "La vendita di biglietti non è ancora disponibile.",
         "failed": "Non ha funzionato. Riprova."
       }
+    }
+  },
+  "account": {
+    "metadataTitle": "Il tuo account · Functional Box",
+    "title": "Il tuo account",
+    "email": "Indirizzo e-mail",
+    "close": {
+      "title": "Elimina account",
+      "loading": "Caricamento…",
+      "loadFailed": "Al momento non riusciamo a caricare questa parte.",
+      "retry": "Riprova",
+      "intro": "Se elimini il tuo account, succede subito questo:",
+      "profile": "Eliminiamo il tuo profilo, il tuo indirizzo, i tuoi interessi e i dati di accesso.",
+      "events": "Eliminiamo {count, plural, one {il tuo evento} other {i tuoi # eventi}}, anche se pubblicati.",
+      "plusPaid": "fbx Plus termina e togliamo la tua carta. Non ti verrà addebitato più nulla. Il periodo pagato fino al {day} va perso e non viene rimborsato.",
+      "plusUnpaid": "fbx Plus termina e togliamo la tua carta. Non devi pagare il rinnovo in sospeso.",
+      "payments": "Conserviamo solo i documenti dei pagamenti, per 10 anni, perché la legge lo richiede. Non contengono il tuo nome né il tuo indirizzo e-mail.",
+      "plusHint": "Se vuoi usare il periodo già pagato, disdici prima l’abbonamento ed elimina l’account più tardi. Se vuoi il rimborso entro i 14 giorni, scrivi a {email} prima di eliminarlo.",
+      "final": "Non si può annullare.",
+      "send": "Invia il codice via e-mail",
+      "codeSent": "Abbiamo inviato un codice a {email}. Vale 15 minuti.",
+      "code": "Codice ricevuto via e-mail",
+      "confirm": "Elimina per sempre",
+      "working": "Attendi…",
+      "sendAgain": "Invia un nuovo codice",
+      "blocked": {
+        "admin": "Questo è l’account amministratore di fbx. Non si può eliminare qui.",
+        "business": "Dalla tua attività dipendono clienti, vendite o un conto per gli accrediti. Scrivi a {email} dall’indirizzo e-mail del tuo account. Sistemiamo tutto con te e poi eliminiamo l’account.",
+        "membership": "Hai un abbonamento a pagamento presso un’attività. Scrivi a {email} dall’indirizzo e-mail del tuo account. Lo chiudiamo con te e poi eliminiamo l’account.",
+        "no_email": "Il tuo account non ha un indirizzo e-mail a cui inviare un codice. Scrivi a {email}."
+      },
+      "errors": {
+        "codeInvalid": "Questo codice è sbagliato. Dopo 5 codici sbagliati te ne serve uno nuovo.",
+        "codeExpired": "Questo codice non vale più. Inviane uno nuovo.",
+        "tooMany": "Troppi tentativi. Attendi e riprova più tardi.",
+        "signedOut": "Non sei più connesso. Accedi di nuovo e torna su questa pagina.",
+        "failed": "Non ha funzionato. Il tuo account non è stato eliminato. Riprova."
+      }
+    },
+    "closed": {
+      "metadataTitle": "Account eliminato · Functional Box",
+      "title": "Il tuo account è stato eliminato",
+      "body": "Sei disconnesso ovunque. Ti inviamo un’ultima e-mail di conferma.",
+      "home": "Alla pagina iniziale"
     }
   },
   "offer": {

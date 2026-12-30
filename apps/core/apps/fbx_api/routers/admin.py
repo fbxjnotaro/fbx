@@ -6,7 +6,7 @@ from apps.fbx_api.deps import require_admin
 from apps.fbx_api.routers.events import _event_to_response
 from apps.fbx_api.schemas import AdminAccountResponse, AdminBusinessResponse, AdminEventResponse
 from fbx_platform.database import get_db
-from fbx_platform.models import Business, Event, EventSource, EventStatus, User, UserRole
+from fbx_platform.models import Business, Event, EventSource, EventStatus, User, UserRole, UserStatus
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -59,7 +59,7 @@ def list_admin_users(
     _admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> list[AdminAccountResponse]:
-    stmt = select(User)
+    stmt = select(User).where(User.status != UserStatus.deleted)
     text = (q or "").strip()
     if text:
         pattern = f"%{text}%"

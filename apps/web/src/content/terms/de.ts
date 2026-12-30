@@ -29,7 +29,7 @@ export const termsDe: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Um dein Konto zu schließen, schreib uns von der E-Mail-Adresse des Kontos. Das ersetzt die Kündigung von fbx Plus nicht, also kündige zuerst.",
+      text: "Du kannst dein Konto jederzeit selbst löschen: functionalbox.com/account. Du bestätigst es mit einem Code per E-Mail. Dann löschen wir das Konto und deine Events endgültig. Hast du fbx Plus, endet es sofort und dir wird nichts mehr belastet. Die restliche Zeit erstatten wir nicht, außer wo dir Abschnitt 5 Geld zurückgibt. Hängen Kunden oder Verkäufe von deinem Konto ab, schreib uns.",
     },
     { type: "heading", level: 2, text: "3. Events" },
     {

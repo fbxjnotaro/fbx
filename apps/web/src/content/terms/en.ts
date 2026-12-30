@@ -29,7 +29,7 @@ export const termsEn: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "To close your account, write to us from the e-mail address of the account. Closing it does not replace cancelling fbx Plus, so cancel first.",
+      text: "You can delete your account yourself at any time at functionalbox.com/account. We confirm it with a code by e-mail, then delete the account and your events for good. If you have fbx Plus, it ends at once and you are not charged again. We do not refund the remaining time, except where section 5 gives you money back. If customers or sales depend on your account, write to us.",
     },
     { type: "heading", level: 2, text: "3. Events" },
     {
