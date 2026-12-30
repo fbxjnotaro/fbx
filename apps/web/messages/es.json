@@ -300,6 +300,8 @@
       "memberLimitHint": "0 significa ilimitado.",
       "price": "Precio",
       "priceHint": "0 significa entrada gratuita. Déjalo vacío si no conoces el precio. Publicar siempre es gratis.",
+      "sellTickets": "Vender entradas en fbx",
+      "sellTicketsHint": "Solo CHF, desde CHF 0.50, IVA incluido. Las entradas salen a la venta cuando Stripe te ha verificado y el evento termina en un plazo de 80 días.",
       "currency": "Moneda",
       "freeEntry": "Entrada gratuita",
       "freeFood": "Comida gratis",
@@ -524,7 +526,9 @@
       "joinUnavailable": "La inscripción desde la web aún no está disponible.",
       "joinDemo": "Acción de demostración. No se realizó ninguna inscripción.",
       "organizerPage": "Ver la página del organizador",
-      "openInMaps": "Abrir en Google Maps"
+      "openInMaps": "Abrir en Google Maps",
+      "soldBy": "Vendido por",
+      "buyTicket": "Comprar entrada"
     },
     "mobileNav": {
       "label": "Navegación móvil",
@@ -682,7 +686,8 @@
       "details": "Tus datos",
       "status": "Estado",
       "payments": "Pagos",
-      "payouts": "Transferencias"
+      "payouts": "Transferencias",
+      "tax": "Datos fiscales"
     },
     "start": {
       "intro": "Vende entradas para tus eventos en CHF. Primero dinos quién vende. Después, nuestro socio de pagos Stripe comprueba tus datos aquí, en esta página.",
@@ -725,6 +730,34 @@
       "title": "Cuándo recibes tu dinero",
       "rule": "fbx libera las transferencias 3 días después de que un admin confirme que el evento se celebró.",
       "noEarly": "No puedes retirar dinero antes."
+    },
+    "tax": {
+      "title": "Datos fiscales para tus facturas",
+      "intro": "Opcional. Puedes vender sin UID y sin IVA.",
+      "legalName": "Nombre legal",
+      "street": "Calle y número",
+      "postalCode": "Código postal",
+      "city": "Localidad",
+      "uid": "UID",
+      "uidHint": "Formato CHE-123.456.788",
+      "registered": "¿Inscrito en el IVA?",
+      "yes": "Sí",
+      "no": "No",
+      "rate": "Tipo de IVA de tus entradas",
+      "rates": {
+        "810": "8.1 % general",
+        "260": "2.6 % reducido",
+        "380": "3.8 % alojamiento",
+        "0": "Exento"
+      },
+      "responsibility": "Tú eliges el tipo y eres responsable de él.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "invalidUid": "Este UID no es válido.",
+      "addressIncomplete": "Indica calle, código postal y localidad juntos.",
+      "taxDetailsIncomplete": "El IVA necesita el nombre legal, la dirección y el UID."
     },
     "secondFactor": {
       "setupTitle": "Protege tu cuenta de vendedor",
@@ -775,6 +808,7 @@
       "events": "Eliminamos {count, plural, one {tu evento} other {tus # eventos}}, también los publicados.",
       "plusPaid": "fbx Plus termina y quitamos tu tarjeta. No se te cobrará nada más. El tiempo pagado hasta el {day} se pierde y no se reembolsa.",
       "plusUnpaid": "fbx Plus termina y quitamos tu tarjeta. No debes la renovación pendiente.",
+      "tickets": "Pierdes {count, plural, one {tu entrada} other {tus # entradas}} para próximos eventos. El dinero no se devuelve.",
       "payments": "Solo guardamos los comprobantes de pago, durante 10 años, porque la ley lo exige. No contienen tu nombre ni tu correo electrónico.",
       "plusHint": "Si quieres aprovechar el tiempo pagado, cancela primero el plan y elimina la cuenta más tarde. Si quieres que te devolvamos el dinero dentro de los 14 días, escribe a {email} antes de eliminarla.",
       "final": "Esto no se puede deshacer.",
@@ -955,6 +989,50 @@
       "verified": "Verified",
       "yes": "Sí",
       "no": "No"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Comprar entrada · Functional Box",
+      "title": "Comprar entrada",
+      "loading": "Cargando la entrada…",
+      "loadFailed": "No se pudo cargar esta entrada ahora.",
+      "retry": "Intentar de nuevo",
+      "soldBy": "Vendido por {seller}",
+      "vatIncluded": "IVA {rate} % incluido",
+      "cardTitle": "Pagar con tarjeta",
+      "pay": "Pagar {amount}",
+      "startFailed": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+      "priceChanged": "El precio ha cambiado. Revísalo y paga de nuevo.",
+      "notOnSale": "Esta entrada no está a la venta.",
+      "soldOut": "Este evento está agotado.",
+      "ownEvent": "No puedes comprar una entrada para tu propio evento.",
+      "unavailable": "Esta entrada no está disponible.",
+      "paymentFailed": "El pago no se completó. Inténtalo de nuevo.",
+      "back": "Volver al mapa"
+    },
+    "order": {
+      "metadataTitle": "Tu pedido · Functional Box",
+      "title": "Tu pedido",
+      "loading": "Cargando tu pedido…",
+      "loadFailed": "No se pudo cargar este pedido ahora.",
+      "retry": "Intentar de nuevo",
+      "notFound": "No encontramos este pedido.",
+      "confirming": "Confirmando el pago…",
+      "confirmingBody": "Suele tardar unos segundos. Puedes quedarte en esta página.",
+      "slow": "Está tardando más de lo habitual. No pagues otra vez: te escribimos en cuanto se confirme el pago.",
+      "backToCheckout": "Volver al pago",
+      "paid": "Pagado",
+      "canceled": "Este pedido se canceló.",
+      "buyAgain": "Comprar de nuevo",
+      "event": "Evento",
+      "date": "Fecha",
+      "place": "Lugar",
+      "soldBy": "Vendido por",
+      "amount": "Importe",
+      "vat": "de los cuales IVA",
+      "invoiceNumber": "Número de factura",
+      "invoice": "Descargar factura (PDF)"
     }
   }
 }

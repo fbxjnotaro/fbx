@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from fbx_platform.config import get_settings
-from fbx_platform.models import EventFeeDisplayMode, UserRole
+from fbx_platform.models import Business, EventFeeDisplayMode, User, UserRole
+
+
+class EventPaymentError(HTTPException):
+    def __init__(self, detail: str, code: int = status.HTTP_422_UNPROCESSABLE_ENTITY) -> None:
+        super().__init__(status_code=code, detail=detail)
 
 
 @dataclass(frozen=True)
@@ -65,3 +74,22 @@ def quote_event_ticket(
         fee_percent=fee_percent,
         display_mode=mode,
     )
+
+
+def quote_sample_ticket(
+    db: Session,
+    *,
+    owner: User,
+    business_id: uuid.UUID,
+    sample_list_price_cents: int,
+):
+    business = db.get(Business, business_id)
+    if business is None or business.owner_id != owner.id:
+        raise EventPaymentError("Business not found", status.HTTP_404_NOT_FOUND)
+    fee_percent = get_platform_fee_percent(owner.role)
+    quote = quote_event_ticket(
+        list_price_cents=sample_list_price_cents,
+        fee_percent=fee_percent,
+        display_mode=business.event_fee_display_mode,
+    )
+    return quote, business

@@ -531,6 +531,7 @@ def test_every_table_about_a_user_has_a_rule():
         "platform_subscriptions",
         "plus_subscriptions",
         "business_memberships",
+        "orders",
     }
     pointing = {
         table.name

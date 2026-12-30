@@ -30,6 +30,7 @@ from apps.fbx_api.routers import (
     plus,
     second_factor,
     sellers,
+    tickets,
     users,
     webhooks,
 )
@@ -38,6 +39,7 @@ from fbx_platform.database import SessionLocal
 from fbx_platform.event_expiry import archive_ended_published_events
 from fbx_platform.event_input import EventInputError
 from fbx_platform.plus_mail import send_new_offers
+from fbx_platform.ticket_orders import cancel_expired_orders
 
 settings = get_settings()
 
@@ -63,6 +65,22 @@ def _send_new_offers_once() -> int:
         return send_new_offers(db)
 
 
+def _cancel_expired_orders_once() -> int:
+    with SessionLocal() as db:
+        return cancel_expired_orders(db)
+
+
+async def _cancel_expired_orders_loop(interval_seconds: int) -> None:
+    while True:
+        try:
+            canceled = await asyncio.to_thread(_cancel_expired_orders_once)
+            if canceled:
+                logger.info("Canceled %s expired ticket orders", canceled)
+        except Exception:
+            logger.exception("Failed to cancel expired ticket orders")
+        await asyncio.sleep(interval_seconds)
+
+
 async def _send_new_offers_loop(interval_seconds: int) -> None:
     while True:
         try:
@@ -84,6 +102,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.plus_digest_interval_seconds > 0:
         tasks.append(
             asyncio.create_task(_send_new_offers_loop(settings.plus_digest_interval_seconds))
+        )
+    if settings.ticket_order_sweep_interval_seconds > 0:
+        tasks.append(
+            asyncio.create_task(
+                _cancel_expired_orders_loop(settings.ticket_order_sweep_interval_seconds)
+            )
         )
     try:
         yield
@@ -151,6 +175,7 @@ app.include_router(second_factor.router, prefix="/v1")
 app.include_router(account_closure.router, prefix="/v1")
 app.include_router(i18n.router, prefix="/v1")
 app.include_router(users.router, prefix="/v1")
+app.include_router(tickets.router, prefix="/v1")
 app.include_router(events.router, prefix="/v1")
 app.include_router(admin.router, prefix="/v1")
 app.include_router(businesses.router, prefix="/v1")

@@ -19,7 +19,9 @@ No route takes an account id: the account is always the one of the session cooki
 | A business nobody used yet | Deleted |
 | Unfinished Google sign-ups with the same address or Google account | Deleted |
 | Plus subscription at Stripe | Cancelled at once, no refund. The Stripe customer and its card are deleted. Stripe keeps the invoices and payments |
-| Payment records (`plus_subscriptions`, `platform_subscriptions`, `event_payments` as buyer, paid `business_memberships`) | Kept for 10 years (Swiss CO 958f). The `users` row they point to stays with status `deleted` and without e-mail, name, password, photo or language |
+| Ticket orders never paid | Voided at Stripe and deleted |
+| Paid tickets | Lost, no refund; the page says so first. The Stripe customer with the buyer's name is deleted. Stripe keeps the invoice |
+| Payment records (`plus_subscriptions`, `platform_subscriptions`, `event_payments` and paid `orders` as buyer, paid `business_memberships`) | Kept for 10 years (Swiss CO 958f). The `users` row they point to stays with status `deleted` and without e-mail, name, password, photo or language |
 | No payment record | The `users` row is deleted too |
 
 Nothing deletes the kept records after the 10 years yet. The first are due in 2037.

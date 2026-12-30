@@ -8,6 +8,9 @@ export type ClosureStatus = {
   events: number;
   plus: boolean;
   plus_paid_until: string | null;
+  /** Paid tickets for events that have not ended. */
+  tickets: number;
+  payments: boolean;
 };
 
 const BASE = "/v1/auth/account-closure";
