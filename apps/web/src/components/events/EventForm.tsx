@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -28,6 +29,31 @@ import {
   type TicketValues,
 } from "./TicketFields";
 import styles from "./events.module.css";
+
+const PinMap = dynamic(() => import("./PinMap"), { ssr: false });
+
+/** Core answers in English; these are the ones an organizer meets on this form. */
+const CORE_ERRORS: Record<string, "pinRequired" | "addressNotFound" | "endAfterStart"> = {
+  "Required to publish a public event on the map": "pinRequired",
+  "Could not resolve this address to map coordinates": "addressNotFound",
+  "Must be after from_datetime": "endAfterStart",
+};
+
+function nextDay(date: string, days = 1): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+/** An all-day event ends at the midnight after its last day. */
+function lastDay(from: string, to: string): string {
+  const end = to.slice(0, 10);
+  return to.endsWith("T00:00") && end > from.slice(0, 10) ? nextDay(end, -1) : end;
+}
+
+function endOnDay(day: string, to: string): string {
+  return to.endsWith("T00:00") ? `${nextDay(day)}T00:00` : `${day}${to.slice(10)}`;
+}
 
 type FormValues = {
   title: string;
@@ -82,7 +108,7 @@ const INLINE_ERROR_FIELDS = new Set([
 
 type Geocode =
   | { status: "idle" | "searching" | "notFound" | "failed" }
-  | { status: "found"; label: string };
+  | { status: "found"; address: string };
 
 const subscribeNever = () => () => {};
 const NO_ZONES: readonly string[] = [];
@@ -173,8 +199,12 @@ function toPayload(values: FormValues, withTickets: boolean): EventPayload {
     location: values.location.trim(),
     latitude: coordinate(values.latitude),
     longitude: coordinate(values.longitude),
-    from_datetime: values.from_datetime as WallTime,
-    to_datetime: values.to_datetime as WallTime,
+    from_datetime: (values.is_all_day
+      ? `${values.from_datetime.slice(0, 10)}T00:00`
+      : values.from_datetime) as WallTime,
+    to_datetime: (values.is_all_day
+      ? `${nextDay(lastDay(values.from_datetime, values.to_datetime))}T00:00`
+      : values.to_datetime) as WallTime,
     timezone: values.timezone,
     is_all_day: values.is_all_day,
     member_limit: Number(values.member_limit || 0),
@@ -312,6 +342,10 @@ function EventFields({
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [geocode, setGeocode] = useState<Geocode>({ status: "idle" });
+  // Set once a new event is stored as a draft, so saving again updates it.
+  const [savedId, setSavedId] = useState(eventId);
+  // Coordinates typed by hand stay when the address changes.
+  const [typedPin, setTypedPin] = useState(false);
   // Null until Core says that ticket sales are open here.
   const [hasSeller, setHasSeller] = useState<boolean | null>(null);
   const [myId, setMyId] = useState<string | null>(null);
@@ -359,6 +393,42 @@ function EventFields({
     ) : null;
   }
 
+  const pin =
+    values.latitude.trim() && values.longitude.trim()
+      ? { lat: Number(values.latitude), lng: Number(values.longitude) }
+      : null;
+  const validPin = pin && Math.abs(pin.lat) <= 90 && Math.abs(pin.lng) <= 180 ? pin : null;
+
+  function setPin(lat: number, lng: number) {
+    setValues((current) => ({ ...current, latitude: lat.toFixed(6), longitude: lng.toFixed(6) }));
+  }
+
+  function clearLocationError() {
+    setErrors((current) => ({ ...current, location: "", latitude: "", longitude: "" }));
+  }
+
+  function changeLocation(location: string) {
+    clearLocationError();
+    setValues((current) =>
+      typedPin ? { ...current, location } : { ...current, location, latitude: "", longitude: "" },
+    );
+    setGeocode({ status: "idle" });
+  }
+
+  function changeStartDay(day: string) {
+    if (!day) {
+      return;
+    }
+    setValues((current) => ({
+      ...current,
+      from_datetime: `${day}${current.from_datetime.slice(10)}`,
+      to_datetime:
+        lastDay(current.from_datetime, current.to_datetime) < day
+          ? endOnDay(day, current.to_datetime)
+          : current.to_datetime,
+    }));
+  }
+
   async function findOnMap() {
     const query = values.location.trim();
     if (!query) {
@@ -367,12 +437,10 @@ function EventFields({
     setGeocode({ status: "searching" });
     const result = await geocodePlace(query, locale);
     if (result.status === "found") {
-      setValues((current) => ({
-        ...current,
-        latitude: result.center.lat.toFixed(6),
-        longitude: result.center.lng.toFixed(6),
-      }));
-      setGeocode({ status: "found", label: result.label });
+      setPin(result.center.lat, result.center.lng);
+      setTypedPin(false);
+      clearLocationError();
+      setGeocode({ status: "found", address: result.address });
     } else {
       setGeocode({ status: result.status });
     }
@@ -385,10 +453,15 @@ function EventFields({
     setFormError(null);
     try {
       const payload = toPayload(values, canSell);
-      if (eventId) {
-        await updateEvent(eventId, payload);
-      } else {
-        await createEvent(payload);
+      const saved = savedId
+        ? await updateEvent(savedId, payload)
+        : await createEvent(payload);
+      if (payload.status === "published" && saved.status === "draft") {
+        setSavedId(saved.id);
+        setErrors({ location: t("form.addressNotFound") });
+        setFormError(t("form.savedAsDraft"));
+        setSaving(false);
+        return;
       }
       router.push(returnHref);
     } catch (error) {
@@ -397,7 +470,10 @@ function EventFields({
         const other: string[] = [];
         for (const item of error.errors) {
           if (item.field && INLINE_ERROR_FIELDS.has(item.field)) {
-            byField[item.field] ??= ticketError(item.field, item.message) ?? item.message;
+            const known = CORE_ERRORS[item.message];
+            byField[item.field] ??=
+              ticketError(item.field, item.message) ??
+              (known ? t(`form.${known}`) : item.message);
           } else {
             other.push(item.field ? `${item.field}: ${item.message}` : item.message);
           }
@@ -497,11 +573,18 @@ function EventFields({
             <label htmlFor={`${formId}-from_datetime`}>{t("form.from")}</label>
             <input
               {...field("from_datetime")}
-              type="datetime-local"
+              key={values.is_all_day ? "day" : "time"}
+              type={values.is_all_day ? "date" : "datetime-local"}
               className={styles.input}
               required
-              value={values.from_datetime}
-              onChange={(e) => set("from_datetime", e.target.value)}
+              value={
+                values.is_all_day ? values.from_datetime.slice(0, 10) : values.from_datetime
+              }
+              onChange={(e) =>
+                values.is_all_day
+                  ? changeStartDay(e.target.value)
+                  : set("from_datetime", e.target.value)
+              }
             />
             {fieldError("from_datetime")}
           </div>
@@ -509,11 +592,24 @@ function EventFields({
             <label htmlFor={`${formId}-to_datetime`}>{t("form.to")}</label>
             <input
               {...field("to_datetime")}
-              type="datetime-local"
+              key={values.is_all_day ? "day" : "time"}
+              type={values.is_all_day ? "date" : "datetime-local"}
               className={styles.input}
               required
-              value={values.to_datetime}
-              onChange={(e) => set("to_datetime", e.target.value)}
+              min={values.is_all_day ? values.from_datetime.slice(0, 10) : undefined}
+              value={
+                values.is_all_day
+                  ? lastDay(values.from_datetime, values.to_datetime)
+                  : values.to_datetime
+              }
+              onChange={(e) => {
+                const value = e.target.value;
+                if (!values.is_all_day) {
+                  set("to_datetime", value);
+                } else if (value) {
+                  set("to_datetime", endOnDay(value, values.to_datetime));
+                }
+              }}
             />
             {fieldError("to_datetime")}
           </div>
@@ -548,7 +644,7 @@ function EventFields({
                 {...field("location")}
                 className={styles.input}
                 value={values.location}
-                onChange={(e) => set("location", e.target.value)}
+                onChange={(e) => changeLocation(e.target.value)}
               />
               <button
                 type="button"
@@ -568,7 +664,8 @@ function EventFields({
               }
               aria-live="polite"
             >
-              {geocode.status === "found" && t("form.found", { place: geocode.label })}
+              {geocode.status === "idle" && !validPin && t("form.findHint")}
+              {geocode.status === "found" && t("form.found", { place: geocode.address })}
               {geocode.status === "notFound" && t("form.notFound")}
               {geocode.status === "failed" && t("form.geocodeFailed")}
             </p>
@@ -583,7 +680,10 @@ function EventFields({
               max={90}
               className={styles.input}
               value={values.latitude}
-              onChange={(e) => set("latitude", e.target.value)}
+              onChange={(e) => {
+                setTypedPin(e.target.value.trim() !== "");
+                set("latitude", e.target.value);
+              }}
             />
             {fieldError("latitude")}
           </div>
@@ -597,10 +697,28 @@ function EventFields({
               max={180}
               className={styles.input}
               value={values.longitude}
-              onChange={(e) => set("longitude", e.target.value)}
+              onChange={(e) => {
+                setTypedPin(e.target.value.trim() !== "");
+                set("longitude", e.target.value);
+              }}
             />
             {fieldError("longitude")}
           </div>
+          {validPin && (
+            <div className={`${styles.field} ${styles.wide}`}>
+              <PinMap position={validPin} label={t("form.pinLabel")} onMove={setPin} />
+              <p className={styles.hint}>
+                {t("form.pinHint")}{" "}
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${validPin.lat}&mlon=${validPin.lng}#map=17/${validPin.lat}/${validPin.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("form.viewOnMap")}
+                </a>
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
