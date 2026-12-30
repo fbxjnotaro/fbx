@@ -272,6 +272,9 @@ ENV
   restic cat config </dev/null >/dev/null 2>&1 || code=$?
   if [[ "$code" -eq 10 && "$recovering" -eq 0 ]]; then
     restic init </dev/null
+  elif [[ "$code" -eq 10 ]]; then
+    rm -f "$ENV_FILE"
+    die "ainda não há cópias neste bucket. Corra o setup de novo e, na senha do backup, carregue só em Enter."
   elif [[ "$code" -eq 12 ]]; then
     # A new random password must not be kept: the next setup has to ask for the real one.
     rm -f "$ENV_FILE"
