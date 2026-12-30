@@ -1,6 +1,7 @@
 import type { AppLocale } from "@/i18n/routing";
 import { coreRequest, type RowError } from "@/lib/core-api";
 import type { EventKind } from "@/lib/map-home/types";
+import type { TicketMode } from "@/lib/tickets/tickets-api";
 
 export type EventStatus = "draft" | "published" | "archived" | "pending_outreach";
 
@@ -14,6 +15,13 @@ export type EventSource = "user" | "imported" | "partner_feed";
 export type MediaPlatform = "instagram" | "facebook" | "youtube";
 export type MediaStatus = "pending" | "approved" | "rejected";
 export type EventMedia = { url: string; platform: MediaPlatform; status: MediaStatus };
+
+export type EventTickets = {
+  mode: TicketMode;
+  url: string | null;
+  commission_bps: number | null;
+  fee_on_top: boolean;
+};
 
 export type OrganizerEvent = {
   id: string;
@@ -47,7 +55,10 @@ export type OrganizerEvent = {
   source?: EventSource;
   source_locale: AppLocale;
   external_id: string | null;
-  business_id: string | null;
+  /** Like `media`: only for one event, and only for who can edit it. */
+  tickets: EventTickets | null;
+  /** Whether the list of tickets and reservations has a use: it sells, or somebody has a place. */
+  has_sales: boolean;
 };
 
 export type EventPayload = {
@@ -74,7 +85,8 @@ export type EventPayload = {
   status: EventStatus;
   media_urls: string[];
   media_rules_accepted: boolean;
-  business_id?: string | null;
+  /** Left out: unchanged. Null: no tickets. */
+  tickets?: Partial<EventTickets> | null;
 };
 
 type BulkRow = {

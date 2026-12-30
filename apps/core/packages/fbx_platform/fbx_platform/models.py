@@ -115,6 +115,19 @@ class ReportReason(str, enum.Enum):
     other = "other"
 
 
+class TicketMode(str, enum.Enum):
+    """How people get into the event. Null: the organizer offers nothing on fbx."""
+
+    # By card on fbx. fbx keeps its commission and pays the seller out after the event.
+    fbx = "fbx"
+    # Straight to the organizer, with the organizer's own TWINT payment link.
+    twint = "twint"
+    # Reserved on fbx, paid at the door if it costs anything.
+    on_site = "on_site"
+    # On the organizer's own ticket shop.
+    external = "external"
+
+
 class TranslationStatus(str, enum.Enum):
     source = "source"
     machine = "machine"
@@ -432,6 +445,15 @@ class Event(Base):
     source_locale: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
     listing_credits_spent: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     commission_bps: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    ticket_mode: Mapped[TicketMode | None] = mapped_column(
+        _string_enum(TicketMode, "ticket_mode"), nullable=True
+    )
+    # The organizer's TWINT payment link, or the page of the ticket shop.
+    ticket_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    # What fbx keeps of a ticket sold by card. Apart from commission_bps, which an import overwrites.
+    ticket_commission_bps: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # True: the visitor pays the commission on top of the price. False: it comes out of the price.
+    ticket_fee_on_top: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -924,6 +946,12 @@ class Order(Base):
     )
     invoice_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # When the event was to end at the time of the sale. Moving it earlier brings no money earlier.
+    event_ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # The payout that brings the seller's share to the bank. Null: still held.
+    payout_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("ticket_payouts.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     confirmation_sent_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -937,6 +965,82 @@ class Order(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+
+class TicketPayout(Base):
+    """The seller's share of the tickets of one event, sent to the seller's bank after the event.
+
+    The row and its orders are saved before Stripe is called, so a crash cannot pay twice.
+    """
+
+    __tablename__ = "ticket_payouts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("connect_sellers.business_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    stripe_payout_id: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    # waiting, until the money is available at Stripe. Then what Stripe says about the payout.
+    status: Mapped[str] = mapped_column(String(16), default="waiting", nullable=False)
+    # Stripe answers a repeated key with the first answer, so a refused try needs a new key.
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class Reservation(Base):
+    """A place that fbx takes no money for: paid to the organizer by TWINT or at the door."""
+
+    __tablename__ = "reservations"
+    __table_args__ = (
+        Index(
+            "uq_reservations_active",
+            "event_id",
+            "user_id",
+            unique=True,
+            postgresql_where=text("status IN ('reserved','paid')"),
+            sqlite_where=text("status IN ('reserved','paid')"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("events.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    mode: Mapped[TicketMode] = mapped_column(_string_enum(TicketMode, "ticket_mode"), nullable=False)
+    # reserved, paid (the organizer says so, fbx cannot see it) or canceled.
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    # Null: the organizer gave no price.
+    amount_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    locale: Mapped[str] = mapped_column(String(8), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    @property
+    def code(self) -> str:
+        """What the visitor and the organizer both see, also on the TWINT payment."""
+        return f"FBX-{self.id.hex[:8].upper()}"
 
 
 class EventPayment(Base):

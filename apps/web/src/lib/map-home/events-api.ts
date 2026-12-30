@@ -1,3 +1,4 @@
+import { TICKET_MODES } from "@/lib/tickets/tickets-api";
 import { matchesAnyTag } from "./filters";
 import { demoEventsAround } from "./mock-events";
 import { distanceKm } from "./location";
@@ -155,10 +156,16 @@ function parseTicket(raw: unknown): DiscoveryEvent["ticket"] {
     return null;
   }
   const ticket = raw as Json;
-  if (typeof ticket.event_id !== "string" || typeof ticket.seller_name !== "string") {
+  const mode = TICKET_MODES.find((known) => known === ticket.mode);
+  if (typeof ticket.event_id !== "string" || typeof ticket.seller_name !== "string" || !mode) {
     return null;
   }
-  return { eventId: ticket.event_id, sellerName: ticket.seller_name };
+  const shopUrl =
+    typeof ticket.url === "string" && ticket.url.startsWith("https://") ? ticket.url : null;
+  if (mode === "external" && !shopUrl) {
+    return null;
+  }
+  return { eventId: ticket.event_id, mode, sellerName: ticket.seller_name, shopUrl };
 }
 
 const SEARCH_PAGE_SIZE = 100;

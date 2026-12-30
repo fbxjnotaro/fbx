@@ -200,12 +200,33 @@ A signed-in person with a verified e-mail becomes a seller at `/sell` on the web
 | `POST /v1/sellers/{business_id}/account-session` | Client secret for the embedded components. Only the business owner; everyone else gets 403, admins too |
 | `PUT /v1/sellers/{business_id}/tax-details` | Optional legal name, address, UID and MWST rate for invoices. The owner only |
 
-An event is on sale when it is published, public, linked to the seller's business (`business_id`), priced in CHF at 50 cents or more, not ended, and ending within 80 days, and the seller is active for card payments and transfers. One person holds one ticket per event. The buyer pays by card on `/tickets/{eventId}`. Core creates a destination-charge invoice with the seller as issuer, `on_behalf_of` the seller, and `TICKET_COMMISSION_BPS` (default 1000) taken from the price including MWST. `invoice.paid` on `/v1/webhooks/stripe` marks the order paid and sends the confirmation in the buyer's language (`de`, `en`, `es`, `fr` or `it`). A pending order holds the seat for 30 minutes.
+The organizer picks one way to sell per event (`tickets` in `POST`/`PATCH /v1/events`, stored as `events.ticket_mode`):
+
+| `mode` | What happens | Who has the money |
+|---|---|---|
+| `fbx` | Card payment on fbx. `commission_bps` from `TICKET_COMMISSION_BPS` (default 1000) to 5000, and `fee_on_top`: added to the price or taken out of it | Stripe holds the seller's share until 3 days after the event |
+| `twint` | Reservation, then the organizer's own TWINT payment link (`url`) with amount and code filled in | The organizer. fbx sees no payment, so the organizer confirms it |
+| `on_site` | Reservation, paid at the door if it costs anything | The organizer |
+| `external` | A link (`url`) to the organizer's ticket shop | The shop |
+
+TWINT rules read on 30 December 2026: a private account may not receive money for commercial sales (terms for the app, 1.8), and the QR sticker of a merchant may not be used online. That is why fbx takes neither a mobile number nor a QR picture, only the payment link of a business (`https://go.twint.ch/1/e/tw?tw=acq.…`).
+
+All four are closed unless Stripe runs with test keys, so nothing opens in production before the go-live decision.
+
+An event sells by card when it is published, public, priced in CHF at 50 cents or more, not ended, and ending within 80 days, and the seller is active for card payments and transfers. One person holds one ticket per event. The visitor sees the full price everywhere, commission included. The buyer pays on `/tickets/{eventId}`. Core creates a destination-charge invoice with the seller as issuer and `on_behalf_of` the seller. `invoice.paid` on `/v1/webhooks/stripe` marks the order paid and sends the confirmation in the buyer's language (`de`, `en`, `es`, `fr` or `it`). A pending order holds the seat for 30 minutes.
+
+**Payouts** (`ticket_payouts.py`, every `TICKET_PAYOUT_INTERVAL_SECONDS`): one payout per event, 3 days after its end. Core first asks Stripe about each payment. Refunded, partly refunded and disputed ones are left out, and so are events their owner took down. If the balance is not available yet, the payout waits. Stripe holds money 90 days at most, so a sold event cannot move beyond 80 days after its first sale.
+
+**Not built:** a refund button (refund in the Stripe Dashboard with "reverse transfer"), and taking money back from the seller for a dispute after the payout. Stripe always debits fbx for a dispute. A payout the bank returns is logged as an error and needs a person.
 
 | API | Purpose |
 |-----|---------|
 | `GET /v1/events/{event_id}/ticket` | Price, seller, and whether the ticket can be bought |
 | `POST /v1/events/{event_id}/orders` | `{ amount_cents, locale }` → `{ order_id, client_secret }` |
+| `POST /v1/events/{event_id}/reservations` | `{ amount_cents, locale }`: a place for `twint` and `on_site` |
+| `POST /v1/reservations/{id}/paid` | The organizer confirms the payment |
+| `POST /v1/reservations/{id}/cancel` | The visitor while unpaid, or the organizer |
+| `GET /v1/events/{event_id}/sales` | For the organizer: names, codes, amounts, commission and payout |
 | `GET /v1/orders/{id}` | The buyer's order |
 | `GET /v1/orders/{id}/invoice.pdf` | The invoice PDF, after payment |
 

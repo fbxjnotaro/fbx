@@ -8,7 +8,15 @@ import { CoreApiError } from "@/lib/core-api";
 import { formatPrice } from "@/lib/plus/format";
 import { fetchTicket, formatTicketDate, startOrder, type TicketPage } from "@/lib/tickets/tickets-api";
 import { CardForm } from "@/components/plus/CardForm";
+import { PlaceReservation } from "./PlaceReservation";
 import styles from "@/components/plus/plus.module.css";
+
+const REFUSED = {
+  price_changed: "priceChanged",
+  sold_out: "soldOut",
+  not_on_sale: "notOnSale",
+  own_event: "ownEvent",
+} as const;
 
 export function TicketCheckout({ eventId }: { eventId: string }) {
   const t = useTranslations("tickets.checkout");
@@ -65,6 +73,7 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
   const amount = price === null ? "" : formatPrice(price, ticket.currency, locale);
   const blocked = ticket.unavailable;
   const canPay =
+    ticket.mode === "fbx" &&
     !blocked && price !== null && ticket.publishable_key && ticket.seller_account_id && ticket.order?.status !== "paid";
 
   function onStartFailed(error: unknown): string | null {
@@ -106,8 +115,8 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
         <h2 className={styles.panelTitle}>{ticket.event.name}</h2>
         <p>{formatTicketDate(ticket.event, locale)}</p>
         {ticket.event.location && <p>{ticket.event.location}</p>}
-        <p>{t("soldBy", { seller: ticket.seller_name })}</p>
-        {amount && <p className={styles.amount}>{amount}</p>}
+        {ticket.seller_name && <p>{t("soldBy", { seller: ticket.seller_name })}</p>}
+        {!!price && <p className={styles.amount}>{amount}</p>}
         {ticket.vat_rate_bps ? (
           <p className={styles.muted}>{t("vatIncluded", { rate: ticket.vat_rate_bps / 100 })}</p>
         ) : null}
@@ -116,12 +125,25 @@ export function TicketCheckout({ eventId }: { eventId: string }) {
             {notice}
           </p>
         )}
-        {blocked && (
+        {blocked && !ticket.reservation && (
           <p className={styles.problem} role="status">
             {blocked === "sold_out" ? t("soldOut") : blocked === "own_event" ? t("ownEvent") : t("notOnSale")}
           </p>
         )}
       </section>
+      {(ticket.reservation || ticket.mode === "twint" || ticket.mode === "on_site") && (
+        <PlaceReservation
+          ticket={ticket}
+          onChanged={() => {
+            setNotice(null);
+            load();
+          }}
+          onRefused={(reason) => {
+            setNotice(t(REFUSED[reason]));
+            load();
+          }}
+        />
+      )}
       {canPay && (
         <section className={styles.panel} aria-labelledby="ticket-card">
           <h2 id="ticket-card" className={styles.panelTitle}>

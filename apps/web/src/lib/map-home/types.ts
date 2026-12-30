@@ -1,3 +1,5 @@
+import type { TicketMode } from "@/lib/tickets/tickets-api";
+
 export type LatLng = { lat: number; lng: number };
 
 export const EVENT_KINDS = ["sport", "fitness", "wellness", "community"] as const;
@@ -54,7 +56,8 @@ export type DiscoveryEvent = {
   offerHidden: boolean;
   source: EventSource;
   isDemo: boolean;
-  ticket: { eventId: string; sellerName: string } | null;
+  /** `shopUrl` is the organizer's own ticket shop. Without it, the ticket page on fbx takes over. */
+  ticket: { eventId: string; mode: TicketMode; sellerName: string; shopUrl: string | null } | null;
 };
 
 export const MIN_RADIUS_KM = 1;
