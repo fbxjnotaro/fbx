@@ -446,6 +446,35 @@
       "notFound": "Impossibile caricare questo evento.",
       "import": "Impossibile verificare questo file. Riprova.",
       "hasPlaces": "Non è possibile eliminare questo evento: qualcuno ha un posto o un biglietto."
+    },
+    "share": {
+      "open": "Condividi su Instagram",
+      "title": "Condividi su Instagram",
+      "close": "Chiudi",
+      "image": "Immagine per il tuo post: {title}",
+      "loading": "Preparazione dell’immagine…",
+      "imageFailed": "Non è stato possibile creare l’immagine.",
+      "retry": "Riprova",
+      "captionLabel": "Didascalia (puoi modificarla)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nDettagli: {link}",
+      "share": "Copia la didascalia e condividi",
+      "download": "Scarica l’immagine",
+      "copy": "Copia la didascalia",
+      "copied": "Didascalia copiata.",
+      "copyFailed": "Non è stato possibile copiare la didascalia. Seleziona il testo e copialo.",
+      "shareFailed": "La condivisione non ha funzionato. Scarica l’immagine e copia la didascalia.",
+      "after": "Pubblicato? Incolla il link del post nell’evento: dopo il nostro controllo può comparire sulla pagina dell’evento.",
+      "addLink": "Aggiungi il link",
+      "phoneSteps": {
+        "s1": "Tocca il pulsante qui sotto: la didascalia viene copiata e si apre il menu di condivisione.",
+        "s2": "Scegli Instagram.",
+        "s3": "Incolla la didascalia e pubblica."
+      },
+      "computerSteps": {
+        "s1": "Scarica l’immagine e copia la didascalia.",
+        "s2": "Su Instagram, crea un nuovo post con l’immagine.",
+        "s3": "Incolla la didascalia e pubblica."
+      }
     }
   },
   "mapHome": {

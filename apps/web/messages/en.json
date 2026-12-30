@@ -446,6 +446,35 @@
       "notFound": "We couldn’t load this event.",
       "import": "We couldn’t check this file. Try again.",
       "hasPlaces": "We couldn’t delete this event because people hold a place or have bought a ticket."
+    },
+    "share": {
+      "open": "Share on Instagram",
+      "title": "Share on Instagram",
+      "close": "Close",
+      "image": "Picture for your post: {title}",
+      "loading": "Preparing the picture…",
+      "imageFailed": "The picture could not be made.",
+      "retry": "Try again",
+      "captionLabel": "Caption (you can change it)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nDetails: {link}",
+      "share": "Copy caption and share",
+      "download": "Download picture",
+      "copy": "Copy caption",
+      "copied": "Caption copied.",
+      "copyFailed": "The caption could not be copied. Select the text and copy it.",
+      "shareFailed": "Sharing did not work. Download the picture and copy the caption.",
+      "after": "Published? Paste the link of your post into the event, and it can appear on the event page once we have checked it.",
+      "addLink": "Add the link",
+      "phoneSteps": {
+        "s1": "Tap the button below: the caption is copied and the share menu opens.",
+        "s2": "Choose Instagram.",
+        "s3": "Paste the caption and publish."
+      },
+      "computerSteps": {
+        "s1": "Download the picture and copy the caption.",
+        "s2": "On Instagram, start a new post with the picture.",
+        "s3": "Paste the caption and publish."
+      }
     }
   },
   "mapHome": {

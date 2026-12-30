@@ -332,6 +332,28 @@ textarea.input {
   background: white;
 }
 
+.shareImage {
+  display: block;
+  width: min(260px, 100%);
+  height: auto;
+  margin: 0 auto 14px;
+  border-radius: 10px;
+}
+
+textarea.caption {
+  min-height: 170px;
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+
+.shareSteps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .dialog::backdrop {
   background: #102d2780;
 }
