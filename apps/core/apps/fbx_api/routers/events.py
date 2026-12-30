@@ -213,6 +213,40 @@ def _owned_event(db: Session, event_id: UUID, user: User) -> Event:
     return event
 
 
+def _fill_pin(values: dict[str, Any]) -> bool:
+    """Look `location` up when no coordinates came. True when the address was not found."""
+    query = location_text(values)
+    if not query or not both_coordinates_blank(values):
+        return False
+    found = geocode_place(query, locale=str(values.get("source_locale") or "en"))
+    if found:
+        values["latitude"], values["longitude"] = found
+    return found is None
+
+
+def _lookup_errors(errors: list[RowError], row: int | None) -> list[RowError]:
+    """Name the address as the problem, not the two coordinates nobody typed."""
+    if not any(error.message == _PIN_REQUIRED for error in errors):
+        return errors
+    others = [error for error in errors if error.message != _PIN_REQUIRED]
+    return [*others, RowError(row=row, field="location", message=_LOOKUP_FAILED)]
+
+
+def _parse_with_pin(values: dict[str, Any], may_draft: bool) -> EventInput:
+    """With `may_draft`, an event whose address is not found is kept as a draft."""
+    lookup_failed = _fill_pin(values)
+    try:
+        return parse_event(values)
+    except EventInputError as exc:
+        if not lookup_failed:
+            raise
+        only_pin = all(error.message == _PIN_REQUIRED for error in exc.errors)
+        if may_draft and only_pin:
+            values.pop("active", None)
+            return parse_event({**values, "status": EventStatus.draft})
+        raise EventInputError(_lookup_errors(exc.errors, None)) from None
+
+
 def _assert_external_id_free(
     db: Session, owner_id: str, data: EventInput, event_id: UUID | None = None
 ) -> None:
@@ -389,33 +423,15 @@ def bulk_upsert_events(
     row_of_external_id: dict[str, int] = {}
     for sheet_row in rows:
         values = dict(sheet_row.values)
-        lookup_failed = False
-        if both_coordinates_blank(values):
-            query = location_text(values)
-            if query:
-                found = geocode_place(
-                    query, locale=str(values.get("source_locale") or "en")
-                )
-                if found:
-                    values["latitude"], values["longitude"] = found
-                else:
-                    lookup_failed = True
+        lookup_failed = _fill_pin(values)
         try:
             data = parse_event(values, sheet_row.sheet_row)
             if source != EventSource.user:
                 data = settle_imported_offer(data, sheet_row.sheet_row)
         except EventInputError as exc:
-            if lookup_failed and any(error.message == _PIN_REQUIRED for error in exc.errors):
-                errors.extend(error for error in exc.errors if error.message != _PIN_REQUIRED)
-                errors.append(
-                    RowError(
-                        row=sheet_row.sheet_row,
-                        field="location",
-                        message=_LOOKUP_FAILED,
-                    )
-                )
-            else:
-                errors.extend(exc.errors)
+            errors.extend(
+                _lookup_errors(exc.errors, sheet_row.sheet_row) if lookup_failed else exc.errors
+            )
             continue
 
         if data.external_id in row_of_external_id:
@@ -564,7 +580,7 @@ def create_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EventResponse:
-    data = parse_event(body)
+    data = _parse_with_pin(dict(body), may_draft=True)
     _assert_external_id_free(db, user.id, data)
     event = Event(owner_id=user.id)
     apply_input(event, data)
@@ -585,7 +601,11 @@ def update_event(
     db: Session = Depends(get_db),
 ) -> EventResponse:
     event = _owned_event(db, event_id, user)
-    data = parse_event(merge_patch(input_from_event(event), body))
+    # A published event is never taken off the map by an address that is not found.
+    data = _parse_with_pin(
+        merge_patch(input_from_event(event), body),
+        may_draft=event.status != EventStatus.published,
+    )
     if event.source != EventSource.user:
         data = settle_imported_offer(data)
     _assert_external_id_free(db, event.owner_id, data, event.id)

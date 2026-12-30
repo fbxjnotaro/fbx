@@ -423,3 +423,16 @@ textarea.input {
   font-size: 18px;
   font-weight: 700;
 }
+
+.pinMap {
+  height: 240px;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.pin {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #ff603e;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
