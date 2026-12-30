@@ -446,6 +446,35 @@
       "notFound": "Impossible de charger cet événement.",
       "import": "Impossible de vérifier ce fichier. Réessayez.",
       "hasPlaces": "Impossible de supprimer cet événement : des personnes ont une place ou un billet."
+    },
+    "share": {
+      "open": "Partager sur Instagram",
+      "title": "Partager sur Instagram",
+      "close": "Fermer",
+      "image": "Image pour votre publication : {title}",
+      "loading": "Préparation de l’image…",
+      "imageFailed": "L’image n’a pas pu être créée.",
+      "retry": "Réessayer",
+      "captionLabel": "Légende (vous pouvez la modifier)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nInfos : {link}",
+      "share": "Copier la légende et partager",
+      "download": "Télécharger l’image",
+      "copy": "Copier la légende",
+      "copied": "Légende copiée.",
+      "copyFailed": "La légende n’a pas pu être copiée. Sélectionnez le texte et copiez-le.",
+      "shareFailed": "Le partage n’a pas fonctionné. Téléchargez l’image et copiez la légende.",
+      "after": "C’est publié ? Collez le lien de votre publication dans l’événement : après notre vérification, elle peut apparaître sur la page de l’événement.",
+      "addLink": "Ajouter le lien",
+      "phoneSteps": {
+        "s1": "Touchez le bouton ci-dessous : la légende est copiée et le menu de partage s’ouvre.",
+        "s2": "Choisissez Instagram.",
+        "s3": "Collez la légende et publiez."
+      },
+      "computerSteps": {
+        "s1": "Téléchargez l’image et copiez la légende.",
+        "s2": "Sur Instagram, créez une publication avec l’image.",
+        "s3": "Collez la légende et publiez."
+      }
     }
   },
   "mapHome": {

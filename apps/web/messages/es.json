@@ -446,6 +446,35 @@
       "notFound": "No pudimos cargar este evento.",
       "import": "No pudimos comprobar este archivo. Inténtalo de nuevo.",
       "hasPlaces": "No se puede eliminar este evento porque alguien tiene una plaza o una entrada."
+    },
+    "share": {
+      "open": "Compartir en Instagram",
+      "title": "Compartir en Instagram",
+      "close": "Cerrar",
+      "image": "Imagen para tu publicación: {title}",
+      "loading": "Preparando la imagen…",
+      "imageFailed": "No se pudo crear la imagen.",
+      "retry": "Reintentar",
+      "captionLabel": "Texto de la publicación (puedes cambiarlo)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nMás información: {link}",
+      "share": "Copiar texto y compartir",
+      "download": "Descargar imagen",
+      "copy": "Copiar texto",
+      "copied": "Texto copiado.",
+      "copyFailed": "No se pudo copiar el texto. Selecciónalo y cópialo.",
+      "shareFailed": "No se pudo compartir. Descarga la imagen y copia el texto.",
+      "after": "¿Ya está publicado? Pega el enlace de tu publicación en el evento: después de revisarlo, puede aparecer en la página del evento.",
+      "addLink": "Añadir el enlace",
+      "phoneSteps": {
+        "s1": "Toca el botón de abajo: se copia el texto y se abre el menú para compartir.",
+        "s2": "Elige Instagram.",
+        "s3": "Pega el texto y publica."
+      },
+      "computerSteps": {
+        "s1": "Descarga la imagen y copia el texto.",
+        "s2": "En Instagram, crea una publicación nueva con la imagen.",
+        "s3": "Pega el texto y publica."
+      }
     }
   },
   "mapHome": {
