@@ -137,7 +137,19 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
     offerHidden: event.free_offer === null,
     source: parseSource(event),
     isDemo: false,
+    ticket: parseTicket(event.ticket),
   };
+}
+
+function parseTicket(raw: unknown): DiscoveryEvent["ticket"] {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const ticket = raw as Json;
+  if (typeof ticket.event_id !== "string" || typeof ticket.seller_name !== "string") {
+    return null;
+  }
+  return { eventId: ticket.event_id, sellerName: ticket.seller_name };
 }
 
 const SEARCH_PAGE_SIZE = 100;

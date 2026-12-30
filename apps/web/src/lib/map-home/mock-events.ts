@@ -3,7 +3,7 @@ import type { DiscoveryEvent, LatLng } from "./types";
 
 type DemoSeed = Omit<
   DiscoveryEvent,
-  "position" | "distanceKm" | "startsAt" | "endsAt" | "offerHidden" | "isDemo"
+  "position" | "distanceKm" | "startsAt" | "endsAt" | "offerHidden" | "isDemo" | "ticket"
 > & {
   northKm: number;
   eastKm: number;
@@ -135,6 +135,7 @@ export function demoEventsAround(center: LatLng, radiusKm: number, now: Date): D
       endsAt: new Date(startsAt.getTime() + durationMinutes * 60_000),
       offerHidden: false,
       isDemo: true,
+      ticket: null,
     };
   }).filter((event) => event.distanceKm <= radiusKm);
 }

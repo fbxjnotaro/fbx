@@ -7,7 +7,6 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fbx_platform.event_payment_service import apply_event_ticket_payment
 from fbx_platform.models import (
     Business,
     BusinessMembership,
@@ -93,9 +92,6 @@ def apply_checkout_session_completed(db: Session, session: dict) -> None:
         db.add(membership)
         db.commit()
         return
-
-    if kind == "event_ticket":
-        apply_event_ticket_payment(db, session=session)
 
 
 def checkout_session_is_paid(session: dict) -> bool:

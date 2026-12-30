@@ -32,7 +32,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   // These pages belong to an account, so they have no guest preview.
   const previewable =
-    allowDevPreview && !["/plus", "/sell", "/account"].some((path) => pathname.startsWith(path));
+    allowDevPreview &&
+    !["/plus", "/sell", "/account", "/tickets", "/orders"].some((path) => pathname.startsWith(path));
   const allowed = auth.status === "signedIn" || (previewable && auth.status === "signedOut");
   const mustLeave = !previewable && auth.status === "signedOut";
 
@@ -40,7 +41,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     if (mustLeave) {
       rememberReturn(pathname + (pathname === "/plus" ? "" : window.location.search));
       router.replace("/login");
-    } else if (allowed && pathname.startsWith("/plus")) {
+    } else if (
+      allowed &&
+      (pathname.startsWith("/plus") || pathname.startsWith("/tickets") || pathname.startsWith("/orders"))
+    ) {
       forgetReturn();
     }
   }, [mustLeave, allowed, pathname, router]);

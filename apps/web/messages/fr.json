@@ -300,6 +300,8 @@
       "memberLimitHint": "0 signifie illimité.",
       "price": "Prix",
       "priceHint": "0 signifie entrée libre. Laissez vide si le prix est inconnu. La publication est toujours gratuite.",
+      "sellTickets": "Vendre des billets sur fbx",
+      "sellTicketsHint": "CHF uniquement, dès CHF 0.50, TVA comprise. Les billets sont en vente dès que Stripe vous a vérifié et que l’événement se termine dans les 80 jours.",
       "currency": "Devise",
       "freeEntry": "Entrée libre",
       "freeFood": "Repas offert",
@@ -524,7 +526,9 @@
       "joinUnavailable": "L’inscription depuis le web n’est pas encore disponible.",
       "joinDemo": "Action de démonstration. Aucune inscription n’a été effectuée.",
       "organizerPage": "Voir la page de l’organisateur",
-      "openInMaps": "Ouvrir dans Google Maps"
+      "openInMaps": "Ouvrir dans Google Maps",
+      "soldBy": "Vendu par",
+      "buyTicket": "Acheter un billet"
     },
     "mobileNav": {
       "label": "Navigation mobile",
@@ -682,7 +686,8 @@
       "details": "Vos informations",
       "status": "Statut",
       "payments": "Paiements",
-      "payouts": "Versements"
+      "payouts": "Versements",
+      "tax": "Données fiscales"
     },
     "start": {
       "intro": "Vendez des billets pour vos événements en CHF. Indiquez d’abord qui vend. Notre partenaire de paiement Stripe vérifie ensuite vos informations ici, sur cette page.",
@@ -725,6 +730,34 @@
       "title": "Quand vous recevez votre argent",
       "rule": "fbx libère les versements 3 jours après qu’un admin a confirmé que l’événement a eu lieu.",
       "noEarly": "Vous ne pouvez pas retirer d’argent plus tôt."
+    },
+    "tax": {
+      "title": "Données fiscales pour vos factures",
+      "intro": "Facultatif. Vous pouvez vendre sans IDE et sans TVA.",
+      "legalName": "Nom légal",
+      "street": "Rue et numéro",
+      "postalCode": "NPA",
+      "city": "Localité",
+      "uid": "IDE",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Assujetti à la TVA ?",
+      "yes": "Oui",
+      "no": "Non",
+      "rate": "Taux de TVA pour vos billets",
+      "rates": {
+        "810": "8.1 % taux normal",
+        "260": "2.6 % taux réduit",
+        "380": "3.8 % hébergement",
+        "0": "Exonéré"
+      },
+      "responsibility": "Vous choisissez le taux et en êtes responsable.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "failed": "Cela n’a pas marché. Réessayez.",
+      "invalidUid": "Cet IDE n’est pas valide.",
+      "addressIncomplete": "Indiquez la rue, le NPA et la localité ensemble.",
+      "taxDetailsIncomplete": "La TVA exige le nom légal, l’adresse et l’IDE."
     },
     "secondFactor": {
       "setupTitle": "Protégez votre compte vendeur",
@@ -775,6 +808,7 @@
       "events": "Nous supprimons {count, plural, one {votre événement} other {vos # événements}}, y compris les événements publiés.",
       "plusPaid": "fbx Plus s’arrête et nous retirons votre carte. Vous ne serez plus débité. La période payée jusqu’au {day} est perdue et n’est pas remboursée.",
       "plusUnpaid": "fbx Plus s’arrête et nous retirons votre carte. Vous ne devez pas le renouvellement impayé.",
+      "tickets": "Vous perdez {count, plural, one {votre billet} other {vos # billets}} pour des événements à venir. L’argent n’est pas remboursé.",
       "payments": "Nous conservons seulement les justificatifs de paiement, pendant 10 ans, car la loi l’exige. Ils ne contiennent ni votre nom ni votre adresse e-mail.",
       "plusHint": "Pour profiter de la période payée, résiliez d’abord l’abonnement et supprimez votre compte plus tard. Pour être remboursé dans les 14 jours, écrivez à {email} avant de le supprimer.",
       "final": "Cette action est définitive.",
@@ -955,6 +989,50 @@
       "verified": "Verified",
       "yes": "Oui",
       "no": "Non"
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Acheter un billet · Functional Box",
+      "title": "Acheter un billet",
+      "loading": "Chargement du billet…",
+      "loadFailed": "Impossible de charger ce billet pour le moment.",
+      "retry": "Réessayer",
+      "soldBy": "Vendu par {seller}",
+      "vatIncluded": "TVA {rate} % incluse",
+      "cardTitle": "Payer par carte",
+      "pay": "Payer {amount}",
+      "startFailed": "Le paiement n’a pas pu démarrer. Réessayez.",
+      "priceChanged": "Le prix a changé. Vérifiez-le et payez à nouveau.",
+      "notOnSale": "Ce billet n’est pas en vente.",
+      "soldOut": "Cet événement est complet.",
+      "ownEvent": "Vous ne pouvez pas acheter un billet pour votre propre événement.",
+      "unavailable": "Ce billet n’est pas disponible.",
+      "paymentFailed": "Le paiement n’a pas abouti. Réessayez.",
+      "back": "Retour à la carte"
+    },
+    "order": {
+      "metadataTitle": "Votre commande · Functional Box",
+      "title": "Votre commande",
+      "loading": "Chargement de votre commande…",
+      "loadFailed": "Impossible de charger cette commande pour le moment.",
+      "retry": "Réessayer",
+      "notFound": "Cette commande est introuvable.",
+      "confirming": "Confirmation du paiement…",
+      "confirmingBody": "Cela prend en général quelques secondes. Vous pouvez rester sur cette page.",
+      "slow": "Cela prend plus de temps que d’habitude. Ne payez pas une seconde fois : nous vous écrivons dès que le paiement est confirmé.",
+      "backToCheckout": "Retour au paiement",
+      "paid": "Payé",
+      "canceled": "Cette commande a été annulée.",
+      "buyAgain": "Acheter à nouveau",
+      "event": "Événement",
+      "date": "Date",
+      "place": "Lieu",
+      "soldBy": "Vendu par",
+      "amount": "Montant",
+      "vat": "dont TVA",
+      "invoiceNumber": "Numéro de facture",
+      "invoice": "Télécharger la facture (PDF)"
     }
   }
 }

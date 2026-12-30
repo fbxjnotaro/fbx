@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -11,16 +10,14 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from fbx_platform.config import get_settings
 from fbx_platform.event_expiry import as_utc, utc_now
-from fbx_platform.mailer import send_email
+from fbx_platform.mailer import one_line, send_email, web
 from fbx_platform.models import Event, PlusNotice, PlusSubscription, User, UserProfile
 from fbx_platform.plus import in_zone, is_active, offers_on_map
 
 logger = logging.getLogger(__name__)
 
 _EVENTS_PER_EMAIL = 10
-_LINK = re.compile(r"https?://\S+")
 
 
 def send_payment_received(
@@ -36,8 +33,8 @@ def send_payment_received(
         f"Thank you. We received your payment for fbx Plus.\n\n"
         f"Plan: {_plan(subscription)}\nPaid: {_amount(invoice, 'amount_paid')}{number}\n"
         f"Next renewal: {_day(subscription.current_period_end)}\n\n"
-        f"See events with free food or drinks: {_web('explore')}\n"
-        f"Manage or cancel your plan: {_web('plus')}",
+        f"See events with free food or drinks: {web('explore')}\n"
+        f"Manage or cancel your plan: {web('plus')}",
     )
 
 
@@ -52,7 +49,7 @@ def send_payment_failed(
         f"Your card did not accept the renewal of fbx Plus ({_plan(subscription)}, "
         f"{_amount(invoice, 'amount_due')}).\n\n"
         "Until it is paid, your account works as a free account.\n\n"
-        f"Update your card: {_web('plus')}",
+        f"Update your card: {web('plus')}",
     )
 
 
@@ -67,7 +64,7 @@ def send_cancelled(
         "Functional Box: fbx Plus cancelled",
         f"Your fbx Plus plan will not renew. You keep access until {until}, "
         "then your account goes back to free.\n\n"
-        f"Changed your mind? Keep your plan: {_web('plus')}",
+        f"Changed your mind? Keep your plan: {web('plus')}",
     )
 
 
@@ -127,9 +124,9 @@ def _new_offers_email(events: list[Event]) -> tuple[str, str]:
     return (
         f"Functional Box: {count} {noun} with free food or drinks near you",
         f"{listed}{more}\n\n"
-        f"Open the map: {_web('explore')}\n\n"
+        f"Open the map: {web('explore')}\n\n"
         "You get this e-mail because you have fbx Plus. "
-        f"To stop it, remove your address: {_web('plus')}",
+        f"To stop it, remove your address: {web('plus')}",
     )
 
 
@@ -142,13 +139,7 @@ def _event_lines(event: Event) -> str:
     lines = [event.name, f"{when}, {event.location}" if event.location else when, kinds.capitalize()]
     if event.free_offer:
         lines.append(event.free_offer)
-    return "\n".join(_one_line(line) for line in lines)
-
-
-def _one_line(text: str) -> str:
-    """Organizer text goes to other people's inboxes, so it carries no links."""
-    line = " ".join(_LINK.sub("", text).split())
-    return line if len(line) <= 200 else f"{line[:199]}…"
+    return "\n".join(one_line(line) for line in lines)
 
 
 def _send_once(db: Session, keys: list[str], to: str | None, subject: str, body: str) -> bool:
@@ -179,7 +170,3 @@ def _amount(invoice: dict, field: str) -> str:
 
 def _day(value: datetime | None) -> str:
     return f"{value.day} {value:%B %Y}" if value else "the end of the paid period"
-
-
-def _web(page: str) -> str:
-    return f"{get_settings().public_web_url.rstrip('/')}/{page}"
