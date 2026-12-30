@@ -7,7 +7,7 @@ export const privacyDe: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Zuletzt aktualisiert: 29. Dezember 2026",
+      text: "Zuletzt aktualisiert: 30. Dezember 2026",
     },
     { type: "heading", level: 2, text: "Kurz gesagt" },
     {

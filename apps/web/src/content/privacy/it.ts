@@ -7,7 +7,7 @@ export const privacyIt: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Ultimo aggiornamento: 29 dicembre 2026",
+      text: "Ultimo aggiornamento: 30 dicembre 2026",
     },
     { type: "heading", level: 2, text: "In breve" },
     {
