@@ -8,6 +8,26 @@ import { googleMapsDirectionsUrl } from "@/lib/map-home/google-maps";
 import { kindKey, type DiscoveryEvent } from "@/lib/map-home/types";
 import styles from "./event-page.module.css";
 
+/** Its kind, and who it comes from in words. */
+export function useEventTexts(event: DiscoveryEvent) {
+  const t = useTranslations("mapHome");
+  const { source } = event;
+  const sourceText =
+    source.kind === "imported"
+      ? [
+          source.addedByAdmin && t("details.addedByAdmin"),
+          t("details.sourceImported", { name: source.name }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : source.addedByAdmin
+        ? t("details.addedByAdmin")
+        : source.host
+          ? `${t("details.sourceFunctionalBox")} · ${t("details.hostedBy", { host: source.host })}`
+          : t("details.sourceFunctionalBox");
+  return { kind: kindKey(event.kind), sourceText };
+}
+
 /** One event in full: the same in the window on the map and on the page behind the link. */
 export function EventDetails({
   event,
@@ -36,27 +56,13 @@ export function EventDetails({
   const locale = useLocale();
   const { price, source } = event;
   const benefits = benefitsOf(event);
-  const kind = kindKey(event.kind);
+  const { kind, sourceText } = useEventTexts(event);
   const priceText =
     price.kind === "free"
       ? t("details.free")
       : price.kind === "paid"
         ? formatPaidPrice(price, locale)
         : t("details.priceUnknown");
-  const sourceText =
-    source.kind === "imported"
-      ? [
-          source.addedByAdmin && t("details.addedByAdmin"),
-          t("details.sourceImported", { name: source.name }),
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : source.addedByAdmin
-        ? t("details.addedByAdmin")
-        : source.host
-          ? `${t("details.sourceFunctionalBox")} · ${t("details.hostedBy", { host: source.host })}`
-          : t("details.sourceFunctionalBox");
-
   return (
     <article>
       <header className={styles.hero} data-kind={kind}>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Icon } from "@/components/Icon";
+import { useTouchLayout } from "@/hooks/use-touch-layout";
 import type { Benefit, EventKind, Filters } from "@/lib/map-home/types";
 import styles from "./map-home.module.css";
 
@@ -21,6 +23,7 @@ export function DiscoveryFilters({
   onLocked: () => void;
 }) {
   const t = useTranslations("mapHome");
+  const touch = useTouchLayout();
   const showingAll = filters.kind === null && filters.benefits.size === 0;
 
   function toggleBenefit(benefit: Benefit) {
@@ -51,6 +54,7 @@ export function DiscoveryFilters({
           aria-pressed={filters.kind === kind}
           onClick={() => onChange({ ...filters, kind: filters.kind === kind ? null : kind })}
         >
+          {touch && <Icon name={kind} size={18} />}
           {t(`kinds.${kind}`)}
         </button>
       ))}

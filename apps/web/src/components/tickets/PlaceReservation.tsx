@@ -9,7 +9,9 @@ import {
   reservePlace,
   type TicketPage,
 } from "@/lib/tickets/tickets-api";
+import { Icon } from "@/components/Icon";
 import styles from "@/components/plus/plus.module.css";
+import touchStyles from "./checkout.module.css";
 
 /** A place that fbx takes no money for: TWINT to the organizer, or paid at the event. */
 export function PlaceReservation({
@@ -126,17 +128,26 @@ export function PlaceReservation({
               ? t("onSite")
               : t("free")}
       </p>
+      <p className={touchStyles.code}>
+        <Icon name="ticket" />
+        <span>
+          <b>{t("codeSoon")}</b>
+          {t("showCode")}
+        </span>
+      </p>
       {failure}
-      <button
-        type="button"
-        className={`${styles.button} ${styles.primary}`}
-        disabled={busy}
-        onClick={() =>
-          void run(() => reservePlace(ticket.event.id, ticket.price_cents, locale))
-        }
-      >
-        {mode === "twint" ? t("reserveTwint") : t("reserve")}
-      </button>
+      <div className={touchStyles.payBar}>
+        <button
+          type="button"
+          className={`${styles.button} ${styles.primary}`}
+          disabled={busy}
+          onClick={() =>
+            void run(() => reservePlace(ticket.event.id, ticket.price_cents, locale))
+          }
+        >
+          {mode === "twint" ? t("reserveTwint") : t("reserve")}
+        </button>
+      </div>
     </section>
   );
 }

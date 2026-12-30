@@ -62,7 +62,15 @@ export type DiscoveryEvent = {
 
 export const MIN_RADIUS_KM = 1;
 export const MAX_RADIUS_KM = 100;
-export const DEFAULT_RADIUS_KM = 50;
+export const DEFAULT_RADIUS_KM = 10;
+export const RADIUS_STEPS_KM = [10, 25, 50, 100] as const;
+/** With fewer events than this, the map offers a wider search. */
+export const FEW_EVENTS = 5;
+
+/** The next step up, or null at the widest. */
+export function widerRadius(km: number): number | null {
+  return RADIUS_STEPS_KM.find((step) => step > km) ?? null;
+}
 
 export type LocationMode = "default" | "precise" | "manual" | "address";
 

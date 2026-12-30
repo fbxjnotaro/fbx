@@ -212,13 +212,16 @@
       "label": "Main navigation",
       "explore": "Explore",
       "events": "Events",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "myEvents": "My events",
+      "account": "Account"
     },
     "profile": {
       "settings": "Discovery settings",
       "sell": "Sell tickets",
       "account": "Your account",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "plusActive": "Active"
     }
   },
   "dashboard": {
@@ -259,7 +262,8 @@
       "newTab": "(opens in a new tab)",
       "page": "View page",
       "tickets": "Tickets",
-      "photosWait": "Event saved. Your photo appears on the event page once we have approved it."
+      "photosWait": "Event saved. Your photo appears on the event page once we have approved it.",
+      "more": "More actions"
     },
     "status": {
       "draft": "Draft",
@@ -386,7 +390,13 @@
           "price_cents": "Tickets cost at least CHF 0.50.",
           "to_datetime": "Tickets are already sold, so the event must end within 80 days of the first sale."
         }
-      }
+      },
+      "step": "Step {step} of {total}",
+      "next": "Next",
+      "previous": "Back",
+      "saveDraft": "Save draft",
+      "saveNow": "Save",
+      "coordinates": "Enter coordinates by hand"
     },
     "import": {
       "title": "Import events",
@@ -546,7 +556,9 @@
         "date": "Soonest"
       },
       "viewEvent": "View event",
-      "demoNote": "Demo events (development only). Core has no events for this area yet."
+      "demoNote": "Demo events (development only). Core has no events for this area yet.",
+      "nearby": "{count, plural, one {# event} other {# events}} nearby",
+      "few": "There are few events within {km} km right now."
     },
     "states": {
       "emptyArea": "No events within {km} km yet.",
@@ -584,7 +596,9 @@
       "denied": "Location permission was denied. Search for a city or postcode instead.",
       "unavailable": "Your device couldn’t share its location. Search for a city or postcode instead.",
       "granted": "Using your precise location.",
-      "close": "Close"
+      "close": "Close",
+      "show": "Show {count, plural, one {# event} other {# events}}",
+      "showAny": "Show events"
     },
     "settings": {
       "title": "Discovery settings",
@@ -634,15 +648,10 @@
       "soldBy": "Sold by",
       "buyTicket": "Buy ticket",
       "reservePlace": "Reserve a place",
-      "ticketShop": "To the ticket shop"
-    },
-    "mobileNav": {
-      "label": "Mobile navigation",
-      "map": "Map",
-      "list": "List",
-      "events": "Events",
-      "dashboard": "Dashboard",
-      "profile": "Profile"
+      "ticketShop": "To the ticket shop",
+      "route": "Directions",
+      "organizer": "Organizer",
+      "perPerson": "per person"
     }
   },
   "eventPage": {
@@ -1187,7 +1196,8 @@
       "ownEvent": "You cannot buy a ticket for your own event.",
       "unavailable": "This ticket is not available.",
       "paymentFailed": "The payment didn’t go through. Try again.",
-      "back": "Back to the map"
+      "back": "Back to the map",
+      "total": "Total"
     },
     "order": {
       "metadataTitle": "Your order · Functional Box",
@@ -1231,7 +1241,8 @@
       "waiting": "Once you have paid, the organizer confirms it and you get an e-mail.",
       "showCode": "Show this code at the event.",
       "cancel": "Cancel my place",
-      "confirmCancel": "Cancel your place?"
+      "confirmCancel": "Cancel your place?",
+      "codeSoon": "You get your code right away"
     },
     "sales": {
       "metadataTitle": "Tickets · Functional Box",

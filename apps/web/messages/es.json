@@ -212,13 +212,16 @@
       "label": "Navegación principal",
       "explore": "Explorar",
       "events": "Eventos",
-      "dashboard": "Panel"
+      "dashboard": "Panel",
+      "myEvents": "Mis eventos",
+      "account": "Cuenta"
     },
     "profile": {
       "settings": "Preferencias de descubrimiento",
       "sell": "Vender entradas",
       "account": "Tu cuenta",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "plusActive": "Activo"
     }
   },
   "dashboard": {
@@ -259,7 +262,8 @@
       "newTab": "(se abre en una pestaña nueva)",
       "page": "Ver página",
       "tickets": "Entradas",
-      "photosWait": "Evento guardado. Tu foto aparecerá en la página del evento cuando la hayamos aprobado."
+      "photosWait": "Evento guardado. Tu foto aparecerá en la página del evento cuando la hayamos aprobado.",
+      "more": "Más acciones"
     },
     "status": {
       "draft": "Borrador",
@@ -386,7 +390,13 @@
           "price_cents": "Una entrada cuesta al menos CHF 0.50.",
           "to_datetime": "Ya hay entradas vendidas: el evento debe terminar en los 80 días siguientes a la primera venta."
         }
-      }
+      },
+      "step": "Paso {step} de {total}",
+      "next": "Siguiente",
+      "previous": "Atrás",
+      "saveDraft": "Guardar borrador",
+      "saveNow": "Guardar",
+      "coordinates": "Introducir las coordenadas a mano"
     },
     "import": {
       "title": "Importar eventos",
@@ -546,7 +556,9 @@
         "date": "Más próximos"
       },
       "viewEvent": "Ver evento",
-      "demoNote": "Eventos de demostración (solo desarrollo). Core aún no tiene eventos para esta zona."
+      "demoNote": "Eventos de demostración (solo desarrollo). Core aún no tiene eventos para esta zona.",
+      "nearby": "{count, plural, one {# evento} other {# eventos}} cerca",
+      "few": "Ahora hay pocos eventos en un radio de {km} km."
     },
     "states": {
       "emptyArea": "Aún no hay eventos a menos de {km} km.",
@@ -584,7 +596,9 @@
       "denied": "Se denegó el permiso de ubicación. Busca una ciudad o un código postal.",
       "unavailable": "Tu dispositivo no pudo compartir su ubicación. Busca una ciudad o un código postal.",
       "granted": "Usando tu ubicación precisa.",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "show": "Ver {count, plural, one {# evento} other {# eventos}}",
+      "showAny": "Ver eventos"
     },
     "settings": {
       "title": "Preferencias de descubrimiento",
@@ -634,15 +648,10 @@
       "soldBy": "Vendido por",
       "buyTicket": "Comprar entrada",
       "reservePlace": "Reservar una plaza",
-      "ticketShop": "A la tienda de entradas"
-    },
-    "mobileNav": {
-      "label": "Navegación móvil",
-      "map": "Mapa",
-      "list": "Lista",
-      "events": "Eventos",
-      "dashboard": "Panel",
-      "profile": "Perfil"
+      "ticketShop": "A la tienda de entradas",
+      "route": "Cómo llegar",
+      "organizer": "Organizador",
+      "perPerson": "por persona"
     }
   },
   "eventPage": {
@@ -1187,7 +1196,8 @@
       "ownEvent": "No puedes comprar una entrada para tu propio evento.",
       "unavailable": "Esta entrada no está disponible.",
       "paymentFailed": "El pago no se completó. Inténtalo de nuevo.",
-      "back": "Volver al mapa"
+      "back": "Volver al mapa",
+      "total": "Total"
     },
     "order": {
       "metadataTitle": "Tu pedido · Functional Box",
@@ -1231,7 +1241,8 @@
       "waiting": "Cuando hayas pagado, el organizador lo confirma y recibes un correo.",
       "showCode": "Muestra este código en el evento.",
       "cancel": "Cancelar mi plaza",
-      "confirmCancel": "¿Cancelar tu plaza?"
+      "confirmCancel": "¿Cancelar tu plaza?",
+      "codeSoon": "Recibes tu código enseguida"
     },
     "sales": {
       "metadataTitle": "Entradas · Functional Box",

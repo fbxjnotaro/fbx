@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { Icon, type IconName } from "@/components/Icon";
 import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { useSessionUser } from "@/components/RequireAuth";
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -18,10 +19,29 @@ const NAV_ITEMS = [
   { href: "/dashboard", labelKey: "nav.dashboard" },
 ] as const;
 
+const TABS: readonly {
+  href: string;
+  labelKey: "nav.explore" | "nav.myEvents" | "nav.account";
+  icon: IconName;
+  /** Pages below the tab that do not share its address. */
+  holds: readonly string[];
+}[] = [
+  { href: "/explore", labelKey: "nav.explore", icon: "map", holds: ["/orders", "/dashboard"] },
+  { href: "/events", labelKey: "nav.myEvents", icon: "calendar", holds: [] },
+  { href: "/profile", labelKey: "nav.account", icon: "account", holds: ["/account", "/plus", "/sell"] },
+];
+
+const isUnder = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
+/** One task at a time: these pages have their own button at the bottom. */
+const isTask = (pathname: string) =>
+  isUnder(pathname, "/tickets") || pathname === "/events/new" || /^\/events\/[^/]+\/edit$/.test(pathname);
+
 const isCurrent = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined;
 
-function initialsOf(user: SessionUser | null): string {
+export function initialsOf(user: SessionUser | null): string {
   const source = user?.display_name?.trim() || user?.email?.split("@")[0] || "";
   const parts = source.split(/[\s._-]+/).filter(Boolean);
   const initials = parts
@@ -32,12 +52,76 @@ function initialsOf(user: SessionUser | null): string {
 }
 
 export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void }) {
+  const pathname = usePathname();
+  const offersPlus = useOffersPlus(useSessionUser() !== null, pathname);
+
+  return (
+    <>
+      <DesktopHeader offersPlus={offersPlus} onOpenSettings={onOpenSettings} />
+      <TouchNavigation pathname={pathname} />
+    </>
+  );
+}
+
+/** Phones and tablets: tabs at the bottom or at the side, and the way back on the pages below them. */
+function TouchNavigation({ pathname }: { pathname: string }) {
+  const t = useTranslations("appShell");
+  const current = TABS.find((tab) =>
+    [tab.href, ...tab.holds].some((href) => isUnder(pathname, href)),
+  );
+  const parent = current ?? TABS[0]!;
+  const isTop = pathname === parent.href;
+  return (
+    <>
+      {!isTop && (
+        <div className={styles.touchBar}>
+          <Link href={parent.href} className={styles.touchBack}>
+            <Icon name="back" />
+            {t(parent.labelKey)}
+          </Link>
+        </div>
+      )}
+      {!isTask(pathname) && (
+        <nav className={styles.tabs} aria-label={t("nav.label")}>
+          <Image
+            src="/favicon-on-light.svg"
+            alt=""
+            width={38}
+            height={38}
+            className={styles.tabsLogo}
+            unoptimized
+          />
+          {TABS.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={styles.tab}
+              aria-current={tab === current ? (isTop ? "page" : "true") : undefined}
+            >
+              <span className={styles.tabIcon}>
+                <Icon name={tab.icon} />
+              </span>
+              {t(tab.labelKey)}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </>
+  );
+}
+
+function DesktopHeader({
+  offersPlus,
+  onOpenSettings,
+}: {
+  offersPlus: boolean;
+  onOpenSettings?: () => void;
+}) {
   const t = useTranslations("appShell");
   const tHeader = useTranslations("header");
-  const pathname = usePathname();
   const tCommon = useTranslations("common");
+  const pathname = usePathname();
   const user = useSessionUser();
-  const offersPlus = useOffersPlus(user !== null, pathname);
 
   return (
     <header className={styles.header}>
@@ -78,25 +162,16 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
             {tCommon("logIn")}
           </Link>
         )}
-        <ProfileMenu offersPlus={offersPlus} onOpenSettings={onOpenSettings} />
+        <ProfileMenu onOpenSettings={onOpenSettings} />
       </div>
     </header>
   );
 }
 
-/** On a phone it also holds the main navigation, which has no room in the header. */
-function ProfileMenu({
-  offersPlus,
-  onOpenSettings,
-}: {
-  offersPlus: boolean;
-  onOpenSettings?: () => void;
-}) {
+function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const t = useTranslations("appShell.profile");
   const tShell = useTranslations("appShell");
-  const tHeader = useTranslations("header");
   const tCommon = useTranslations("common");
-  const pathname = usePathname();
   const user = useSessionUser();
   const plusEnabled = usePlusEnabled();
   const { signOut, status: signOutStatus } = useSignOut();
@@ -137,40 +212,17 @@ function ProfileMenu({
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className={user ? styles.avatarInitials : styles.avatarHidden}>
-          {initialsOf(user)}
-        </span>
-        <span className={user ? styles.avatarMenu : undefined}>
-          <span aria-hidden="true">☰</span> {tShell("menu")}
-        </span>
+        {user ? (
+          <span className={styles.avatarInitials}>{initialsOf(user)}</span>
+        ) : (
+          <span>
+            <span aria-hidden="true">☰</span> {tShell("menu")}
+          </span>
+        )}
       </button>
       {open && (
         <div id={menuId} role="menu" className={styles.menu}>
           {user && <div className={styles.menuEmail}>{user.email}</div>}
-          <div className={styles.menuNav} role="group" aria-label={tShell("nav.label")}>
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                role="menuitem"
-                className={styles.menuItem}
-                aria-current={isCurrent(pathname, item.href)}
-                onClick={() => setOpen(false)}
-              >
-                {tShell(item.labelKey)}
-              </Link>
-            ))}
-            {offersPlus && (
-              <Link
-                href="/pricing"
-                role="menuitem"
-                className={styles.menuItem}
-                onClick={() => setOpen(false)}
-              >
-                {tHeader("pricing")}
-              </Link>
-            )}
-          </div>
           {!user && (
             <>
               <Link href="/login" role="menuitem" className={styles.menuItem}>
