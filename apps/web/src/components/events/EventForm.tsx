@@ -527,7 +527,16 @@ function EventFields({
         return;
       }
       const waits = saved.media?.some((item) => item.status === "pending");
-      router.push(waits && returnHref === "/events" ? "/events?photos=waiting" : returnHref);
+      // Sharing is offered once, when the event goes public; later from the list.
+      const published =
+        (eventId === null || initial.status !== "published") &&
+        saved.status === "published" &&
+        saved.has_page;
+      const query = new URLSearchParams({
+        ...(waits ? { photos: "waiting" } : {}),
+        ...(published ? { share: saved.id } : {}),
+      }).toString();
+      router.push(returnHref === "/events" && query ? `/events?${query}` : returnHref);
     } catch (error) {
       if (error instanceof CoreApiError && error.errors.length > 0) {
         const byField: Record<string, string> = {};

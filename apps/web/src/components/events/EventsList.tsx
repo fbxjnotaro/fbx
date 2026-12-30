@@ -12,6 +12,7 @@ import {
   type OrganizerEvent,
 } from "@/lib/events/organizer-api";
 import { CsvGuide } from "./CsvGuide";
+import { ShareInstagram, canPromote } from "./ShareInstagram";
 import styles from "./events.module.css";
 
 type ListState =
@@ -19,12 +20,20 @@ type ListState =
   | { status: "failed"; signIn: boolean }
   | { status: "ready"; events: OrganizerEvent[] };
 
-export function EventsList({ photosWait = false }: { photosWait?: boolean }) {
+export function EventsList({
+  photosWait = false,
+  share = null,
+}: {
+  photosWait?: boolean;
+  /** The event just published: its sharing opens by itself. */
+  share?: string | null;
+}) {
   const t = useTranslations("events");
   const locale = useLocale();
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{ attempt: number; state: ListState } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(share);
   const state: ListState =
     settled?.attempt === attempt ? settled.state : { status: "loading" };
 
@@ -42,6 +51,9 @@ export function EventsList({ photosWait = false }: { photosWait?: boolean }) {
       live = false;
     };
   }, [attempt]);
+
+  const shared =
+    state.status === "ready" ? state.events.find((event) => event.id === sharing) : undefined;
 
   async function onDelete(event: OrganizerEvent) {
     if (!window.confirm(t("list.confirmDelete", { title: event.name }))) {
@@ -160,6 +172,15 @@ export function EventsList({ photosWait = false }: { photosWait?: boolean }) {
                           {t("list.page")}
                         </Link>
                       )}
+                      {canPromote(event) && (
+                        <button
+                          type="button"
+                          className={styles.button}
+                          onClick={() => setSharing(event.id)}
+                        >
+                          {t("share.open")}
+                        </button>
+                      )}
                       {event.has_sales && (
                         <Link href={`/events/${event.id}/sales`} className={styles.button}>
                           {t("list.tickets")}
@@ -183,6 +204,19 @@ export function EventsList({ photosWait = false }: { photosWait?: boolean }) {
             </tbody>
           </table>
         </div>
+      )}
+      {shared && canPromote(shared) && (
+        <ShareInstagram
+          key={shared.id}
+          event={shared}
+          onClose={() => {
+            setSharing(null);
+            // A reload must not open it again.
+            const url = new URL(window.location.href);
+            url.searchParams.delete("share");
+            window.history.replaceState(window.history.state, "", url);
+          }}
+        />
       )}
     </main>
   );

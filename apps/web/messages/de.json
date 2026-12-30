@@ -446,6 +446,35 @@
       "notFound": "Dieses Event konnte nicht geladen werden.",
       "import": "Die Datei konnte nicht geprüft werden. Versuche es erneut.",
       "hasPlaces": "Dieser Event kann nicht gelöscht werden, weil jemand einen Platz oder ein Ticket hat."
+    },
+    "share": {
+      "open": "Auf Instagram teilen",
+      "title": "Auf Instagram teilen",
+      "close": "Schliessen",
+      "image": "Bild für deinen Beitrag: {title}",
+      "loading": "Bild wird erstellt…",
+      "imageFailed": "Das Bild konnte nicht erstellt werden.",
+      "retry": "Erneut versuchen",
+      "captionLabel": "Bildunterschrift (du kannst sie ändern)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nAlle Infos: {link}",
+      "share": "Text kopieren und teilen",
+      "download": "Bild herunterladen",
+      "copy": "Text kopieren",
+      "copied": "Text kopiert.",
+      "copyFailed": "Der Text konnte nicht kopiert werden. Markiere ihn und kopiere ihn.",
+      "shareFailed": "Das Teilen hat nicht geklappt. Lade das Bild herunter und kopiere den Text.",
+      "after": "Veröffentlicht? Füge den Link deines Beitrags beim Event ein. Nach unserer Prüfung kann er auf der Event-Seite erscheinen.",
+      "addLink": "Link hinzufügen",
+      "phoneSteps": {
+        "s1": "Tippe unten auf den Knopf: Der Text wird kopiert und das Teilen-Menü öffnet sich.",
+        "s2": "Wähle Instagram.",
+        "s3": "Füge den Text ein und veröffentliche."
+      },
+      "computerSteps": {
+        "s1": "Lade das Bild herunter und kopiere den Text.",
+        "s2": "Beginne auf Instagram einen neuen Beitrag mit dem Bild.",
+        "s3": "Füge den Text ein und veröffentliche."
+      }
     }
   },
   "mapHome": {
