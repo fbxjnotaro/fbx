@@ -1,6 +1,7 @@
 /** Same in every language, so the legal texts share them. */
 export const PROVIDER_PRIVACY_LINKS = [
   { label: "Contabo", href: "https://contabo.com/en/legal/privacy" },
+  { label: "Backblaze", href: "https://www.backblaze.com/company/policy/gdpr" },
   { label: "Resend", href: "https://resend.com/legal/privacy-policy" },
   { label: "Stripe", href: "https://stripe.com/privacy" },
   { label: "Google", href: "https://policies.google.com/privacy" },

@@ -7,7 +7,7 @@ export const privacyFr: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Dernière mise à jour : 29 décembre 2026",
+      text: "Dernière mise à jour : 30 décembre 2026",
     },
     { type: "heading", level: 2, text: "En bref" },
     {
@@ -114,6 +114,7 @@ export const privacyFr: LegalDocumentContent = {
       type: "list",
       items: [
         "Contabo, Allemagne : hébergement du site et de la base de données.",
+        "Backblaze, États-Unis : copies de sauvegarde chiffrées de la base de données, stockées aux Pays-Bas. Backblaze n’a pas la clé pour les lire.",
         "Resend, États-Unis : envoi de nos e-mails. Reçoit votre adresse e-mail et le contenu de l’e-mail.",
         "Stripe, Irlande et États-Unis : paiements et comptes de vendeur.",
         "Google, Irlande et États-Unis : seulement si vous vous connectez avec Google.",
@@ -129,7 +130,7 @@ export const privacyFr: LegalDocumentContent = {
     { type: "heading", level: 2, text: "6. Données à l’étranger" },
     {
       type: "paragraph",
-      text: "La Suisse reconnaît comme adéquate la protection des données des pays de l’UE et du Royaume-Uni. Pour les États-Unis, cela ne vaut que pour les entreprises certifiées selon le Swiss-U.S. Data Privacy Framework. Stripe, Google et Cloudflare sont certifiés. Avec Resend, les clauses contractuelles types de l’UE s’appliquent, adaptées au droit suisse. Vous pouvez nous en demander une copie.",
+      text: "La Suisse reconnaît comme adéquate la protection des données des pays de l’UE et du Royaume-Uni. Pour les États-Unis, cela ne vaut que pour les entreprises certifiées selon le Swiss-U.S. Data Privacy Framework. Stripe, Google, Cloudflare et Backblaze sont certifiés. Avec Resend, les clauses contractuelles types de l’UE s’appliquent, adaptées au droit suisse. Vous pouvez nous en demander une copie.",
     },
     {
       type: "paragraph",
@@ -142,6 +143,7 @@ export const privacyFr: LegalDocumentContent = {
         "Compte, profil et événements : jusqu’à ce que vous les supprimiez. Vous pouvez supprimer votre compte vous-même à tout moment sur functionalbox.com/account. Votre profil, vos données de connexion et vos événements sont alors effacés immédiatement.",
         "Si des clients ou des ventes dépendent de votre compte, par exemple parce que vous vendez sur fbx, écrivez-nous. Nous réglons cela à la main et effaçons dans les 30 jours ce que nous pouvons effacer.",
         "Paiements : 10 ans, car le droit suisse l’exige. Si vous avez supprimé votre compte, ces données ne contiennent qu’un numéro de compte interne et les numéros de référence de Stripe, ni votre nom ni votre adresse e-mail. Stripe garde les factures et efface votre carte enregistrée.",
+        "Copies de sauvegarde : chaque nuit, nous faisons une copie chiffrée de la base de données et l’effaçons après environ 30 jours. Les données que vous avez supprimées restent dans ces copies jusque-là. Pour qu’une copie restaurée ne ramène pas un compte supprimé, nous gardons son numéro interne pendant environ 90 jours, sans votre nom ni votre adresse e-mail.",
         "Journaux du serveur : seulement tant que nous en avons besoin pour le fonctionnement et la sécurité.",
         "Une inscription avec Google que vous ne terminez pas : votre adresse e-mail et votre nom peuvent rester enregistrés jusqu’à ce que nous nettoyions ces données. Nous les effaçons plus tôt si vous le demandez.",
         "E-mails que nous avons envoyés : une copie peut rester un certain temps dans le journal de Resend.",
