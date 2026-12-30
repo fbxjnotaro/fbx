@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from openpyxl import Workbook
 
-from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended
+from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended, event_when
 from fbx_platform.event_files import EVENT_COLUMNS
 from fbx_platform.models import Event, EventStatus, User, UserRole
 
@@ -1086,3 +1086,21 @@ def test_unknown_address_is_kept_as_draft_and_never_unpublishes(
     )
     assert res.status_code == 422
     assert [e["field"] for e in res.json()["errors"]] == ["location"]
+
+
+def test_mail_date_of_an_all_day_event_names_it_and_its_hours():
+    def when(starts: str, ends: str, all_day: bool = True) -> str:
+        event = Event(
+            timezone="Europe/Zurich",
+            is_all_day=all_day,
+            starts_at=datetime.fromisoformat(f"{starts}+01:00"),
+            ends_at=datetime.fromisoformat(f"{ends}+01:00"),
+        )
+        return event_when(event, "de")
+
+    assert when("2027-01-09T09:00", "2027-01-09T18:00") == "2027-01-09 · Ganztägig · 09:00 – 18:00"
+    assert when("2027-01-09T00:00", "2027-01-10T00:00") == "2027-01-09 · Ganztägig"
+    assert when("2027-01-09T09:00", "2027-01-11T18:00") == (
+        "2027-01-09 – 2027-01-11 · Ganztägig · 09:00 – 18:00"
+    )
+    assert when("2027-01-09T09:00", "2027-01-09T18:00", all_day=False) == "2027-01-09 09:00"
