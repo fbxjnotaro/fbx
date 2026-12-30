@@ -12,6 +12,7 @@ import styles from "./admin.module.css";
 const SECTIONS = [
   { id: "overview", href: "/adminx7ua" },
   { id: "events", href: "/adminx7ua/events" },
+  { id: "fotos", href: "/adminx7ua/fotos" },
   { id: "team", href: "/adminx7ua/team" },
   { id: "konten", href: "/adminx7ua/konten" },
   { id: "crm", href: "/adminx7ua/crm" },

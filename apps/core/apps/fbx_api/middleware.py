@@ -8,7 +8,7 @@ from fbx_platform.rate_limit import check_rate_limit
 AUTH_PATH_PREFIX = "/v1/auth/"
 
 
-def _client_ip(request: Request) -> str:
+def client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         return forwarded.split(",")[0].strip()
@@ -23,7 +23,7 @@ class AuthRateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         if request.method == "POST" and request.url.path.startswith(AUTH_PATH_PREFIX):
             settings = get_settings()
-            ip = _client_ip(request)
+            ip = client_ip(request)
             if not check_rate_limit(
                 f"auth:{ip}",
                 settings.auth_rate_limit,

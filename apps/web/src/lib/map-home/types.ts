@@ -33,6 +33,8 @@ export type EventSource =
 
 export type DiscoveryEvent = {
   id: string;
+  /** Opens the public page. Demo events have none. */
+  pageId: string | null;
   kind: EventKind | null;
   title: string;
   description: string;
@@ -41,6 +43,9 @@ export type DiscoveryEvent = {
   distanceKm: number;
   startsAt: Date;
   endsAt: Date;
+  /** Where the event takes place, so its times read the same from anywhere. */
+  timeZone: string;
+  isAllDay: boolean;
   price: Price;
   perks: readonly Perk[];
   /** What is free and on which conditions. */

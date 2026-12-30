@@ -219,6 +219,21 @@ textarea.input {
   color: #24503a;
 }
 
+.photosIntro {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.photosSteps {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fbx-muted);
+}
+
 .spaced {
   margin-top: 16px;
 }

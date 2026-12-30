@@ -253,7 +253,8 @@
         "actions": "Acciones"
       },
       "csvEditor": "Editor de CSV: Modern CSV",
-      "newTab": "(se abre en una pestaña nueva)"
+      "newTab": "(se abre en una pestaña nueva)",
+      "page": "Ver página"
     },
     "status": {
       "draft": "Borrador",
@@ -275,7 +276,8 @@
         "whenWhere": "Cuándo y dónde",
         "capacity": "Plazas y precio",
         "perks": "Extras",
-        "publish": "Publicación"
+        "publish": "Publicación",
+        "photos": "Fotos o folleto"
       },
       "title": "Título",
       "description": "Descripción",
@@ -310,7 +312,21 @@
       "freeOfferHint": "Solo lo ven los miembros de fbx Plus. Lo que escribes en el título o la descripción es público.",
       "statusLabel": "Estado",
       "isPublic": "Visible para todos",
-      "publishHint": "Un evento público publicado necesita ubicación en el mapa para aparecer en Explorar."
+      "publishHint": "Un evento público publicado necesita ubicación en el mapa para aparecer en Explorar.",
+      "photos": {
+        "intro": "Muestra hasta 2 fotos o un folleto de tu evento. Las imágenes se quedan en Instagram, Facebook o YouTube: aquí solo pegas el enlace.",
+        "instagram": "Lo más fácil es Instagram: abre tu publicación pública, toca Compartir y luego Copiar enlace.",
+        "single": "Elige publicaciones con una sola imagen. Una publicación con varias imágenes las muestra todas.",
+        "review": "Revisamos cada enlace nuevo antes de que aparezca en la página del evento.",
+        "link": "Enlace {number}",
+        "status": {
+          "pending": "Pendiente de nuestra revisión.",
+          "approved": "Visible en la página del evento.",
+          "rejected": "No aceptado, por eso no se muestra. Usa otra publicación."
+        },
+        "invalid": "Usa el enlace de una sola publicación pública de Instagram, Facebook o YouTube. Los enlaces a perfiles, historias y los enlaces cortos «share» no funcionan: abre la publicación en el navegador y copia la dirección.",
+        "rules": "Puedo usar estas imágenes y no contienen nada sexual ni sexista."
+      }
     },
     "import": {
       "title": "Importar eventos",
@@ -508,8 +524,6 @@
     "details": {
       "label": "Detalles del evento",
       "close": "Cerrar detalles del evento",
-      "date": "Fecha",
-      "place": "Lugar",
       "price": "Precio",
       "benefits": "Beneficios",
       "offer": "Qué es gratis",
@@ -536,6 +550,47 @@
       "list": "Lista",
       "dashboard": "Panel",
       "profile": "Perfil"
+    }
+  },
+  "eventPage": {
+    "ended": "Este evento ya terminó.",
+    "openPage": "Abrir la página del evento",
+    "photos": {
+      "show": "Ver fotos",
+      "notice": "Las fotos están en {platforms}. Si las abres, tu dirección IP se envía allí y se pueden guardar cookies.",
+      "privacy": "Privacidad",
+      "frameTitle": "Publicación en {platform}",
+      "openOn": "Abrir en {platform}"
+    },
+    "share": {
+      "share": "Compartir",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "failed": "Copia este enlace: {link}"
+    },
+    "report": {
+      "open": "Denunciar esta página",
+      "reason": "¿Qué está mal?",
+      "choose": "Elige un motivo",
+      "reasons": {
+        "sexual": "Contenido sexual",
+        "sexist": "Contenido sexista",
+        "wrong": "Información incorrecta",
+        "other": "Otra cosa"
+      },
+      "message": "Detalles (opcional)",
+      "send": "Enviar denuncia",
+      "sent": "Gracias. Revisaremos esta página.",
+      "failed": "No se pudo enviar la denuncia. Inténtalo más tarde."
+    },
+    "invite": {
+      "text": "¿Quieres ver más eventos cerca de ti?",
+      "action": "Crear una cuenta gratis"
+    },
+    "missing": {
+      "title": "Este evento no está disponible",
+      "text": "Puede que el enlace esté mal o que el organizador haya retirado el evento.",
+      "home": "Ir a la página de inicio"
     }
   },
   "plus": {
@@ -897,7 +952,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -989,6 +1045,27 @@
       "verified": "Verified",
       "yes": "Sí",
       "no": "No"
+    },
+    "moderation": {
+      "title": "Fotos y denuncias",
+      "intro": "Los enlaces de fotos nuevos solo aparecen en la página del evento cuando los apruebas.",
+      "loading": "Cargando…",
+      "error": "No funcionó. Vuelve a cargar la página.",
+      "reports": "Denuncias ({count})",
+      "noReports": "No hay denuncias abiertas.",
+      "none": "Ninguno.",
+      "status": {
+        "pending": "Pendientes ({count})",
+        "approved": "Visibles ({count})",
+        "rejected": "Ocultos ({count})"
+      },
+      "preview": "Ver publicación",
+      "closePreview": "Cerrar publicación",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "hide": "Ocultar",
+      "hidePlatform": "Ocultar {platform}",
+      "settle": "Resuelta, borrar"
     }
   },
   "tickets": {

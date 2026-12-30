@@ -1,4 +1,6 @@
 import { coreRequest } from "@/lib/core-api";
+import { parseTimeZone } from "@/lib/map-home/events-api";
+import { formatDateRange } from "@/lib/map-home/format";
 
 export type TicketPage = {
   event: {
@@ -32,6 +34,18 @@ export type TicketOrder = {
   paid_at: string | null;
   event: TicketPage["event"] | null;
 };
+
+export function formatTicketDate(event: TicketPage["event"], locale: string): string {
+  return formatDateRange(
+    {
+      startsAt: new Date(event.starts_at),
+      endsAt: new Date(event.ends_at),
+      timeZone: parseTimeZone(event.timezone),
+      isAllDay: false,
+    },
+    locale,
+  );
+}
 
 export function fetchTicket(eventId: string): Promise<TicketPage> {
   return coreRequest(`/v1/events/${encodeURIComponent(eventId)}/ticket`);

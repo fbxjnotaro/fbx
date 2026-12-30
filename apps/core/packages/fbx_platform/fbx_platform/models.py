@@ -95,6 +95,26 @@ class EventSource(str, enum.Enum):
     partner_feed = "partner_feed"
 
 
+class MediaPlatform(str, enum.Enum):
+    instagram = "instagram"
+    facebook = "facebook"
+    youtube = "youtube"
+
+
+class MediaStatus(str, enum.Enum):
+    pending = "pending"
+    approved = "approved"
+    # Refused, or hidden after it was approved.
+    rejected = "rejected"
+
+
+class ReportReason(str, enum.Enum):
+    sexual = "sexual"
+    sexist = "sexist"
+    wrong = "wrong"
+    other = "other"
+
+
 class TranslationStatus(str, enum.Enum):
     source = "source"
     machine = "machine"
@@ -406,6 +426,9 @@ class Event(Base):
     status: Mapped[EventStatus] = mapped_column(
         _string_enum(EventStatus, "event_status"), default=EventStatus.draft, nullable=False
     )
+    # Set when fbx archived the event because it ended. Its public page then stays up, while an
+    # event that its owner archived disappears.
+    expired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     source_locale: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
     listing_credits_spent: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     commission_bps: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -426,6 +449,12 @@ class Event(Base):
         passive_deletes=True,
         lazy="selectin",
     )
+    media: Mapped[list["EventMedia"]] = relationship(
+        back_populates="event",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="EventMedia.position",
+    )
 
 
 class EventTranslation(Base):
@@ -442,6 +471,52 @@ class EventTranslation(Base):
     )
 
     event: Mapped["Event"] = relationship(back_populates="translations")
+
+
+class EventMedia(Base):
+    """A link to a public post elsewhere. Visitors see it only once the Admin approved it."""
+
+    __tablename__ = "event_media"
+    __table_args__ = (UniqueConstraint("event_id", "url", name="uq_event_media_event_url"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("events.id", ondelete="CASCADE"), nullable=False
+    )
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    platform: Mapped[MediaPlatform] = mapped_column(
+        _string_enum(MediaPlatform, "media_platform"), nullable=False
+    )
+    embed_url: Mapped[str] = mapped_column(String(4096), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[MediaStatus] = mapped_column(
+        _string_enum(MediaStatus, "media_status"), default=MediaStatus.pending, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    event: Mapped["Event"] = relationship(back_populates="media")
+
+
+class EventReport(Base):
+    """A complaint about an event page. Says nothing about who sent it. Deleted once settled."""
+
+    __tablename__ = "event_reports"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("events.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    reason: Mapped[ReportReason] = mapped_column(
+        _string_enum(ReportReason, "report_reason"), nullable=False
+    )
+    message: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    event: Mapped["Event"] = relationship()
 
 
 class PlatformSubscription(Base):

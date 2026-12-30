@@ -11,6 +11,7 @@ import {
   getEvent,
   updateEvent,
   wallTime,
+  type EventMedia,
   type EventPayload,
   type EventStatus,
   type OrganizerEvent,
@@ -43,6 +44,8 @@ type FormValues = {
   free_offer: string;
   is_public: boolean;
   status: EventStatus;
+  media_urls: [string, string];
+  media_rules_accepted: boolean;
   sell_tickets: boolean;
 };
 
@@ -63,6 +66,7 @@ const INLINE_ERROR_FIELDS = new Set([
   "currency",
   "free_entry",
   "free_offer",
+  "media_urls",
   "status",
   "business_id",
 ]);
@@ -112,6 +116,8 @@ function newEventValues(locale: AppLocale): FormValues {
     free_offer: "",
     is_public: true,
     status: "published",
+    media_urls: ["", ""],
+    media_rules_accepted: false,
     sell_tickets: false,
   };
 }
@@ -139,6 +145,8 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     free_offer: event.free_offer ?? "",
     is_public: event.is_public,
     status: event.status,
+    media_urls: [event.media?.[0]?.url ?? "", event.media?.[1]?.url ?? ""],
+    media_rules_accepted: false,
     sell_tickets: event.business_id !== null,
   };
 }
@@ -169,6 +177,8 @@ function toPayload(values: FormValues, businessId: string | null | undefined): E
     free_offer: values.free_food || values.free_drink ? values.free_offer.trim() : "",
     is_public: values.is_public,
     status: values.status,
+    media_urls: values.media_urls,
+    media_rules_accepted: values.media_rules_accepted,
     ...(businessId === undefined
       ? {}
       : { business_id: values.sell_tickets ? businessId : null }),
@@ -189,6 +199,7 @@ export function NewEventForm({ returnHref = "/events" }: { returnHref?: string }
     <EventFormFrame title={t("form.newTitle")} returnHref={returnHref}>
       <EventFields
         initial={newEventValues(locale)}
+        media={[]}
         eventId={null}
         ownerId={null}
         returnHref={returnHref}
@@ -239,6 +250,7 @@ export function EditEventForm({
       {state.status === "ready" && (
         <EventFields
           initial={valuesFromEvent(state.event)}
+          media={state.event.media ?? []}
           eventId={eventId}
           ownerId={state.event.owner_id ?? null}
           returnHref={returnHref}
@@ -271,11 +283,13 @@ function EventFormFrame({
 
 function EventFields({
   initial,
+  media,
   eventId,
   ownerId,
   returnHref,
 }: {
   initial: FormValues;
+  media: readonly EventMedia[];
   eventId: string | null;
   ownerId: string | null;
   returnHref: string;
@@ -310,6 +324,9 @@ function EventFields({
   const canSell =
     sellerBusinessId !== null && (eventId === null || (ownerId !== null && ownerId === myId));
 
+  const addsPhotos = values.media_urls.some(
+    (url) => url.trim() && !media.some((item) => item.url === url.trim()),
+  );
   const priced = Number(values.price || 0) > 0;
   const statuses: readonly EventStatus[] = ORGANIZER_STATUSES.some((s) => s === initial.status)
     ? ORGANIZER_STATUSES
@@ -690,6 +707,64 @@ function EventFields({
             />
             {fieldError("free_offer") ?? <p className={styles.hint}>{t("form.freeOfferHint")}</p>}
           </div>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${formId}-photos`}>
+        <h2 id={`${formId}-photos`} className={styles.sectionTitle}>
+          {t("form.sections.photos")}
+        </h2>
+        <p className={styles.photosIntro}>{t("form.photos.intro")}</p>
+        <ul className={styles.photosSteps}>
+          <li>{t("form.photos.instagram")}</li>
+          <li>{t("form.photos.single")}</li>
+          <li>{t("form.photos.review")}</li>
+        </ul>
+        <div className={styles.grid}>
+          {values.media_urls.map((url, index) => {
+            const saved = media.find((item) => item.url === url);
+            const id = `${formId}-media-${index}`;
+            return (
+              <div key={index} className={styles.field}>
+                <label htmlFor={id}>{t("form.photos.link", { number: index + 1 })}</label>
+                <input
+                  id={id}
+                  inputMode="url"
+                  className={styles.input}
+                  placeholder="https://www.instagram.com/p/…"
+                  aria-invalid={errors.media_urls ? true : undefined}
+                  aria-describedby={errors.media_urls ? `${formId}-media-error` : undefined}
+                  value={url}
+                  onChange={(e) => {
+                    const next: [string, string] = [...values.media_urls];
+                    next[index] = e.target.value;
+                    set("media_urls", next);
+                  }}
+                />
+                {saved && (
+                  <p className={saved.status === "rejected" ? styles.error : styles.hint}>
+                    {t(`form.photos.status.${saved.status}`)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {errors.media_urls && (
+          <p id={`${formId}-media-error`} className={styles.error}>
+            {t("form.photos.invalid")}
+          </p>
+        )}
+        {addsPhotos && (
+          <label className={`${styles.check} ${styles.spaced}`}>
+            <input
+              type="checkbox"
+              required
+              checked={values.media_rules_accepted}
+              onChange={(e) => set("media_rules_accepted", e.target.checked)}
+            />
+            {t("form.photos.rules")}
+          </label>
         )}
       </section>
 

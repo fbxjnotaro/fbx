@@ -62,6 +62,15 @@ export const privacyFr: LegalDocumentContent = {
       type: "paragraph",
       text: "Nous enregistrons les événements que vous créez ou importez. Les événements publics sont visibles par tous, avec tout ce que vous y indiquez, y compris une adresse e-mail de contact. Nous reprenons aussi des événements de sources publiques, comme les sites des organisateurs. Ils peuvent contenir le nom et les coordonnées d’un organisateur. Si cela vous concerne, vous pouvez nous demander de les corriger ou de les retirer.",
     },
+    { type: "heading", level: 3, text: "Photos sur la page d’un événement" },
+    {
+      type: "paragraph",
+      text: "Les organisateurs peuvent mettre un lien vers des publications publiques sur Instagram, Facebook ou YouTube. Nous enregistrons le lien, pas la photo. Rien n’est chargé depuis ces services tant que vous n’appuyez pas sur le bouton qui montre les photos. Votre navigateur se connecte alors directement à Instagram ou Facebook (Meta) ou à YouTube (Google). Ils reçoivent votre adresse IP, des informations sur votre navigateur et le fait que vous venez de fbx, peuvent déposer des cookies et relier cela à votre compte chez eux. Vos données peuvent aller aux États-Unis et dans d’autres pays dont la Suisse ou l’UE ne reconnaissent peut-être pas la protection des données comme adéquate.",
+    },
+    {
+      type: "paragraph",
+      text: "Si vous signalez la page d’un événement, nous enregistrons le motif et votre texte, mais pas qui vous êtes. Nous supprimons le signalement une fois l’affaire réglée.",
+    },
     { type: "heading", level: 3, text: "fbx Plus" },
     {
       type: "paragraph",
@@ -101,7 +110,7 @@ export const privacyFr: LegalDocumentContent = {
       items: [
         "le contrat avec vous, pour le compte, fbx Plus et la vente (art. 6, par. 1, let. b) ;",
         "notre intérêt légitime à avoir un site sûr qui fonctionne et à montrer des événements publics (art. 6, par. 1, let. f) ;",
-        "votre consentement, pour votre position exacte (art. 6, par. 1, let. a). Vous pouvez le retirer à tout moment ;",
+        "votre consentement, pour votre position exacte et pour le chargement de photos depuis Instagram, Facebook ou YouTube (art. 6, par. 1, let. a). Vous pouvez le retirer à tout moment ;",
         "des obligations légales, par exemple tenir une comptabilité (art. 6, par. 1, let. c).",
       ],
     },
@@ -117,7 +126,8 @@ export const privacyFr: LegalDocumentContent = {
         "Backblaze, États-Unis : copies de sauvegarde chiffrées de la base de données, stockées aux Pays-Bas. Backblaze n’a pas la clé pour les lire.",
         "Resend, États-Unis : envoi de nos e-mails. Reçoit votre adresse e-mail et le contenu de l’e-mail.",
         "Stripe, Irlande et États-Unis : paiements et comptes de vendeur.",
-        "Google, Irlande et États-Unis : seulement si vous vous connectez avec Google.",
+        "Google, Irlande et États-Unis : seulement si vous vous connectez avec Google ou ouvrez une vidéo YouTube sur la page d’un événement.",
+        "Meta (Instagram et Facebook), Irlande et États-Unis : seulement si vous ouvrez des photos sur la page d’un événement.",
         "Cloudflare, États-Unis : protection des formulaires contre les robots.",
         "OpenStreetMap Foundation, Royaume-Uni et Pays-Bas : images de la carte et recherche de lieux. Les images de la carte viennent de serveurs du monde entier.",
       ],

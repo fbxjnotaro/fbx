@@ -5,6 +5,7 @@ export const PROVIDER_PRIVACY_LINKS = [
   { label: "Resend", href: "https://resend.com/legal/privacy-policy" },
   { label: "Stripe", href: "https://stripe.com/privacy" },
   { label: "Google", href: "https://policies.google.com/privacy" },
+  { label: "Meta (Instagram, Facebook)", href: "https://www.facebook.com/privacy/policy/" },
   { label: "Cloudflare Turnstile", href: "https://www.cloudflare.com/turnstile-privacy-policy/" },
   { label: "OpenStreetMap Foundation", href: "https://osmfoundation.org/wiki/Privacy_Policy" },
 ];
