@@ -41,21 +41,6 @@ const CORE_ERRORS: Record<string, "pinRequired" | "addressNotFound" | "endAfterS
   "Must be after from_datetime": "endAfterStart",
 };
 
-function nextDay(date: string, days = 1): string {
-  const day = new Date(`${date}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() + days);
-  return day.toISOString().slice(0, 10);
-}
-
-/** An all-day event ends at the midnight after its last day. */
-function lastDay(from: string, to: string): string {
-  const end = to.slice(0, 10);
-  return to.endsWith("T00:00") && end > from.slice(0, 10) ? nextDay(end, -1) : end;
-}
-
-function endOnDay(day: string, to: string): string {
-  return to.endsWith("T00:00") ? `${nextDay(day)}T00:00` : `${day}${to.slice(10)}`;
-}
 
 type FormValues = {
   title: string;
@@ -205,12 +190,8 @@ function toPayload(values: FormValues, withTickets: boolean): EventPayload {
     location: values.location.trim(),
     latitude: coordinate(values.latitude),
     longitude: coordinate(values.longitude),
-    from_datetime: (values.is_all_day
-      ? `${values.from_datetime.slice(0, 10)}T00:00`
-      : values.from_datetime) as WallTime,
-    to_datetime: (values.is_all_day
-      ? `${nextDay(lastDay(values.from_datetime, values.to_datetime))}T00:00`
-      : values.to_datetime) as WallTime,
+    from_datetime: values.from_datetime as WallTime,
+    to_datetime: values.to_datetime as WallTime,
     timezone: values.timezone,
     is_all_day: values.is_all_day,
     member_limit: Number(values.member_limit || 0),
@@ -424,20 +405,6 @@ function EventFields({
     setGeocode({ status: "idle" });
   }
 
-  function changeStartDay(day: string) {
-    if (!day) {
-      return;
-    }
-    setValues((current) => ({
-      ...current,
-      from_datetime: `${day}${current.from_datetime.slice(10)}`,
-      to_datetime:
-        lastDay(current.from_datetime, current.to_datetime) < day
-          ? endOnDay(day, current.to_datetime)
-          : current.to_datetime,
-    }));
-  }
-
   async function findOnMap() {
     const query = values.location.trim();
     if (!query) {
@@ -583,18 +550,11 @@ function EventFields({
             <label htmlFor={`${formId}-from_datetime`}>{t("form.from")}</label>
             <input
               {...field("from_datetime")}
-              key={values.is_all_day ? "day" : "time"}
-              type={values.is_all_day ? "date" : "datetime-local"}
+              type="datetime-local"
               className={styles.input}
               required
-              value={
-                values.is_all_day ? values.from_datetime.slice(0, 10) : values.from_datetime
-              }
-              onChange={(e) =>
-                values.is_all_day
-                  ? changeStartDay(e.target.value)
-                  : set("from_datetime", e.target.value)
-              }
+              value={values.from_datetime}
+              onChange={(e) => set("from_datetime", e.target.value)}
             />
             {fieldError("from_datetime")}
           </div>
@@ -602,24 +562,11 @@ function EventFields({
             <label htmlFor={`${formId}-to_datetime`}>{t("form.to")}</label>
             <input
               {...field("to_datetime")}
-              key={values.is_all_day ? "day" : "time"}
-              type={values.is_all_day ? "date" : "datetime-local"}
+              type="datetime-local"
               className={styles.input}
               required
-              min={values.is_all_day ? values.from_datetime.slice(0, 10) : undefined}
-              value={
-                values.is_all_day
-                  ? lastDay(values.from_datetime, values.to_datetime)
-                  : values.to_datetime
-              }
-              onChange={(e) => {
-                const value = e.target.value;
-                if (!values.is_all_day) {
-                  set("to_datetime", value);
-                } else if (value) {
-                  set("to_datetime", endOnDay(value, values.to_datetime));
-                }
-              }}
+              value={values.to_datetime}
+              onChange={(e) => set("to_datetime", e.target.value)}
             />
             {fieldError("to_datetime")}
           </div>

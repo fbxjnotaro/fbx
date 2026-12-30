@@ -484,8 +484,7 @@ def _create_invoice(db: Session, client: StripeClient, order: Order, user: User)
     invoice = client.v1.invoices.create(
         invoice_params, {"idempotency_key": f"fbx-order-{order.id}-invoice"}
     )
-    # The invoice names the day only, unless an all-day event runs over several.
-    when = event_when(event) if event.is_all_day else event_when(event)[:10]
+    when = event_when(event)[:10]  # The invoice names the first day.
     item: dict[str, Any] = {
         "customer": customer.id,
         "invoice": invoice.id,

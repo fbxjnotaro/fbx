@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from fbx_platform.event_expiry import as_utc, utc_now
+from fbx_platform.event_expiry import as_utc, event_when, utc_now
 from fbx_platform.mailer import one_line, send_email, web
 from fbx_platform.models import Event, PlusNotice, PlusSubscription, User, UserProfile
 from fbx_platform.plus import in_zone, is_active, offers_on_map
@@ -132,7 +132,8 @@ def _new_offers_email(events: list[Event]) -> tuple[str, str]:
 
 def _event_lines(event: Event) -> str:
     starts = as_utc(event.starts_at).astimezone(ZoneInfo(event.timezone))
-    when = _day(starts) if event.is_all_day else f"{_day(starts)}, {starts:%H:%M}"
+    hours = event_when(event)[11:] if event.is_all_day else f"{starts:%H:%M}"
+    when = f"{_day(starts)}, {hours}" if ":" in hours else _day(starts)
     kinds = " and ".join(
         label for flag, label in ((event.free_food, "free food"), (event.free_drink, "free drinks")) if flag
     )
