@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, or_, update
 from sqlalchemy.orm import Session
@@ -20,6 +21,18 @@ def as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
+
+
+def event_when(event: Event) -> str:
+    """The date for e-mails, in the event's own zone. An all-day event has no time."""
+    zone = ZoneInfo(event.timezone)
+    starts = as_utc(event.starts_at).astimezone(zone)
+    if not event.is_all_day:
+        return starts.strftime("%Y-%m-%d %H:%M")
+    first = starts.date()
+    # It may end at the midnight after its last day.
+    last = max(first, (as_utc(event.ends_at) - timedelta(microseconds=1)).astimezone(zone).date())
+    return f"{first}" if last == first else f"{first} – {last}"
 
 
 def event_end_at(event: Event) -> datetime:

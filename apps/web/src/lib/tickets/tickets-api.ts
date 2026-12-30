@@ -33,6 +33,7 @@ export type TicketPage = {
     name: string;
     starts_at: string;
     ends_at: string;
+    is_all_day: boolean;
     timezone: string;
     location: string;
   };
@@ -68,7 +69,7 @@ export function formatTicketDate(event: TicketPage["event"], locale: string): st
       startsAt: new Date(event.starts_at),
       endsAt: new Date(event.ends_at),
       timeZone: parseTimeZone(event.timezone),
-      isAllDay: false,
+      isAllDay: event.is_all_day,
     },
     locale,
   );

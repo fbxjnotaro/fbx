@@ -7,7 +7,6 @@ import urllib.request
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
@@ -16,7 +15,7 @@ from stripe import StripeClient
 
 from fbx_platform.config import get_settings
 from fbx_platform.connect_sellers import ticket_client
-from fbx_platform.event_expiry import as_utc, event_end_at, utc_now
+from fbx_platform.event_expiry import as_utc, event_end_at, event_when, utc_now
 from fbx_platform.event_input import EventInputError, RowError
 from fbx_platform.locales import is_supported_locale
 from fbx_platform.mailer import one_line, send_email, web
@@ -485,7 +484,8 @@ def _create_invoice(db: Session, client: StripeClient, order: Order, user: User)
     invoice = client.v1.invoices.create(
         invoice_params, {"idempotency_key": f"fbx-order-{order.id}-invoice"}
     )
-    when = as_utc(event.starts_at).astimezone(ZoneInfo(event.timezone)).strftime("%Y-%m-%d")
+    # The invoice names the day only, unless an all-day event runs over several.
+    when = event_when(event) if event.is_all_day else event_when(event)[:10]
     item: dict[str, Any] = {
         "customer": customer.id,
         "invoice": invoice.id,
@@ -573,6 +573,7 @@ def _event_bits(event: Event) -> dict[str, Any]:
         "name": event.name,
         "starts_at": event.starts_at.isoformat(),
         "ends_at": event.ends_at.isoformat(),
+        "is_all_day": event.is_all_day,
         "timezone": event.timezone,
         "location": event.location,
     }
@@ -597,8 +598,7 @@ def _footer(order: Order) -> str | None:
 def _send_confirmation(order: Order, buyer: User, event: Event) -> None:
     locale = order.locale if order.locale in _MAIL else "en"
     subject, body = _MAIL[locale]
-    starts = as_utc(event.starts_at).astimezone(ZoneInfo(event.timezone))
-    when = starts.strftime("%Y-%m-%d %H:%M")
+    when = event_when(event)
     place = f"{one_line(event.location)}\n" if event.location else ""
     send_email(
         buyer.email,
