@@ -7,6 +7,7 @@ import { AboutPageShell } from "@/components/about/AboutPageShell";
 import { EventDetails } from "@/components/event-page/EventDetails";
 import { EventPageHeader } from "@/components/event-page/EventPageHeader";
 import { EventPhotos } from "@/components/event-page/EventPhotos";
+import { HiddenPhotos } from "@/components/event-page/HiddenPhotos";
 import { ReportEvent } from "@/components/event-page/ReportEvent";
 import { ShareEvent } from "@/components/event-page/ShareEvent";
 import { SignupInvite } from "@/components/event-page/SignupInvite";
@@ -72,6 +73,7 @@ export default async function EventPage({ params }: Props) {
           pricesHref="/pricing"
           ended={page.ended}
         >
+          <HiddenPhotos media={page.hiddenMedia} />
           <EventPhotos media={page.media} />
           <ShareEvent pageId={id} title={page.event.title} />
           <ReportEvent pageId={id} />

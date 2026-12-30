@@ -1,5 +1,5 @@
 import { coreRequest } from "@/lib/core-api";
-import type { MediaPlatform } from "@/lib/events/organizer-api";
+import type { EventMedia, MediaPlatform } from "@/lib/events/organizer-api";
 import { parseCoreEvent } from "@/lib/map-home/events-api";
 import type { DiscoveryEvent } from "@/lib/map-home/types";
 
@@ -13,6 +13,8 @@ export type EventPage = {
   sourceLocale: string;
   ended: boolean;
   media: PublicMedia[];
+  /** What visitors do not see. Null for everyone but the owner. */
+  hiddenMedia: EventMedia[] | null;
 };
 
 export const PLATFORM_NAMES: Record<MediaPlatform, string> = {
@@ -20,6 +22,14 @@ export const PLATFORM_NAMES: Record<MediaPlatform, string> = {
   facebook: "Facebook",
   youtube: "YouTube",
 };
+
+/**
+ * Instagram adds 28 characters to the address of a post from a private account. Only a guess:
+ * the account can have become public since.
+ */
+export function looksPrivate(url: string): boolean {
+  return /instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/[\w-]{29,}/i.test(url);
+}
 
 export function eventPath(pageId: string): string {
   return `/e/${pageId}`;
@@ -30,8 +40,19 @@ export function parseEventPage(raw: unknown): EventPage {
   if (!event) {
     throw new Error("Core returned an unexpected event page");
   }
-  const body = raw as { source_locale: string; ended: boolean; media: PublicMedia[] };
-  return { event, sourceLocale: body.source_locale, ended: body.ended, media: body.media };
+  const body = raw as {
+    source_locale: string;
+    ended: boolean;
+    media: PublicMedia[];
+    hidden_media: EventMedia[] | null;
+  };
+  return {
+    event,
+    sourceLocale: body.source_locale,
+    ended: body.ended,
+    media: body.media,
+    hiddenMedia: body.hidden_media,
+  };
 }
 
 export async function getEventPage(pageId: string): Promise<EventPage> {

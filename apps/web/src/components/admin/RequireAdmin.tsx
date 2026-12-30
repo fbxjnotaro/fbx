@@ -1,22 +1,32 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, type ReactNode } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { logout } from "@/lib/auth-api";
 import { useAuthState } from "@/hooks/use-auth-state";
+import { forgetReturn, rememberReturn } from "@/lib/plus/return-to";
 import styles from "./admin.module.css";
 
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const auth = useAuthState();
   const router = useRouter();
+  const pathname = usePathname();
+  const wasSignedIn = useRef(false);
   const t = useTranslations("admin");
 
   useEffect(() => {
-    if (auth.status === "signedOut") {
+    if (auth.status === "signedIn") {
+      wasSignedIn.current = true;
+      forgetReturn();
+    } else if (auth.status === "signedOut") {
+      // Not after signing out here: the next account may not be an Admin.
+      if (!wasSignedIn.current) {
+        rememberReturn(pathname);
+      }
       router.replace("/login");
     }
-  }, [auth.status, router]);
+  }, [auth.status, pathname, router]);
 
   if (auth.status === "checking" || auth.status === "signedOut") {
     return (

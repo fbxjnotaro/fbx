@@ -1,7 +1,7 @@
 const KEY = "fbx.returnTo.v1";
 const LIFETIME_MS = 60 * 60 * 1000;
 const ALLOWED =
-  /^\/(?:plus(?:\/checkout\?plan=(?:month|year)(?:&lat=-?[\d.]+&lng=-?[\d.]+)?)?|tickets\/[0-9a-f-]{36}|orders\/[0-9a-f-]{36})$/;
+  /^\/(?:plus(?:\/checkout\?plan=(?:month|year)(?:&lat=-?[\d.]+&lng=-?[\d.]+)?)?|adminx7ua\/fotos|tickets\/[0-9a-f-]{36}|orders\/[0-9a-f-]{36})$/;
 
 /**
  * Keeps the chosen plan through log in, sign up, Google and the verification e-mail,

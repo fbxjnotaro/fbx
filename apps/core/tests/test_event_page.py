@@ -4,7 +4,8 @@ from uuid import uuid4
 import pytest
 
 from fbx_platform.event_expiry import archive_ended_published_events
-from fbx_platform.event_media import parse_post
+from fbx_platform.event_media import looks_private, parse_post
+from fbx_platform.mailer import outbox
 from fbx_platform.models import Event, User, UserRole
 
 OWNER = {"X-Test-Uid": "page-owner", "X-Test-Email": "owner@example.com", "X-Test-Name": "Studio"}
@@ -266,6 +267,62 @@ def test_reports_are_limited_per_address_and_per_event(client, admin):
     for number in range(15):
         assert _report(client, event, ip=f"203.0.113.{number}").status_code == 204
     assert len(client.get("/v1/admin/moderation", headers=admin).json()["reports"]) == 20
+
+
+PRIVATE = "https://www.instagram.com/p/BDCv87dA9R_ibz5dUgymJjtGo2XiKl7o42gCQc0/"
+
+
+def test_a_private_account_shows_in_the_address():
+    assert looks_private(parse_post(PRIVATE).url)
+    assert looks_private(PRIVATE.replace("/p/", "/reel/"))
+    assert not any(looks_private(url) for url in (INSTAGRAM, YOUTUBE))
+
+
+def test_only_the_owner_sees_what_waits(client, admin):
+    event = _with_links(client, INSTAGRAM)
+    waiting = [{"url": INSTAGRAM, "platform": "instagram", "status": "pending"}]
+    assert _page(client, event, OWNER).json()["hidden_media"] == waiting
+    for headers in (None, OTHER, admin):
+        page = _page(client, event, headers).json()
+        assert (page["media"], page["hidden_media"]) == ([], None)
+    (media,) = client.get("/v1/admin/moderation", headers=admin).json()["media"]
+    client.post(f"/v1/admin/media/{media['id']}", json={"status": "approved"}, headers=admin)
+    page = _page(client, event, OWNER).json()
+    assert (len(page["media"]), page["hidden_media"]) == (1, [])
+
+
+def test_the_admin_gets_an_email_for_each_new_link(client, admin):
+    outbox.clear()
+    event = _with_links(client, INSTAGRAM)
+    (mail,) = outbox
+    assert mail.to == "admin@example.com"
+    assert INSTAGRAM in mail.body and "/adminx7ua/fotos" in mail.body
+    assert "private" not in mail.body
+    _patch(client, event, media_urls=[INSTAGRAM], title="Renamed")
+    assert len(outbox) == 1
+    _patch(client, event, media_urls=[INSTAGRAM, PRIVATE], media_rules_accepted=True)
+    assert len(outbox) == 2
+    assert "private account" in outbox[-1].body and INSTAGRAM not in outbox[-1].body
+    _patch(client, event, admin, media_urls=[YOUTUBE], media_rules_accepted=True)
+    assert len(outbox) == 2
+
+
+def test_the_admin_gets_an_email_for_a_report_without_its_text(client, admin):
+    event = _create(client)
+    outbox.clear()
+    _report(client, event, message="call me at 079")
+    (mail,) = outbox
+    assert mail.to == "admin@example.com"
+    assert "sexist" in mail.body and "079" not in mail.body
+
+
+def test_a_failed_email_does_not_fail_the_save(client, admin, monkeypatch):
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("Resend unreachable")
+
+    monkeypatch.setattr("fbx_platform.moderation_mail.send_email", broken)
+    event = _with_links(client, INSTAGRAM)
+    assert _report(client, event).status_code == 204
 
 
 def test_only_the_admin_moderates(client):

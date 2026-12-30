@@ -255,7 +255,8 @@
       "csvEditor": "Editor CSV: Modern CSV",
       "newTab": "(si apre in una nuova scheda)",
       "page": "Vedi pagina",
-      "tickets": "Biglietti"
+      "tickets": "Biglietti",
+      "photosWait": "Evento salvato. La tua foto apparirà sulla pagina dell’evento appena l’avremo approvata."
     },
     "status": {
       "draft": "Bozza",
@@ -332,7 +333,8 @@
           "rejected": "Non accettato, quindi non mostrato. Usa un altro post."
         },
         "invalid": "Usa il link di un singolo post pubblico su Instagram, Facebook o YouTube. I link a profili, storie e i link brevi “share” non funzionano: apri il post nel browser e copia l’indirizzo.",
-        "rules": "Posso usare queste immagini, che non contengono nulla di sessuale o sessista."
+        "rules": "Posso usare queste immagini, che non contengono nulla di sessuale o sessista.",
+        "private": "Questo post sembra provenire da un account privato. In tal caso qui non lo vede nessuno. Rendi pubblico l’account e copia di nuovo il link, oppure usa un post pubblico."
       },
       "tickets": {
         "title": "Biglietti",
@@ -605,7 +607,14 @@
       "notice": "Le foto si trovano su {platforms}. Se le apri, il tuo indirizzo IP viene trasmesso lì e possono essere impostati cookie.",
       "privacy": "Privacy",
       "frameTitle": "Post su {platform}",
-      "openOn": "Apri su {platform}"
+      "openOn": "Apri su {platform}",
+      "hidden": {
+        "pending": "Foto in attesa di approvazione.",
+        "rejected": "Foto non accettata. Usa un altro post.",
+        "post": "Apri il post",
+        "private": "Questo post sembra provenire da un account privato. In tal caso qui non lo vede nessuno. Rendi pubblico l’account e copia di nuovo il link, oppure usa un post pubblico.",
+        "onlyYou": "Solo tu vedi questo avviso."
+      }
     },
     "share": {
       "share": "Condividi",
@@ -1110,7 +1119,8 @@
       "reject": "Rifiuta",
       "hide": "Nascondi",
       "hidePlatform": "Nascondi {platform}",
-      "settle": "Risolta, elimina"
+      "settle": "Risolta, elimina",
+      "private": "Probabilmente un account privato. Controlla con l’anteprima se la foto appare."
     }
   },
   "tickets": {
