@@ -331,7 +331,7 @@
         "none": "No tickets on fbx",
         "noneHint": "The event is only listed.",
         "fbx": "Card payment on fbx",
-        "fbxHint": "Visitors pay on fbx and get an invoice. You get your share 3 days after the event. For late sales it can take some days longer, until Stripe releases the money. The price includes MWST, and the event must end within 80 days.",
+        "fbxHint": "Visitors pay on fbx and get an invoice. You get your share 3 days after the event. For late sales it can take some days longer, until Stripe releases the money. The price includes MWST, and the event must end within 80 days. If a visitor disputes a payment with their bank and wins, you repay the ticket amount and Stripe’s fee of CHF 20, also after you have been paid out.",
         "fbxNeedsSeller": "For this you first need a payout account.",
         "fbxSetup": "Set it up",
         "twint": "TWINT, directly to you",

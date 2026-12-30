@@ -331,7 +331,7 @@
         "none": "Nessun biglietto su fbx",
         "noneHint": "L’evento viene solo mostrato.",
         "fbx": "Pagamento con carta su fbx",
-        "fbxHint": "I visitatori pagano su fbx e ricevono una fattura. Ricevi la tua parte 3 giorni dopo l’evento. Per le vendite tardive può volerci qualche giorno in più, finché Stripe non libera il denaro. Il prezzo comprende l’IVA e l’evento deve terminare entro 80 giorni.",
+        "fbxHint": "I visitatori pagano su fbx e ricevono una fattura. Ricevi la tua parte 3 giorni dopo l’evento. Per le vendite tardive può volerci qualche giorno in più, finché Stripe non libera il denaro. Il prezzo comprende l’IVA e l’evento deve terminare entro 80 giorni. Se un visitatore contesta un pagamento presso la sua banca e ottiene ragione, rimborsi l’importo del biglietto e la commissione Stripe di CHF 20, anche dopo aver ricevuto la tua parte.",
         "fbxNeedsSeller": "Per questo ti serve prima un conto per i versamenti.",
         "fbxSetup": "Configuralo",
         "twint": "TWINT, direttamente a te",

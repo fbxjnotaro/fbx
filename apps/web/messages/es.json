@@ -331,7 +331,7 @@
         "none": "Sin entradas en fbx",
         "noneHint": "El evento solo se muestra.",
         "fbx": "Pago con tarjeta en fbx",
-        "fbxHint": "Los visitantes pagan en fbx y reciben una factura. Recibes tu parte 3 días después del evento. En ventas de última hora puede tardar unos días más, hasta que Stripe libere el dinero. El precio incluye el IVA y el evento debe terminar en un plazo de 80 días.",
+        "fbxHint": "Los visitantes pagan en fbx y reciben una factura. Recibes tu parte 3 días después del evento. En ventas de última hora puede tardar unos días más, hasta que Stripe libere el dinero. El precio incluye el IVA y el evento debe terminar en un plazo de 80 días. Si un visitante impugna un pago ante su banco y gana, devuelves el importe de la entrada y la tarifa de Stripe de CHF 20, también después de haber recibido tu dinero.",
         "fbxNeedsSeller": "Para esto necesitas antes una cuenta de cobro.",
         "fbxSetup": "Configurarla",
         "twint": "TWINT, directamente a ti",

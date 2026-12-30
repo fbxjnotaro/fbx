@@ -331,7 +331,7 @@
         "none": "Keine Tickets auf fbx",
         "noneHint": "Der Event wird nur angezeigt.",
         "fbx": "Kartenzahlung auf fbx",
-        "fbxHint": "Besucher bezahlen auf fbx und erhalten eine Rechnung. Du bekommst deinen Anteil 3 Tage nach dem Event. Bei späten Verkäufen kann es einige Tage länger dauern, bis Stripe das Geld freigibt. Der Preis ist inklusive MWST, und der Event muss innerhalb von 80 Tagen enden.",
+        "fbxHint": "Besucher bezahlen auf fbx und erhalten eine Rechnung. Du bekommst deinen Anteil 3 Tage nach dem Event. Bei späten Verkäufen kann es einige Tage länger dauern, bis Stripe das Geld freigibt. Der Preis ist inklusive MWST, und der Event muss innerhalb von 80 Tagen enden. Wenn ein Besucher eine Zahlung bei seiner Bank anficht und Recht bekommt, zahlst du den Ticketbetrag und die Stripe-Gebühr von CHF 20 zurück, auch nach der Auszahlung.",
         "fbxNeedsSeller": "Dafür brauchst du zuerst ein Auszahlungskonto.",
         "fbxSetup": "Einrichten",
         "twint": "TWINT, direkt an dich",

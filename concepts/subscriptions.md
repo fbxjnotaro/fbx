@@ -217,7 +217,7 @@ An event sells by card when it is published, public, priced in CHF at 50 cents o
 
 **Payouts** (`ticket_payouts.py`, every `TICKET_PAYOUT_INTERVAL_SECONDS`): one payout per event, 3 days after its end. Core first asks Stripe about each payment. Refunded, partly refunded and disputed ones are left out, and so are events their owner took down. If the balance is not available yet, the payout waits. Stripe holds money 90 days at most, so a sold event cannot move beyond 80 days after its first sale.
 
-**Not built:** a refund button (refund in the Stripe Dashboard with "reverse transfer"), and taking money back from the seller for a dispute after the payout. Stripe always debits fbx for a dispute. A payout the bank returns is logged as an error and needs a person.
+**Not built:** a refund button (refund in the Stripe Dashboard with "reverse transfer"), and taking money back from the seller for a dispute after the payout. Stripe always debits fbx for a dispute. The seller bears a lost one, ticket amount and Stripe's CHF 20 fee (decided 2026-12-30, shown on the event form). Until this is built, fbx recovers it by hand. It must be in the seller terms before live sales. A payout the bank returns is logged as an error and needs a person.
 
 | API | Purpose |
 |-----|---------|
