@@ -259,6 +259,16 @@ class AccountClosure(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class ClosedAccount(Base):
+    """Only the id of an account that is gone, so that a restored backup can delete it again."""
+
+    __tablename__ = "closed_accounts"
+
+    # No foreign key: the user row is usually deleted. First column: deploy/backup.sh reads it.
+    user_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    closed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class GoogleIdentity(Base):
     __tablename__ = "google_identities"
     __table_args__ = (

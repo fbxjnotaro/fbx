@@ -24,6 +24,7 @@ from fbx_platform.models import (
     BusinessJoinRequest,
     BusinessMembership,
     BusinessSubscription,
+    ClosedAccount,
     ConnectSeller,
     EmailVerification,
     Event,
@@ -45,7 +46,7 @@ from fbx_platform.models import (
     UserStatus,
 )
 from fbx_platform.plus import current_subscription, is_active
-from fbx_platform.plus_billing import end_all_payments
+from fbx_platform.plus_billing import LIVE_STATUSES, end_all_payments
 from fbx_platform.rate_limit import check_rate_limit
 from fbx_platform.security import hash_token
 
@@ -54,6 +55,8 @@ logger = logging.getLogger(__name__)
 CODE_MINUTES = 15
 EMAILS_PER_HOUR = 5
 MAX_FAILED_ATTEMPTS = 5
+# Longer than any backup is kept: deploy/backup.sh allows 89 days at most.
+REMEMBER_DAYS = 90
 
 # Rows that only describe the person. Payment records are handled in `_erase`.
 _PERSONAL = (
@@ -149,6 +152,7 @@ def confirm(db: Session, user: User, code: str, locale: str) -> None:
     had_plus = current_subscription(db, user_id) is not None
     end_all_payments(db, user)
     keeps_payments = _erase(db, user_id, email)
+    _remember(db, user_id)
     db.commit()
     logger.info("Closed account %s at the request of its owner", user_id)
     try:
@@ -156,6 +160,37 @@ def confirm(db: Session, user: User, code: str, locale: str) -> None:
     except Exception:
         # The account is gone, so a failing mail service must not look like a failed closure.
         logger.exception("Could not send the last e-mail of a closed account")
+
+
+def erase_again(db: Session, user_ids: list[str]) -> tuple[int, list[str]]:
+    """After a restored backup: delete the accounts that were closed since it was made.
+
+    Their payments already ended at Stripe when they were closed. Returns how many were deleted, and
+    the ids to settle by hand because someone else depends on them in the restored data.
+    """
+    erased, by_hand = 0, []
+    for user_id in user_ids:
+        user = db.get(User, user_id)
+        if user is not None and user.status != UserStatus.deleted:
+            if blocked_by(db, user) is not None:
+                by_hand.append(user_id)
+                continue
+            db.execute(
+                update(PlusSubscription)
+                .where(PlusSubscription.user_id == user_id, PlusSubscription.status.in_(LIVE_STATUSES))
+                .values(status="canceled")
+            )
+            _erase(db, user_id, user.email)
+            erased += 1
+        _remember(db, user_id)
+        db.commit()
+    return erased, by_hand
+
+
+def _remember(db: Session, user_id: str) -> None:
+    now = utcnow()
+    db.execute(delete(ClosedAccount).where(ClosedAccount.closed_at < now - timedelta(days=REMEMBER_DAYS)))
+    db.merge(ClosedAccount(user_id=user_id, closed_at=now))
 
 
 def _erase(db: Session, user_id: str, email: str) -> bool:

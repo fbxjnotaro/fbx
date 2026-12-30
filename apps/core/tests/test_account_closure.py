@@ -22,6 +22,7 @@ from fbx_platform.models import (
     BusinessJoinRequest,
     BusinessMembership,
     BusinessSubscription,
+    ClosedAccount,
     ConnectSeller,
     EmailVerification,
     Event,
@@ -166,6 +167,7 @@ def _snapshot(db) -> dict[str, list[tuple]]:
     return {
         table.name: sorted((tuple(map(str, row)) for row in db.execute(table.select())))
         for table in Base.metadata.sorted_tables
+        if table.name != "closed_accounts"  # Keeps the bare id on purpose, tested below.
     }
 
 
@@ -543,4 +545,37 @@ def test_every_table_about_a_user_has_a_rule():
         for column in table.columns
         if column.name in ("user_id", "owner_id", "buyer_id", "member_user_id") and not column.foreign_keys
     }
-    assert loose == {"event_payments.buyer_id", "event_payments.owner_id"}
+    assert loose == {"event_payments.buyer_id", "event_payments.owner_id", "closed_accounts.user_id"}
+
+
+def test_closing_remembers_only_the_id_and_forgets_old_ones(client, db_session):
+    long_ago = datetime.now(timezone.utc) - timedelta(days=account_closure.REMEMBER_DAYS + 1)
+    db_session.add(ClosedAccount(user_id="old", closed_at=long_ago))
+    _person(db_session, "ann")
+    assert _close(_browser(client, db_session, "ann")).status_code == 204
+    assert db_session.scalars(select(ClosedAccount.user_id)).all() == ["ann"]
+
+
+def test_accounts_a_restored_backup_brings_back_are_erased_again(client, db_session):
+    _person(db_session, "bob")
+    others = _snapshot(db_session)
+    _person(db_session, "ann")
+
+    # "gone" was deleted before the backup was made, so it is not in it.
+    assert account_closure.erase_again(db_session, ["ann", "gone"]) == (1, [])
+    assert _snapshot(db_session) == others
+    assert set(db_session.scalars(select(ClosedAccount.user_id))) == {"ann", "gone"}
+    assert account_closure.erase_again(db_session, ["ann", "gone"]) == (0, [])
+    assert not mailer.outbox
+
+
+def test_erasing_again_ends_a_restored_plan_and_leaves_what_others_need(client, db_session):
+    for name in ("ann", "bob", "carl"):
+        _person(db_session, name)
+    db_session.add(PlusSubscription(stripe_subscription_id="sub_9", user_id="carl", interval="year", status="active"))
+    _in_use(db_session, "member")
+
+    assert account_closure.erase_again(db_session, ["ann", "carl"]) == (1, ["ann"])
+    assert db_session.get(User, "ann").email == "ann@example.com"
+    assert set(_rows_naming(db_session, "carl")) == {"users", "plus_subscriptions"}
+    assert db_session.get(PlusSubscription, "sub_9").status == "canceled"

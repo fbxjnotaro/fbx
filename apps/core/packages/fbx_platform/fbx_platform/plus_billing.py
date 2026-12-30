@@ -24,7 +24,7 @@ Interval = Literal["month", "year"]
 
 CHECKOUT_KIND = "plus"
 PRODUCT_ID = "fbx_plus"
-_LIVE = {"active", "trialing", "past_due", "unpaid", "paused"}
+LIVE_STATUSES = {"active", "trialing", "past_due", "unpaid", "paused"}
 _INVOICE_WITH_SECRET = "latest_invoice.confirmation_secret"
 
 
@@ -67,7 +67,7 @@ def start_checkout(db: Session, user: User, interval: Interval) -> str:
     price = price_id(interval)
     unfinished = None
     for subscription in _customer_subscriptions(stripe, customer_id):
-        if subscription["status"] in _LIVE:
+        if subscription["status"] in LIVE_STATUSES:
             raise HTTPException(status.HTTP_409_CONFLICT, detail="already_plus")
         if subscription["status"] != "incomplete":
             continue
@@ -178,7 +178,7 @@ def end_all_payments(db: Session, user: User) -> None:
         # Deleting the customer ends active plans only. A first payment still open in another tab
         # belongs to an incomplete one.
         for subscription in _customer_subscriptions(stripe, customer_id):
-            if subscription["status"] in _LIVE | {"incomplete"}:
+            if subscription["status"] in LIVE_STATUSES | {"incomplete"}:
                 stripe.Subscription.cancel(subscription["id"])
         stripe.Customer.delete(customer_id)
 

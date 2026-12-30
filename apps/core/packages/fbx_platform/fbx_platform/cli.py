@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from fbx_platform import second_factor
+from fbx_platform.account_closure import erase_again
 from fbx_platform.auth import get_user_by_email
 from fbx_platform.config import get_settings
 from fbx_platform.database import SessionLocal
@@ -41,7 +42,21 @@ def main(argv: list[str] | None = None) -> int:
         "Check who is asking first.",
     )
     reset.add_argument("email")
+    commands.add_parser(
+        "erase-closed-accounts",
+        help="Delete again the accounts a restored backup brought back. Reads one id per line from "
+        "stdin. Used by deploy/backup.sh.",
+    )
     args = parser.parse_args(argv)
+
+    if args.command == "erase-closed-accounts":
+        ids = [line.strip() for line in sys.stdin if line.strip()]
+        with SessionLocal() as db:
+            erased, by_hand = erase_again(db, ids)
+        print(f"Contas apagadas outra vez: {erased}.")
+        for user_id in by_hand:
+            print(f"AVISO: apague à mão a conta {user_id}: outras pessoas dependem dela nesta cópia.")
+        return 0
 
     if args.command == "reset-second-factor":
         with SessionLocal() as db:
