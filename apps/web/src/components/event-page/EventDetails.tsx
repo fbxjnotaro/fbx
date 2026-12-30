@@ -95,20 +95,30 @@ export function EventDetails({
               <dd>{event.offer}</dd>
             </>
           )}
-          {event.ticket && (
+          {(event.ticket?.mode === "fbx" || event.ticket?.mode === "twint") && (
             <>
               <dt>{t("details.soldBy")}</dt>
-              <dd>{event.ticket.sellerName}</dd>
+              <dd>{event.ticket.sellerName || t("details.sourceFunctionalBox")}</dd>
             </>
           )}
           <dt>{t("details.source")}</dt>
           <dd>{sourceText}</dd>
         </dl>
         <div className={styles.actions}>
-          {event.ticket && !ended && (
+          {event.ticket && !ended && !event.ticket.shopUrl && (
             <Link href={`/tickets/${event.ticket.eventId}`} className={styles.primary}>
-              {t("details.buyTicket")}
+              {event.ticket.mode === "on_site" ? t("details.reservePlace") : t("details.buyTicket")}
             </Link>
+          )}
+          {event.ticket?.shopUrl && !ended && (
+            <a
+              className={styles.primary}
+              href={event.ticket.shopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("details.ticketShop")}
+            </a>
           )}
           {actions}
           {source.kind === "imported" && source.organizerUrl && (

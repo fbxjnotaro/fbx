@@ -40,6 +40,7 @@ from fbx_platform.event_expiry import archive_ended_published_events
 from fbx_platform.event_input import EventInputError
 from fbx_platform.plus_mail import send_new_offers
 from fbx_platform.ticket_orders import cancel_expired_orders
+from fbx_platform.ticket_payouts import release_payouts
 
 settings = get_settings()
 
@@ -81,6 +82,22 @@ async def _cancel_expired_orders_loop(interval_seconds: int) -> None:
         await asyncio.sleep(interval_seconds)
 
 
+def _release_payouts_once() -> int:
+    with SessionLocal() as db:
+        return release_payouts(db)
+
+
+async def _release_payouts_loop(interval_seconds: int) -> None:
+    while True:
+        try:
+            sent = await asyncio.to_thread(_release_payouts_once)
+            if sent:
+                logger.info("Sent %s ticket payouts to sellers", sent)
+        except Exception:
+            logger.exception("Failed to send ticket payouts")
+        await asyncio.sleep(interval_seconds)
+
+
 async def _send_new_offers_loop(interval_seconds: int) -> None:
     while True:
         try:
@@ -108,6 +125,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             asyncio.create_task(
                 _cancel_expired_orders_loop(settings.ticket_order_sweep_interval_seconds)
             )
+        )
+    if settings.ticket_payout_interval_seconds > 0:
+        tasks.append(
+            asyncio.create_task(_release_payouts_loop(settings.ticket_payout_interval_seconds))
         )
     try:
         yield

@@ -16,6 +16,7 @@ from fbx_platform.models import (
     PlatformSubscriptionKind,
     ReportReason,
     SubscriptionStatus,
+    TicketMode,
     TranslationStatus,
     UserRole,
 )
@@ -191,6 +192,13 @@ class OwnMediaResponse(BaseModel):
     status: MediaStatus
 
 
+class EventTickets(BaseModel):
+    mode: TicketMode
+    url: str | None
+    commission_bps: int | None
+    fee_on_top: bool
+
+
 class EventResponse(BaseModel):
     id: UUID
     owner_id: str
@@ -232,9 +240,13 @@ class EventResponse(BaseModel):
     source_locale: str
     listing_credits_spent: int
     commission_bps: int
+    ticket_mode: TicketMode | None
+    # Only in the list of one's own events: it sells on fbx, or somebody has a place.
+    has_sales: bool = False
     translations: dict[str, EventTranslationResponse]
     # Only for who can edit the event, and only when one event is asked for.
     media: list[OwnMediaResponse] | None = None
+    tickets: EventTickets | None = None
     created_at: datetime
     updated_at: datetime
 

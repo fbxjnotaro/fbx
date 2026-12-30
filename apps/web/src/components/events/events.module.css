@@ -388,3 +388,38 @@ textarea.input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.choices {
+  display: grid;
+  gap: 12px;
+}
+
+.choices .hint {
+  margin: 2px 0 0 24px;
+  line-height: 1.45;
+}
+
+.choices a {
+  text-decoration: underline;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f5ef;
+}
+
+.split dt {
+  font-size: 12px;
+  color: var(--fbx-muted);
+}
+
+.split dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}

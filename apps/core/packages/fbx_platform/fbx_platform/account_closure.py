@@ -38,6 +38,7 @@ from fbx_platform.models import (
     PlusNotice,
     PlusSubscription,
     RecoveryCode,
+    Reservation,
     SecondFactor,
     SecondFactorSetup,
     User,
@@ -49,6 +50,7 @@ from fbx_platform.models import (
 from fbx_platform.plus import current_subscription, is_active
 from fbx_platform.plus_billing import LIVE_STATUSES, end_all_payments
 from fbx_platform.rate_limit import check_rate_limit
+from fbx_platform.reservations import people_wait_for
 from fbx_platform.security import hash_token
 from fbx_platform.ticket_orders import end_orders, upcoming_tickets
 
@@ -70,6 +72,7 @@ _PERSONAL = (
     PasswordReset,
     GoogleIdentity,
     BusinessJoinRequest,
+    Reservation,
     AccountClosure,
     UserProfile,
 )
@@ -116,6 +119,9 @@ def blocked_by(db: Session, user: User) -> str | None:
         exists().where(EventPayment.business_id == Business.id),
     )
     if db.scalar(select(Business.id).where(Business.owner_id == user.id, in_use).limit(1)):
+        return "business"
+    # Others would lose a place they may have paid the organizer for.
+    if people_wait_for(db, user.id):
         return "business"
     # Paid to the business's own Stripe account, which this account cannot cancel for it.
     paid_membership = select(BusinessMembership.id).where(

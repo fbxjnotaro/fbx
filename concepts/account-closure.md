@@ -21,6 +21,7 @@ No route takes an account id: the account is always the one of the session cooki
 | Plus subscription at Stripe | Cancelled at once, no refund. The Stripe customer and its card are deleted. Stripe keeps the invoices and payments |
 | Ticket orders never paid | Voided at Stripe and deleted |
 | Paid tickets | Lost, no refund; the page says so first. The Stripe customer with the buyer's name is deleted. Stripe keeps the invoice |
+| Reserved places | Deleted, and free again for others |
 | Payment records (`plus_subscriptions`, `platform_subscriptions`, `event_payments` and paid `orders` as buyer, paid `business_memberships`) | Kept for 10 years (Swiss CO 958f). The `users` row they point to stays with status `deleted` and without e-mail, name, password, photo or language |
 | No payment record | The `users` row is deleted too |
 
@@ -32,6 +33,7 @@ The page asks them to write to fbx, and they are settled by hand within 30 days:
 
 - the Admin;
 - an owner of a business with a payout account, a business plan, members or ticket sales;
+- an owner of an event still to come where others hold a reserved place;
 - a member with a paid membership that runs at a business's own Stripe account.
 
 ## When something fails

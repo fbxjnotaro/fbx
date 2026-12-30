@@ -1009,7 +1009,7 @@ def test_an_event_can_opt_in_to_ticket_sales(client, partner_headers, db_session
             "to_datetime": ends,
             "price_cents": 2500,
             "currency": "CHF",
-            "business_id": str(business.id),
+            "tickets": {"mode": "fbx", "commission_bps": 1000},
             **GENEVA,
         },
         headers=partner_headers,
@@ -1028,7 +1028,7 @@ def test_ticket_sale_needs_a_seller_chf_and_fifty_cents(client, partner_headers,
         "to_datetime": ends,
         "price_cents": 2500,
         "currency": "CHF",
-        "business_id": str(business.id),
+        "tickets": {"mode": "fbx", "commission_bps": 1000},
         **GENEVA,
     }
     euro = client.post("/v1/events", json={**base, "currency": "EUR"}, headers=partner_headers)
@@ -1036,22 +1036,16 @@ def test_ticket_sale_needs_a_seller_chf_and_fifty_cents(client, partner_headers,
     recurring = client.post(
         "/v1/events", json={**base, "recurrence_rule": "FREQ=WEEKLY"}, headers=partner_headers
     )
-    stranger = client.post(
-        "/v1/events",
-        json={**base, "business_id": "00000000-0000-0000-0000-000000000001"},
-        headers=partner_headers,
-    )
     assert euro.status_code == 422
     assert cheap.status_code == 422
     assert recurring.status_code == 422
-    assert stranger.status_code == 422
     assert "currency" in {e["field"] for e in euro.json()["errors"]}
-    cleared = client.post("/v1/events", json={**base, "business_id": None}, headers=partner_headers)
+    cleared = client.post("/v1/events", json={**base, "tickets": None}, headers=partner_headers)
     assert cleared.status_code == 201
     assert cleared.json()["business_id"] is None
     patched = client.patch(
         f"/v1/events/{cleared.json()['id']}",
-        json={"business_id": str(business.id)},
+        json={"tickets": {"mode": "fbx", "commission_bps": 1000}},
         headers=partner_headers,
     )
     assert patched.status_code == 200, patched.text

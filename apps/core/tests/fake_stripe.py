@@ -44,6 +44,11 @@ class FakeStripe:
         self.invoices: dict[str, dict[str, Any]] = {}
         self.invoiceitems: dict[str, dict[str, Any]] = {}
         self.invoice_payments: dict[str, dict[str, Any]] = {}
+        self.refunded: dict[str, int] = {}
+        self.disputed: set[str] = set()
+        self.payouts: dict[str, dict[str, Any]] = {}
+        # What each seller could send to the bank right now, in cents.
+        self.available: dict[str, int] = {}
         self.idempotent: dict[str, dict[str, Any]] = {}
         self.base = ""
         self.refuse_path: str | None = None
@@ -193,6 +198,52 @@ class FakeStripe:
             }
             self.accounts[account["id"]] = self.idempotent[key] = account
         return 200, self.idempotent[key]
+
+    def call_payouts(
+        self, method: str, path: str, params: dict[str, Any], headers: Any
+    ) -> tuple[int, dict[str, Any]] | None:
+        """What a payout to a seller needs: the state of each payment, the balance and the payout."""
+        if not path.startswith(("/v1/payment_intents/", "/v1/balance", "/v1/payouts")):
+            return None
+        if path.startswith("/v1/balance_settings"):
+            return None
+        self.requests.append((method, path, params))
+        account = headers.get("Stripe-Account")
+        if path.startswith("/v1/payment_intents/"):
+            intent = path.rsplit("/", 1)[1]
+            invoice = next(i for i in self.invoices.values() if i.get("payment_intent") == intent)
+            back = self.refunded.get(intent, 0)
+            charge = {
+                "id": f"ch_{intent}",
+                "object": "charge",
+                "amount_refunded": back,
+                "refunded": back >= invoice["total"],
+                "disputed": intent in self.disputed,
+            }
+            return 200, {"id": intent, "object": "payment_intent", "latest_charge": charge}
+        if path == "/v1/balance":
+            amount = self.available.get(account, 0)
+            return 200, {"object": "balance", "available": [{"amount": amount, "currency": "chf"}]}
+        if method == "GET":
+            return 200, self.payouts[path.rsplit("/", 1)[1]]
+        key = headers["Idempotency-Key"]
+        if key not in self.idempotent:
+            if path == self.refuse_path:
+                error = {"type": "invalid_request_error", "message": "No external account"}
+                self.idempotent[key] = {"_status": 400, "_body": {"error": error}}
+            else:
+                payout = {
+                    "id": f"po_{next(self._ids)}",
+                    "object": "payout",
+                    "amount": int(params["amount"]),
+                    "currency": params["currency"],
+                    "status": "pending",
+                    "account": account,
+                }
+                self.payouts[payout["id"]] = payout
+                self.available[account] -= payout["amount"]
+                self.idempotent[key] = {"_status": 200, "_body": payout}
+        return self.idempotent[key]["_status"], self.idempotent[key]["_body"]
 
     def call_invoices(
         self, method: str, path: str, params: dict[str, Any], headers: Any
@@ -350,6 +401,9 @@ class FakeStripe:
 
     def _pay_ticket(self, invoice: dict[str, Any]) -> None:
         invoice.update(status="paid", amount_paid=invoice["total"])
+        seller = invoice["transfer_data"]["destination"]
+        share = invoice["total"] - invoice["application_fee_amount"]
+        self.available[seller] = self.available.get(seller, 0) + share
         for payment in self.invoice_payments.values():
             if payment["invoice"] == invoice["id"]:
                 payment["status"] = "paid"
@@ -523,6 +577,8 @@ class FakeStripe:
                     return
                 elif connect := fake.call_connect(self.command, url.path, params, self.headers):
                     code, answer = connect
+                elif payouts := fake.call_payouts(self.command, url.path, params, self.headers):
+                    code, answer = payouts
                 elif invoices := fake.call_invoices(self.command, url.path, params, self.headers):
                     code, answer = invoices
                 else:

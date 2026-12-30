@@ -1,16 +1,17 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.responses import Response as RawResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from stripe import StripeClient
 
 from apps.fbx_api.deps import get_current_user
-from fbx_platform import ticket_orders
+from fbx_platform import reservations, ticket_orders
 from fbx_platform.connect_sellers import ticket_client
 from fbx_platform.database import get_db
-from fbx_platform.models import User
+from fbx_platform.models import Event, User, UserRole
+from fbx_platform.ticket_overview import overview
 
 router = APIRouter(tags=["tickets"])
 
@@ -42,6 +43,54 @@ def create_order(
     started = ticket_orders.start_order(db, client, user, event_id, body.amount_cents, body.locale)
     response.headers["Cache-Control"] = "no-store"
     return started
+
+
+class ReservationRequest(BaseModel):
+    # The price the visitor saw. Null when the organizer gave none.
+    amount_cents: int | None = Field(ge=0)
+    locale: str = Field(min_length=2, max_length=8)
+
+
+@router.post("/events/{event_id}/reservations", dependencies=[Depends(ticket_client)])
+def create_reservation(
+    event_id: UUID,
+    body: ReservationRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    return reservations.reserve(db, user, event_id, body.amount_cents, body.locale)
+
+
+# Not behind `ticket_client`: whoever holds a place must be able to settle it at any time.
+@router.post("/reservations/{reservation_id}/paid", status_code=status.HTTP_204_NO_CONTENT)
+def confirm_reservation(
+    reservation_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    reservations.confirm_paid(db, user, reservation_id)
+
+
+@router.post("/reservations/{reservation_id}/cancel", status_code=status.HTTP_204_NO_CONTENT)
+def cancel_reservation(
+    reservation_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    reservations.cancel(db, user, reservation_id)
+
+
+@router.get("/events/{event_id}/sales")
+def get_sales(
+    event_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Only for the organizer and the Admin."""
+    event = db.get(Event, event_id)
+    if event is None or (event.owner_id != user.id and user.role != UserRole.admin):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Event not found")
+    return overview(db, event)
 
 
 @router.get("/orders/{order_id}")

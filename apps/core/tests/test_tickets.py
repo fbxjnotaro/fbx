@@ -17,6 +17,7 @@ SELLER = {"X-Test-Uid": "seller", "X-Test-Email": "seller@example.com", "X-Test-
 BUYER = {"X-Test-Uid": "buyer", "X-Test-Email": "buyer@example.com", "X-Test-Name": "Buyer"}
 OTHER = {"X-Test-Uid": "other", "X-Test-Email": "other@example.com"}
 GENEVA = {"latitude": 46.2044, "longitude": 6.1432}
+CARD = {"mode": "fbx", "commission_bps": 1000}
 
 
 @pytest.fixture(autouse=True)
@@ -77,7 +78,7 @@ def _sale(client, db_session, fake, **event_changes):
         "to_datetime": (start + timedelta(hours=2)).isoformat(),
         "price_cents": 10000,
         "currency": "CHF",
-        "business_id": str(business.id),
+        "tickets": CARD,
         "status": "published",
         **GENEVA,
         **event_changes,
@@ -228,7 +229,7 @@ def test_each_sale_rule(client, db_session, fake):
             "to_datetime": (far + timedelta(hours=1)).isoformat(),
             "price_cents": 10000,
             "currency": "CHF",
-            "business_id": str(business.id),
+            "tickets": CARD,
             "status": "published",
             **GENEVA,
         },
@@ -493,6 +494,7 @@ def test_the_unique_index_refuses_a_second_active_order(client, db_session, fake
             locale="en",
             seller_name=first.seller_name,
             expires_at=first.expires_at,
+            event_ends_at=first.event_ends_at,
         )
     )
     with pytest.raises(IntegrityError):
@@ -565,7 +567,7 @@ def test_closing_the_buyers_account_keeps_paid_orders_and_ends_open_ones(client,
             "to_datetime": (start + timedelta(hours=2)).isoformat(),
             "price_cents": 10000,
             "currency": "CHF",
-            "business_id": str(business.id),
+            "tickets": CARD,
             "status": "published",
             **GENEVA,
         },

@@ -254,7 +254,8 @@
       },
       "csvEditor": "Editor de CSV: Modern CSV",
       "newTab": "(se abre en una pestaña nueva)",
-      "page": "Ver página"
+      "page": "Ver página",
+      "tickets": "Entradas"
     },
     "status": {
       "draft": "Borrador",
@@ -302,8 +303,6 @@
       "memberLimitHint": "0 significa ilimitado.",
       "price": "Precio",
       "priceHint": "0 significa entrada gratuita. Déjalo vacío si no conoces el precio. Publicar siempre es gratis.",
-      "sellTickets": "Vender entradas en fbx",
-      "sellTicketsHint": "Solo CHF, desde CHF 0.50, IVA incluido. Las entradas salen a la venta cuando Stripe te ha verificado y el evento termina en un plazo de 80 días.",
       "currency": "Moneda",
       "freeEntry": "Entrada gratuita",
       "freeFood": "Comida gratis",
@@ -326,6 +325,41 @@
         },
         "invalid": "Usa el enlace de una sola publicación pública de Instagram, Facebook o YouTube. Los enlaces a perfiles, historias y los enlaces cortos «share» no funcionan: abre la publicación en el navegador y copia la dirección.",
         "rules": "Puedo usar estas imágenes y no contienen nada sexual ni sexista."
+      },
+      "tickets": {
+        "title": "Entradas",
+        "none": "Sin entradas en fbx",
+        "noneHint": "El evento solo se muestra.",
+        "fbx": "Pago con tarjeta en fbx",
+        "fbxHint": "Los visitantes pagan en fbx y reciben una factura. Recibes tu parte 3 días después del evento. En ventas de última hora puede tardar unos días más, hasta que Stripe libere el dinero. El precio incluye el IVA y el evento debe terminar en un plazo de 80 días.",
+        "fbxNeedsSeller": "Para esto necesitas antes una cuenta de cobro.",
+        "fbxSetup": "Configurarla",
+        "twint": "TWINT, directamente a ti",
+        "twintHint": "Los visitantes reservan en fbx y te pagan directamente con TWINT. fbx no cobra comisión y no ve el pago, así que tú confirmas cada uno. Los reembolsos y las disputas son responsabilidad tuya.",
+        "twintLink": "Tu enlace de pago TWINT",
+        "twintLinkHint": "Lo obtienes en el TWINT Business Portal. Empieza por https://go.twint.ch/1/e/tw?tw=acq. TWINT no permite ventas a una cuenta privada o a un número de móvil, ni el adhesivo QR en una web.",
+        "on_site": "Reservar y pagar en el lugar",
+        "on_siteHint": "Los visitantes reservan una plaza en fbx. Si el evento cuesta algo, te pagan allí. También sirve para eventos gratuitos.",
+        "external": "Tu propia tienda de entradas",
+        "externalHint": "El botón abre tu página, por ejemplo en Eventfrog.",
+        "externalLink": "Enlace a tu tienda de entradas",
+        "commission": "Comisión para fbx en porcentaje",
+        "commissionHint": "Como mínimo {min} %.",
+        "who": "¿Quién paga la comisión?",
+        "included": "Yo: se descuenta de mi precio",
+        "onTop": "El visitante: se suma a mi precio",
+        "visitorPays": "El visitante paga",
+        "fbxGets": "fbx se queda",
+        "youGet": "Tú recibes",
+        "errors": {
+          "tickets": "Para vender con tarjeta necesitas una cuenta de cobro.",
+          "commission_bps": "Introduce una comisión entre {min} y {max} %.",
+          "twint": "Este no es un enlace de pago TWINT para empresas. Cópialo del TWINT Business Portal.",
+          "external": "Introduce el enlace completo, que empieza por https://.",
+          "currency": "Las entradas se venden en CHF.",
+          "price_cents": "Una entrada cuesta al menos CHF 0.50.",
+          "to_datetime": "Ya hay entradas vendidas: el evento debe terminar en los 80 días siguientes a la primera venta."
+        }
       }
     },
     "import": {
@@ -387,7 +421,8 @@
       "save": "No pudimos guardar este evento. Inténtalo de nuevo.",
       "delete": "No pudimos eliminar este evento. Inténtalo de nuevo.",
       "notFound": "No pudimos cargar este evento.",
-      "import": "No pudimos comprobar este archivo. Inténtalo de nuevo."
+      "import": "No pudimos comprobar este archivo. Inténtalo de nuevo.",
+      "hasPlaces": "No se puede eliminar este evento porque alguien tiene una plaza o una entrada."
     }
   },
   "mapHome": {
@@ -542,7 +577,9 @@
       "organizerPage": "Ver la página del organizador",
       "openInMaps": "Abrir en Google Maps",
       "soldBy": "Vendido por",
-      "buyTicket": "Comprar entrada"
+      "buyTicket": "Comprar entrada",
+      "reservePlace": "Reservar una plaza",
+      "ticketShop": "A la tienda de entradas"
     },
     "mobileNav": {
       "label": "Navegación móvil",
@@ -1109,7 +1146,72 @@
       "amount": "Importe",
       "vat": "de los cuales IVA",
       "invoiceNumber": "Número de factura",
-      "invoice": "Descargar factura (PDF)"
+      "invoice": "Descargar factura (PDF)",
+      "refunded": "Este pedido se ha reembolsado."
+    },
+    "place": {
+      "reserve": "Reservar una plaza",
+      "reserveTwint": "Reservar y pagar con TWINT",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "alreadyPaid": "El organizador ya ha confirmado tu pago. Habla con él si quieres cancelar.",
+      "free": "Gratis",
+      "noPrice": "Pregunta el precio al organizador.",
+      "onSite": "Pagas en el evento.",
+      "direct": "Pagas a {seller} directamente con TWINT. fbx no recibe el dinero. Los reembolsos y las disputas se resuelven con el organizador.",
+      "theOrganizer": "el organizador",
+      "reserved": "Tu plaza está reservada",
+      "paid": "Tu plaza está pagada",
+      "code": "Tu código",
+      "payNow": "Pagar {amount} con TWINT",
+      "payHint": "El importe y tu código ya están rellenados. En un ordenador, TWINT muestra un código QR para escanear.",
+      "waiting": "Cuando hayas pagado, el organizador lo confirma y recibes un correo.",
+      "showCode": "Muestra este código en el evento.",
+      "cancel": "Cancelar mi plaza",
+      "confirmCancel": "¿Cancelar tu plaza?"
+    },
+    "sales": {
+      "metadataTitle": "Entradas · Functional Box",
+      "title": "Entradas y reservas",
+      "loading": "Cargando…",
+      "loadFailed": "No se pudo cargar esta página ahora.",
+      "retry": "Intentar de nuevo",
+      "back": "Volver a tus eventos",
+      "empty": "Todavía nadie tiene plaza.",
+      "external": "Este evento se vende en tu propia tienda, así que fbx no tiene una lista.",
+      "totals": "Ventas con tarjeta en fbx",
+      "count": "Entradas vendidas",
+      "visitors": "Pagado por los visitantes",
+      "commission": "fbx se queda",
+      "seller": "Tú recibes",
+      "payoutFrom": "Pago a partir del {day}. En ventas de última hora puede tardar unos días más.",
+      "reservations": "Reservas",
+      "name": "Nombre",
+      "code": "Código",
+      "amount": "Importe",
+      "status": "Estado",
+      "actions": "Acciones",
+      "noName": "Sin nombre",
+      "confirm": "Pago recibido",
+      "cancel": "Cancelar plaza",
+      "confirmCancel": "¿Cancelar la plaza de {name}? La persona recibe un correo. Si ya te ha pagado, debes devolverle el dinero tú.",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "states": {
+        "reserved": "Reservada",
+        "paid": "Pagada",
+        "canceled": "Cancelada",
+        "refunded": "Reembolsada"
+      },
+      "payout": "Pago",
+      "payouts": {
+        "held": "Después del evento",
+        "waiting": "Esperando a Stripe",
+        "pending": "En camino",
+        "in_transit": "En camino",
+        "paid": "Pagado",
+        "failed": "Fallido",
+        "canceled": "Fallido",
+        "none": "Ninguno"
+      }
     }
   }
 }

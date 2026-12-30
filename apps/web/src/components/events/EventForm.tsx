@@ -20,6 +20,13 @@ import {
 import { geocodePlace } from "@/lib/map-home/location";
 import { EVENT_KINDS, type EventKind } from "@/lib/map-home/types";
 import { fetchMySeller } from "@/lib/sell/seller-api";
+import {
+  TicketFields,
+  ticketPayload,
+  ticketValues,
+  useTicketError,
+  type TicketValues,
+} from "./TicketFields";
 import styles from "./events.module.css";
 
 type FormValues = {
@@ -46,7 +53,7 @@ type FormValues = {
   status: EventStatus;
   media_urls: [string, string];
   media_rules_accepted: boolean;
-  sell_tickets: boolean;
+  tickets: TicketValues;
 };
 
 const INLINE_ERROR_FIELDS = new Set([
@@ -68,7 +75,9 @@ const INLINE_ERROR_FIELDS = new Set([
   "free_offer",
   "media_urls",
   "status",
-  "business_id",
+  "tickets",
+  "ticket_url",
+  "commission_bps",
 ]);
 
 type Geocode =
@@ -118,7 +127,7 @@ function newEventValues(locale: AppLocale): FormValues {
     status: "published",
     media_urls: ["", ""],
     media_rules_accepted: false,
-    sell_tickets: false,
+    tickets: ticketValues(null),
   };
 }
 
@@ -147,11 +156,11 @@ function valuesFromEvent(event: OrganizerEvent): FormValues {
     status: event.status,
     media_urls: [event.media?.[0]?.url ?? "", event.media?.[1]?.url ?? ""],
     media_rules_accepted: false,
-    sell_tickets: event.business_id !== null,
+    tickets: ticketValues(event.tickets),
   };
 }
 
-function toPayload(values: FormValues, businessId: string | null | undefined): EventPayload {
+function toPayload(values: FormValues, withTickets: boolean): EventPayload {
   const priceUnknown = values.price.trim() === "" && !values.free_entry;
   const priceCents = priceUnknown ? null : Math.round(Number(values.price || 0) * 100);
   const coordinate = (value: string) => (value.trim() === "" ? null : Number(value));
@@ -179,9 +188,7 @@ function toPayload(values: FormValues, businessId: string | null | undefined): E
     status: values.status,
     media_urls: values.media_urls,
     media_rules_accepted: values.media_rules_accepted,
-    ...(businessId === undefined
-      ? {}
-      : { business_id: values.sell_tickets ? businessId : null }),
+    ...(withTickets ? { tickets: ticketPayload(values.tickets) } : {}),
   };
 }
 
@@ -305,24 +312,23 @@ function EventFields({
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [geocode, setGeocode] = useState<Geocode>({ status: "idle" });
-  const [sellerBusinessId, setSellerBusinessId] = useState<string | null>(null);
+  // Null until Core says that ticket sales are open here.
+  const [hasSeller, setHasSeller] = useState<boolean | null>(null);
   const [myId, setMyId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMySeller()
-      .then((mine) => {
-        if (mine.account && mine.business) {
-          setSellerBusinessId(mine.business.id);
-        }
-      })
+      .then((mine) => setHasSeller(mine.account !== null))
       .catch(() => undefined);
     coreRequest<{ id: string }>("/v1/users/me")
       .then((me) => setMyId(me.id))
       .catch(() => undefined);
   }, []);
 
+  const ticketError = useTicketError(values.tickets.mode);
+
   const canSell =
-    sellerBusinessId !== null && (eventId === null || (ownerId !== null && ownerId === myId));
+    hasSeller !== null && (eventId === null || (ownerId !== null && ownerId === myId));
 
   const addsPhotos = values.media_urls.some(
     (url) => url.trim() && !media.some((item) => item.url === url.trim()),
@@ -378,7 +384,7 @@ function EventFields({
     setErrors({});
     setFormError(null);
     try {
-      const payload = toPayload(values, canSell ? sellerBusinessId : undefined);
+      const payload = toPayload(values, canSell);
       if (eventId) {
         await updateEvent(eventId, payload);
       } else {
@@ -391,7 +397,7 @@ function EventFields({
         const other: string[] = [];
         for (const item of error.errors) {
           if (item.field && INLINE_ERROR_FIELDS.has(item.field)) {
-            byField[item.field] ??= item.message;
+            byField[item.field] ??= ticketError(item.field, item.message) ?? item.message;
           } else {
             other.push(item.field ? `${item.field}: ${item.message}` : item.message);
           }
@@ -650,19 +656,18 @@ function EventFields({
             )}
           </div>
         </div>
-        {canSell && (
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={values.sell_tickets}
-              onChange={(e) => set("sell_tickets", e.target.checked)}
-            />
-            {t("form.sellTickets")}
-          </label>
-        )}
-        {canSell && <p className={styles.hint}>{t("form.sellTicketsHint")}</p>}
-        {fieldError("business_id")}
       </section>
+
+      {canSell && (
+        <TicketFields
+          id={formId}
+          values={values.tickets}
+          priceCents={Math.round(Number(values.price || 0) * 100)}
+          hasSeller={hasSeller === true}
+          errors={errors}
+          onChange={(tickets) => set("tickets", tickets)}
+        />
+      )}
 
       <section className={styles.section} aria-labelledby={`${formId}-perks`}>
         <h2 id={`${formId}-perks`} className={styles.sectionTitle}>
