@@ -23,7 +23,7 @@ Open http://localhost:3000
 | `API_INTERNAL_URL` | Where Next rewrites `/v1/*` (default `http://localhost:8000`) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL |
 | `NEXT_PUBLIC_APP_URL` | App URL used in links |
-| `NEXT_PUBLIC_ALLOW_DEV_PREVIEW` | Local/demo only: guest Map Home without a session |
+| `NEXT_PUBLIC_ALLOW_DEV_PREVIEW` | Local/demo only: guest preview of the pages under Events and Dashboard. The map is open to visitors everywhere |
 
 Auth uses an HttpOnly `fbx_session` cookie from Core. The browser always calls same-origin `/v1/...` so the cookie stays first-party.
 

@@ -297,14 +297,20 @@ export function MapHomeShell() {
           <span aria-hidden="true">☷</span>
           {t("mobileNav.list")}
         </button>
+        <Link href="/events">
+          <span aria-hidden="true">◇</span>
+          {t("mobileNav.events")}
+        </Link>
         <Link href="/dashboard">
           <span aria-hidden="true">▤</span>
           {t("mobileNav.dashboard")}
         </Link>
-        <button type="button" onClick={() => setDialog("settings")}>
-          <span aria-hidden="true">◯</span>
-          {t("mobileNav.profile")}
-        </button>
+        {signedIn && (
+          <button type="button" onClick={() => setDialog("settings")}>
+            <span aria-hidden="true">◯</span>
+            {t("mobileNav.profile")}
+          </button>
+        )}
       </nav>
 
       <EventModal event={selected} pricesHref={pricesHref} onClose={() => setSelectedId(null)} />

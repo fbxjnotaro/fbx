@@ -41,8 +41,8 @@ export function GoogleAuthPanel({
     if (!result) {
       return;
     }
+    // AuthForm moves on as soon as Core confirms the session.
     if (result.status === "signed_in") {
-      router.replace(pathAfterLogin());
       return;
     }
     if ((result.status === "signup" || result.status === "link_required") && result.ticket) {
@@ -61,7 +61,7 @@ export function GoogleAuthPanel({
     }
     const statusKey = `googleStatus.${result.status}` as "googleStatus.cancelled";
     onError(t(statusKey));
-  }, [onError, onPanelChange, router, t]);
+  }, [onError, onPanelChange, t]);
 
   async function onGoogle() {
     setBusy(true);

@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { CookieSettingsControl } from "@/components/CookieSettingsControl";
 import { useSessionUser } from "@/components/RequireAuth";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useSignOut } from "@/hooks/use-sign-out";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useOffersPlus } from "@/lib/plus/use-offers-plus";
 import { usePlusEnabled } from "@/lib/plus/use-plus-enabled";
-import { logout, type SessionUser } from "@/lib/auth-api";
+import type { SessionUser } from "@/lib/auth-api";
 import styles from "./map-home.module.css";
 
 const NAV_ITEMS = [
@@ -16,6 +17,9 @@ const NAV_ITEMS = [
   { href: "/events", labelKey: "nav.events" },
   { href: "/dashboard", labelKey: "nav.dashboard" },
 ] as const;
+
+const isCurrent = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined;
 
 function initialsOf(user: SessionUser | null): string {
   const source = user?.display_name?.trim() || user?.email?.split("@")[0] || "";
@@ -31,7 +35,9 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
   const t = useTranslations("appShell");
   const tHeader = useTranslations("header");
   const pathname = usePathname();
-  const offersPlus = useOffersPlus(useSessionUser() !== null, pathname);
+  const tCommon = useTranslations("common");
+  const user = useSessionUser();
+  const offersPlus = useOffersPlus(user !== null, pathname);
 
   return (
     <header className={styles.header}>
@@ -52,9 +58,7 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
             key={item.href}
             href={item.href}
             className={styles.navLink}
-            aria-current={
-              pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined
-            }
+            aria-current={isCurrent(pathname, item.href)}
           >
             {t(item.labelKey)}
           </Link>
@@ -69,17 +73,33 @@ export function AppNavigation({ onOpenSettings }: { onOpenSettings?: () => void 
         <CookieSettingsControl
           className={styles.cookiesControl}
         />
-        <ProfileMenu onOpenSettings={onOpenSettings} />
+        {!user && (
+          <Link href="/login" className={styles.loginLink}>
+            {tCommon("logIn")}
+          </Link>
+        )}
+        <ProfileMenu offersPlus={offersPlus} onOpenSettings={onOpenSettings} />
       </div>
     </header>
   );
 }
 
-function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
+/** On a phone it also holds the main navigation, which has no room in the header. */
+function ProfileMenu({
+  offersPlus,
+  onOpenSettings,
+}: {
+  offersPlus: boolean;
+  onOpenSettings?: () => void;
+}) {
   const t = useTranslations("appShell.profile");
+  const tShell = useTranslations("appShell");
+  const tHeader = useTranslations("header");
+  const tCommon = useTranslations("common");
+  const pathname = usePathname();
   const user = useSessionUser();
   const plusEnabled = usePlusEnabled();
-  const router = useRouter();
+  const { signOut, status: signOutStatus } = useSignOut();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -111,18 +131,57 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
       <button
         type="button"
         className={styles.avatar}
-        aria-label={t("label")}
+        aria-label={tShell("menu")}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        {initialsOf(user)}
+        <span className={user ? styles.avatarInitials : styles.avatarHidden}>
+          {initialsOf(user)}
+        </span>
+        <span className={user ? styles.avatarMenu : undefined}>
+          <span aria-hidden="true">☰</span> {tShell("menu")}
+        </span>
       </button>
       {open && (
         <div id={menuId} role="menu" className={styles.menu}>
-          <div className={styles.menuEmail}>{user?.email ?? t("devPreview")}</div>
-          {onOpenSettings && (
+          {user && <div className={styles.menuEmail}>{user.email}</div>}
+          <div className={styles.menuNav} role="group" aria-label={tShell("nav.label")}>
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                className={styles.menuItem}
+                aria-current={isCurrent(pathname, item.href)}
+                onClick={() => setOpen(false)}
+              >
+                {tShell(item.labelKey)}
+              </Link>
+            ))}
+            {offersPlus && (
+              <Link
+                href="/pricing"
+                role="menuitem"
+                className={styles.menuItem}
+                onClick={() => setOpen(false)}
+              >
+                {tHeader("pricing")}
+              </Link>
+            )}
+          </div>
+          {!user && (
+            <>
+              <Link href="/login" role="menuitem" className={styles.menuItem}>
+                {tCommon("logIn")}
+              </Link>
+              <Link href="/signup" role="menuitem" className={styles.menuItem}>
+                {tCommon("signUp")}
+              </Link>
+            </>
+          )}
+          {user && onOpenSettings && (
             <button
               type="button"
               role="menuitem"
@@ -176,10 +235,16 @@ function ProfileMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               type="button"
               role="menuitem"
               className={styles.menuItem}
-              onClick={() => void logout().finally(() => router.replace("/login"))}
+              disabled={signOutStatus === "working"}
+              onClick={() => void signOut()}
             >
               {t("signOut")}
             </button>
+          )}
+          {signOutStatus === "failed" && (
+            <p role="alert" className={styles.menuError}>
+              {tShell("signOutFailed")}
+            </p>
           )}
         </div>
       )}
