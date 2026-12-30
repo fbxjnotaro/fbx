@@ -33,39 +33,50 @@ export function formatWhen(event: EventTime, locale: string): string {
     day: "numeric",
     month: "short",
     timeZone,
-  }).format(startsAt);
-  if (event.isAllDay && !hasHours(startsAt, event.endsAt, timeZone)) {
-    return day;
+  });
+  if (event.isAllDay) {
+    return allDayText(event, day, locale);
   }
   const time = new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone,
   }).format(startsAt);
-  return `${day} · ${time}`;
+  return `${day.format(startsAt)} · ${time}`;
+}
+
+/** "9 Jan · All day · 09:00 – 18:00". The hours hold for each of the days. */
+function allDayText(event: EventTime, day: Intl.DateTimeFormat, locale: string): string {
+  const { startsAt, endsAt, timeZone } = event;
+  // An event that ends at midnight does not reach into the next day.
+  const lastMoment = new Date(Math.max(startsAt.getTime(), endsAt.getTime() - 1));
+  const days =
+    day.format(startsAt) === day.format(lastMoment)
+      ? day.format(startsAt)
+      : day.formatRange(startsAt, lastMoment);
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone });
+  const hours = hasHours(startsAt, endsAt, timeZone)
+    ? `${time.format(startsAt)} – ${time.format(endsAt)}`
+    : null;
+  return [days, ALL_DAY[locale.slice(0, 2)] ?? ALL_DAY.en, hours].filter(Boolean).join(" · ");
 }
 
 export function formatDateRange(event: EventTime, locale: string): string {
   const { startsAt, endsAt, timeZone } = event;
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone });
-  // An all-day event that ends at midnight does not reach into the next day.
-  const lastMoment = new Date(Math.max(startsAt.getTime(), endsAt.getTime() - 1));
-  const sameDay = day.format(startsAt) === day.format(lastMoment);
-  const allDay = event.isAllDay ? ALL_DAY[locale.slice(0, 2)] ?? ALL_DAY.en : null;
-  if (allDay && !hasHours(startsAt, endsAt, timeZone)) {
-    return sameDay ? day.format(startsAt) : day.formatRange(startsAt, lastMoment);
+  if (event.isAllDay) {
+    return allDayText(event, day, locale);
   }
-  if (!sameDay) {
-    const range = new Intl.DateTimeFormat(locale, {
+  const lastMoment = new Date(Math.max(startsAt.getTime(), endsAt.getTime() - 1));
+  if (day.format(startsAt) !== day.format(lastMoment)) {
+    return new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
       timeStyle: "short",
       timeZone,
     }).formatRange(startsAt, endsAt);
-    return allDay ? `${allDay} · ${range}` : range;
   }
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone });
-  const hours = `${time.format(startsAt)} – ${time.format(endsAt)}`;
-  return [day.format(startsAt), allDay, hours].filter(Boolean).join(" · ");
+  return `${day.format(startsAt)} · ${time.format(startsAt)} – ${time.format(endsAt)}`;
 }
 
 export function formatPaidPrice(price: Extract<Price, { kind: "paid" }>, locale: string): string {

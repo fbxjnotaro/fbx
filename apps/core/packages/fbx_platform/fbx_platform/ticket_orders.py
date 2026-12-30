@@ -484,7 +484,7 @@ def _create_invoice(db: Session, client: StripeClient, order: Order, user: User)
     invoice = client.v1.invoices.create(
         invoice_params, {"idempotency_key": f"fbx-order-{order.id}-invoice"}
     )
-    when = event_when(event)[:10]  # The invoice names the first day.
+    when = event_when(event, order.locale)[:10]  # The invoice names the first day.
     item: dict[str, Any] = {
         "customer": customer.id,
         "invoice": invoice.id,
@@ -597,7 +597,7 @@ def _footer(order: Order) -> str | None:
 def _send_confirmation(order: Order, buyer: User, event: Event) -> None:
     locale = order.locale if order.locale in _MAIL else "en"
     subject, body = _MAIL[locale]
-    when = event_when(event)
+    when = event_when(event, locale)
     place = f"{one_line(event.location)}\n" if event.location else ""
     send_email(
         buyer.email,
