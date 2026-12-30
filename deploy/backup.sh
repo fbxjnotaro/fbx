@@ -118,6 +118,9 @@ cmd_run() {
   prepare
   say "--- $(date '+%Y-%m-%d %H:%M') $PROJECT"
   restic unlock
+  # Also when nobody closes an account, which is the only time fbx itself forgets old ids.
+  sql fbx "delete from closed_accounts where closed_at < now() - interval '90 days'" \
+    || say "AVISO: os números antigos de contas apagadas não foram limpos."
   dump_database "$WORK/now.dump"
   upload "$WORK/now.dump" daily
   # --max-unused 0: nothing of an expired copy may stay behind inside a newer file.
