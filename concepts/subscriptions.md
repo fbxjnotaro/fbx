@@ -211,7 +211,9 @@ The organizer picks one way to sell per event (`tickets` in `POST`/`PATCH /v1/ev
 
 TWINT rules read on 30 December 2026: a private account may not receive money for commercial sales (terms for the app, 1.8), and the QR sticker of a merchant may not be used online. That is why fbx takes neither a mobile number nor a QR picture, only the payment link of a business (`https://go.twint.ch/1/e/tw?tw=acq.…`).
 
-All four are closed unless Stripe runs with test keys, so nothing opens in production before the go-live decision.
+All four are closed unless Core has an `sk_test_` key, so nothing opens in production before the go-live decision. Card sales also need what the seller accounts need, `STRIPE_CONNECT_WEBHOOK_SECRET` included. Without it the other three still work, and the event form says that card payment is not set up.
+
+As soon as an event has a price, the form asks how the organizer wants to get paid. Nothing is preselected on a new event or a draft, and the form does not publish without an answer. "Only show the price" is stored as no `ticket_mode`, which is also what older and imported events have.
 
 An event sells by card when it is published, public, priced in CHF at 50 cents or more, not ended, and ending within 80 days, and the seller is active for card payments and transfers. One person holds one ticket per event. The visitor sees the full price everywhere, commission included. The buyer pays on `/tickets/{eventId}`. Core creates a destination-charge invoice with the seller as issuer and `on_behalf_of` the seller. `invoice.paid` on `/v1/webhooks/stripe` marks the order paid and sends the confirmation in the buyer's language (`de`, `en`, `es`, `fr` or `it`). A pending order holds the seat for 30 minutes.
 
@@ -221,6 +223,7 @@ An event sells by card when it is published, public, priced in CHF at 50 cents o
 
 | API | Purpose |
 |-----|---------|
+| `GET /v1/ticket-options` | `{ open, card }` for the event form. `card`: `unavailable`, `no_account`, `pending` or `ready` |
 | `GET /v1/events/{event_id}/ticket` | Price, seller, and whether the ticket can be bought |
 | `POST /v1/events/{event_id}/orders` | `{ amount_cents, locale }` → `{ order_id, client_secret }` |
 | `POST /v1/events/{event_id}/reservations` | `{ amount_cents, locale }`: a place for `twint` and `on_site` |

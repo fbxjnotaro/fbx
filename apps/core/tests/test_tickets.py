@@ -532,10 +532,12 @@ def test_a_forged_paid_event_for_an_unpaid_invoice_changes_nothing(client, db_se
     assert list(mailer.outbox) == []
 
 
-def test_missing_webhook_secret_hides_the_ticket(client, db_session, fake, monkeypatch):
+def test_missing_webhook_secret_stops_the_card_sale(client, db_session, fake, monkeypatch):
     event, _ = _sale(client, db_session, fake)
     monkeypatch.setattr(get_settings(), "stripe_webhook_secret", "")
-    assert client.get(f"/v1/events/{event['id']}/ticket", headers=BUYER).status_code == 503
+    page = client.get(f"/v1/events/{event['id']}/ticket", headers=BUYER).json()
+    assert page["unavailable"] == "not_on_sale"
+    assert _order(client, event["id"], amount=page["price_cents"]).status_code == 503
     search = client.get("/v1/events/search?lat=46.2044&lng=6.1432&radius=5").json()
     assert search["events"][0]["ticket"] is None
 

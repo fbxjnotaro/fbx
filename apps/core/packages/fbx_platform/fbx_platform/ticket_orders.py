@@ -35,11 +35,13 @@ from fbx_platform.reservations import active_reservation, has_active, shown
 from fbx_platform.ticket_sales import (
     ACTIVE_ORDER,
     ACTIVE_RESERVATION,
+    card_ready,
     is_open,
     prices,
+    sales_open,
     seller_name,
     sold_out,
-    tickets_ready,
+    takes_cards,
     visitor_price_cents,
 )
 
@@ -84,13 +86,14 @@ def offer(db: Session, event: Event | None) -> dict[str, Any] | None:
     if (
         event is None
         or event.ticket_mode != TicketMode.fbx
+        or not card_ready()
         or not is_open(db, event)
         or event_end_at(event) > utc_now() + SALE_WINDOW
     ):
         return None
     business = db.get(Business, event.business_id)
     seller = db.get(ConnectSeller, event.business_id)
-    if seller.card_payments_status != "active" or seller.transfers_status != "active":
+    if not takes_cards(seller):
         return None
     split = prices(event)
     return {
@@ -109,7 +112,7 @@ def offer(db: Session, event: Event | None) -> dict[str, Any] | None:
 
 def search_ticket(db: Session, event: Event) -> dict[str, Any] | None:
     """The button on the map and on the event page."""
-    if event.ticket_mode is None or not tickets_ready():
+    if event.ticket_mode is None or not sales_open():
         return None
     if not (offer(db, event) if event.ticket_mode == TicketMode.fbx else is_open(db, event)):
         return None

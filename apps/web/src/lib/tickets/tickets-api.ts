@@ -6,6 +6,16 @@ export const TICKET_MODES = ["fbx", "twint", "on_site", "external"] as const;
 /** By card on fbx, by TWINT to the organizer, at the event, or in the organizer's own shop. */
 export type TicketMode = (typeof TICKET_MODES)[number];
 
+export type TicketOptions = {
+  /** False where Stripe is live: ticket sales are not launched yet. */
+  open: boolean;
+  card: "unavailable" | "no_account" | "pending" | "ready";
+};
+
+export function fetchTicketOptions(): Promise<TicketOptions> {
+  return coreRequest("/v1/ticket-options");
+}
+
 export type HeldPlace = {
   id: string;
   code: string;

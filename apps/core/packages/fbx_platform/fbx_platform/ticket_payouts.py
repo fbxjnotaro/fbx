@@ -19,7 +19,7 @@ from stripe import StripeClient
 from fbx_platform.connect_sellers import ticket_client
 from fbx_platform.event_expiry import as_utc, utc_now
 from fbx_platform.models import ConnectSeller, Event, EventStatus, Order, TicketPayout
-from fbx_platform.ticket_sales import tickets_ready
+from fbx_platform.ticket_sales import card_ready
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def payout_day(event: Event, order: Order | None = None) -> datetime:
 
 def release_payouts(db: Session, now: datetime | None = None) -> int:
     """Returns how many payouts Stripe accepted."""
-    if not tickets_ready():
+    if not card_ready():
         return 0
     client = ticket_client()
     _collect(db, client, as_utc(now or utc_now()))
