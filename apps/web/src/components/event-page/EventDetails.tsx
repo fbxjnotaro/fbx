@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { EventTags } from "@/components/map-home/EventCard";
+import { EventTags } from "@/components/map-home/EventTags";
 import { Link } from "@/i18n/navigation";
 import { benefitsOf } from "@/lib/map-home/filters";
-import { formatDateRange, formatDistance, formatPaidPrice } from "@/lib/map-home/format";
+import { formatDateRange, formatPaidPrice } from "@/lib/map-home/format";
 import { googleMapsDirectionsUrl } from "@/lib/map-home/google-maps";
 import { kindKey, type DiscoveryEvent } from "@/lib/map-home/types";
 import styles from "./event-page.module.css";
@@ -28,15 +28,13 @@ export function useEventTexts(event: DiscoveryEvent) {
   return { kind: kindKey(event.kind), sourceText };
 }
 
-/** One event in full: the same in the window on the map and on the page behind the link. */
+/** One event in full, on its own page. */
 export function EventDetails({
   event,
   titleId,
   heading: Heading,
   pricesHref,
   ended = false,
-  showDistance = false,
-  actions,
   children,
 }: {
   event: DiscoveryEvent;
@@ -44,9 +42,6 @@ export function EventDetails({
   heading: "h1" | "h2";
   pricesHref: string;
   ended?: boolean;
-  showDistance?: boolean;
-  /** Before the links to the organizer and the map. */
-  actions?: ReactNode;
   /** Photos, sharing and reporting. */
   children?: ReactNode;
 }) {
@@ -68,7 +63,6 @@ export function EventDetails({
       <header className={styles.hero} data-kind={kind}>
         <p className={styles.kind}>
           {t(`kinds.${kind}`)}
-          {showDistance && ` · ${formatDistance(event.distanceKm, locale)}`}
           {event.isDemo && ` · ${t("details.demo")}`}
         </p>
         <Heading id={titleId} className={styles.title}>
@@ -126,7 +120,6 @@ export function EventDetails({
               {t("details.ticketShop")}
             </a>
           )}
-          {actions}
           {source.kind === "imported" && source.organizerUrl && (
             <a
               className={styles.primary}

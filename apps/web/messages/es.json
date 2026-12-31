@@ -211,13 +211,10 @@
     "nav": {
       "label": "Navegación principal",
       "explore": "Explorar",
-      "events": "Eventos",
-      "dashboard": "Panel",
       "myEvents": "Mis eventos",
       "account": "Cuenta"
     },
     "profile": {
-      "settings": "Preferencias de descubrimiento",
       "sell": "Vender entradas",
       "account": "Tu cuenta",
       "signOut": "Cerrar sesión",
@@ -239,8 +236,6 @@
       "import": "Importar eventos · Functional Box"
     },
     "list": {
-      "title": "Tus eventos",
-      "subtitle": "Los eventos públicos publicados con ubicación en el mapa aparecen en Explorar.",
       "new": "Nuevo evento",
       "import": "Importar CSV o Excel",
       "loading": "Cargando tus eventos…",
@@ -248,16 +243,8 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "confirmDelete": "¿Eliminar «{title}»? No se puede deshacer.",
-      "onMap": "En el mapa",
       "notOnMap": "No está en el mapa",
-      "public": "Público",
       "private": "Privado",
-      "columns": {
-        "event": "Evento",
-        "when": "Cuándo",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
       "csvEditor": "Editor de CSV: Modern CSV",
       "newTab": "(se abre en una pestaña nueva)",
       "page": "Ver página",
@@ -494,8 +481,7 @@
     "metadataTitle": "Explorar · Functional Box",
     "title": "Explora cerca de ti",
     "search": {
-      "label": "Buscar eventos",
-      "placeholder": "Buscar eventos o lugares"
+      "label": "Buscar eventos"
     },
     "location": {
       "button": "Zona de búsqueda y ubicación",
@@ -503,17 +489,10 @@
       "myLocation": "Tu ubicación",
       "mapArea": "Zona del mapa",
       "yourAddress": "Tu dirección",
-      "km": "{km} km",
-      "mode": {
-        "default": "Elige una ciudad",
-        "precise": "Ubicación precisa",
-        "manual": "Zona elegida",
-        "address": "Dirección del perfil"
-      }
+      "km": "{km} km"
     },
     "map": {
       "label": "Mapa de eventos",
-      "withinRadius": "A menos de {km} km",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
       "useMyLocation": "Usar mi ubicación",
@@ -555,7 +534,6 @@
         "distance": "Más cercanos",
         "date": "Más próximos"
       },
-      "viewEvent": "Ver evento",
       "demoNote": "Eventos de demostración (solo desarrollo). Core aún no tiene eventos para esta zona.",
       "nearby": "{count, plural, one {# evento} other {# eventos}} cerca",
       "few": "Ahora hay pocos eventos en un radio de {km} km."
@@ -640,9 +618,6 @@
       "addedByAdmin": "Añadido por admin",
       "sourceImported": "Importado de {name}",
       "demo": "Evento de demostración",
-      "join": "Unirme al evento",
-      "joinUnavailable": "La inscripción desde la web aún no está disponible.",
-      "joinDemo": "Acción de demostración. No se realizó ninguna inscripción.",
       "organizerPage": "Ver la página del organizador",
       "openInMaps": "Abrir en Google Maps",
       "soldBy": "Vendido por",
