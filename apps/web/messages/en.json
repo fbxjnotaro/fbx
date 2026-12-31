@@ -211,13 +211,10 @@
     "nav": {
       "label": "Main navigation",
       "explore": "Explore",
-      "events": "Events",
-      "dashboard": "Dashboard",
       "myEvents": "My events",
       "account": "Account"
     },
     "profile": {
-      "settings": "Discovery settings",
       "sell": "Sell tickets",
       "account": "Your account",
       "signOut": "Sign out",
@@ -239,8 +236,6 @@
       "import": "Import events · Functional Box"
     },
     "list": {
-      "title": "Your events",
-      "subtitle": "Published public events with a map location appear on Explore.",
       "new": "New event",
       "import": "Import CSV or Excel",
       "loading": "Loading your events…",
@@ -248,16 +243,8 @@
       "edit": "Edit",
       "delete": "Delete",
       "confirmDelete": "Delete “{title}”? This cannot be undone.",
-      "onMap": "On the map",
       "notOnMap": "Not on the map",
-      "public": "Public",
       "private": "Private",
-      "columns": {
-        "event": "Event",
-        "when": "When",
-        "status": "Status",
-        "actions": "Actions"
-      },
       "csvEditor": "CSV editor: Modern CSV",
       "newTab": "(opens in a new tab)",
       "page": "View page",
@@ -494,8 +481,7 @@
     "metadataTitle": "Explore · Functional Box",
     "title": "Explore nearby",
     "search": {
-      "label": "Search events",
-      "placeholder": "Search events or places"
+      "label": "Search events"
     },
     "location": {
       "button": "Search area and location",
@@ -503,17 +489,10 @@
       "myLocation": "Your location",
       "mapArea": "Map area",
       "yourAddress": "Your address",
-      "km": "{km} km",
-      "mode": {
-        "default": "Choose a city",
-        "precise": "Precise location",
-        "manual": "Chosen area",
-        "address": "Profile address"
-      }
+      "km": "{km} km"
     },
     "map": {
       "label": "Event map",
-      "withinRadius": "Within {km} km",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "useMyLocation": "Use my location",
@@ -555,7 +534,6 @@
         "distance": "Nearest",
         "date": "Soonest"
       },
-      "viewEvent": "View event",
       "demoNote": "Demo events (development only). Core has no events for this area yet.",
       "nearby": "{count, plural, one {# event} other {# events}} nearby",
       "few": "There are few events within {km} km right now."
@@ -640,9 +618,6 @@
       "addedByAdmin": "Added by admin",
       "sourceImported": "Imported from {name}",
       "demo": "Demo event",
-      "join": "Join event",
-      "joinUnavailable": "Joining from the web isn’t available yet.",
-      "joinDemo": "Demo action. No registration was made.",
       "organizerPage": "View organizer’s page",
       "openInMaps": "Open in Google Maps",
       "soldBy": "Sold by",

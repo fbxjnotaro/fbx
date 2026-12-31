@@ -28,16 +28,19 @@ export function DateLeaf({
   );
 }
 
-/** One event in the list on phones and tablets: the whole row opens it. */
+/** One event in the list: the whole row opens it. */
 export function EventRow({
   event,
   selected,
   onSelect,
+  onHover,
   anchored = true,
 }: {
   event: DiscoveryEvent;
   selected: boolean;
   onSelect: (id: string) => void;
+  /** The mouse is over the row, or has left it. */
+  onHover?: (id: string | null) => void;
   /** Whether the map scrolls to this row. Off where the same event is also in the list. */
   anchored?: boolean;
 }) {
@@ -52,6 +55,8 @@ export function EventRow({
         className={styles.row}
         aria-current={selected || undefined}
         onClick={() => onSelect(event.id)}
+        onPointerEnter={({ pointerType }) => pointerType === "mouse" && onHover?.(event.id)}
+        onPointerLeave={() => onHover?.(null)}
       >
         <DateLeaf date={event.startsAt} timeZone={event.timeZone} kind={kind} />
         <span className={styles.rowText}>

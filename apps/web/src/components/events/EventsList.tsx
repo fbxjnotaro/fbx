@@ -6,14 +6,12 @@ import { Link } from "@/i18n/navigation";
 import { CoreApiError } from "@/lib/core-api";
 import {
   deleteEvent,
-  formatEventTime,
   isOnMap,
   listMyEvents,
   type OrganizerEvent,
 } from "@/lib/events/organizer-api";
 import { Icon } from "@/components/Icon";
 import { DateLeaf } from "@/components/map-home/EventRow";
-import { useTouchLayout } from "@/hooks/use-touch-layout";
 import { formatTime, shortPlace } from "@/lib/map-home/format";
 import { kindKey } from "@/lib/map-home/types";
 import { CsvGuide } from "./CsvGuide";
@@ -42,7 +40,6 @@ export function EventsList({
 }) {
   const t = useTranslations("events");
   const tNav = useTranslations("appShell.nav");
-  const touch = useTouchLayout();
   const locale = useLocale();
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{ attempt: number; state: ListState } | null>(null);
@@ -65,6 +62,18 @@ export function EventsList({
       live = false;
     };
   }, [attempt]);
+
+  // A click beside an open menu closes it.
+  useEffect(() => {
+    function onPointerDown({ target }: PointerEvent) {
+      const menu = document.querySelector('details[name="event-actions"][open]');
+      if (menu && !menu.contains(target as Node)) {
+        menu.removeAttribute("open");
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   const shared =
     state.status === "ready" ? state.events.find((event) => event.id === sharing) : undefined;
@@ -155,33 +164,17 @@ export function EventsList({
 
   return (
     <main className={styles.page}>
-      {touch && (
-        <div className={styles.touchHead}>
-          <h1 className={styles.title}>{tNav("myEvents")}</h1>
-          <Link href="/events/new" className={`${styles.button} ${styles.primary}`}>
-            <Icon name="add" size={20} />
-            {t("list.new")}
-          </Link>
-          <details name="event-actions" className={styles.more} onToggle={showMenu}>
-            <summary className={styles.button} aria-label={t("list.more")}>
-              <Icon name="more" size={20} />
-            </summary>
-            <div className={styles.moreMenu}>
-              <Link href="/events/import" className={styles.button}>
-                {t("list.import")}
-              </Link>
-              <CsvGuide />
-            </div>
-          </details>
-        </div>
-      )}
-      {!touch && (
-        <div className={styles.head}>
-          <div>
-            <h1 className={styles.title}>{t("list.title")}</h1>
-            <p className={styles.subtitle}>{t("list.subtitle")}</p>
-          </div>
-          <div className={styles.actions}>
+      <div className={styles.listHead}>
+        <h1 className={styles.title}>{tNav("myEvents")}</h1>
+        <Link href="/events/new" className={`${styles.button} ${styles.primary}`}>
+          <Icon name="add" size={20} />
+          {t("list.new")}
+        </Link>
+        <details name="event-actions" className={styles.more} onToggle={showMenu}>
+          <summary className={styles.button} aria-label={t("list.more")}>
+            <Icon name="more" size={20} />
+          </summary>
+          <div className={styles.moreMenu}>
             <Link href="/events/import" className={styles.button}>
               {t("list.import")}
             </Link>
@@ -189,18 +182,15 @@ export function EventsList({
               href="https://www.moderncsv.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.button}
+              className={`${styles.button} ${styles.computerOnly}`}
             >
               {t("list.csvEditor")}
               <span className="sr-only"> {t("list.newTab")}</span>
             </a>
             <CsvGuide />
-            <Link href="/events/new" className={`${styles.button} ${styles.primary}`}>
-              {t("list.new")}
-            </Link>
           </div>
-        </div>
-      )}
+        </details>
+      </div>
 
       {photosWait && (
         <p className={`${styles.banner} ${styles.bannerOk}`} role="status">
@@ -229,7 +219,7 @@ export function EventsList({
       {state.status === "ready" && state.events.length === 0 && (
         <p className={styles.state}>{t("list.empty")}</p>
       )}
-      {touch && state.status === "ready" && state.events.length > 0 && (
+      {state.status === "ready" && state.events.length > 0 && (
         <ul className={styles.cards}>
           {state.events.map((event) => {
             const startsAt = new Date(event.starts_at);
@@ -264,76 +254,6 @@ export function EventsList({
             );
           })}
         </ul>
-      )}
-      {!touch && state.status === "ready" && state.events.length > 0 && (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t("list.columns.event")}</th>
-                <th scope="col">{t("list.columns.when")}</th>
-                <th scope="col">{t("list.columns.status")}</th>
-                <th scope="col">
-                  <span className="sr-only">{t("list.columns.actions")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.events.map((event) => (
-                <tr key={event.id}>
-                  <td>
-                    <div className={styles.eventName}>{event.name}</div>
-                    <div className={styles.muted}>{event.location}</div>
-                  </td>
-                  <td>{formatEventTime(event, locale)}</td>
-                  <td>
-                    <span className={styles.badge} data-status={event.status}>
-                      {t(`status.${event.status}`)}
-                    </span>
-                    <div className={styles.muted}>
-                      {event.is_public ? t("list.public") : t("list.private")} ·{" "}
-                      {isOnMap(event) ? t("list.onMap") : t("list.notOnMap")}
-                    </div>
-                  </td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      {event.has_page && (
-                        <Link href={`/e/${event.id}`} className={styles.button}>
-                          {t("list.page")}
-                        </Link>
-                      )}
-                      {canPromote(event) && (
-                        <button
-                          type="button"
-                          className={styles.button}
-                          onClick={() => setSharing(event.id)}
-                        >
-                          {t("share.open")}
-                        </button>
-                      )}
-                      {event.has_sales && (
-                        <Link href={`/events/${event.id}/sales`} className={styles.button}>
-                          {t("list.tickets")}
-                        </Link>
-                      )}
-                      <Link href={`/events/${event.id}/edit`} className={styles.button}>
-                        {t("list.edit")}
-                      </Link>
-                      <button
-                        type="button"
-                        className={`${styles.button} ${styles.danger}`}
-                        disabled={deleting === event.id}
-                        onClick={() => void onDelete(event)}
-                      >
-                        {t("list.delete")}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       )}
       {shared && canPromote(shared) && (
         <ShareInstagram

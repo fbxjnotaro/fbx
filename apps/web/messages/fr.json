@@ -211,13 +211,10 @@
     "nav": {
       "label": "Navigation principale",
       "explore": "Explorer",
-      "events": "Événements",
-      "dashboard": "Tableau de bord",
       "myEvents": "Mes événements",
       "account": "Compte"
     },
     "profile": {
-      "settings": "Préférences de découverte",
       "sell": "Vendre des billets",
       "account": "Votre compte",
       "signOut": "Se déconnecter",
@@ -239,8 +236,6 @@
       "import": "Importer des événements · Functional Box"
     },
     "list": {
-      "title": "Vos événements",
-      "subtitle": "Les événements publics publiés avec un emplacement sur la carte apparaissent dans Explorer.",
       "new": "Nouvel événement",
       "import": "Importer CSV ou Excel",
       "loading": "Chargement de vos événements…",
@@ -248,16 +243,8 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "confirmDelete": "Supprimer « {title} » ? Cette action est définitive.",
-      "onMap": "Sur la carte",
       "notOnMap": "Pas sur la carte",
-      "public": "Public",
       "private": "Privé",
-      "columns": {
-        "event": "Événement",
-        "when": "Quand",
-        "status": "Statut",
-        "actions": "Actions"
-      },
       "csvEditor": "Éditeur CSV : Modern CSV",
       "newTab": "(s’ouvre dans un nouvel onglet)",
       "page": "Voir la page",
@@ -494,8 +481,7 @@
     "metadataTitle": "Explorer · Functional Box",
     "title": "Explorer à proximité",
     "search": {
-      "label": "Rechercher des événements",
-      "placeholder": "Rechercher des événements ou des lieux"
+      "label": "Rechercher des événements"
     },
     "location": {
       "button": "Zone de recherche et position",
@@ -503,17 +489,10 @@
       "myLocation": "Votre position",
       "mapArea": "Zone de la carte",
       "yourAddress": "Votre adresse",
-      "km": "{km} km",
-      "mode": {
-        "default": "Choisir une ville",
-        "precise": "Position précise",
-        "manual": "Zone choisie",
-        "address": "Adresse du profil"
-      }
+      "km": "{km} km"
     },
     "map": {
       "label": "Carte des événements",
-      "withinRadius": "Dans un rayon de {km} km",
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",
       "useMyLocation": "Utiliser ma position",
@@ -555,7 +534,6 @@
         "distance": "Les plus proches",
         "date": "Les plus tôt"
       },
-      "viewEvent": "Voir l’événement",
       "demoNote": "Événements de démonstration (développement uniquement). Core n’a pas encore d’événements pour cette zone.",
       "nearby": "{count, plural, one {# événement} other {# événements}} à proximité",
       "few": "Il y a peu d’événements dans un rayon de {km} km pour le moment."
@@ -640,9 +618,6 @@
       "addedByAdmin": "Ajouté par l'admin",
       "sourceImported": "Importé depuis {name}",
       "demo": "Événement de démonstration",
-      "join": "Rejoindre l’événement",
-      "joinUnavailable": "L’inscription depuis le web n’est pas encore disponible.",
-      "joinDemo": "Action de démonstration. Aucune inscription n’a été effectuée.",
       "organizerPage": "Voir la page de l’organisateur",
       "openInMaps": "Ouvrir dans Google Maps",
       "soldBy": "Vendu par",

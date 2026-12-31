@@ -10,10 +10,10 @@ import { Link } from "@/i18n/navigation";
 import { formatDateRange, formatDistance, formatPaidPrice } from "@/lib/map-home/format";
 import { googleMapsDirectionsUrl } from "@/lib/map-home/google-maps";
 import type { DiscoveryEvent } from "@/lib/map-home/types";
-import { EventTags } from "./EventCard";
+import { EventTags } from "./EventTags";
 import styles from "./event-sheet.module.css";
 
-/** One event on phones and tablets: back on top, the action always in reach at the bottom. */
+/** One event: back on top, the action always in reach at the bottom. */
 export function EventSheet({
   event,
   titleId,

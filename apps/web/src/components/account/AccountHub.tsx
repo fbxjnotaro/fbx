@@ -15,7 +15,7 @@ import { fetchMyPlus, type MyPlus } from "@/lib/plus/plus-api";
 import { usePlusEnabled } from "@/lib/plus/use-plus-enabled";
 import styles from "./hub.module.css";
 
-/** The account tab on phones and tablets: everything the profile menu holds on a computer. */
+/** The account tab: the account, the settings and the legal pages. */
 export function AccountHub() {
   const t = useTranslations();
   const user = useSessionUser();
