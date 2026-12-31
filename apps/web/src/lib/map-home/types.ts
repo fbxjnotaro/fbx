@@ -7,14 +7,6 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 
 export type KindKey = EventKind | "unclassified";
 
-export const KIND_GLYPHS: Record<KindKey, string> = {
-  sport: "↗",
-  fitness: "▲",
-  wellness: "◇",
-  community: "+",
-  unclassified: "•",
-};
-
 export function kindKey(kind: EventKind | null): KindKey {
   return kind ?? "unclassified";
 }

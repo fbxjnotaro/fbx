@@ -179,7 +179,7 @@ export function CookieConsentBar() {
           tabIndex={-1}
           className={`fixed z-[1200] rounded-xl border p-3 shadow-2xl backdrop-blur-md outline-none sm:p-4 ${cardTone} ${
             mapHome
-              ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 w-[min(22.5rem,calc(100vw-1.5rem))] min-[721px]:bottom-[max(1rem,env(safe-area-inset-bottom))] min-[721px]:left-4 min-[721px]:pointer-coarse:left-26"
+              ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 w-[min(22.5rem,calc(100vw-1.5rem))] min-[721px]:bottom-[max(1rem,env(safe-area-inset-bottom))] min-[721px]:left-26"
               : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 w-auto min-[1100px]:left-auto min-[1100px]:right-4 min-[1100px]:w-[min(22.5rem,calc(100vw-1.5rem))]"
           }`}
         >

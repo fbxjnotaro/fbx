@@ -42,25 +42,6 @@ export function shortPlace(venue: string): string {
   return /(?:^|,)\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+([^,]+)/.exec(venue)?.[1]?.trim() ?? venue;
 }
 
-export function formatWhen(event: EventTime, locale: string): string {
-  const { startsAt, timeZone } = event;
-  const day = new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone,
-  });
-  if (event.isAllDay) {
-    return allDayText(event, day, locale);
-  }
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone,
-  }).format(startsAt);
-  return `${day.format(startsAt)} · ${time}`;
-}
-
 /** "9 Jan · All day · 09:00 – 18:00". The hours hold for each of the days. */
 function allDayText(event: EventTime, day: Intl.DateTimeFormat, locale: string): string {
   const { startsAt, endsAt, timeZone } = event;

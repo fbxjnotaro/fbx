@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { useSheetDrag } from "@/hooks/use-sheet-drag";
-import { useTouchLayout } from "@/hooks/use-touch-layout";
 import type { EventsStatus } from "@/lib/map-home/use-discovery-events";
 import {
   widerRadius,
@@ -11,7 +10,6 @@ import {
   type PreciseStatus,
   type SortMode,
 } from "@/lib/map-home/types";
-import { EventCard } from "./EventCard";
 import { eventCardId } from "./event-card-id";
 import { EventRow } from "./EventRow";
 import styles from "./map-home.module.css";
@@ -26,6 +24,7 @@ export function EventList({
   isDemo,
   selectedId,
   onSelect,
+  onHover,
   sort,
   onSortChange,
   radiusKm,
@@ -50,6 +49,7 @@ export function EventList({
   isDemo: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
   sort: SortMode;
   onSortChange: (sort: SortMode) => void;
   radiusKm: number;
@@ -70,10 +70,8 @@ export function EventList({
   onUseInterests: () => void;
 }) {
   const t = useTranslations("mapHome");
-  const touch = useTouchLayout();
   const drag = useSheetDrag({ expanded, scrollerClass: styles.resultsBody!, onExpandedChange });
   const wider = widerRadius(radiusKm);
-  const Item = touch ? EventRow : EventCard;
 
   useEffect(() => {
     if (selectedId) {
@@ -82,15 +80,15 @@ export function EventList({
   }, [selectedId]);
 
   const showSkeleton = status === "loading" && totalInArea === 0;
-  const count = locating
+  const heading = locating
     ? t("location.finding")
     : status === "loading"
       ? showSkeleton
         ? t("results.loading")
         : t("results.updating")
       : status === "ready"
-        ? t("results.count", { count: events.length })
-        : "";
+        ? t("results.nearby", { count: events.length })
+        : t("results.title");
 
   return (
     <aside
@@ -106,20 +104,9 @@ export function EventList({
         onClick={() => onExpandedChange(!expanded)}
       />
       <div className={styles.resultsHead}>
-        <div>
-          <h2 className={styles.resultsTitle} aria-live={touch ? "polite" : undefined}>
-            {!touch
-              ? t("results.title")
-              : status === "ready" && !locating
-                ? t("results.nearby", { count: events.length })
-                : count || t("results.title")}
-          </h2>
-          {!touch && (
-            <div className={styles.count} aria-live="polite">
-              {count}
-            </div>
-          )}
-        </div>
+        <h2 className={styles.resultsTitle} aria-live="polite">
+          {heading}
+        </h2>
         <select
           className={styles.sort}
           aria-label={t("results.sortLabel")}
@@ -233,11 +220,12 @@ export function EventList({
         ) : (
           <ul className={styles.eventItems}>
             {events.map((event) => (
-              <Item
+              <EventRow
                 key={event.id}
                 event={event}
                 selected={event.id === selectedId}
                 onSelect={onSelect}
+                onHover={onHover}
               />
             ))}
           </ul>
