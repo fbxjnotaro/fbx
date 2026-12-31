@@ -84,7 +84,7 @@
   text-decoration: none;
 }
 
-.group > * + * {
+.page .group > * + * {
   border-top: 1px solid var(--fbx-line);
 }
 
@@ -136,4 +136,28 @@
   padding: 0 14px 12px;
   font-size: 14px;
   color: #a53921;
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    align-items: start;
+    max-width: 1000px;
+    padding-top: 44px;
+  }
+
+  .who,
+  .enter {
+    grid-column: 1 / -1;
+  }
+
+  .enter {
+    max-width: 490px;
+  }
+
+  .page .row:hover {
+    background: var(--fbx-sand);
+  }
 }

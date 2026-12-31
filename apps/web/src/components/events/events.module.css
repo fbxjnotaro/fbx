@@ -5,15 +5,6 @@
   color: var(--fbx-forest);
 }
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
 .title {
   font-size: 40px;
   letter-spacing: -1.4px;
@@ -490,20 +481,20 @@ textarea.caption {
 
 /* Touch layout, see `useTouchLayout`. */
 
-.touchHead {
+.listHead {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-bottom: 16px;
 }
 
-.page .touchHead .primary {
+.page .listHead .primary {
   padding-inline: 12px;
   line-height: 1.15;
   white-space: normal;
 }
 
-.touchHead .title {
+.listHead .title {
   flex: 1;
   margin: 0;
   font-size: 25px;
@@ -664,7 +655,42 @@ textarea.caption {
   color: var(--fbx-muted);
 }
 
+/* With a mouse and room: one event a line, so a long list is quick to read. */
+@media (min-width: 721px) and (pointer: fine) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  .page:has(> .listHead) {
+    max-width: 1120px;
+    padding-top: 36px;
+  }
+
+  .card {
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+    padding: 14px 18px;
+  }
+
+  .cardHead {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .page .cardActions > .button {
+    min-width: 136px;
+  }
+}
+
 @media (max-width: 720px), (pointer: coarse) {
+  .page .computerOnly {
+    display: none;
+  }
+
   .page {
     padding: 18px 16px 32px;
   }

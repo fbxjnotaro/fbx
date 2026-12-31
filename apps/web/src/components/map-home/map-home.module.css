@@ -38,197 +38,25 @@
 }
 
 .screen {
+  position: relative;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-}
-
-/* App navigation */
-
-.header {
-  position: relative;
-  z-index: 20;
-  height: 72px;
-  padding: 0 36px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  background: white;
-  flex: none;
-}
-
-.brand {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.7px;
-  color: var(--forest);
-  text-decoration: none;
-}
-
-.brandLogo {
-  width: auto;
-  height: 39px;
-}
-
-.navLinks {
-  display: flex;
-  gap: 25px;
-  height: 100%;
-  align-items: center;
-}
-
-.navLink {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-weight: 500;
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-  border-top: 3px solid transparent;
-}
-
-.navLink[aria-current="page"] {
-  color: var(--forest);
-  font-weight: 800;
-  border-bottom-color: var(--orange);
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.root .cookiesControl {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.profile {
-  position: relative;
-}
-
-.root .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #f3e9dc;
-  font-weight: 800;
-  font-size: 14px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-/* Visitors see the word instead of initials. */
-.root .avatar:not(:has(.avatarInitials)) {
-  width: auto;
-  padding: 0 14px;
-  border-radius: 100px;
-}
-
-.loginLink {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.menuError {
-  padding: 8px 12px;
-  max-width: 230px;
-  font-size: 13px;
-  color: #b3261e;
-}
-
-.menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  min-width: 230px;
-  padding: 6px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px #202a2622;
-}
-
-.menuEmail {
-  padding: 10px 12px;
-  font-size: 12px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 4px;
-  overflow-wrap: anywhere;
-}
-
-.root .menuItem {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.root .menuItem:hover {
-  background: var(--sand);
 }
 
 /* Toolbar */
 
 .toolbar {
-  padding: 22px 36px 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-  flex: none;
+  z-index: 12;
 }
 
+/* Read aloud only: the picture shows it already. */
 .title {
-  font-size: 46px;
-  letter-spacing: -1.7px;
-  margin: 0 0 6px;
-  font-weight: 700;
-  color: var(--forest);
-  line-height: 1.05;
-}
-
-.root .locationButton {
-  color: var(--muted);
-  font-size: 13px;
-  padding: 0;
-  text-align: left;
-}
-
-.locationButton strong {
-  color: var(--forest);
-}
-
-.radiusCue {
-  display: inline-block;
-  padding: 1px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: white;
-  color: var(--forest);
-  font-weight: 700;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .search {
@@ -236,11 +64,12 @@
   align-items: center;
   gap: 10px;
   background: white;
-  border: 1px solid #dedfd5;
-  border-radius: 12px;
-  padding: 0 14px;
-  width: min(370px, 35%);
-  height: 46px;
+  width: 100%;
+  height: 52px;
+  padding: 0 6px 0 14px;
+  border-radius: 26px;
+  box-shadow: 0 2px 12px #202a2630;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -250,6 +79,8 @@
   width: 100%;
   outline: none;
   color: var(--ink);
+  min-width: 0;
+  height: 100%;
 }
 
 /* Filters */
@@ -257,10 +88,11 @@
 .filters {
   display: flex;
   gap: 8px;
-  padding: 0 36px 19px;
-  overflow: auto;
+  z-index: 10;
   scrollbar-width: none;
-  flex: none;
+  padding: 8px 12px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .root .chip {
@@ -317,23 +149,8 @@
 
 /* Split view */
 
-.split {
-  position: relative;
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  margin: 0 36px 25px;
-  border: 1px solid #dcded4;
-  border-radius: 19px;
-  overflow: hidden;
-  background: white;
-}
-
 .mapPane {
-  position: relative;
   overflow: hidden;
-  flex: 1;
-  min-width: 0;
   background: #e5eadd;
   isolation: isolate;
 }
@@ -356,28 +173,6 @@
   margin: 0 0 5px 10px;
 }
 
-.mapLabel {
-  position: absolute;
-  top: 17px;
-  left: 16px;
-  z-index: 800;
-  background: white;
-  border: 1px solid #d7dcd0;
-  padding: 10px 13px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 2px 6px #202a2610;
-  max-width: calc(100% - 90px);
-}
-
-.mapLabel small {
-  display: block;
-  color: var(--muted);
-  margin-top: 3px;
-  font-weight: 400;
-}
-
 .mapControls {
   position: absolute;
   right: 15px;
@@ -389,14 +184,14 @@
 
 .root .mapControls button {
   background: white;
-  border: 1px solid #d7dcd0;
-  border-radius: 9px;
-  width: 40px;
-  height: 40px;
   font-size: 19px;
-  box-shadow: 0 2px 6px #202a2618;
   display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #202a2633;
 }
 
 .root .mapControls button:disabled {
@@ -406,16 +201,17 @@
 
 .outsidePrompt {
   position: absolute;
-  top: 17px;
-  right: 16px;
   z-index: 850;
-  max-width: min(360px, calc(100% - 32px));
   background: white;
   border: 1px solid #d7dcd0;
   border-radius: 12px;
   padding: 12px 14px;
   box-shadow: 0 8px 24px #202a2626;
   font-size: 13px;
+  right: 12px;
+  left: 12px;
+  max-width: 420px;
+  margin: 0 auto;
 }
 
 .outsidePrompt p {
@@ -430,12 +226,6 @@
   gap: 6px;
 }
 
-.promptActions .chip {
-  min-height: 34px;
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
 /* Leaflet pins (divIcon markup lives outside React, so these are global under the map) */
 
 .mapPane :global(.fbx-pin) {
@@ -446,38 +236,61 @@
 .mapPane :global(.fbx-pin span) {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
   border: 3px solid white;
   border-radius: 50%;
-  background: var(--sport);
   color: white;
   box-shadow: 0 3px 8px #1b2c2940;
-  font-size: 17px;
-  font-weight: 800;
-  transition: transform 120ms ease;
 }
 
-.mapPane :global(.fbx-pin span[data-kind="fitness"]) {
+.mapPane :global(.fbx-pin .fbx-drop) {
+  width: 40px;
+  height: 40px;
+  margin: 0 2px;
+  border-width: 2.5px;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--sport);
+  transform: rotate(-45deg);
+}
+
+.mapPane :global(.fbx-drop[data-kind="fitness"]) {
   background: var(--fitness);
 }
 
-.mapPane :global(.fbx-pin span[data-kind="wellness"]) {
+.mapPane :global(.fbx-drop[data-kind="wellness"]) {
   background: var(--wellness);
 }
 
-.mapPane :global(.fbx-pin span[data-kind="community"]) {
+.mapPane :global(.fbx-drop[data-kind="community"]) {
   background: var(--community);
 }
 
-.mapPane :global(.fbx-pin span[data-kind="unclassified"]) {
+.mapPane :global(.fbx-drop[data-kind="unclassified"]) {
   background: var(--unclassified);
 }
 
-.mapPane :global(.fbx-pin span[data-selected="true"]) {
-  background: #f56846;
-  color: var(--ink);
-  transform: scale(1.22);
+.mapPane :global(.fbx-drop svg) {
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+}
+
+.mapPane :global(.fbx-pin .fbx-group) {
+  width: 46px;
+  height: 46px;
+  background: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* The event under the mouse in the list, or open beside it. */
+.mapPane :global(.fbx-pin span[data-active="true"]) {
+  background: var(--orange);
+  color: #231b19;
+}
+
+.mapPane :global(.fbx-pin .fbx-drop[data-active="true"]) {
+  /* Grows from its point, which stays on the place. */
+  transform: translateY(-7px) rotate(-45deg) scale(1.25);
 }
 
 .mapPane :global(.leaflet-tile-pane) {
@@ -505,13 +318,10 @@
 /* Results */
 
 .results {
-  position: relative;
-  width: 365px;
-  flex: none;
-  overflow: auto;
-  border-left: 1px solid var(--line);
-  padding: 17px 17px 12px;
   background: white;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .handle {
@@ -523,106 +333,34 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin: 0 0 13px;
+  flex: none;
+  margin: 0;
+  padding: 0 16px 6px;
 }
 
 .resultsTitle {
-  font-size: 28px;
   margin: 0;
-  color: var(--forest);
-  letter-spacing: -0.65px;
   font-weight: 700;
-}
-
-.count {
-  font-size: 12px;
-  margin-top: 4px;
-  color: var(--muted);
+  font-size: 19px;
+  letter-spacing: -0.3px;
+  color: var(--ink);
 }
 
 .sort {
-  border: 1px solid var(--line);
   background: white;
-  border-radius: 7px;
   padding: 6px;
-  color: var(--forest);
-  font-size: 12px;
+  min-height: 44px;
+  max-width: 42%;
+  border: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .eventItems {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin-bottom: 9px;
-  padding: 11px;
-  display: grid;
-  grid-template-columns: 43px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  cursor: pointer;
-  background: white;
-}
-
-.cardSelected {
-  background: #fffbf5;
-  border-color: #e78360;
-  box-shadow: inset 3px 0 #f56846;
-}
-
-.kindIcon {
-  border-radius: 9px;
-  background: #e4eee3;
-  color: var(--sport);
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-}
-
-.kindIcon[data-kind="fitness"] {
-  background: #e2ecf5;
-  color: var(--fitness);
-}
-
-.kindIcon[data-kind="wellness"] {
-  background: #eee5f0;
-  color: var(--wellness);
-}
-
-.kindIcon[data-kind="community"] {
-  background: #f4e6dc;
-  color: var(--community);
-}
-
-.kindIcon[data-kind="unclassified"] {
-  background: #eceef0;
-  color: var(--unclassified);
-}
-
-.meta {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.45px;
-  font-weight: 800;
-  color: #59655b;
-}
-
-.cardTitle {
-  font-size: 15px;
-  margin: 5px 0 4px;
-  letter-spacing: -0.2px;
-  font-weight: 700;
-}
-
-.when {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 7px;
 }
 
 .tags {
@@ -645,16 +383,6 @@
   color: #744a20;
 }
 
-.root .viewButton {
-  background: var(--orange);
-  color: #231b19;
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 7px;
-  padding: 7px 10px;
-  margin-top: 8px;
-}
-
 .state {
   padding: 20px 0;
   color: var(--muted);
@@ -667,18 +395,15 @@
 
 .notice {
   margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
   background: #fff4ec;
   color: #6c3a22;
-  font-size: 13px;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 15px;
 }
 
 .notice .chip {
   margin-top: 8px;
-  min-height: 32px;
-  padding: 5px 12px;
-  font-size: 12px;
 }
 
 .plusLink {
@@ -724,11 +449,13 @@
 .dialogWide {
   width: min(640px, 94vw);
   max-height: 90dvh;
-  overflow: auto;
+  overflow: hidden; /* The sheet scrolls inside, so its button stays in view. */
 }
 
 .dialogWide .dialogBody {
   padding: 0;
+  height: 100%;
+  max-height: inherit;
 }
 
 .dialogBody {
@@ -740,10 +467,10 @@
 }
 
 .dialogTitle {
-  font-size: 30px;
   letter-spacing: -0.7px;
   margin: 0 0 14px;
   font-weight: 700;
+  font-size: 24px;
 }
 
 .dialogSection {
@@ -773,13 +500,14 @@
 .range {
   width: 100%;
   accent-color: var(--orange);
+  height: 32px;
 }
 
 .hint {
-  font-size: 12px;
   color: var(--muted);
   margin: 6px 0 0;
   min-height: 1em;
+  font-size: 14px;
 }
 
 .hintError {
@@ -790,14 +518,15 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  margin: 10px 0;
-  font-size: 14px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 16px;
 }
 
 .checkRow input {
   accent-color: var(--orange);
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
 }
 
 .fieldset {
@@ -851,12 +580,8 @@
   text-decoration: none;
 }
 
-/* Touch layout: phones and tablets. `useTouchLayout` uses the same conditions. */
-
-.touchBar,
-.tabs,
-.searchLogo,
-.root .radiusButton {
+/* Phones and tablets only: on a computer the menu is always in view. */
+.touchBar {
   display: none;
 }
 
@@ -973,11 +698,127 @@
   font-weight: 700;
 }
 
-@media (max-width: 720px), (pointer: coarse) {
-  .header {
-    display: none;
-  }
+.touchBack {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
 
+.tabs {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  background: white;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+  text-decoration: none;
+}
+
+.tabIcon {
+  padding: 3px 18px;
+  border-radius: 99px;
+}
+
+.tab[aria-current] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tab[aria-current] .tabIcon {
+  background: #ffe1d8;
+  color: #b0371b;
+}
+
+.searchLogo {
+  display: block;
+  flex: none;
+}
+
+.search input::placeholder {
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 1;
+}
+
+.root .radiusButton {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--sand);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.filters .chip {
+  display: inline-flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 0;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 5px #202a2626;
+}
+
+.filters .chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+
+.promptActions .chip,
+.notice .chip {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.resultsBody {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.root .dialog .textInput {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.dialogFooter .chip,
+.dialogRow .chip,
+.dialogSection .chip {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
   .root:has(.touchBar) {
     --bar-height: 53px;
   }
@@ -994,267 +835,8 @@
     background: white;
   }
 
-  .touchBack {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 12px;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .tabs {
-    position: fixed;
-    z-index: 30;
-    display: flex;
-    background: white;
-  }
-
-  .tab {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted);
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .tabIcon {
-    padding: 3px 18px;
-    border-radius: 99px;
-  }
-
-  .tab[aria-current] {
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .tab[aria-current] .tabIcon {
-    background: #ffe1d8;
-    color: #b0371b;
-  }
-
-  /* Map */
-
-  .title {
-    font-size: 30px;
-  }
-
-  .toolbar .title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .root .locationButton,
-  .searchGlyph,
-  .mapLabel,
   .root .mapControls .zoomButton {
     display: none;
-  }
-
-  .toolbar .search {
-    width: 100%;
-    height: 52px;
-    margin: 0;
-    padding: 0 6px 0 14px;
-    border: 0;
-    border-radius: 26px;
-    box-shadow: 0 2px 12px #202a2630;
-    font-size: 16px;
-  }
-
-  .searchLogo {
-    display: block;
-    flex: none;
-  }
-
-  .search input {
-    min-width: 0;
-    height: 100%;
-  }
-
-  .search input::placeholder {
-    font-weight: 600;
-    color: var(--ink);
-    opacity: 1;
-  }
-
-  .root .radiusButton {
-    display: flex;
-    flex: none;
-    gap: 7px;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 22px;
-    background: var(--sand);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-
-  .filters {
-    padding: 8px 12px 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-  }
-
-  .filters .chip {
-    display: inline-flex;
-    flex: none;
-    gap: 7px;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 15px;
-    border: 0;
-    background: white;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 1px 5px #202a2626;
-  }
-
-  .filters .chip[aria-pressed="true"] {
-    background: var(--ink);
-    color: white;
-  }
-
-  .mapPane :global(.fbx-pin .fbx-drop) {
-    width: 40px;
-    height: 40px;
-    margin: 0 2px;
-    border-width: 2.5px;
-    border-radius: 50% 50% 50% 4px;
-    transform: rotate(-45deg);
-  }
-
-  .mapPane :global(.fbx-drop svg) {
-    width: 20px;
-    height: 20px;
-    transform: rotate(45deg);
-  }
-
-  .mapPane :global(.fbx-pin .fbx-group) {
-    width: 46px;
-    height: 46px;
-    background: var(--ink);
-    font-size: 17px;
-    font-weight: 700;
-  }
-
-  .root .mapControls button {
-    width: 48px;
-    height: 48px;
-    border: 0;
-    border-radius: 50%;
-    box-shadow: 0 2px 10px #202a2633;
-  }
-
-  .outsidePrompt {
-    right: 12px;
-    left: 12px;
-    max-width: 420px;
-    margin: 0 auto;
-  }
-
-  .promptActions .chip,
-  .notice .chip {
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 14px;
-  }
-
-  /* List */
-
-  .results {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .resultsHead {
-    flex: none;
-    margin: 0;
-    padding: 0 16px 6px;
-  }
-
-  .resultsTitle {
-    font-size: 19px;
-    letter-spacing: -0.3px;
-    color: var(--ink);
-  }
-
-  .sort {
-    min-height: 44px;
-    max-width: 42%;
-    border: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-
-  .resultsBody {
-    flex: 1;
-    min-height: 0;
-    padding: 0 16px 12px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .notice {
-    padding: 14px;
-    border-radius: 14px;
-    font-size: 15px;
-  }
-
-  /* Dialogs */
-
-  .root .dialog .textInput {
-    min-height: 48px;
-    font-size: 16px;
-  }
-
-  .dialogTitle {
-    font-size: 24px;
-  }
-
-  .dialogFooter .chip,
-  .dialogRow .chip,
-  .dialogSection .chip {
-    min-height: 48px;
-    padding: 0 18px;
-    font-size: 15px;
-  }
-
-  .range {
-    height: 32px;
-  }
-
-  .checkRow {
-    min-height: 44px;
-    margin: 0;
-    font-size: 16px;
-  }
-
-  .checkRow input {
-    width: 22px;
-    height: 22px;
-  }
-
-  .hint {
-    font-size: 14px;
   }
 }
 
@@ -1285,8 +867,6 @@
     --map-side: 8px;
     --map-top: 122px;
     --map-bottom: calc(var(--peek) * 1);
-    position: relative;
-    display: block;
     height: calc(100dvh - var(--tabs-height, 0px));
   }
 
@@ -1295,9 +875,6 @@
     top: 10px;
     right: 12px;
     left: 12px;
-    z-index: 12;
-    display: block;
-    padding: 0;
   }
 
   .filters {
@@ -1305,16 +882,11 @@
     top: 62px;
     right: 0;
     left: 0;
-    z-index: 10;
   }
 
   .split {
     position: absolute;
     inset: 0;
-    display: block;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
   }
 
   .mapPane {
@@ -1341,10 +913,8 @@
     bottom: 0;
     left: 0;
     z-index: 11;
-    width: auto;
     height: var(--peek);
     max-height: calc(100% - 72px);
-    border: 0;
     border-radius: 22px 22px 0 0;
     box-shadow: 0 -4px 22px #27352126;
     transition: height 220ms ease-out;
@@ -1412,7 +982,7 @@
   }
 }
 
-@media (min-width: 721px) and (pointer: coarse) {
+@media (min-width: 721px) {
   .root:has(.tabs) {
     padding-left: 88px;
   }
@@ -1443,12 +1013,12 @@
     --map-side: 24px;
     --map-top: 74px;
     display: grid;
-    grid-template: auto minmax(0, 1fr) / clamp(320px, 36%, 400px) minmax(0, 1fr);
+    /* The second row is empty unless the filters need more than one line. */
+    grid-template: 74px auto minmax(0, 1fr) / clamp(320px, 36%, 400px) minmax(0, 1fr);
   }
 
   .toolbar {
     grid-area: 1 / 1;
-    display: block;
     padding: 14px 16px 8px;
     border-right: 1px solid var(--line);
     background: white;
@@ -1460,8 +1030,7 @@
   }
 
   .filters {
-    grid-area: 1 / 2;
-    z-index: 10;
+    grid-area: 1 / 2 / 3 / 3;
     align-self: start;
     min-width: 0;
   }
@@ -1471,7 +1040,8 @@
   }
 
   .mapPane {
-    grid-area: 1 / 2 / 3 / 3;
+    position: relative;
+    grid-area: 1 / 2 / 4 / 3;
   }
 
   .outsidePrompt {
@@ -1479,22 +1049,78 @@
   }
 
   .results {
-    grid-area: 2 / 1;
-    width: auto;
+    grid-area: 2 / 1 / 4 / 2;
     border-right: 1px solid var(--line);
-    border-left: 0;
+  }
+
+  /* An open event covers the list, or lies beside it where there is room for both. */
+  .panel {
+    z-index: 13;
+    grid-area: 1 / 1 / 4 / 2;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--line);
+    background: white;
+    outline: none;
   }
 }
 
-/* The sheet scrolls inside, so its button stays in view. */
-@media (max-width: 720px), (pointer: coarse) {
-  .dialogWide {
-    overflow: hidden;
+@media (min-width: 1200px) {
+  .panel {
+    grid-area: 3 / 2;
+    place-self: start;
+    width: 420px;
+    max-height: calc(100% - 14px);
+    margin-left: 12px;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px #202a2640;
   }
 
-  .dialogWide .dialogBody {
-    height: 100%;
-    max-height: inherit;
+  .panel > article {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .screen:has(.panel) {
+    --map-left: 456px;
+  }
+
+  .screen:has(.panel) .outsidePrompt {
+    left: 444px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .filters .chip {
+    padding: 0 13px;
+  }
+
+  .eventItems .row:hover,
+  .eventItems .row[aria-current] {
+    margin: 0 -10px;
+    padding-right: 10px;
+    padding-left: 10px;
+    width: calc(100% + 20px);
+    border-color: transparent;
+    border-radius: 14px;
+    background: #fff4ec;
+  }
+
+  .root .chip:not(.primary, [aria-pressed="true"]):hover,
+  .root .mapControls button:hover,
+  .tab:hover .tabIcon {
+    background-color: var(--sand);
+  }
+
+  .tab[aria-current]:hover .tabIcon {
+    background-color: #ffe1d8;
   }
 }
 
