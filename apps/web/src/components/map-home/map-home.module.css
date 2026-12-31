@@ -131,6 +131,31 @@
   overflow: hidden;
 }
 
+/* Visitors see the word instead of initials. */
+.root .avatar:not(:has(.avatarInitials)) {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 100px;
+}
+
+.loginLink {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menuError {
+  padding: 8px 12px;
+  max-width: 230px;
+  font-size: 13px;
+  color: #b3261e;
+}
+
 .menu {
   position: absolute;
   right: 0;
@@ -683,103 +708,10 @@
   }
 }
 
-/* Event details: drawer on desktop, bottom sheet on mobile */
-
-.sheet {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 365px;
-  z-index: 900;
-  width: min(410px, calc(100% - 365px - 120px));
-  min-width: 300px;
-  overflow: auto;
-  background: white;
-  border-left: 1px solid var(--line);
-  box-shadow: -10px 0 30px #202a261f;
-  color: var(--forest);
-  padding: 24px 24px 28px;
-}
-
-.root .sheetClose {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--sand);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.sheetTitle {
-  font-size: 30px;
-  letter-spacing: -0.7px;
-  margin: 6px 40px 10px 0;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.sheetAbout {
-  color: var(--ink);
-  line-height: 1.5;
-  font-size: 14px;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px 14px;
-  margin: 16px 0;
-  font-size: 13px;
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--ink);
-}
-
-.sheetActions {
-  display: grid;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.root .sheetActions .primary {
-  border-radius: 9px;
-  padding: 11px 14px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  display: block;
-}
-
-.route {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  color: #87341f;
-  border: 1px solid #dd856c;
-  padding: 10px;
-  border-radius: 9px;
-  font-weight: 700;
-}
-
-.feedback {
-  font-size: 12px;
-  color: var(--muted);
-  min-height: 1em;
-  margin: 4px 0 0;
-}
-
 /* Dialogs */
 
 .dialog {
+  outline: none;
   margin: auto;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -787,6 +719,16 @@
   width: min(420px, 90vw);
   color: var(--forest);
   background: white;
+}
+
+.dialogWide {
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+
+.dialogWide .dialogBody {
+  padding: 0;
 }
 
 .dialogBody {
@@ -909,207 +851,657 @@
   text-decoration: none;
 }
 
-/* Mobile navigation */
+/* Touch layout: phones and tablets. `useTouchLayout` uses the same conditions. */
 
-.mobileNav {
+.touchBar,
+.tabs,
+.searchLogo,
+.root .radiusButton {
   display: none;
 }
 
-@media (max-width: 720px) {
-  .header {
-    height: 53px;
-    padding: 0 15px;
-  }
+.radiusSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
 
-  .navLinks {
+.root .radiusStep {
+  min-height: 44px;
+  border: 1px solid #d8d6ca;
+  border-radius: 12px;
+  background: white;
+  font-weight: 600;
+}
+
+.root .radiusStep[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+
+.leaf {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  border-radius: 13px;
+  background: var(--fbx-forest);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.leaf b {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.leaf[data-kind="sport"] {
+  background: #174a3b;
+}
+.leaf[data-kind="fitness"] {
+  background: #1f5a8a;
+}
+.leaf[data-kind="wellness"] {
+  background: #704d80;
+}
+.leaf[data-kind="community"] {
+  background: #995132;
+}
+.leaf[data-kind="unclassified"] {
+  background: #5b6470;
+}
+
+.root .row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.eventItems > li:first-child .row {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle,
+.rowMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rowMeta {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.row .tags {
+  margin-top: 3px;
+}
+
+.row .tag {
+  font-size: 12px;
+  padding: 2px 7px;
+  font-weight: 700;
+}
+
+.rowPrice {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .header {
     display: none;
   }
 
-  .brand {
-    font-size: 17px;
+  .root:has(.touchBar) {
+    --bar-height: 53px;
   }
 
-  .brandLogo {
-    height: 30px;
+  .touchBar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    height: var(--bar-height);
+    padding: 0 6px;
+    border-bottom: 1px solid var(--line);
+    background: white;
   }
 
-  .root .avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 11px;
+  .touchBack {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
   }
 
-  .root .cookiesControl {
+  .tabs {
+    position: fixed;
+    z-index: 30;
+    display: flex;
+    background: white;
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
     font-size: 12px;
-    padding: 8px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: center;
+    text-decoration: none;
   }
 
-  .toolbar {
-    padding: 11px 14px 8px;
-    display: block;
+  .tabIcon {
+    padding: 3px 18px;
+    border-radius: 99px;
   }
+
+  .tab[aria-current] {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tab[aria-current] .tabIcon {
+    background: #ffe1d8;
+    color: #b0371b;
+  }
+
+  /* Map */
 
   .title {
-    font-size: 32px;
-    margin: 0 0 2px;
-    letter-spacing: -1.3px;
+    font-size: 30px;
   }
 
-  .root .locationButton {
-    font-size: 12px;
+  .toolbar .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .search {
-    margin-top: 8px;
+  .root .locationButton,
+  .searchGlyph,
+  .mapLabel,
+  .root .mapControls .zoomButton {
+    display: none;
+  }
+
+  .toolbar .search {
     width: 100%;
-    height: 37px;
-    font-size: 13px;
+    height: 52px;
+    margin: 0;
+    padding: 0 6px 0 14px;
+    border: 0;
+    border-radius: 26px;
+    box-shadow: 0 2px 12px #202a2630;
+    font-size: 16px;
+  }
+
+  .searchLogo {
+    display: block;
+    flex: none;
+  }
+
+  .search input {
+    min-width: 0;
+    height: 100%;
+  }
+
+  .search input::placeholder {
+    font-weight: 600;
+    color: var(--ink);
+    opacity: 1;
+  }
+
+  .root .radiusButton {
+    display: flex;
+    flex: none;
+    gap: 7px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: var(--sand);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
   }
 
   .filters {
-    padding: 0 14px 8px;
-    flex-wrap: wrap;
+    padding: 8px 12px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
 
-  .root .chip {
-    min-height: 36px;
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-
-  .split {
-    margin: 0;
+  .filters .chip {
+    display: inline-flex;
+    flex: none;
+    gap: 7px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 15px;
     border: 0;
-    border-radius: 0;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 1px 5px #202a2626;
+  }
+
+  .filters .chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: white;
+  }
+
+  .mapPane :global(.fbx-pin .fbx-drop) {
+    width: 40px;
+    height: 40px;
+    margin: 0 2px;
+    border-width: 2.5px;
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+  }
+
+  .mapPane :global(.fbx-drop svg) {
+    width: 20px;
+    height: 20px;
+    transform: rotate(45deg);
+  }
+
+  .mapPane :global(.fbx-pin .fbx-group) {
+    width: 46px;
+    height: 46px;
+    background: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .root .mapControls button {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px #202a2633;
+  }
+
+  .outsidePrompt {
+    right: 12px;
+    left: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .promptActions .chip,
+  .notice .chip {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+
+  /* List */
+
+  .results {
+    display: flex;
     flex-direction: column;
-    overflow: visible;
+    overflow: hidden;
+    padding: 0;
   }
 
-  .mapPane {
-    min-height: 130px;
+  .resultsHead {
+    flex: none;
+    margin: 0;
+    padding: 0 16px 6px;
   }
 
-  .mapHidden {
+  .resultsTitle {
+    font-size: 19px;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .sort {
+    min-height: 44px;
+    max-width: 42%;
+    border: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .resultsBody {
+    flex: 1;
+    min-height: 0;
+    padding: 0 16px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .notice {
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+
+  /* Dialogs */
+
+  .root .dialog .textInput {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .dialogTitle {
+    font-size: 24px;
+  }
+
+  .dialogFooter .chip,
+  .dialogRow .chip,
+  .dialogSection .chip {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+
+  .range {
+    height: 32px;
+  }
+
+  .checkRow {
+    min-height: 44px;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .checkRow input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .hint {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 720px) {
+  .root:has(.tabs) {
+    --tabs-height: calc(62px + env(safe-area-inset-bottom));
+    padding-bottom: var(--tabs-height);
+  }
+
+  .tabs {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--tabs-height);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+  }
+
+  .tab {
+    flex: 1;
+  }
+
+  .tabsLogo {
     display: none;
   }
 
-  .results {
-    width: 100%;
+  .screen {
+    --map-side: 8px;
+    --map-top: 122px;
+    --map-bottom: calc(var(--peek) * 1);
+    position: relative;
+    display: block;
+    height: calc(100dvh - var(--tabs-height, 0px));
+  }
+
+  .toolbar {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    left: 12px;
+    z-index: 12;
+    display: block;
+    padding: 0;
+  }
+
+  .filters {
+    position: absolute;
+    top: 62px;
+    right: 0;
+    left: 0;
+    z-index: 10;
+  }
+
+  .split {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
     border: 0;
-    border-radius: 18px 18px 0 0;
-    z-index: 2;
-    margin-top: -13px;
-    max-height: 34dvh;
-    box-shadow: 0 -4px 20px #27352122;
-    padding: 0 14px 6px;
+    border-radius: 0;
+  }
+
+  .mapPane {
+    position: absolute;
+    inset: 0;
+  }
+
+  .mapPane :global(.leaflet-bottom) {
+    bottom: calc(var(--peek) - 2px);
+  }
+
+  .mapControls {
+    right: 12px;
+    bottom: calc(var(--peek) + 14px);
+  }
+
+  .outsidePrompt {
+    top: 122px;
+  }
+
+  .results {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 11;
+    width: auto;
+    height: var(--peek);
+    max-height: calc(100% - 72px);
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -4px 22px #27352126;
+    transition: height 220ms ease-out;
+    touch-action: none;
+  }
+
+  .results:not(.resultsExpanded) .resultsBody {
+    overflow: hidden;
   }
 
   .resultsExpanded {
-    max-height: none;
-    flex: 1;
-    margin: 0;
-    border-radius: 0;
-    box-shadow: none;
+    height: calc(100% - 72px);
+  }
+
+  .resultsExpanded .resultsBody {
+    touch-action: pan-y;
   }
 
   .root .handle {
-    display: block;
+    display: grid;
+    flex: none;
+    place-items: center;
     width: 100%;
-    height: 20px;
+    height: 24px;
   }
 
   .handle::before {
     content: "";
-    display: block;
-    background: #a0aa9e;
-    width: 33px;
+    width: 38px;
     height: 4px;
-    border-radius: 6px;
-    margin: auto;
+    border-radius: 4px;
+    background: #a0aa9e;
   }
 
-  .resultsTitle {
-    font-size: 23px;
+  .notice .chip {
+    width: 100%;
   }
 
-  .resultsHead {
+  /* Dialogs come up from the bottom. */
+  .dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .dialogBody {
+    padding: 22px 18px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .dialogFooter .chip {
+    flex: 1;
+  }
+
+  .stub {
+    padding: 28px 16px;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .results {
+    transition: none;
+  }
+}
+
+@media (min-width: 721px) and (pointer: coarse) {
+  .root:has(.tabs) {
+    padding-left: 88px;
+  }
+
+  .tabs {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    gap: 12px;
+    width: 88px;
+    padding: 18px 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+
+  .tabsLogo {
+    align-self: center;
     margin-bottom: 8px;
   }
 
-  .card {
-    margin-bottom: 7px;
-    padding: 8px;
+  .tab {
+    flex: none;
+    min-height: 60px;
   }
 
-  .cardTitle {
-    font-size: 14px;
+  .screen {
+    --map-side: 24px;
+    --map-top: 74px;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / clamp(320px, 36%, 400px) minmax(0, 1fr);
   }
 
-  .mapLabel {
-    top: 9px;
-    left: 9px;
-    font-size: 11px;
+  .toolbar {
+    grid-area: 1 / 1;
+    display: block;
+    padding: 14px 16px 8px;
+    border-right: 1px solid var(--line);
+    background: white;
   }
 
-  .mapControls {
-    right: 8px;
-    bottom: 22px;
+  .toolbar .search {
+    border: 1px solid #d8d6ca;
+    box-shadow: none;
   }
 
-  .root .mapControls button {
-    width: 34px;
-    height: 34px;
+  .filters {
+    grid-area: 1 / 2;
+    z-index: 10;
+    align-self: start;
+    min-width: 0;
+  }
+
+  .split {
+    display: contents;
+  }
+
+  .mapPane {
+    grid-area: 1 / 2 / 3 / 3;
   }
 
   .outsidePrompt {
-    top: auto;
-    bottom: 22px;
-    left: 9px;
-    right: 52px;
-    max-width: none;
+    top: 70px;
   }
 
-  .sheet {
-    position: fixed;
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    min-width: 0;
-    max-height: 48dvh;
+  .results {
+    grid-area: 2 / 1;
+    width: auto;
+    border-right: 1px solid var(--line);
     border-left: 0;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -8px 30px #202a262e;
-    z-index: 1100;
+  }
+}
+
+/* The sheet scrolls inside, so its button stays in view. */
+@media (max-width: 720px), (pointer: coarse) {
+  .dialogWide {
+    overflow: hidden;
   }
 
-  .mobileNav {
-    display: flex;
-    justify-content: space-around;
-    flex: none;
-    border-top: 1px solid var(--line);
-    background: white;
-    padding: 6px 0 max(7px, env(safe-area-inset-bottom));
-    min-height: 51px;
+  .dialogWide .dialogBody {
+    height: 100%;
+    max-height: inherit;
   }
+}
 
-  .root .mobileNav button,
-  .mobileNav a {
-    font-size: 11px;
-    min-width: 60px;
-    color: #536259;
-    text-decoration: none;
-    text-align: center;
-  }
-
-  .mobileNav [aria-hidden="true"] {
-    display: block;
-    font-size: 17px;
-  }
-
-  .root .mobileNav [aria-pressed="true"] {
-    color: var(--forest);
-    font-weight: 800;
+@media (max-width: 720px) {
+  .dialogWide {
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
   }
 }

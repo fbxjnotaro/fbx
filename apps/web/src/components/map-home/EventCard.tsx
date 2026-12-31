@@ -3,9 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { formatDistance, formatPaidPrice, formatWhen } from "@/lib/map-home/format";
 import { KIND_GLYPHS, kindKey, type DiscoveryEvent } from "@/lib/map-home/types";
+import { eventCardId } from "./event-card-id";
 import styles from "./map-home.module.css";
-
-export const eventCardId = (eventId: string) => `event-card-${eventId}`;
 
 export function EventTags({ event }: { event: DiscoveryEvent }) {
   const t = useTranslations("mapHome.benefits");
@@ -52,7 +51,7 @@ export function EventCard({
           </div>
           <h3 className={styles.cardTitle}>{event.title}</h3>
           <div className={styles.when}>
-            {formatWhen(event.startsAt, locale)}
+            {formatWhen(event, locale)}
             {event.venue && ` · ${event.venue}`}
           </div>
           <EventTags event={event} />

@@ -1,15 +1,9 @@
 import uuid
-from datetime import datetime, timedelta, timezone
 
-import pytest
 from sqlalchemy.orm import Session
 
-from fbx_platform.event_rsvp_service import clear_test_rsvp_log, get_test_rsvp_log
 from fbx_platform.fee_service import quote_event_ticket
-from fbx_platform.firestore_events import set_test_events
 from fbx_platform.models import Business, User, UserRole
-
-BUYER_HEADERS = {"X-Test-Uid": "buyer-uid", "X-Test-Email": "buyer@example.com"}
 
 
 def _seed_partner_business(db: Session, uid: str = "partner-test-uid") -> Business:
@@ -33,15 +27,6 @@ def _seed_partner_business(db: Session, uid: str = "partner-test-uid") -> Busine
     return business
 
 
-@pytest.fixture(autouse=True)
-def _reset_firestore_test_state():
-    set_test_events(None)
-    clear_test_rsvp_log()
-    yield
-    set_test_events(None)
-    clear_test_rsvp_log()
-
-
 def test_quote_included_mode():
     quote = quote_event_ticket(
         list_price_cents=5000,
@@ -62,75 +47,6 @@ def test_quote_on_top_mode():
     assert quote.fee_cents == 400
     assert quote.customer_total_cents == 5400
     assert quote.partner_net_cents == 5000
-
-
-def test_event_quote_endpoint(client, db_session: Session):
-    business = _seed_partner_business(db_session)
-    future = datetime.now(timezone.utc) + timedelta(days=2)
-    set_test_events(
-        {
-            "evt-1": {
-                "ownerId": "partner-test-uid",
-                "businessId": str(business.id),
-                "price": 50.0,
-                "memberLimt": 10,
-                "confirmMembers": [],
-                "from": future,
-                "isPublic": True,
-                "name": "Workshop",
-            }
-        }
-    )
-    res = client.get(
-        "/v1/payments/event-quote",
-        params={"event_id": "evt-1"},
-        headers=BUYER_HEADERS,
-    )
-    assert res.status_code == 200
-    body = res.json()
-    assert body["list_price_cents"] == 5000
-    assert body["customer_total_cents"] == 5000
-    assert body["fee_cents"] == 400
-
-
-def test_event_checkout_and_confirm(client, db_session: Session):
-    business = _seed_partner_business(db_session)
-    buyer = User(id="buyer-uid", email="buyer@example.com", role=UserRole.common)
-    db_session.add(buyer)
-    db_session.commit()
-
-    future = datetime.now(timezone.utc) + timedelta(days=2)
-    set_test_events(
-        {
-            "evt-2": {
-                "ownerId": "partner-test-uid",
-                "businessId": str(business.id),
-                "price": 25.0,
-                "memberLimt": 5,
-                "confirmMembers": [],
-                "from": future,
-                "isPublic": True,
-                "name": "Class",
-            }
-        }
-    )
-
-    created = client.post(
-        "/v1/payments/event-checkout",
-        json={"event_id": "evt-2"},
-        headers=BUYER_HEADERS,
-    )
-    assert created.status_code == 201
-    session_id = created.json()["session_id"]
-
-    confirmed = client.post(
-        "/v1/payments/event-checkout/confirm",
-        json={"session_id": session_id, "event_id": "evt-2"},
-        headers=BUYER_HEADERS,
-    )
-    assert confirmed.status_code == 200
-    assert confirmed.json()["joined"] is True
-    assert ("evt-2", "buyer-uid") in get_test_rsvp_log()
 
 
 def test_patch_business_fee_display_mode(client, partner_headers, db_session: Session):

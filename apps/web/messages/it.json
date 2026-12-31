@@ -203,19 +203,25 @@
   },
   "appShell": {
     "checkingSession": "Verifica della sessione…",
+    "sessionFailed": "Non è stato possibile verificare la sessione. Controlla la connessione a internet.",
+    "retry": "Riprova",
+    "openMap": "Apri la mappa",
+    "signOutFailed": "Non è stato possibile uscire. Riprova.",
+    "menu": "Menu",
     "nav": {
       "label": "Navigazione principale",
       "explore": "Esplora",
       "events": "Eventi",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "myEvents": "I miei eventi",
+      "account": "Account"
     },
     "profile": {
-      "label": "Profilo",
       "settings": "Preferenze di scoperta",
       "sell": "Vendi biglietti",
       "account": "Il tuo account",
       "signOut": "Esci",
-      "devPreview": "Anteprima sviluppatore · non connesso"
+      "plusActive": "Attivo"
     }
   },
   "dashboard": {
@@ -253,7 +259,11 @@
         "actions": "Azioni"
       },
       "csvEditor": "Editor CSV: Modern CSV",
-      "newTab": "(si apre in una nuova scheda)"
+      "newTab": "(si apre in una nuova scheda)",
+      "page": "Vedi pagina",
+      "tickets": "Biglietti",
+      "photosWait": "Evento salvato. La tua foto apparirà sulla pagina dell’evento appena l’avremo approvata.",
+      "more": "Altre azioni"
     },
     "status": {
       "draft": "Bozza",
@@ -275,7 +285,8 @@
         "whenWhere": "Quando e dove",
         "capacity": "Posti e prezzo",
         "perks": "Vantaggi",
-        "publish": "Pubblicazione"
+        "publish": "Pubblicazione",
+        "photos": "Foto o volantino"
       },
       "title": "Titolo",
       "description": "Descrizione",
@@ -288,12 +299,23 @@
       "to": "Fine",
       "timezone": "Fuso orario",
       "allDay": "Tutto il giorno",
+      "allDayHint": "I visitatori possono arrivare in qualsiasi momento entro questo orario.",
+      "fromTime": "Ora di inizio",
+      "toTime": "Ora di fine",
       "location": "Luogo o indirizzo",
+      "findHint": "Clicca su «Trova sulla mappa» per compilare la posizione.",
+      "pinLabel": "Posizione dell’evento",
+      "pinHint": "Il punto è sbagliato? Trascinalo nel posto giusto.",
+      "viewOnMap": "Vedi sulla mappa",
+      "pinRequired": "Un evento pubblico ha bisogno di una posizione. Inserisci l’indirizzo e clicca su «Trova sulla mappa».",
+      "addressNotFound": "Indirizzo non trovato. Controllalo e riprova.",
+      "savedAsDraft": "Salvato come bozza, non ancora pubblicato: l’indirizzo non è stato trovato.",
+      "endAfterStart": "La fine deve essere dopo l’inizio.",
       "findOnMap": "Trova sulla mappa",
       "finding": "Ricerca…",
-      "found": "Puntina posizionata a {place}.",
-      "notFound": "Luogo non trovato. Inserisci invece le coordinate.",
-      "geocodeFailed": "La ricerca dei luoghi non è disponibile. Inserisci invece le coordinate.",
+      "found": "Trovato: {place}",
+      "notFound": "Luogo non trovato. Controlla via, CAP e località.",
+      "geocodeFailed": "La ricerca del luogo non è disponibile al momento. Riprova tra poco.",
       "latitude": "Latitudine",
       "longitude": "Longitudine",
       "memberLimit": "Numero massimo di partecipanti",
@@ -308,7 +330,73 @@
       "freeOfferHint": "Lo vedono solo i membri fbx Plus. Quello che scrivi nel titolo o nella descrizione è pubblico.",
       "statusLabel": "Stato",
       "isPublic": "Visibile a tutti",
-      "publishHint": "Un evento pubblico pubblicato deve avere una posizione sulla mappa per comparire in Esplora."
+      "publishHint": "Un evento pubblico pubblicato deve avere una posizione sulla mappa per comparire in Esplora.",
+      "photos": {
+        "intro": "Mostra fino a 2 foto o un volantino del tuo evento. Le immagini restano su Instagram, Facebook o YouTube: qui incolli solo il link.",
+        "instagram": "Il modo più semplice è Instagram: apri il tuo post pubblico, tocca Condividi e poi Copia link.",
+        "single": "Scegli post con una sola immagine. Un post con più immagini le mostra tutte.",
+        "review": "Controlliamo ogni nuovo link prima che appaia sulla pagina dell’evento.",
+        "link": "Link {number}",
+        "status": {
+          "pending": "In attesa del nostro controllo.",
+          "approved": "Visibile sulla pagina dell’evento.",
+          "rejected": "Non accettato, quindi non mostrato. Usa un altro post."
+        },
+        "invalid": "Usa il link di un singolo post pubblico su Instagram, Facebook o YouTube. I link a profili, storie e i link brevi “share” non funzionano: apri il post nel browser e copia l’indirizzo.",
+        "rules": "Posso usare queste immagini, che non contengono nulla di sessuale o sessista.",
+        "private": "Questo post sembra provenire da un account privato. In tal caso qui non lo vede nessuno. Rendi pubblico l’account e copia di nuovo il link, oppure usa un post pubblico."
+      },
+      "tickets": {
+        "title": "Come vuoi essere pagato?",
+        "freeTitle": "I visitatori hanno bisogno di un posto?",
+        "choose": "Scegli un modo per pubblicare l’evento.",
+        "none": "Mostra solo il prezzo",
+        "noneHint": "Su fbx non si vende nulla.",
+        "noneFree": "No, mostra solo l’evento",
+        "noneFreeHint": "I visitatori vengono senza prenotare.",
+        "fbxNeedsSeller": "Prima attivi i pagamenti. Si apre in una nuova scheda e quello che hai scritto qui resta.",
+        "fbxSetup": "Attiva i pagamenti",
+        "fbxPending": "I tuoi pagamenti non sono ancora attivi. Il pulsante di acquisto appare appena lo sono.",
+        "fbxStatus": "Vedi cosa manca",
+        "fbxUnavailable": "Il pagamento con carta non è ancora configurato su questo server.",
+        "notOwner": "Solo l’organizzatore può scegliere come si vende questo evento.",
+        "loadFailed": "Non è stato possibile caricare i modi di vendita.",
+        "retry": "Riprova",
+        "fbx": "Pagamento con carta su fbx",
+        "fbxHint": "I visitatori pagano su fbx e ricevono una fattura. Ricevi la tua parte 3 giorni dopo l’evento. Per le vendite tardive può volerci qualche giorno in più, finché Stripe non libera il denaro. Il prezzo comprende l’IVA e l’evento deve terminare entro 80 giorni. Se un visitatore contesta un pagamento presso la sua banca e ottiene ragione, rimborsi l’importo del biglietto e la commissione Stripe di CHF 20, anche dopo aver ricevuto la tua parte.",
+        "twint": "TWINT, direttamente a te",
+        "twintHint": "I visitatori prenotano su fbx e ti pagano direttamente con TWINT. fbx non prende commissioni e non vede il pagamento, quindi confermi tu ogni pagamento. Rimborsi e contestazioni sono a tuo carico.",
+        "twintLink": "Il tuo link di pagamento TWINT",
+        "twintLinkHint": "Lo trovi nel TWINT Business Portal. Inizia con https://go.twint.ch/1/e/tw?tw=acq. TWINT non consente vendite verso un conto privato o un numero di cellulare, né l’adesivo QR su un sito web.",
+        "on_site": "Prenota e paga sul posto",
+        "on_siteHint": "I visitatori prenotano un posto su fbx. Se l’evento è a pagamento, ti pagano sul posto. Adatto anche agli eventi gratuiti.",
+        "external": "La tua biglietteria",
+        "externalHint": "Il pulsante apre la tua pagina, per esempio su Eventfrog.",
+        "externalLink": "Link alla tua biglietteria",
+        "commission": "Commissione per fbx in percentuale",
+        "commissionHint": "Almeno {min} %.",
+        "who": "Chi paga la commissione?",
+        "included": "Io: viene tolta dal mio prezzo",
+        "onTop": "Il visitatore: si aggiunge al mio prezzo",
+        "visitorPays": "Il visitatore paga",
+        "fbxGets": "fbx trattiene",
+        "youGet": "Tu ricevi",
+        "errors": {
+          "tickets": "Per vendere con carta ti serve un conto per i versamenti.",
+          "commission_bps": "Inserisci una commissione tra {min} e {max} %.",
+          "twint": "Questo non è un link di pagamento TWINT per aziende. Copialo dal TWINT Business Portal.",
+          "external": "Inserisci il link completo, che inizia con https://.",
+          "currency": "I biglietti si vendono in CHF.",
+          "price_cents": "Un biglietto costa almeno CHF 0.50.",
+          "to_datetime": "Ci sono già biglietti venduti: l’evento deve terminare entro 80 giorni dalla prima vendita."
+        }
+      },
+      "step": "Passo {step} di {total}",
+      "next": "Avanti",
+      "previous": "Indietro",
+      "saveDraft": "Salva bozza",
+      "saveNow": "Salva",
+      "coordinates": "Inserisci le coordinate a mano"
     },
     "import": {
       "title": "Importa eventi",
@@ -369,7 +457,37 @@
       "save": "Impossibile salvare questo evento. Riprova.",
       "delete": "Impossibile eliminare questo evento. Riprova.",
       "notFound": "Impossibile caricare questo evento.",
-      "import": "Impossibile verificare questo file. Riprova."
+      "import": "Impossibile verificare questo file. Riprova.",
+      "hasPlaces": "Non è possibile eliminare questo evento: qualcuno ha un posto o un biglietto."
+    },
+    "share": {
+      "open": "Condividi su Instagram",
+      "title": "Condividi su Instagram",
+      "close": "Chiudi",
+      "image": "Immagine per il tuo post: {title}",
+      "loading": "Preparazione dell’immagine…",
+      "imageFailed": "Non è stato possibile creare l’immagine.",
+      "retry": "Riprova",
+      "captionLabel": "Didascalia (puoi modificarla)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nDettagli: {link}",
+      "share": "Copia la didascalia e condividi",
+      "download": "Scarica l’immagine",
+      "copy": "Copia la didascalia",
+      "copied": "Didascalia copiata.",
+      "copyFailed": "Non è stato possibile copiare la didascalia. Seleziona il testo e copialo.",
+      "shareFailed": "La condivisione non ha funzionato. Scarica l’immagine e copia la didascalia.",
+      "after": "Pubblicato? Incolla il link del post nell’evento: dopo il nostro controllo può comparire sulla pagina dell’evento.",
+      "addLink": "Aggiungi il link",
+      "phoneSteps": {
+        "s1": "Tocca il pulsante qui sotto: la didascalia viene copiata e si apre il menu di condivisione.",
+        "s2": "Scegli Instagram.",
+        "s3": "Incolla la didascalia e pubblica."
+      },
+      "computerSteps": {
+        "s1": "Scarica l’immagine e copia la didascalia.",
+        "s2": "Su Instagram, crea un nuovo post con l’immagine.",
+        "s3": "Incolla la didascalia e pubblica."
+      }
     }
   },
   "mapHome": {
@@ -438,7 +556,9 @@
         "date": "Prima in programma"
       },
       "viewEvent": "Vedi evento",
-      "demoNote": "Eventi demo (solo sviluppo). Core non ha ancora eventi per quest’area."
+      "demoNote": "Eventi demo (solo sviluppo). Core non ha ancora eventi per quest’area.",
+      "nearby": "{count, plural, one {# evento} other {# eventi}} nelle vicinanze",
+      "few": "Al momento ci sono pochi eventi entro {km} km."
     },
     "states": {
       "emptyArea": "Ancora nessun evento entro {km} km.",
@@ -476,7 +596,9 @@
       "denied": "L’accesso alla posizione è stato negato. Cerca invece una città o un codice postale.",
       "unavailable": "Il tuo dispositivo non ha potuto condividere la posizione. Cerca invece una città o un codice postale.",
       "granted": "Stiamo usando la tua posizione precisa.",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "show": "Mostra {count, plural, one {# evento} other {# eventi}}",
+      "showAny": "Mostra gli eventi"
     },
     "settings": {
       "title": "Preferenze di scoperta",
@@ -506,8 +628,6 @@
     "details": {
       "label": "Dettagli evento",
       "close": "Chiudi dettagli evento",
-      "date": "Data",
-      "place": "Luogo",
       "price": "Prezzo",
       "benefits": "Vantaggi",
       "offer": "Cosa è gratis",
@@ -524,14 +644,62 @@
       "joinUnavailable": "L’iscrizione dal web non è ancora disponibile.",
       "joinDemo": "Azione demo. Nessuna iscrizione effettuata.",
       "organizerPage": "Vedi la pagina dell’organizzatore",
-      "openInMaps": "Apri in Google Maps"
+      "openInMaps": "Apri in Google Maps",
+      "soldBy": "Venduto da",
+      "buyTicket": "Acquista il biglietto",
+      "reservePlace": "Prenota un posto",
+      "ticketShop": "Alla biglietteria",
+      "route": "Percorso",
+      "organizer": "Organizzatore",
+      "perPerson": "a persona"
+    }
+  },
+  "eventPage": {
+    "ended": "Questo evento è terminato.",
+    "openPage": "Apri la pagina dell’evento",
+    "photos": {
+      "show": "Vedi le foto",
+      "notice": "Le foto si trovano su {platforms}. Se le apri, il tuo indirizzo IP viene trasmesso lì e possono essere impostati cookie.",
+      "privacy": "Privacy",
+      "frameTitle": "Post su {platform}",
+      "openOn": "Apri su {platform}",
+      "hidden": {
+        "pending": "Foto in attesa di approvazione.",
+        "rejected": "Foto non accettata. Usa un altro post.",
+        "post": "Apri il post",
+        "private": "Questo post sembra provenire da un account privato. In tal caso qui non lo vede nessuno. Rendi pubblico l’account e copia di nuovo il link, oppure usa un post pubblico.",
+        "onlyYou": "Solo tu vedi questo avviso."
+      }
     },
-    "mobileNav": {
-      "label": "Navigazione mobile",
-      "map": "Mappa",
-      "list": "Elenco",
-      "dashboard": "Dashboard",
-      "profile": "Profilo"
+    "share": {
+      "share": "Condividi",
+      "copy": "Copia link",
+      "copied": "Link copiato.",
+      "failed": "Copia questo link: {link}"
+    },
+    "report": {
+      "open": "Segnala questa pagina",
+      "reason": "Che cosa non va?",
+      "choose": "Scegli un motivo",
+      "reasons": {
+        "sexual": "Contenuto sessuale",
+        "sexist": "Contenuto sessista",
+        "wrong": "Informazioni sbagliate",
+        "other": "Altro"
+      },
+      "message": "Dettagli (facoltativo)",
+      "send": "Invia segnalazione",
+      "sent": "Grazie. Controlleremo questa pagina.",
+      "failed": "Non è stato possibile inviare la segnalazione. Riprova più tardi."
+    },
+    "invite": {
+      "text": "Vuoi vedere altri eventi vicino a te?",
+      "action": "Crea un account gratuito"
+    },
+    "missing": {
+      "title": "Questo evento non è disponibile",
+      "text": "Forse il link è sbagliato, oppure l’organizzatore ha ritirato l’evento.",
+      "home": "Vai alla pagina iniziale"
     }
   },
   "plus": {
@@ -682,7 +850,8 @@
       "details": "I tuoi dati",
       "status": "Stato",
       "payments": "Pagamenti",
-      "payouts": "Versamenti"
+      "payouts": "Versamenti",
+      "tax": "Dati fiscali"
     },
     "start": {
       "intro": "Vendi biglietti per i tuoi eventi in CHF. Prima dicci chi vende, poi il nostro partner di pagamento Stripe verifica i tuoi dati qui, su questa pagina.",
@@ -725,6 +894,34 @@
       "title": "Quando ricevi il tuo denaro",
       "rule": "fbx sblocca i versamenti 3 giorni dopo che un admin ha confermato che l’evento si è svolto.",
       "noEarly": "Non puoi prelevare denaro prima."
+    },
+    "tax": {
+      "title": "Dati fiscali per le tue fatture",
+      "intro": "Facoltativo. Puoi vendere senza UID e senza IVA.",
+      "legalName": "Nome legale",
+      "street": "Via e numero",
+      "postalCode": "NPA",
+      "city": "Località",
+      "uid": "UID",
+      "uidHint": "Formato CHE-123.456.788",
+      "registered": "Registrato per l’IVA?",
+      "yes": "Sì",
+      "no": "No",
+      "rate": "Aliquota IVA per i tuoi biglietti",
+      "rates": {
+        "810": "8.1 % ordinaria",
+        "260": "2.6 % ridotta",
+        "380": "3.8 % alloggio",
+        "0": "Esente"
+      },
+      "responsibility": "Scegli l’aliquota e ne sei responsabile.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Salvato.",
+      "failed": "Non ha funzionato. Riprova.",
+      "invalidUid": "Questo UID non è valido.",
+      "addressIncomplete": "Indica via, NPA e località insieme.",
+      "taxDetailsIncomplete": "L’IVA richiede nome legale, indirizzo e UID."
     },
     "secondFactor": {
       "setupTitle": "Proteggi il tuo conto venditore",
@@ -775,6 +972,7 @@
       "events": "Eliminiamo {count, plural, one {il tuo evento} other {i tuoi # eventi}}, anche se pubblicati.",
       "plusPaid": "fbx Plus termina e togliamo la tua carta. Non ti verrà addebitato più nulla. Il periodo pagato fino al {day} va perso e non viene rimborsato.",
       "plusUnpaid": "fbx Plus termina e togliamo la tua carta. Non devi pagare il rinnovo in sospeso.",
+      "tickets": "Perdi {count, plural, one {il tuo biglietto} other {i tuoi # biglietti}} per eventi futuri. Il denaro non viene rimborsato.",
       "payments": "Conserviamo solo i documenti dei pagamenti, per 10 anni, perché la legge lo richiede. Non contengono il tuo nome né il tuo indirizzo e-mail.",
       "plusHint": "Se vuoi usare il periodo già pagato, disdici prima l’abbonamento ed elimina l’account più tardi. Se vuoi il rimborso entro i 14 giorni, scrivi a {email} prima di eliminarlo.",
       "final": "Non si può annullare.",
@@ -863,7 +1061,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -955,6 +1154,139 @@
       "verified": "Verified",
       "yes": "Sì",
       "no": "No"
+    },
+    "moderation": {
+      "title": "Foto e segnalazioni",
+      "intro": "I nuovi link alle foto appaiono sulla pagina dell’evento solo dopo la tua approvazione.",
+      "loading": "Caricamento…",
+      "error": "Non ha funzionato. Ricarica la pagina.",
+      "reports": "Segnalazioni ({count})",
+      "noReports": "Nessuna segnalazione aperta.",
+      "none": "Nessuno.",
+      "status": {
+        "pending": "In attesa ({count})",
+        "approved": "Visibili ({count})",
+        "rejected": "Nascosti ({count})"
+      },
+      "preview": "Mostra post",
+      "closePreview": "Chiudi post",
+      "approve": "Approva",
+      "reject": "Rifiuta",
+      "hide": "Nascondi",
+      "hidePlatform": "Nascondi {platform}",
+      "settle": "Risolta, elimina",
+      "private": "Probabilmente un account privato. Controlla con l’anteprima se la foto appare."
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Acquista il biglietto · Functional Box",
+      "title": "Acquista il biglietto",
+      "loading": "Caricamento del biglietto…",
+      "loadFailed": "Non è stato possibile caricare questo biglietto.",
+      "retry": "Riprova",
+      "soldBy": "Venduto da {seller}",
+      "vatIncluded": "IVA {rate} % inclusa",
+      "cardTitle": "Paga con carta",
+      "pay": "Paga {amount}",
+      "startFailed": "Non è stato possibile avviare il pagamento. Riprova.",
+      "priceChanged": "Il prezzo è cambiato. Controllalo e paga di nuovo.",
+      "notOnSale": "Questo biglietto non è in vendita.",
+      "soldOut": "Questo evento è esaurito.",
+      "ownEvent": "Non puoi acquistare un biglietto per il tuo evento.",
+      "unavailable": "Questo biglietto non è disponibile.",
+      "paymentFailed": "Il pagamento non è andato a buon fine. Riprova.",
+      "back": "Torna alla mappa",
+      "total": "Totale"
+    },
+    "order": {
+      "metadataTitle": "Il tuo ordine · Functional Box",
+      "title": "Il tuo ordine",
+      "loading": "Caricamento dell’ordine…",
+      "loadFailed": "Non è stato possibile caricare questo ordine.",
+      "retry": "Riprova",
+      "notFound": "Questo ordine non è stato trovato.",
+      "confirming": "Conferma del pagamento…",
+      "confirmingBody": "Di solito richiede pochi secondi. Puoi restare su questa pagina.",
+      "slow": "Ci sta volendo più del solito. Non pagare di nuovo: ti scriviamo appena il pagamento è confermato.",
+      "backToCheckout": "Torna al pagamento",
+      "paid": "Pagato",
+      "canceled": "Questo ordine è stato annullato.",
+      "buyAgain": "Acquista di nuovo",
+      "event": "Evento",
+      "date": "Data",
+      "place": "Luogo",
+      "soldBy": "Venduto da",
+      "amount": "Importo",
+      "vat": "di cui IVA",
+      "invoiceNumber": "Numero fattura",
+      "invoice": "Scarica la fattura (PDF)",
+      "refunded": "Questo ordine è stato rimborsato."
+    },
+    "place": {
+      "reserve": "Prenota un posto",
+      "reserveTwint": "Prenota e paga con TWINT",
+      "failed": "Non ha funzionato. Riprova.",
+      "alreadyPaid": "L’organizzatore ha già confermato il tuo pagamento. Rivolgiti a lui per annullare.",
+      "free": "Gratuito",
+      "noPrice": "Chiedi il prezzo all’organizzatore.",
+      "onSite": "Paghi sul posto.",
+      "direct": "Paghi {seller} direttamente con TWINT. fbx non riceve il denaro. Rimborsi e contestazioni si risolvono con l’organizzatore.",
+      "theOrganizer": "l’organizzatore",
+      "reserved": "Il tuo posto è riservato",
+      "paid": "Il tuo posto è pagato",
+      "code": "Il tuo codice",
+      "payNow": "Paga {amount} con TWINT",
+      "payHint": "L’importo e il codice sono già compilati. Al computer TWINT mostra un codice QR da scansionare.",
+      "waiting": "Quando hai pagato, l’organizzatore lo conferma e ricevi un’e-mail.",
+      "showCode": "Mostra questo codice all’evento.",
+      "cancel": "Annulla il mio posto",
+      "confirmCancel": "Annullare il tuo posto?",
+      "codeSoon": "Ricevi subito il tuo codice"
+    },
+    "sales": {
+      "metadataTitle": "Biglietti · Functional Box",
+      "title": "Biglietti e prenotazioni",
+      "loading": "Caricamento…",
+      "loadFailed": "Non è stato possibile caricare la pagina.",
+      "retry": "Riprova",
+      "back": "Torna ai tuoi eventi",
+      "empty": "Nessuno ha ancora un posto.",
+      "external": "Questo evento vende nella tua biglietteria, quindi fbx non ha un elenco.",
+      "totals": "Vendite con carta su fbx",
+      "count": "Biglietti venduti",
+      "visitors": "Pagato dai visitatori",
+      "commission": "fbx trattiene",
+      "seller": "Tu ricevi",
+      "payoutFrom": "Versamento dal {day}. Per le vendite tardive può volerci qualche giorno in più.",
+      "reservations": "Prenotazioni",
+      "name": "Nome",
+      "code": "Codice",
+      "amount": "Importo",
+      "status": "Stato",
+      "actions": "Azioni",
+      "noName": "Senza nome",
+      "confirm": "Pagamento ricevuto",
+      "cancel": "Annulla il posto",
+      "confirmCancel": "Annullare il posto di {name}? La persona riceve un’e-mail. Se ti ha già pagato, devi rimborsarla tu.",
+      "failed": "Non ha funzionato. Riprova.",
+      "states": {
+        "reserved": "Riservato",
+        "paid": "Pagato",
+        "canceled": "Annullato",
+        "refunded": "Rimborsato"
+      },
+      "payout": "Versamento",
+      "payouts": {
+        "held": "Dopo l’evento",
+        "waiting": "In attesa di Stripe",
+        "pending": "In arrivo",
+        "in_transit": "In arrivo",
+        "paid": "Versato",
+        "failed": "Non riuscito",
+        "canceled": "Non riuscito",
+        "none": "Nessuno"
+      }
     }
   }
 }

@@ -1,0 +1,70 @@
+.total span,
+.code {
+  display: none;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .event {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fbx-line);
+    font-size: 20px;
+  }
+
+  .total span {
+    display: inline;
+  }
+
+  .code {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--fbx-line);
+    font-size: 14px;
+    color: var(--fbx-muted);
+  }
+
+  .code b {
+    display: block;
+    font-size: 16px;
+    color: var(--fbx-ink);
+  }
+
+  .payBar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    display: flex;
+    justify-content: center;
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--fbx-line);
+    background: white;
+  }
+
+  .payBar > button {
+    width: 100%;
+    max-width: 600px;
+    min-height: 50px;
+  }
+
+  /* Room for the bar at the end of the page. */
+  main:has(.payBar) {
+    padding-bottom: 96px;
+  }
+
+  main a.back {
+    display: none;
+  }
+}

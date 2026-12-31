@@ -1,3 +1,4 @@
+import { TICKET_MODES } from "@/lib/tickets/tickets-api";
 import { matchesAnyTag } from "./filters";
 import { demoEventsAround } from "./mock-events";
 import { distanceKm } from "./location";
@@ -103,7 +104,13 @@ function parseSource(event: Json): EventSource {
   };
 }
 
-function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
+/** Events without a time zone carry UTC. fbx starts in Switzerland, so they read in Swiss time. */
+export function parseTimeZone(value: unknown): string {
+  return typeof value === "string" && value && value !== "UTC" ? value : "Europe/Zurich";
+}
+
+/** `center` is what the distance is measured from; without one the distance is 0. */
+export function parseCoreEvent(raw: unknown, center?: LatLng): DiscoveryEvent | null {
   if (!raw || typeof raw !== "object") {
     return null;
   }
@@ -123,21 +130,42 @@ function parseCoreEvent(raw: unknown, center: LatLng): DiscoveryEvent | null {
   const perks = [...benefits].filter((b): b is Perk => b !== "freeEntry");
   return {
     id: event.id,
+    pageId: typeof event.page_id === "string" ? event.page_id : null,
     kind,
     title: event.title,
     description: typeof event.description === "string" ? event.description : "",
     venue: typeof event.venue === "string" ? event.venue : "",
     position,
-    distanceKm: distanceKm(center, position),
+    distanceKm: center ? distanceKm(center, position) : 0,
     startsAt,
     endsAt: parseDate(event.end_time) ?? startsAt,
+    timeZone: parseTimeZone(event.timezone),
+    isAllDay: event.is_all_day === true,
     price: parsePrice(event, benefits.has("freeEntry")),
     perks,
     offer: typeof event.free_offer === "string" && event.free_offer ? event.free_offer : null,
     offerHidden: event.free_offer === null,
     source: parseSource(event),
     isDemo: false,
+    ticket: parseTicket(event.ticket),
   };
+}
+
+function parseTicket(raw: unknown): DiscoveryEvent["ticket"] {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const ticket = raw as Json;
+  const mode = TICKET_MODES.find((known) => known === ticket.mode);
+  if (typeof ticket.event_id !== "string" || typeof ticket.seller_name !== "string" || !mode) {
+    return null;
+  }
+  const shopUrl =
+    typeof ticket.url === "string" && ticket.url.startsWith("https://") ? ticket.url : null;
+  if (mode === "external" && !shopUrl) {
+    return null;
+  }
+  return { eventId: ticket.event_id, mode, sellerName: ticket.seller_name, shopUrl };
 }
 
 const SEARCH_PAGE_SIZE = 100;

@@ -31,6 +31,7 @@ LOGO_BASE64 = base64.b64encode(
 ).decode("ascii")
 
 _URL = re.compile(r"https?://\S+")
+_LINK = re.compile(r"https?://\S+")
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,16 @@ def render_html(subject: str, body: str, lang: str = "en") -> str:
 def _linkify(text: str) -> str:
     link_style = f"color:{FBX_PRIMARY};word-break:break-all;"
     return _URL.sub(lambda m: f'<a href="{m[0]}" style="{link_style}">{m[0]}</a>', text)
+
+
+def one_line(text: str) -> str:
+    """Organizer text goes to other people's inboxes, so it carries no links."""
+    line = " ".join(_LINK.sub("", text).split())
+    return line if len(line) <= 200 else f"{line[:199]}…"
+
+
+def web(page: str) -> str:
+    return f"{get_settings().public_web_url.rstrip('/')}/{page}"
 
 
 def send_email(to: str, subject: str, body: str, lang: str = "en") -> None:

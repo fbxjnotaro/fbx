@@ -1,6 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 import stripe
@@ -187,7 +187,8 @@ def test_only_plus_owner_and_admin_learn_which_events_have_the_offer(client, db_
             for row in client.get(SEARCH, headers=headers).json()["events"]
             if row["title"] == event["name"]
         )
-        assert detail == listed
+        # Only a single event carries its photo links, for who can edit it.
+        assert {**detail, "media": None} == listed
         offer = tuple(detail[key] for key in ("free_food", "free_drink", "free_offer"))
         assert found["free_offer"] == detail["free_offer"]
         return offer, detail["tags"], found["tags"]
@@ -418,12 +419,15 @@ def test_repeated_and_late_webhooks_change_nothing(client, fake_stripe):
 def test_a_live_key_takes_money_only_for_plus(client, fake_stripe, monkeypatch):
     monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_live_fake")
     for path, body in (
-        ("/v1/payments/intent", {"amount": 1}),
         ("/v1/platform/checkout", {"kind": "partner"}),
         ("/v1/billing/payment-method/setup", {}),
     ):
         refused = client.post(path, json=body, headers=MEMBER)
         assert (refused.status_code, refused.json()["detail"]) == (503, "payments_unavailable")
+    ticket = client.post(
+        f"/v1/events/{uuid4()}/orders", json={"amount_cents": 100, "locale": "en"}, headers=MEMBER
+    )
+    assert (ticket.status_code, ticket.json()["detail"]) == (503, "sellers_unavailable")
     assert fake_stripe.requests == []
 
     _offers(client, 8)

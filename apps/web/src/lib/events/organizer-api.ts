@@ -1,6 +1,8 @@
 import type { AppLocale } from "@/i18n/routing";
 import { coreRequest, type RowError } from "@/lib/core-api";
+import { formatDateRange } from "@/lib/map-home/format";
 import type { EventKind } from "@/lib/map-home/types";
+import type { TicketMode } from "@/lib/tickets/tickets-api";
 
 export type EventStatus = "draft" | "published" | "archived" | "pending_outreach";
 
@@ -10,6 +12,17 @@ export type WallTime = string & { readonly __wallTime: unique symbol };
 export const ORGANIZER_STATUSES = ["draft", "published", "archived"] as const;
 
 export type EventSource = "user" | "imported" | "partner_feed";
+
+export type MediaPlatform = "instagram" | "facebook" | "youtube";
+export type MediaStatus = "pending" | "approved" | "rejected";
+export type EventMedia = { url: string; platform: MediaPlatform; status: MediaStatus };
+
+export type EventTickets = {
+  mode: TicketMode;
+  url: string | null;
+  commission_bps: number | null;
+  fee_on_top: boolean;
+};
 
 export type OrganizerEvent = {
   id: string;
@@ -37,9 +50,16 @@ export type OrganizerEvent = {
   free_offer: string | null;
   status: EventStatus;
   on_map: boolean;
+  has_page: boolean;
+  /** Only in the answer for one event, and only for who can edit it. */
+  media: EventMedia[] | null;
   source?: EventSource;
   source_locale: AppLocale;
   external_id: string | null;
+  /** Like `media`: only for one event, and only for who can edit it. */
+  tickets: EventTickets | null;
+  /** Whether the list of tickets and reservations has a use: it sells, or somebody has a place. */
+  has_sales: boolean;
 };
 
 export type EventPayload = {
@@ -64,6 +84,10 @@ export type EventPayload = {
   free_offer: string;
   is_public: boolean;
   status: EventStatus;
+  media_urls: string[];
+  media_rules_accepted: boolean;
+  /** Left out: unchanged. Null: no tickets. */
+  tickets?: Partial<EventTickets> | null;
 };
 
 type BulkRow = {
@@ -144,9 +168,17 @@ export function wallTime(iso: string, timeZone: string): WallTime {
 }
 
 export function formatEventTime(event: OrganizerEvent, locale: string): string {
+  const startsAt = new Date(event.starts_at);
+  if (event.is_all_day) {
+    const endsAt = new Date(event.ends_at);
+    return formatDateRange(
+      { startsAt, endsAt, timeZone: event.timezone, isAllDay: true },
+      locale,
+    );
+  }
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
-    timeStyle: event.is_all_day ? undefined : "short",
+    timeStyle: "short",
     timeZone: event.timezone,
-  }).format(new Date(event.starts_at));
+  }).format(startsAt);
 }

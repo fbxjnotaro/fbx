@@ -76,9 +76,10 @@ class Settings(BaseSettings):
     stripe_connect_refresh_url: str = "http://localhost:8080/profile/subscriptions?connect=refresh"
     stripe_connect_application_fee_percent: float = 10.0
     stripe_partner_event_fee_percent: float = 8.0
-    stripe_event_checkout_return_url: str = (
-        "http://localhost:8080/dashboard?event_checkout=complete"
-    )
+    # The least a seller may give fbx. The seller chooses the rate per event.
+    ticket_commission_bps: int = 1000
+    ticket_order_sweep_interval_seconds: int = 300
+    ticket_payout_interval_seconds: int = 3600
 
     @field_validator("stripe_publishable_key")
     @classmethod

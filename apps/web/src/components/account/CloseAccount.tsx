@@ -130,7 +130,8 @@ function Closure({ status, email }: { status: ClosureStatus; email: string }) {
               : t("plusUnpaid")}
           </li>
         )}
-        {status.plus && <li>{t("payments")}</li>}
+        {status.tickets > 0 && <li>{t("tickets", { count: status.tickets })}</li>}
+        {status.payments && <li>{t("payments")}</li>}
       </ul>
       {status.plus_paid_until && <p>{t("plusHint", { email: COMPANY.email })}</p>}
       <p className={styles.final}>{t("final")}</p>

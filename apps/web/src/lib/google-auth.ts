@@ -23,7 +23,17 @@ const STATUSES = [
   "identity_taken",
 ];
 
+let returnRead = false;
+
+/**
+ * Once per page load: the router keeps the first URL of the page, hash included, and can
+ * bring it back on a later visit to /login.
+ */
 export function readGoogleReturn(): GoogleReturn | null {
+  if (returnRead) {
+    return null;
+  }
+  returnRead = true;
   const params = new URLSearchParams(window.location.hash.slice(1));
   const status = params.get("google");
   if (!status || !STATUSES.includes(status)) {

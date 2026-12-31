@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from openpyxl import Workbook
 
-from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended
+from fbx_platform.event_expiry import archive_ended_published_events, event_has_ended, event_when
 from fbx_platform.event_files import EVENT_COLUMNS
 from fbx_platform.models import Event, EventStatus, User, UserRole
 
@@ -975,3 +975,132 @@ def test_republished_ended_event_stays_off_the_map(client, partner_headers, db_s
     assert republished["active"] is True
     assert republished["on_map"] is False
     assert _search_titles(client) == []
+
+
+def _seller_business(db_session, uid: str):
+    from uuid import uuid4
+
+    from fbx_platform.models import Business, ConnectSeller
+
+    business = Business(id=uuid4(), owner_id=uid, title="Tickets", email=f"{uid}@example.com")
+    db_session.add(business)
+    db_session.flush()
+    db_session.add(
+        ConnectSeller(
+            business_id=business.id,
+            stripe_account_id=f"acct_{uid}",
+            card_payments_status="active",
+            transfers_status="active",
+        )
+    )
+    db_session.commit()
+    return business
+
+
+def test_an_event_can_opt_in_to_ticket_sales(client, partner_headers, db_session):
+    me = client.get("/v1/users/me", headers=partner_headers).json()
+    business = _seller_business(db_session, me["id"])
+    starts, ends = _future_range()
+    created = client.post(
+        "/v1/events",
+        json={
+            "title": "Paid class",
+            "from_datetime": starts,
+            "to_datetime": ends,
+            "price_cents": 2500,
+            "currency": "CHF",
+            "tickets": {"mode": "fbx", "commission_bps": 1000},
+            **GENEVA,
+        },
+        headers=partner_headers,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["business_id"] == str(business.id)
+
+
+def test_ticket_sale_needs_a_seller_chf_and_fifty_cents(client, partner_headers, db_session):
+    me = client.get("/v1/users/me", headers=partner_headers).json()
+    business = _seller_business(db_session, me["id"])
+    starts, ends = _future_range()
+    base = {
+        "title": "Paid class",
+        "from_datetime": starts,
+        "to_datetime": ends,
+        "price_cents": 2500,
+        "currency": "CHF",
+        "tickets": {"mode": "fbx", "commission_bps": 1000},
+        **GENEVA,
+    }
+    euro = client.post("/v1/events", json={**base, "currency": "EUR"}, headers=partner_headers)
+    cheap = client.post("/v1/events", json={**base, "price_cents": 49}, headers=partner_headers)
+    recurring = client.post(
+        "/v1/events", json={**base, "recurrence_rule": "FREQ=WEEKLY"}, headers=partner_headers
+    )
+    assert euro.status_code == 422
+    assert cheap.status_code == 422
+    assert recurring.status_code == 422
+    assert "currency" in {e["field"] for e in euro.json()["errors"]}
+    cleared = client.post("/v1/events", json={**base, "tickets": None}, headers=partner_headers)
+    assert cleared.status_code == 201
+    assert cleared.json()["business_id"] is None
+    patched = client.patch(
+        f"/v1/events/{cleared.json()['id']}",
+        json={"tickets": {"mode": "fbx", "commission_bps": 1000}},
+        headers=partner_headers,
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["business_id"] == str(business.id)
+
+
+def _published_at(location: str) -> dict:
+    return {
+        "title": "Yoga",
+        "location": location,
+        "from_datetime": "2027-06-05T09:00",
+        "to_datetime": "2027-06-05T10:00",
+        "status": "published",
+    }
+
+
+def test_create_looks_the_address_up(client, partner_headers, monkeypatch):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA})
+    res = client.post("/v1/events", json=_published_at(GENEVA_PLACE), headers=partner_headers)
+    assert res.status_code == 201
+    assert res.json()["status"] == "published"
+    assert (res.json()["latitude"], res.json()["longitude"]) == RESOLVED_GENEVA
+
+
+def test_unknown_address_is_kept_as_draft_and_never_unpublishes(
+    client, partner_headers, monkeypatch
+):
+    _stub_geocode(monkeypatch, {GENEVA_PLACE: RESOLVED_GENEVA, "Nowhere": None})
+    draft = client.post("/v1/events", json=_published_at("Nowhere"), headers=partner_headers)
+    assert draft.status_code == 201
+    assert draft.json()["status"] == "draft"
+
+    live = client.post("/v1/events", json=_published_at(GENEVA_PLACE), headers=partner_headers)
+    res = client.patch(
+        f"/v1/events/{live.json()['id']}",
+        json={"location": "Nowhere", "latitude": None, "longitude": None},
+        headers=partner_headers,
+    )
+    assert res.status_code == 422
+    assert [e["field"] for e in res.json()["errors"]] == ["location"]
+
+
+def test_mail_date_of_an_all_day_event_names_it_and_its_hours():
+    def when(starts: str, ends: str, all_day: bool = True) -> str:
+        event = Event(
+            timezone="Europe/Zurich",
+            is_all_day=all_day,
+            starts_at=datetime.fromisoformat(f"{starts}+01:00"),
+            ends_at=datetime.fromisoformat(f"{ends}+01:00"),
+        )
+        return event_when(event, "de")
+
+    assert when("2027-01-09T09:00", "2027-01-09T18:00") == "2027-01-09 · Ganztägig · 09:00 – 18:00"
+    assert when("2027-01-09T00:00", "2027-01-10T00:00") == "2027-01-09 · Ganztägig"
+    assert when("2027-01-09T09:00", "2027-01-11T18:00") == (
+        "2027-01-09 – 2027-01-11 · Ganztägig · 09:00 – 18:00"
+    )
+    assert when("2027-01-09T09:00", "2027-01-09T18:00", all_day=False) == "2027-01-09 09:00"

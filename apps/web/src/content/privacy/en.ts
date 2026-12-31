@@ -62,6 +62,15 @@ export const privacyEn: LegalDocumentContent = {
       type: "paragraph",
       text: "We store the events you create or import. Public events can be seen by everyone, with everything you enter in them, including a contact e-mail address. We also take events from public sources, such as organizers' websites. They can contain the name and contact details of an organizer. If this is about you, you can ask us to correct or remove it.",
     },
+    { type: "heading", level: 3, text: "Photos on the event page" },
+    {
+      type: "paragraph",
+      text: "Organizers can link to public posts on Instagram, Facebook or YouTube. We store the link, not the photo. Nothing is loaded from there until you press the button to show the photos. Your browser then connects directly to Instagram or Facebook (Meta) or to YouTube (Google). They receive your IP address, details of your browser and the fact that you come from fbx, can set cookies and may link this to your account with them. Your data can go to the USA and other countries whose data protection Switzerland or the EU may not recognize as adequate.",
+    },
+    {
+      type: "paragraph",
+      text: "If you report an event page, we store the reason and your text, but not who you are. We delete the report once it is settled.",
+    },
     { type: "heading", level: 3, text: "fbx Plus" },
     {
       type: "paragraph",
@@ -101,7 +110,7 @@ export const privacyEn: LegalDocumentContent = {
       items: [
         "the contract with you, for the account, fbx Plus and selling (Art. 6(1)(b));",
         "our legitimate interest in a secure site that works and in showing public events (Art. 6(1)(f));",
-        "your consent, for your exact location (Art. 6(1)(a)). You can withdraw it at any time;",
+        "your consent, for your exact location and for loading photos from Instagram, Facebook or YouTube (Art. 6(1)(a)). You can withdraw it at any time;",
         "legal duties, for example to keep accounts (Art. 6(1)(c)).",
       ],
     },
@@ -117,7 +126,8 @@ export const privacyEn: LegalDocumentContent = {
         "Backblaze, USA: encrypted backups of the database, stored in the Netherlands. Backblaze does not have the key to read them.",
         "Resend, USA: sending our e-mails. Receives your e-mail address and the content of the e-mail.",
         "Stripe, Ireland and USA: payments and seller accounts.",
-        "Google, Ireland and USA: only if you sign in with Google.",
+        "Google, Ireland and USA: only if you sign in with Google or open a YouTube video on an event page.",
+        "Meta (Instagram and Facebook), Ireland and USA: only if you open photos on an event page.",
         "Cloudflare, USA: protection of the forms against bots.",
         "OpenStreetMap Foundation, United Kingdom and Netherlands: map images and place search. The map images come from servers around the world.",
       ],

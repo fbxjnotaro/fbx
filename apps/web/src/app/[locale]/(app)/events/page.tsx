@@ -14,11 +14,16 @@ export async function generateMetadata({
   return { title: t("metadata.list") };
 }
 
-export default function EventsPage() {
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ photos?: string; share?: string }>;
+}) {
+  const { photos, share } = await searchParams;
   return (
     <>
       <AppNavigation />
-      <EventsList />
+      <EventsList photosWait={photos === "waiting"} share={share} />
     </>
   );
 }

@@ -1,9 +1,10 @@
 const KEY = "fbx.returnTo.v1";
 const LIFETIME_MS = 60 * 60 * 1000;
-const ALLOWED = /^\/plus(\/checkout\?plan=(month|year)(&lat=-?[\d.]+&lng=-?[\d.]+)?)?$/;
+const ALLOWED =
+  /^\/(?:plus(?:\/checkout\?plan=(?:month|year)(?:&lat=-?[\d.]+&lng=-?[\d.]+)?)?|events|dashboard|adminx7ua\/fotos|tickets\/[0-9a-f-]{36}|orders\/[0-9a-f-]{36})$/;
 
 /**
- * Keeps the chosen plan through log in, sign up, Google and the verification e-mail,
+ * Keeps the chosen plan or page through log in, sign up, Google and the verification e-mail,
  * which can open in another tab. Any other path is ignored.
  */
 export function rememberReturn(path: string): void {

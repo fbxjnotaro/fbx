@@ -199,6 +199,12 @@ textarea.input {
   font-size: 14px;
 }
 
+.field label.check {
+  display: flex;
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .check input {
   accent-color: var(--fbx-primary);
   width: 16px;
@@ -217,6 +223,21 @@ textarea.input {
 .bannerOk {
   background: #e7efe3;
   color: #24503a;
+}
+
+.photosIntro {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.photosSteps {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fbx-muted);
 }
 
 .spaced {
@@ -311,6 +332,28 @@ textarea.input {
   background: white;
 }
 
+.shareImage {
+  display: block;
+  width: min(260px, 100%);
+  height: auto;
+  margin: 0 auto 14px;
+  border-radius: 10px;
+}
+
+textarea.caption {
+  min-height: 170px;
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+
+.shareSteps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .dialog::backdrop {
   background: #102d2780;
 }
@@ -371,5 +414,356 @@ textarea.input {
 
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.choices {
+  display: grid;
+  gap: 12px;
+}
+
+.question {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chooseHint {
+  margin: -6px 0 12px;
+  font-size: 14px;
+}
+
+.activate {
+  margin: 8px 0 0 24px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f5ef;
+}
+
+.activate p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.choices .hint {
+  margin: 2px 0 0 24px;
+  line-height: 1.45;
+}
+
+.choices a {
+  text-decoration: underline;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f5ef;
+}
+
+.split dt {
+  font-size: 12px;
+  color: var(--fbx-muted);
+}
+
+.split dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pinMap {
+  height: 240px;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.pin {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #ff603e;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
+
+/* Touch layout, see `useTouchLayout`. */
+
+.touchHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page .touchHead .primary {
+  padding-inline: 12px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.touchHead .title {
+  flex: 1;
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid var(--fbx-line);
+  border-radius: 18px;
+  background: white;
+}
+
+.cardHead {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+
+.cardHead > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cardHead .eventName {
+  margin: 0;
+  font-size: 17px;
+}
+
+.cardHead .muted {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.cardHead .badge {
+  font-size: 12px;
+}
+
+.cardActions {
+  display: flex;
+  gap: 8px;
+}
+
+.page .cardActions > .button {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: 10px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.more {
+  position: relative;
+  flex: none;
+}
+
+.more > summary {
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.moreMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 220px;
+  scroll-margin-bottom: 96px;
+  padding: 6px;
+  border: 1px solid var(--fbx-line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 32px #202a2633;
+}
+
+/* Room to scroll the last menu above the bottom tabs. */
+.moreMenu::after {
+  position: absolute;
+  top: 100%;
+  height: 96px;
+  width: 1px;
+  content: "";
+}
+
+.page .moreMenu .button {
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+
+.form [hidden] {
+  display: none;
+}
+
+.stepBars {
+  display: flex;
+  gap: 5px;
+}
+
+.stepBars i {
+  flex: 1;
+  height: 5px;
+  border-radius: 4px;
+  background: #dcdbd1;
+}
+
+.stepBars i[data-done="true"] {
+  background: var(--fbx-primary);
+}
+
+.stepLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.stepLine p {
+  margin: 0;
+  outline: none;
+  font-size: 14px;
+  color: var(--fbx-muted);
+}
+
+.stepLine button {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #a83a1f;
+}
+
+.summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--fbx-muted);
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .page {
+    padding: 18px 16px 32px;
+  }
+
+  .title {
+    font-size: 26px;
+    letter-spacing: -0.6px;
+  }
+
+  .backLink {
+    display: none;
+  }
+
+  .page .button {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+
+  .section {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .field label,
+  .label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .page .input {
+    min-width: 0;
+    min-height: 50px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    font-size: 16px;
+  }
+
+  .field label.check,
+  .check {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .check input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+
+  .checks {
+    display: grid;
+    gap: 2px;
+  }
+
+  .hint,
+  .error {
+    font-size: 14px;
+  }
+
+  .page:has(> .form) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--bar-height, 0px));
+  }
+
+  .page > .form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .form > .banner {
+    scroll-margin-bottom: 90px;
+  }
+
+  .form .footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin: auto -16px -32px;
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--fbx-line);
+    background: white;
+  }
+
+  .form .footer .button {
+    flex: 1;
+    justify-content: center;
+    min-height: 50px;
+  }
+
+  .form .footer .primary {
+    flex: 2;
   }
 }

@@ -155,7 +155,7 @@ function placeName(result: Json): string | null {
 }
 
 export type GeocodeResult =
-  | { status: "found"; center: LatLng; label: string }
+  | { status: "found"; center: LatLng; label: string; address: string }
   | { status: "notFound" }
   | { status: "failed" };
 
@@ -181,7 +181,12 @@ export async function geocodePlace(
     if (!first || !center) {
       return { status: "notFound" };
     }
-    return { status: "found", center, label: placeName(first) ?? query };
+    return {
+      status: "found",
+      center,
+      label: placeName(first) ?? query,
+      address: nonEmpty(first.display_name) ?? query,
+    };
   } catch (error) {
     if (signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) {
       return { status: "failed" };

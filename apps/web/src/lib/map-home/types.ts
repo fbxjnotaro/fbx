@@ -1,3 +1,5 @@
+import type { TicketMode } from "@/lib/tickets/tickets-api";
+
 export type LatLng = { lat: number; lng: number };
 
 export const EVENT_KINDS = ["sport", "fitness", "wellness", "community"] as const;
@@ -33,6 +35,8 @@ export type EventSource =
 
 export type DiscoveryEvent = {
   id: string;
+  /** Opens the public page. Demo events have none. */
+  pageId: string | null;
   kind: EventKind | null;
   title: string;
   description: string;
@@ -41,6 +45,9 @@ export type DiscoveryEvent = {
   distanceKm: number;
   startsAt: Date;
   endsAt: Date;
+  /** Where the event takes place, so its times read the same from anywhere. */
+  timeZone: string;
+  isAllDay: boolean;
   price: Price;
   perks: readonly Perk[];
   /** What is free and on which conditions. */
@@ -49,11 +56,21 @@ export type DiscoveryEvent = {
   offerHidden: boolean;
   source: EventSource;
   isDemo: boolean;
+  /** `shopUrl` is the organizer's own ticket shop. Without it, the ticket page on fbx takes over. */
+  ticket: { eventId: string; mode: TicketMode; sellerName: string; shopUrl: string | null } | null;
 };
 
 export const MIN_RADIUS_KM = 1;
 export const MAX_RADIUS_KM = 100;
-export const DEFAULT_RADIUS_KM = 50;
+export const DEFAULT_RADIUS_KM = 10;
+export const RADIUS_STEPS_KM = [10, 25, 50, 100] as const;
+/** With fewer events than this, the map offers a wider search. */
+export const FEW_EVENTS = 5;
+
+/** The next step up, or null at the widest. */
+export function widerRadius(km: number): number | null {
+  return RADIUS_STEPS_KM.find((step) => step > km) ?? null;
+}
 
 export type LocationMode = "default" | "precise" | "manual" | "address";
 

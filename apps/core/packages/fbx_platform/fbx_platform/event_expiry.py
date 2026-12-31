@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, or_, update
 from sqlalchemy.orm import Session
@@ -20,6 +21,41 @@ def as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
+
+
+_ALL_DAY = {
+    "de": "Ganztägig",
+    "en": "All day",
+    "fr": "Toute la journée",
+    "it": "Tutto il giorno",
+    "es": "Todo el día",
+}
+
+
+def _local_times(event: Event) -> tuple[datetime, datetime]:
+    zone = ZoneInfo(event.timezone)
+    return as_utc(event.starts_at).astimezone(zone), as_utc(event.ends_at).astimezone(zone)
+
+
+def all_day_label(event: Event, locale: str) -> str:
+    """"All day · 09:00 – 18:00". From midnight to midnight means that no hours were given."""
+    starts, ends = _local_times(event)
+    label = _ALL_DAY.get(locale, _ALL_DAY["en"])
+    if f"{starts:%H:%M}" == "00:00" and f"{ends:%H:%M}" in ("00:00", "23:59"):
+        return label
+    return f"{label} · {starts:%H:%M} – {ends:%H:%M}"
+
+
+def event_when(event: Event, locale: str) -> str:
+    """Date and hours for e-mails, in the event's own zone."""
+    starts, ends = _local_times(event)
+    if not event.is_all_day:
+        return f"{starts:%Y-%m-%d %H:%M}"
+    first = starts.date()
+    # A midnight end does not reach into the next day.
+    last = max(first, (ends - timedelta(microseconds=1)).date())
+    days = f"{first}" if last == first else f"{first} – {last}"
+    return f"{days} · {all_day_label(event, locale)}"
 
 
 def event_end_at(event: Event) -> datetime:
@@ -42,6 +78,19 @@ def event_is_on_map(event: Event, now: datetime | None = None) -> bool:
     )
 
 
+def event_has_page(event: Event) -> bool:
+    """Whether anyone with the link may open it. The link keeps working after the event."""
+    return (
+        event.is_public
+        and event.latitude is not None
+        and event.longitude is not None
+        and (
+            event.status == EventStatus.published
+            or (event.status == EventStatus.archived and event.expired_at is not None)
+        )
+    )
+
+
 def _ended_clause(now: datetime) -> ColumnElement[bool]:
     now = as_utc(now)
     return or_(
@@ -61,13 +110,14 @@ def still_on_map_clause(now: datetime) -> ColumnElement[bool]:
 
 def archive_ended_published_events(db: Session, now: datetime | None = None) -> int:
     """Set every published event whose end is past to archived. Returns the row count."""
+    now = as_utc(now or utc_now())
     result = db.execute(
         update(Event)
         .where(
             Event.status == EventStatus.published,
-            _ended_clause(now or utc_now()),
+            _ended_clause(now),
         )
-        .values(status=EventStatus.archived)
+        .values(status=EventStatus.archived, expired_at=now)
     )
     db.commit()
     return int(result.rowcount or 0)

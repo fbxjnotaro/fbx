@@ -8,11 +8,13 @@ export function MapHomeDialog({
   open,
   onClose,
   labelledBy,
+  wide = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -24,6 +26,10 @@ export function MapHomeDialog({
     }
     if (open && !dialog.open) {
       dialog.showModal();
+      if (window.matchMedia("(pointer: coarse)").matches) {
+        // Focus on a text field would open the keyboard over the dialog.
+        dialog.focus();
+      }
     } else if (!open && dialog.open) {
       dialog.close();
     }
@@ -32,7 +38,8 @@ export function MapHomeDialog({
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      tabIndex={-1}
+      className={wide ? `${styles.dialog} ${styles.dialogWide}` : styles.dialog}
       aria-labelledby={labelledBy}
       onClose={onClose}
       onClick={(event) => {

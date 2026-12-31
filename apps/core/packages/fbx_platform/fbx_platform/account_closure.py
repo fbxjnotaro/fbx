@@ -32,11 +32,13 @@ from fbx_platform.models import (
     GoogleIdentity,
     GoogleLogin,
     MembershipStatus,
+    Order,
     PasswordReset,
     PlatformSubscription,
     PlusNotice,
     PlusSubscription,
     RecoveryCode,
+    Reservation,
     SecondFactor,
     SecondFactorSetup,
     User,
@@ -48,7 +50,9 @@ from fbx_platform.models import (
 from fbx_platform.plus import current_subscription, is_active
 from fbx_platform.plus_billing import LIVE_STATUSES, end_all_payments
 from fbx_platform.rate_limit import check_rate_limit
+from fbx_platform.reservations import people_wait_for
 from fbx_platform.security import hash_token
+from fbx_platform.ticket_orders import end_orders, upcoming_tickets
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +72,7 @@ _PERSONAL = (
     PasswordReset,
     GoogleIdentity,
     BusinessJoinRequest,
+    Reservation,
     AccountClosure,
     UserProfile,
 )
@@ -78,6 +83,8 @@ class Preview(NamedTuple):
     events: int
     plus: bool
     plus_paid_until: datetime | None
+    tickets: int
+    payments: bool
 
 
 def preview(db: Session, user: User) -> Preview:
@@ -86,7 +93,16 @@ def preview(db: Session, user: User) -> Preview:
     paid_until = None
     if subscription is not None and is_active(subscription) and subscription.current_period_end:
         paid_until = as_utc(subscription.current_period_end)
-    return Preview(blocked_by(db, user), events, subscription is not None, paid_until)
+    has_plus = subscription is not None
+    bought = select(Order.id).where(Order.buyer_id == user.id, Order.status == "paid").limit(1)
+    return Preview(
+        blocked_by(db, user),
+        events,
+        has_plus,
+        paid_until,
+        tickets=upcoming_tickets(db, user.id),
+        payments=has_plus or db.scalar(bought) is not None,
+    )
 
 
 def blocked_by(db: Session, user: User) -> str | None:
@@ -103,6 +119,9 @@ def blocked_by(db: Session, user: User) -> str | None:
         exists().where(EventPayment.business_id == Business.id),
     )
     if db.scalar(select(Business.id).where(Business.owner_id == user.id, in_use).limit(1)):
+        return "business"
+    # Others would lose a place they may have paid the organizer for.
+    if people_wait_for(db, user.id):
         return "business"
     # Paid to the business's own Stripe account, which this account cannot cancel for it.
     paid_membership = select(BusinessMembership.id).where(
@@ -150,6 +169,7 @@ def confirm(db: Session, user: User, code: str, locale: str) -> None:
 
     user_id, email = user.id, user.email
     had_plus = current_subscription(db, user_id) is not None
+    end_orders(db, user_id)
     end_all_payments(db, user)
     keeps_payments = _erase(db, user_id, email)
     _remember(db, user_id)
@@ -216,6 +236,8 @@ def _erase(db: Session, user_id: str, email: str) -> bool:
         PlatformSubscription.user_id == user_id,
         PlatformSubscription.stripe_subscription_id.is_(None),
     )
+    # Never paid. A pending one is kept: its payment may still be on the way.
+    remove(Order, Order.buyer_id == user_id, Order.status == "canceled")
     for model in _PERSONAL:
         remove(model, model.user_id == user_id)
 
@@ -256,6 +278,7 @@ def _has_payment_records(db: Session, user_id: str) -> bool:
         select(PlatformSubscription.id).where(PlatformSubscription.user_id == user_id),
         select(BusinessMembership.id).where(BusinessMembership.member_user_id == user_id),
         select(EventPayment.id).where(EventPayment.buyer_id == user_id),
+        select(Order.id).where(Order.buyer_id == user_id),
     )
     return any(db.scalar(record.limit(1)) is not None for record in records)
 

@@ -7,7 +7,7 @@ export const cookiesEs: LegalDocumentContent = {
   blocks: [
     {
       type: "paragraph",
-      text: "Última actualización: 29 de diciembre de 2026",
+      text: "Última actualización: 30 de diciembre de 2026",
     },
     { type: "heading", level: 2, text: "Qué guarda fbx en tu navegador" },
     {
@@ -30,8 +30,8 @@ export const cookiesEs: LegalDocumentContent = {
         "fbx_google: cookie que se usa mientras inicias sesión con Google. Dura 10 minutos.",
         "NEXT_LOCALE: cookie con tu idioma. Dura 1 año.",
         "fbx.cookieConsent.v1: elemento del almacenamiento local con tu elección de cookies. Se queda hasta que lo borres.",
-        "fbx.returnTo.v1: elemento del almacenamiento local con la página de fbx Plus que querías abrir antes de iniciar sesión, para que vuelvas a ella. Puede contener la posición en el mapa. Se ignora después de 1 hora.",
-        "__stripe_mid y __stripe_sid: cookies que Stripe usa contra el fraude con tarjetas, solo después de que abras el formulario de tarjeta de fbx Plus o la zona de vendedores. Duran 1 año y 30 minutos.",
+        "fbx.returnTo.v1: elemento del almacenamiento local con la página de fbx Plus, de una entrada o de un pedido que querías abrir antes de iniciar sesión, para que vuelvas a ella. Puede contener la posición en el mapa. Se ignora después de 1 hora.",
+        "__stripe_mid y __stripe_sid: cookies que Stripe usa contra el fraude con tarjetas, solo después de que abras el formulario de tarjeta de fbx Plus o de una entrada, o la zona de vendedores. Duran 1 año y 30 minutos.",
       ],
     },
     { type: "heading", level: 2, text: "Preferencias" },
@@ -49,8 +49,9 @@ export const cookiesEs: LegalDocumentContent = {
       items: [
         "Cloudflare Turnstile: protege contra bots los formularios para iniciar sesión, registrarse y cambiar la contraseña.",
         "OpenStreetMap: entrega las imágenes del mapa y encuentra lugares.",
-        "Stripe: ofrece el formulario de tarjeta de fbx Plus y la zona de vendedores. Los datos de la tarjeta van directamente a Stripe y nunca llegan a fbx.",
-        "Google: solo si eliges iniciar sesión con Google.",
+        "Stripe: ofrece el formulario de tarjeta de fbx Plus y de las entradas, y la zona de vendedores. Los datos de la tarjeta van directamente a Stripe y nunca llegan a fbx.",
+        "Google: solo si eliges iniciar sesión con Google o abres un vídeo de YouTube en la página de un evento.",
+        "Meta (Instagram y Facebook): solo si abres las fotos en la página de un evento. Meta y YouTube pueden entonces guardar sus propias cookies.",
       ],
     },
     { type: "heading", level: 2, text: "Cambiar o borrar" },

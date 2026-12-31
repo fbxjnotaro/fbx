@@ -149,27 +149,6 @@ def parse_connect_merchant_status(account: dict[str, Any]) -> ConnectAccountStat
     )
 
 
-def create_payment_intent(
-    *,
-    amount_cents: int,
-    currency: str = "usd",
-    metadata: dict[str, str] | None = None,
-) -> dict[str, Any]:
-    """Create a PaymentIntent for Flutter mobile PaymentSheet (legacy paid events)."""
-    stripe = _stripe_module()
-    if stripe is None:
-        secret = f"pi_stub_{uuid.uuid4().hex}_secret_stub"
-        return {"id": f"pi_stub_{uuid.uuid4().hex}", "client_secret": secret}
-
-    intent = stripe.PaymentIntent.create(
-        amount=amount_cents,
-        currency=currency,
-        automatic_payment_methods={"enabled": True},
-        metadata=metadata or {},
-    )
-    return {"id": intent.id, "client_secret": intent.client_secret}
-
-
 def ensure_customer(stripe_customer_id: str | None, email: str | None, uid: str) -> str:
     stripe = _stripe_module()
     if stripe is None:
@@ -194,7 +173,6 @@ def create_checkout_session(
     return_url: str,
     metadata: dict[str, str],
     connect_account_id: str | None = None,
-    application_fee_cents: int | None = None,
 ) -> dict[str, Any]:
     stripe = _stripe_module()
     settings = get_settings()
@@ -220,19 +198,6 @@ def create_checkout_session(
     line_items: list[dict[str, Any]]
     if price_id:
         line_items = [{"price": price_id, "quantity": 1}]
-    elif mode == "payment":
-        line_items = [
-            {
-                "price_data": {
-                    "currency": "usd",
-                    "unit_amount": amount_cents or 0,
-                    "product_data": {
-                        "name": metadata.get("product_name", "FBX Event ticket"),
-                    },
-                },
-                "quantity": 1,
-            }
-        ]
     else:
         line_items = [
             {
@@ -260,11 +225,6 @@ def create_checkout_session(
         params["subscription_data"] = {
             "application_fee_percent": settings.stripe_connect_application_fee_percent,
         }
-        create_kwargs["stripe_account"] = connect_account_id
-    elif connect_account_id and mode == "payment":
-        fee_cents = application_fee_cents or 0
-        if fee_cents > 0:
-            params["payment_intent_data"] = {"application_fee_amount": fee_cents}
         create_kwargs["stripe_account"] = connect_account_id
 
     session = stripe.checkout.Session.create(**params, **create_kwargs)

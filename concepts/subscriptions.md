@@ -179,22 +179,13 @@ Connected businesses use **Stripe Accounts v2** with `configuration.merchant`. P
 
 **Charge model:** Direct charges — business plan Checkout Sessions are created on the connected account with `subscription_data.application_fee_percent` (default 10%, env `STRIPE_CONNECT_APPLICATION_FEE_PERCENT`). Platform Partner ($39) and business entity ($49) checkouts remain on the platform account with v1 Customers.
 
-### One-time event tickets (Connect)
+### Fee summary for Partner settings
 
-Paid Firestore events use embedded Checkout `mode=payment` on the business Connect account (not legacy platform PaymentIntent).
-
-| API | Purpose |
-|-----|---------|
-| `GET /v1/payments/event-quote?event_id=` | Server-side price breakdown |
-| `POST /v1/payments/event-checkout` | `{ event_id, business_id? }` → `{ session_id, client_secret }` |
-| `POST /v1/payments/event-checkout/confirm` | RSVP + `event_payments` row after pay |
-| `GET /v1/payments/fee-summary/{business_id}` | Partner settings preview |
+The Firestore ticket checkout (`/v1/payments/intent`, `/event-quote`, `/event-checkout`) is gone. `GET /v1/payments/fee-summary/{business_id}` still returns the Partner settings preview.
 
 **Platform fee (tier-controlled, not self-service):** `STRIPE_PARTNER_EVENT_FEE_PERCENT` (default 8%) for Partner-owned tickets; `STRIPE_CONNECT_APPLICATION_FEE_PERCENT` (default 10%) for other roles.
 
 **Display mode (per business, Partner-toggle):** `businesses.event_fee_display_mode` = `included` (fee deducted from list price) or `on_top` (fee added at checkout). Configured in Settings → Payments.
-
-**Gating:** Paid events require `connect_onboarding_complete` and `businessId` on the Firestore event doc when the owner has multiple businesses.
 
 **Gating:** `POST /plans` and `POST /plans/{id}/checkout` require `connect_onboarding_complete` (merchant `card_payments` active).
 
@@ -207,6 +198,40 @@ A signed-in person with a verified e-mail becomes a seller at `/sell` on the web
 | `GET /v1/sellers/me` | The caller's business and the state of its seller account |
 | `POST /v1/sellers` | `{ title, entity_type }`: creates the business if needed and its Stripe account. Safe to repeat |
 | `POST /v1/sellers/{business_id}/account-session` | Client secret for the embedded components. Only the business owner; everyone else gets 403, admins too |
+| `PUT /v1/sellers/{business_id}/tax-details` | Optional legal name, address, UID and MWST rate for invoices. The owner only |
+
+The organizer picks one way to sell per event (`tickets` in `POST`/`PATCH /v1/events`, stored as `events.ticket_mode`):
+
+| `mode` | What happens | Who has the money |
+|---|---|---|
+| `fbx` | Card payment on fbx. `commission_bps` from `TICKET_COMMISSION_BPS` (default 1000) to 5000, and `fee_on_top`: added to the price or taken out of it | Stripe holds the seller's share until 3 days after the event |
+| `twint` | Reservation, then the organizer's own TWINT payment link (`url`) with amount and code filled in | The organizer. fbx sees no payment, so the organizer confirms it |
+| `on_site` | Reservation, paid at the door if it costs anything | The organizer |
+| `external` | A link (`url`) to the organizer's ticket shop | The shop |
+
+TWINT rules read on 30 December 2026: a private account may not receive money for commercial sales (terms for the app, 1.8), and the QR sticker of a merchant may not be used online. That is why fbx takes neither a mobile number nor a QR picture, only the payment link of a business (`https://go.twint.ch/1/e/tw?tw=acq.…`).
+
+All four are closed unless Core has an `sk_test_` key, so nothing opens in production before the go-live decision. Card sales also need what the seller accounts need, `STRIPE_CONNECT_WEBHOOK_SECRET` included. Without it the other three still work, and the event form says that card payment is not set up.
+
+As soon as an event has a price, the form asks how the organizer wants to get paid. Nothing is preselected on a new event or a draft, and the form does not publish without an answer. "Only show the price" is stored as no `ticket_mode`, which is also what older and imported events have.
+
+An event sells by card when it is published, public, priced in CHF at 50 cents or more, not ended, and ending within 80 days, and the seller is active for card payments and transfers. One person holds one ticket per event. The visitor sees the full price everywhere, commission included. The buyer pays on `/tickets/{eventId}`. Core creates a destination-charge invoice with the seller as issuer and `on_behalf_of` the seller. `invoice.paid` on `/v1/webhooks/stripe` marks the order paid and sends the confirmation in the buyer's language (`de`, `en`, `es`, `fr` or `it`). A pending order holds the seat for 30 minutes.
+
+**Payouts** (`ticket_payouts.py`, every `TICKET_PAYOUT_INTERVAL_SECONDS`): one payout per event, 3 days after its end. Core first asks Stripe about each payment. Refunded, partly refunded and disputed ones are left out, and so are events their owner took down. If the balance is not available yet, the payout waits. Stripe holds money 90 days at most, so a sold event cannot move beyond 80 days after its first sale.
+
+**Not built:** a refund button (refund in the Stripe Dashboard with "reverse transfer"), and taking money back from the seller for a dispute after the payout. Stripe always debits fbx for a dispute. The seller bears a lost one, ticket amount and Stripe's CHF 20 fee (decided 2026-12-30, shown on the event form). Until this is built, fbx recovers it by hand. It must be in the seller terms before live sales. A payout the bank returns is logged as an error and needs a person.
+
+| API | Purpose |
+|-----|---------|
+| `GET /v1/ticket-options` | `{ open, card }` for the event form. `card`: `unavailable`, `no_account`, `pending` or `ready` |
+| `GET /v1/events/{event_id}/ticket` | Price, seller, and whether the ticket can be bought |
+| `POST /v1/events/{event_id}/orders` | `{ amount_cents, locale }` → `{ order_id, client_secret }` |
+| `POST /v1/events/{event_id}/reservations` | `{ amount_cents, locale }`: a place for `twint` and `on_site` |
+| `POST /v1/reservations/{id}/paid` | The organizer confirms the payment |
+| `POST /v1/reservations/{id}/cancel` | The visitor while unpaid, or the organizer |
+| `GET /v1/events/{event_id}/sales` | For the organizer: names, codes, amounts, commission and payout |
+| `GET /v1/orders/{id}` | The buyer's order |
+| `GET /v1/orders/{id}/invoice.pdf` | The invoice PDF, after payment |
 
 - Onboarding, status, payments and payouts are embedded Stripe components on the fbx site. There is no hosted Stripe page and no Express dashboard.
 - Payouts are manual. The seller cannot withdraw, use instant payouts or change the schedule.
@@ -215,7 +240,7 @@ A signed-in person with a verified e-mail becomes a seller at `/sell` on the web
 
 #### Second factor
 
-Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`), so fbx asks for a second factor itself. Signing in does not change, with a password or with Google. `POST /v1/sellers` and `POST /v1/sellers/{business_id}/account-session` answer 403 `second_factor_required` unless the session gave a code in the last 30 minutes (`SECOND_FACTOR_VALID_MINUTES`). `GET /v1/sellers/me` shows only the state of the account and does not need it.
+Stripe's own user authentication is disabled in the embedded components (`disable_stripe_user_authentication`), so fbx asks for a second factor itself. Signing in does not change, with a password or with Google. `POST /v1/sellers`, `POST /v1/sellers/{business_id}/account-session` and `PUT /v1/sellers/{business_id}/tax-details` answer 403 `second_factor_required` unless the session gave a code in the last 30 minutes (`SECOND_FACTOR_VALID_MINUTES`). `GET /v1/sellers/me` shows the state of the account and the tax details, which are printed on every invoice, and does not need it.
 
 | API | Purpose |
 |-----|---------|
@@ -244,7 +269,7 @@ Stripe's own user authentication is disabled in the embedded components (`disabl
 
 Both refuse an event without a valid signature, also when the secret is not set. A processed event id is kept in `stripe_events`, so a repeat does nothing. A failed event is not kept, so Stripe's retry runs it again.
 
-`/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
+`/v1/webhooks/stripe` also receives `invoice.paid` for ticket orders. `/v1/webhooks/stripe/connect` needs the v2 (thin) events of `v2.core.account`: `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated` and `v2.core.account[requirements].updated`. The v1 `account.updated` is ignored: in the sandbox it arrived about 14 seconds before the v2 account changed.
 
 ## Stripe setup (test mode)
 

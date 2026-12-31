@@ -10,9 +10,13 @@ from fbx_platform.models import (
     EventSource,
     EventStatus,
     JoinRequestStatus,
+    MediaPlatform,
+    MediaStatus,
     MembershipStatus,
     PlatformSubscriptionKind,
+    ReportReason,
     SubscriptionStatus,
+    TicketMode,
     TranslationStatus,
     UserRole,
 )
@@ -82,6 +86,10 @@ class AccountClosureStatus(BaseModel):
     plus: bool
     # Until when fbx Plus is paid. None without a running plan.
     plus_paid_until: datetime | None
+    # Paid tickets for events that have not ended.
+    tickets: int
+    # True when payment records stay after the closure.
+    payments: bool
 
 
 class AccountClosureStart(BaseModel):
@@ -176,6 +184,21 @@ class EventTranslationResponse(BaseModel):
     translation_status: TranslationStatus
 
 
+class OwnMediaResponse(BaseModel):
+    model_config = {"from_attributes": True}
+
+    url: str
+    platform: MediaPlatform
+    status: MediaStatus
+
+
+class EventTickets(BaseModel):
+    mode: TicketMode
+    url: str | None
+    commission_bps: int | None
+    fee_on_top: bool
+
+
 class EventResponse(BaseModel):
     id: UUID
     owner_id: str
@@ -212,10 +235,18 @@ class EventResponse(BaseModel):
     status: EventStatus
     active: bool
     on_map: bool
+    # Whether the public link opens. Stays true after the event has ended.
+    has_page: bool
     source_locale: str
     listing_credits_spent: int
     commission_bps: int
+    ticket_mode: TicketMode | None
+    # Only in the list of one's own events: it sells on fbx, or somebody has a place.
+    has_sales: bool = False
     translations: dict[str, EventTranslationResponse]
+    # Only for who can edit the event, and only when one event is asked for.
+    media: list[OwnMediaResponse] | None = None
+    tickets: EventTickets | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -274,6 +305,10 @@ class AdminBusinessResponse(BaseModel):
 
 class EventGeoSearchResponse(BaseModel):
     id: str
+    # Full id: opens the public page and its data.
+    page_id: UUID
+    timezone: str
+    is_all_day: bool
     title: str
     description: str
     latitude: float
@@ -293,6 +328,57 @@ class EventGeoSearchResponse(BaseModel):
     attendees_count: int
     max_capacity: int
     added_by_admin: bool
+    ticket: dict | None = None
+
+
+class PublicMedia(BaseModel):
+    model_config = {"from_attributes": True}
+
+    platform: MediaPlatform
+    url: str
+    embed_url: str
+
+
+class EventPageResponse(EventGeoSearchResponse):
+    source_locale: str
+    ended: bool
+    media: list[PublicMedia]
+    # Only for the owner: the links that visitors do not see.
+    hidden_media: list[OwnMediaResponse] | None = None
+
+
+class EventReportRequest(BaseModel):
+    reason: ReportReason
+    message: str = Field(default="", max_length=500)
+
+
+class AdminMediaResponse(BaseModel):
+    id: UUID
+    event_id: UUID
+    event_name: str
+    owner_email: str | None
+    platform: MediaPlatform
+    url: str
+    embed_url: str
+    status: MediaStatus
+
+
+class AdminMediaDecision(BaseModel):
+    status: Literal[MediaStatus.approved, MediaStatus.rejected]
+
+
+class AdminReportResponse(BaseModel):
+    id: UUID
+    event_id: UUID
+    event_name: str
+    reason: ReportReason
+    message: str
+    created_at: datetime
+
+
+class AdminModerationResponse(BaseModel):
+    media: list[AdminMediaResponse]
+    reports: list[AdminReportResponse]
 
 
 class EventGeoSearchResult(BaseModel):
@@ -386,12 +472,31 @@ class SellerStartRequest(BaseModel):
     entity_type: Literal["individual", "company"]
 
 
+class SellerTax(BaseModel):
+    legal_name: str | None = None
+    street: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    uid: str | None = None
+    vat_rate_bps: int | None = None
+
+
+class SellerTaxRequest(BaseModel):
+    legal_name: str | None = Field(default=None, max_length=255)
+    street: str | None = Field(default=None, max_length=255)
+    postal_code: str | None = Field(default=None, max_length=4)
+    city: str | None = Field(default=None, max_length=100)
+    uid: str | None = Field(default=None, max_length=32)
+    vat_rate_bps: int | None = None
+
+
 class SellerBusiness(BaseModel):
     model_config = {"from_attributes": True}
 
     id: UUID
     title: str
     entity_type: str | None
+    tax: SellerTax
 
 
 class SellerAccount(BaseModel):
@@ -532,32 +637,6 @@ class BusinessResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-
-
-class EventTicketQuoteResponse(BaseModel):
-    event_id: str | None = None
-    business_id: UUID | None = None
-    list_price_cents: int
-    fee_cents: int
-    customer_total_cents: int
-    partner_net_cents: int
-    fee_percent: float
-    display_mode: str
-
-
-class EventCheckoutRequest(BaseModel):
-    event_id: str = Field(min_length=1)
-    business_id: UUID | None = None
-
-
-class EventCheckoutConfirmRequest(BaseModel):
-    session_id: str = Field(min_length=1)
-    event_id: str = Field(min_length=1)
-
-
-class EventCheckoutConfirmResponse(BaseModel):
-    joined: bool
-    payment_id: UUID | None = None
 
 
 class FeeSummaryResponse(BaseModel):

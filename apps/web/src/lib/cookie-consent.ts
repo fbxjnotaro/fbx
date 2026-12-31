@@ -113,20 +113,27 @@ export function focusCookiesControl(): void {
   control?.focus();
 }
 
+const APP_PATHS = [
+  "/explore",
+  "/dashboard",
+  "/events",
+  "/plus",
+  "/profile",
+  "/account",
+  "/sell",
+  "/tickets",
+  "/orders",
+];
+
+/** Pages of the app itself: light, and with the cookie settings in their own menu. */
 export function isMapHomePath(pathname: string): boolean {
-  return (
-    pathname === "/explore" ||
-    pathname === "/dashboard" ||
-    pathname === "/events" ||
-    pathname.startsWith("/events/") ||
-    pathname === "/plus" ||
-    pathname.startsWith("/plus/")
-  );
+  return APP_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
 export function hasPublicFooter(pathname: string): boolean {
   return (
     pathname === "/" ||
+    pathname.startsWith("/e/") ||
     pathname === "/about" ||
     pathname === "/pricing" ||
     pathname === "/privacy" ||

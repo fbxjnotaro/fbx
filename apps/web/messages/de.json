@@ -203,19 +203,25 @@
   },
   "appShell": {
     "checkingSession": "Sitzung wird geprüft…",
+    "sessionFailed": "Deine Sitzung konnte nicht geprüft werden. Prüfe deine Internetverbindung.",
+    "retry": "Erneut versuchen",
+    "openMap": "Karte öffnen",
+    "signOutFailed": "Abmelden hat nicht geklappt. Versuche es erneut.",
+    "menu": "Menü",
     "nav": {
       "label": "Hauptnavigation",
       "explore": "Entdecken",
       "events": "Events",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "myEvents": "Meine Events",
+      "account": "Konto"
     },
     "profile": {
-      "label": "Profil",
       "settings": "Entdecken-Einstellungen",
       "sell": "Tickets verkaufen",
       "account": "Dein Konto",
       "signOut": "Abmelden",
-      "devPreview": "Entwicklervorschau · nicht angemeldet"
+      "plusActive": "Aktiv"
     }
   },
   "dashboard": {
@@ -253,7 +259,11 @@
         "actions": "Aktionen"
       },
       "csvEditor": "CSV-Editor: Modern CSV",
-      "newTab": "(öffnet in neuem Tab)"
+      "newTab": "(öffnet in neuem Tab)",
+      "page": "Seite ansehen",
+      "tickets": "Tickets",
+      "photosWait": "Event gespeichert. Dein Foto erscheint auf der Eventseite, sobald wir es freigegeben haben.",
+      "more": "Weitere Aktionen"
     },
     "status": {
       "draft": "Entwurf",
@@ -275,7 +285,8 @@
         "whenWhere": "Wann und wo",
         "capacity": "Plätze und Preis",
         "perks": "Extras",
-        "publish": "Veröffentlichen"
+        "publish": "Veröffentlichen",
+        "photos": "Fotos oder Flyer"
       },
       "title": "Titel",
       "description": "Beschreibung",
@@ -288,12 +299,23 @@
       "to": "Ende",
       "timezone": "Zeitzone",
       "allDay": "Ganztägiges Event",
+      "allDayHint": "Besucher können innerhalb dieser Zeiten jederzeit kommen.",
+      "fromTime": "Uhrzeit Beginn",
+      "toTime": "Uhrzeit Ende",
       "location": "Ort oder Adresse",
+      "findHint": "Klicke auf «Auf Karte finden», um den Standort auszufüllen.",
+      "pinLabel": "Standort des Events",
+      "pinHint": "Stimmt der Punkt nicht? Zieh ihn an die richtige Stelle.",
+      "viewOnMap": "Auf der Karte ansehen",
+      "pinRequired": "Für ein öffentliches Event braucht es einen Standort. Gib die Adresse ein und klicke auf «Auf Karte finden».",
+      "addressNotFound": "Diese Adresse wurde nicht gefunden. Prüfe sie und versuche es erneut.",
+      "savedAsDraft": "Als Entwurf gespeichert, noch nicht veröffentlicht: Die Adresse wurde nicht gefunden.",
+      "endAfterStart": "Das Ende muss nach dem Beginn liegen.",
       "findOnMap": "Auf Karte finden",
       "finding": "Wird gesucht…",
-      "found": "Pin bei {place} gesetzt.",
-      "notFound": "Ort nicht gefunden. Gib stattdessen Koordinaten ein.",
-      "geocodeFailed": "Die Ortssuche ist gerade nicht verfügbar. Gib stattdessen Koordinaten ein.",
+      "found": "Gefunden: {place}",
+      "notFound": "Ort nicht gefunden. Prüfe Strasse, Postleitzahl und Ort.",
+      "geocodeFailed": "Die Ortssuche ist gerade nicht verfügbar. Versuche es gleich nochmals.",
       "latitude": "Breitengrad",
       "longitude": "Längengrad",
       "memberLimit": "Teilnehmerlimit",
@@ -308,7 +330,73 @@
       "freeOfferHint": "Das sehen nur Mitglieder mit fbx Plus. Was du in Titel oder Beschreibung schreibst, ist öffentlich.",
       "statusLabel": "Status",
       "isPublic": "Für alle sichtbar",
-      "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen."
+      "publishHint": "Veröffentlichte öffentliche Events brauchen einen Kartenstandort, um unter Entdecken zu erscheinen.",
+      "photos": {
+        "intro": "Zeige bis zu 2 Fotos oder einen Flyer zu deinem Event. Sie bleiben bei Instagram, Facebook oder YouTube, du fügst hier nur den Link ein.",
+        "instagram": "Am einfachsten geht es mit Instagram: Öffne deinen öffentlichen Beitrag, tippe auf „Teilen“ und dann auf „Link kopieren“.",
+        "single": "Nimm Beiträge mit je einem Bild. Bei einem Beitrag mit mehreren Bildern sind alle zu sehen.",
+        "review": "Wir prüfen jeden neuen Link, bevor er auf der Eventseite erscheint.",
+        "link": "Link {number}",
+        "status": {
+          "pending": "Wird noch von uns geprüft.",
+          "approved": "Auf der Eventseite sichtbar.",
+          "rejected": "Nicht angenommen und deshalb nicht sichtbar. Nimm einen anderen Beitrag."
+        },
+        "invalid": "Nimm den Link eines einzelnen öffentlichen Beitrags auf Instagram, Facebook oder YouTube. Links zu Profilen, Storys und kurze „share“-Links gehen nicht: Öffne den Beitrag im Browser und kopiere die Adresse.",
+        "rules": "Ich darf diese Bilder verwenden, und sie enthalten nichts Sexuelles oder Sexistisches.",
+        "private": "Der Beitrag scheint von einem privaten Konto zu sein. Dann sieht ihn hier niemand. Stelle das Konto auf öffentlich und kopiere den Link neu, oder nimm einen öffentlichen Beitrag."
+      },
+      "tickets": {
+        "title": "Wie möchtest du bezahlt werden?",
+        "freeTitle": "Brauchen Besucher einen Platz?",
+        "choose": "Wähle eine Möglichkeit, um den Event zu veröffentlichen.",
+        "none": "Nur den Preis anzeigen",
+        "noneHint": "Auf fbx wird nichts verkauft.",
+        "noneFree": "Nein, den Event nur anzeigen",
+        "noneFreeHint": "Besucher kommen ohne Reservation.",
+        "fbxNeedsSeller": "Zuerst aktivierst du die Zahlungen. Das öffnet sich in einem neuen Tab, und was du hier geschrieben hast, bleibt.",
+        "fbxSetup": "Zahlungen aktivieren",
+        "fbxPending": "Deine Zahlungen sind noch nicht aktiv. Der Kaufknopf erscheint, sobald sie es sind.",
+        "fbxStatus": "Ansehen, was fehlt",
+        "fbxUnavailable": "Kartenzahlung ist auf diesem Server noch nicht eingerichtet.",
+        "notOwner": "Nur der Veranstalter kann wählen, wie dieser Event verkauft wird.",
+        "loadFailed": "Die Verkaufsarten konnten nicht geladen werden.",
+        "retry": "Nochmals versuchen",
+        "fbx": "Kartenzahlung auf fbx",
+        "fbxHint": "Besucher bezahlen auf fbx und erhalten eine Rechnung. Du bekommst deinen Anteil 3 Tage nach dem Event. Bei späten Verkäufen kann es einige Tage länger dauern, bis Stripe das Geld freigibt. Der Preis ist inklusive MWST, und der Event muss innerhalb von 80 Tagen enden. Wenn ein Besucher eine Zahlung bei seiner Bank anficht und Recht bekommt, zahlst du den Ticketbetrag und die Stripe-Gebühr von CHF 20 zurück, auch nach der Auszahlung.",
+        "twint": "TWINT, direkt an dich",
+        "twintHint": "Besucher reservieren auf fbx und bezahlen dich direkt mit TWINT. fbx nimmt keine Kommission und sieht die Zahlung nicht, darum bestätigst du jede selbst. Für Rückerstattungen und Streitfälle bist du verantwortlich.",
+        "twintLink": "Dein TWINT-Zahlungslink",
+        "twintLinkHint": "Du bekommst ihn im TWINT Business Portal. Er beginnt mit https://go.twint.ch/1/e/tw?tw=acq. TWINT erlaubt keine Verkäufe auf ein privates Konto oder eine Handynummer und auch nicht den QR-Sticker auf einer Website.",
+        "on_site": "Reservieren und vor Ort bezahlen",
+        "on_siteHint": "Besucher reservieren einen Platz auf fbx. Kostet der Event etwas, bezahlen sie dich vor Ort. Passt auch für kostenlose Events.",
+        "external": "Dein eigener Ticketshop",
+        "externalHint": "Der Knopf öffnet deine Seite, zum Beispiel bei Eventfrog.",
+        "externalLink": "Link zu deinem Ticketshop",
+        "commission": "Kommission für fbx in Prozent",
+        "commissionHint": "Mindestens {min} %.",
+        "who": "Wer bezahlt die Kommission?",
+        "included": "Ich: sie wird von meinem Preis abgezogen",
+        "onTop": "Der Besucher: sie kommt zu meinem Preis dazu",
+        "visitorPays": "Besucher bezahlt",
+        "fbxGets": "fbx behält",
+        "youGet": "Du erhältst",
+        "errors": {
+          "tickets": "Für den Verkauf mit Karte brauchst du ein Auszahlungskonto.",
+          "commission_bps": "Gib eine Kommission zwischen {min} und {max} % ein.",
+          "twint": "Das ist kein TWINT-Zahlungslink für Unternehmen. Kopiere ihn aus dem TWINT Business Portal.",
+          "external": "Gib den ganzen Link ein, er beginnt mit https://.",
+          "currency": "Tickets werden in CHF verkauft.",
+          "price_cents": "Tickets kosten mindestens CHF 0.50.",
+          "to_datetime": "Es sind schon Tickets verkauft. Der Event muss innerhalb von 80 Tagen nach dem ersten Verkauf enden."
+        }
+      },
+      "step": "Schritt {step} von {total}",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "saveDraft": "Entwurf sichern",
+      "saveNow": "Speichern",
+      "coordinates": "Koordinaten von Hand eingeben"
     },
     "import": {
       "title": "Events importieren",
@@ -369,7 +457,37 @@
       "save": "Das Event konnte nicht gespeichert werden. Versuche es erneut.",
       "delete": "Das Event konnte nicht gelöscht werden. Versuche es erneut.",
       "notFound": "Dieses Event konnte nicht geladen werden.",
-      "import": "Die Datei konnte nicht geprüft werden. Versuche es erneut."
+      "import": "Die Datei konnte nicht geprüft werden. Versuche es erneut.",
+      "hasPlaces": "Dieser Event kann nicht gelöscht werden, weil jemand einen Platz oder ein Ticket hat."
+    },
+    "share": {
+      "open": "Auf Instagram teilen",
+      "title": "Auf Instagram teilen",
+      "close": "Schliessen",
+      "image": "Bild für deinen Beitrag: {title}",
+      "loading": "Bild wird erstellt…",
+      "imageFailed": "Das Bild konnte nicht erstellt werden.",
+      "retry": "Erneut versuchen",
+      "captionLabel": "Bildunterschrift (du kannst sie ändern)",
+      "caption": "{title}\n\n📅 {date}\n📍 {venue}\n\nAlle Infos: {link}",
+      "share": "Text kopieren und teilen",
+      "download": "Bild herunterladen",
+      "copy": "Text kopieren",
+      "copied": "Text kopiert.",
+      "copyFailed": "Der Text konnte nicht kopiert werden. Markiere ihn und kopiere ihn.",
+      "shareFailed": "Das Teilen hat nicht geklappt. Lade das Bild herunter und kopiere den Text.",
+      "after": "Veröffentlicht? Füge den Link deines Beitrags beim Event ein. Nach unserer Prüfung kann er auf der Event-Seite erscheinen.",
+      "addLink": "Link hinzufügen",
+      "phoneSteps": {
+        "s1": "Tippe unten auf den Knopf: Der Text wird kopiert und das Teilen-Menü öffnet sich.",
+        "s2": "Wähle Instagram.",
+        "s3": "Füge den Text ein und veröffentliche."
+      },
+      "computerSteps": {
+        "s1": "Lade das Bild herunter und kopiere den Text.",
+        "s2": "Beginne auf Instagram einen neuen Beitrag mit dem Bild.",
+        "s3": "Füge den Text ein und veröffentliche."
+      }
     }
   },
   "mapHome": {
@@ -438,7 +556,9 @@
         "date": "Am frühesten"
       },
       "viewEvent": "Event ansehen",
-      "demoNote": "Demo-Events (nur Entwicklung). Core hat für dieses Gebiet noch keine Events."
+      "demoNote": "Demo-Events (nur Entwicklung). Core hat für dieses Gebiet noch keine Events.",
+      "nearby": "{count, plural, one {# Event} other {# Events}} in der Nähe",
+      "few": "Im Umkreis von {km} km gibt es gerade wenig Events."
     },
     "states": {
       "emptyArea": "Noch keine Events im Umkreis von {km} km.",
@@ -476,7 +596,9 @@
       "denied": "Die Standortfreigabe wurde abgelehnt. Suche stattdessen nach einem Ort oder einer Postleitzahl.",
       "unavailable": "Dein Gerät konnte den Standort nicht teilen. Suche stattdessen nach einem Ort oder einer Postleitzahl.",
       "granted": "Dein genauer Standort wird verwendet.",
-      "close": "Schließen"
+      "close": "Schließen",
+      "show": "{count, plural, one {# Event} other {# Events}} anzeigen",
+      "showAny": "Events anzeigen"
     },
     "settings": {
       "title": "Entdecken-Einstellungen",
@@ -506,8 +628,6 @@
     "details": {
       "label": "Eventdetails",
       "close": "Eventdetails schließen",
-      "date": "Datum",
-      "place": "Ort",
       "price": "Preis",
       "benefits": "Vorteile",
       "offer": "Was gratis ist",
@@ -524,14 +644,62 @@
       "joinUnavailable": "Die Anmeldung im Web ist noch nicht verfügbar.",
       "joinDemo": "Demo-Aktion. Es wurde keine Anmeldung vorgenommen.",
       "organizerPage": "Seite des Veranstalters ansehen",
-      "openInMaps": "In Google Maps öffnen"
+      "openInMaps": "In Google Maps öffnen",
+      "soldBy": "Verkauft von",
+      "buyTicket": "Ticket kaufen",
+      "reservePlace": "Platz reservieren",
+      "ticketShop": "Zum Ticketshop",
+      "route": "Route",
+      "organizer": "Veranstalter",
+      "perPerson": "pro Person"
+    }
+  },
+  "eventPage": {
+    "ended": "Dieses Event ist vorbei.",
+    "openPage": "Eventseite öffnen",
+    "photos": {
+      "show": "Fotos ansehen",
+      "notice": "Die Fotos liegen bei {platforms}. Beim Öffnen geht deine IP-Adresse dorthin, und es können Cookies gesetzt werden.",
+      "privacy": "Datenschutz",
+      "frameTitle": "Beitrag auf {platform}",
+      "openOn": "Auf {platform} öffnen",
+      "hidden": {
+        "pending": "Foto wartet auf Freigabe.",
+        "rejected": "Foto nicht angenommen. Nimm einen anderen Beitrag.",
+        "post": "Beitrag öffnen",
+        "private": "Der Beitrag scheint von einem privaten Konto zu sein. Dann sieht ihn hier niemand. Stelle das Konto auf öffentlich und kopiere den Link neu, oder nimm einen öffentlichen Beitrag.",
+        "onlyYou": "Nur du siehst diesen Hinweis."
+      }
     },
-    "mobileNav": {
-      "label": "Mobile Navigation",
-      "map": "Karte",
-      "list": "Liste",
-      "dashboard": "Dashboard",
-      "profile": "Profil"
+    "share": {
+      "share": "Teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "failed": "Kopiere diesen Link: {link}"
+    },
+    "report": {
+      "open": "Seite melden",
+      "reason": "Was stimmt nicht?",
+      "choose": "Grund wählen",
+      "reasons": {
+        "sexual": "Sexueller Inhalt",
+        "sexist": "Sexistischer Inhalt",
+        "wrong": "Falsche Angaben",
+        "other": "Etwas anderes"
+      },
+      "message": "Details (freiwillig)",
+      "send": "Meldung senden",
+      "sent": "Danke. Wir sehen uns die Seite an.",
+      "failed": "Die Meldung konnte nicht gesendet werden. Versuche es später erneut."
+    },
+    "invite": {
+      "text": "Möchtest du mehr Events in deiner Nähe sehen?",
+      "action": "Kostenloses Konto erstellen"
+    },
+    "missing": {
+      "title": "Dieses Event ist nicht verfügbar",
+      "text": "Vielleicht stimmt der Link nicht, oder der Veranstalter hat das Event zurückgezogen.",
+      "home": "Zur Startseite"
     }
   },
   "plus": {
@@ -682,7 +850,8 @@
       "details": "Deine Angaben",
       "status": "Status",
       "payments": "Zahlungen",
-      "payouts": "Auszahlungen"
+      "payouts": "Auszahlungen",
+      "tax": "Steuerangaben"
     },
     "start": {
       "intro": "Verkaufe Tickets für deine Events in CHF. Sag uns zuerst, wer verkauft. Danach prüft unser Zahlungspartner Stripe deine Angaben direkt auf dieser Seite.",
@@ -725,6 +894,34 @@
       "title": "Wann du dein Geld bekommst",
       "rule": "fbx gibt Auszahlungen 3 Tage nach der Bestätigung durch einen Admin frei, dass der Event stattgefunden hat.",
       "noEarly": "Du kannst Geld nicht früher abheben."
+    },
+    "tax": {
+      "title": "Steuerangaben für deine Rechnungen",
+      "intro": "Optional. Du kannst ohne UID und ohne MWST verkaufen.",
+      "legalName": "Rechtlicher Name",
+      "street": "Strasse und Nummer",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "uid": "UID",
+      "uidHint": "Format CHE-123.456.788",
+      "registered": "Für die MWST registriert?",
+      "yes": "Ja",
+      "no": "Nein",
+      "rate": "MWST-Satz für deine Tickets",
+      "rates": {
+        "810": "8.1 % Normalsatz",
+        "260": "2.6 % reduziert",
+        "380": "3.8 % Beherbergung",
+        "0": "Ausgenommen"
+      },
+      "responsibility": "Du wählst den Satz und bist dafür verantwortlich.",
+      "save": "Speichern",
+      "saving": "Speichern…",
+      "saved": "Gespeichert.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "invalidUid": "Diese UID ist ungültig.",
+      "addressIncomplete": "Strasse, PLZ und Ort gehören zusammen.",
+      "taxDetailsIncomplete": "Für die MWST brauchst du rechtlichen Namen, Adresse und UID."
     },
     "secondFactor": {
       "setupTitle": "Schütze dein Verkäuferkonto",
@@ -775,6 +972,7 @@
       "events": "Wir löschen {count, plural, one {dein Event} other {deine # Events}}, auch veröffentlichte.",
       "plusPaid": "fbx Plus endet und wir entfernen deine Karte. Dir wird nichts mehr belastet. Die bis {day} bezahlte Zeit verfällt und wird nicht erstattet.",
       "plusUnpaid": "fbx Plus endet und wir entfernen deine Karte. Die offene Verlängerung musst du nicht bezahlen.",
+      "tickets": "Du verlierst {count, plural, one {dein Ticket} other {deine # Tickets}} für kommende Events. Das Geld wird nicht erstattet.",
       "payments": "Nur die Zahlungsbelege bewahren wir 10 Jahre auf, weil das Gesetz es verlangt. Sie enthalten weder deinen Namen noch deine E-Mail-Adresse.",
       "plusHint": "Willst du die bezahlte Zeit noch nutzen, kündige zuerst das Abo und lösche dein Konto später. Willst du innerhalb der 14 Tage dein Geld zurück, schreib vor dem Löschen an {email}.",
       "final": "Das lässt sich nicht rückgängig machen.",
@@ -863,7 +1061,8 @@
       "team": "Team",
       "konten": "Konten",
       "crm": "CRM-Pilot",
-      "produkte": "Produkte"
+      "produkte": "Produkte",
+      "fotos": "Fotos"
     },
     "overview": {
       "title": "Hallo!",
@@ -955,6 +1154,139 @@
       "verified": "Verifiziert",
       "yes": "Ja",
       "no": "Nein"
+    },
+    "moderation": {
+      "title": "Fotos und Meldungen",
+      "intro": "Neue Fotolinks erscheinen erst auf der Eventseite, wenn du sie freigibst.",
+      "loading": "Wird geladen…",
+      "error": "Das hat nicht geklappt. Lade die Seite neu.",
+      "reports": "Meldungen ({count})",
+      "noReports": "Keine offenen Meldungen.",
+      "none": "Keine.",
+      "status": {
+        "pending": "Wartet auf Freigabe ({count})",
+        "approved": "Sichtbar ({count})",
+        "rejected": "Ausgeblendet ({count})"
+      },
+      "preview": "Beitrag zeigen",
+      "closePreview": "Beitrag schließen",
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "hide": "Ausblenden",
+      "hidePlatform": "{platform} ausblenden",
+      "settle": "Erledigt, löschen",
+      "private": "Vermutlich ein privates Konto. Prüfe mit der Vorschau, ob das Foto erscheint."
+    }
+  },
+  "tickets": {
+    "checkout": {
+      "metadataTitle": "Ticket kaufen · Functional Box",
+      "title": "Ticket kaufen",
+      "loading": "Ticket wird geladen…",
+      "loadFailed": "Das Ticket konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "soldBy": "Verkauft von {seller}",
+      "vatIncluded": "inkl. {rate} % MWST",
+      "cardTitle": "Mit Karte zahlen",
+      "pay": "{amount} zahlen",
+      "startFailed": "Die Zahlung konnte nicht gestartet werden. Versuche es erneut.",
+      "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und zahle erneut.",
+      "notOnSale": "Dieses Ticket ist nicht im Verkauf.",
+      "soldOut": "Dieses Event ist ausverkauft.",
+      "ownEvent": "Du kannst kein Ticket für dein eigenes Event kaufen.",
+      "unavailable": "Dieses Ticket ist nicht verfügbar.",
+      "paymentFailed": "Die Zahlung hat nicht geklappt. Versuche es erneut.",
+      "back": "Zurück zur Karte",
+      "total": "Total"
+    },
+    "order": {
+      "metadataTitle": "Deine Bestellung · Functional Box",
+      "title": "Deine Bestellung",
+      "loading": "Bestellung wird geladen…",
+      "loadFailed": "Die Bestellung konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "notFound": "Diese Bestellung wurde nicht gefunden.",
+      "confirming": "Zahlung wird bestätigt…",
+      "confirmingBody": "Das dauert meist ein paar Sekunden. Du kannst auf dieser Seite bleiben.",
+      "slow": "Das dauert länger als üblich. Zahle nicht noch einmal: wir mailen dir, sobald die Zahlung bestätigt ist.",
+      "backToCheckout": "Zurück zur Kasse",
+      "paid": "Bezahlt",
+      "canceled": "Diese Bestellung wurde storniert.",
+      "buyAgain": "Erneut kaufen",
+      "event": "Event",
+      "date": "Datum",
+      "place": "Ort",
+      "soldBy": "Verkauft von",
+      "amount": "Betrag",
+      "vat": "davon MWST",
+      "invoiceNumber": "Rechnungsnummer",
+      "invoice": "Rechnung herunterladen (PDF)",
+      "refunded": "Diese Bestellung wurde rückerstattet."
+    },
+    "place": {
+      "reserve": "Platz reservieren",
+      "reserveTwint": "Reservieren und mit TWINT bezahlen",
+      "failed": "Das hat nicht geklappt. Versuche es erneut.",
+      "alreadyPaid": "Der Veranstalter hat deine Zahlung schon bestätigt. Wende dich an ihn, wenn du stornieren willst.",
+      "free": "Kostenlos",
+      "noPrice": "Frag den Veranstalter nach dem Preis.",
+      "onSite": "Du bezahlst vor Ort.",
+      "direct": "Du bezahlst {seller} direkt mit TWINT. fbx erhält das Geld nicht. Rückerstattungen und Streitfälle klärst du mit dem Veranstalter.",
+      "theOrganizer": "den Veranstalter",
+      "reserved": "Dein Platz ist reserviert",
+      "paid": "Dein Platz ist bezahlt",
+      "code": "Dein Code",
+      "payNow": "{amount} mit TWINT bezahlen",
+      "payHint": "Betrag und Code sind schon ausgefüllt. Am Computer zeigt TWINT einen QR-Code zum Scannen.",
+      "waiting": "Sobald du bezahlt hast, bestätigt es der Veranstalter und du bekommst eine E-Mail.",
+      "showCode": "Zeig diesen Code am Event.",
+      "cancel": "Meinen Platz stornieren",
+      "confirmCancel": "Deinen Platz stornieren?",
+      "codeSoon": "Dein Code kommt sofort"
+    },
+    "sales": {
+      "metadataTitle": "Tickets · Functional Box",
+      "title": "Tickets und Reservationen",
+      "loading": "Wird geladen…",
+      "loadFailed": "Das konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "back": "Zurück zu deinen Events",
+      "empty": "Noch hat niemand einen Platz.",
+      "external": "Dieser Event verkauft in deinem eigenen Ticketshop, darum hat fbx keine Liste.",
+      "totals": "Kartenverkäufe auf fbx",
+      "count": "Verkaufte Tickets",
+      "visitors": "Besucher bezahlten",
+      "commission": "fbx behält",
+      "seller": "Du erhältst",
+      "payoutFrom": "Auszahlung ab {day}. Bei späten Verkäufen kann es einige Tage länger dauern.",
+      "reservations": "Reservationen",
+      "name": "Name",
+      "code": "Code",
+      "amount": "Betrag",
+      "status": "Status",
+      "actions": "Aktionen",
+      "noName": "Ohne Namen",
+      "confirm": "Zahlung erhalten",
+      "cancel": "Platz stornieren",
+      "confirmCancel": "Den Platz von {name} stornieren? Die Person bekommt eine E-Mail. Hat sie dir schon bezahlt, musst du ihr das Geld selbst zurückgeben.",
+      "failed": "Das hat nicht geklappt. Versuche es erneut.",
+      "states": {
+        "reserved": "Reserviert",
+        "paid": "Bezahlt",
+        "canceled": "Storniert",
+        "refunded": "Rückerstattet"
+      },
+      "payout": "Auszahlung",
+      "payouts": {
+        "held": "Nach dem Event",
+        "waiting": "Wartet auf Stripe",
+        "pending": "Unterwegs",
+        "in_transit": "Unterwegs",
+        "paid": "Ausbezahlt",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Fehlgeschlagen",
+        "none": "Keine"
+      }
     }
   }
 }
